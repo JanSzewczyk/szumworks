@@ -3,21 +3,21 @@ import type { Run } from "@szumworks/shared/schemas/run";
 import type { StatisticsFilter } from "@szumworks/shared/schemas/statistics";
 import { focusManager, QueryClient, queryOptions } from "@tanstack/react-query";
 
-import { getAutonomy, getContainer, listDiscovery, listImprovements } from "./autonomy";
-import { getBoard, getTaskCard } from "./board";
-import { listChecks } from "./checks";
-import { getClaudeUsage } from "./claude-usage";
-import { getCaseDraft, getEvaluation, getEvaluations, TRIAL_RUNS } from "./evaluations";
-import { getFactory, listRoutines } from "./factory";
-import { listFlows } from "./flows";
-import { getIdentity } from "./identity";
-import { getLanguageSetting } from "./language";
-import { getProject, listProfiles, listProjects } from "./projects";
-import { getRun, getRunDiff, listRuns } from "./runs";
-import { getMemberStatistics, getStatistics } from "./statistics";
-import { getSystemStatus } from "./system";
-import { listTasks } from "./tasks";
-import { getAgentCatalog, getMemberDefaults, getNameCheck, getTeam, listTemplates } from "./team";
+import { getAutonomy, getContainer, listDiscovery, listImprovements } from "~/features/autonomy/api/autonomy";
+import { getBoard, getTaskCard } from "~/features/board/api/board";
+import { getClaudeUsage } from "~/features/claude-usage/api/claude-usage";
+import { getCaseDraft, getEvaluation, getEvaluations, TRIAL_RUNS } from "~/features/evaluations/api/evaluations";
+import { getFactory, listRoutines } from "~/features/factory/api/factory";
+import { listFlows } from "~/features/flows/api/flows";
+import { getProject, listProfiles, listProjects } from "~/features/projects/api/projects";
+import { getRun, getRunDiff, listRuns } from "~/features/runs/api/runs";
+import { listChecks } from "~/features/schedule/api/checks";
+import { getIdentity } from "~/features/settings/api/identity";
+import { getSystemStatus } from "~/features/settings/api/system";
+import { getMemberStatistics, getStatistics } from "~/features/statistics/api/statistics";
+import { listTasks } from "~/features/tasks/api/tasks";
+import { getAgentCatalog, getMemberDefaults, getNameCheck, getTeam, listTemplates } from "~/features/team/api/team";
+import { getLanguageSetting } from "~/lib/language-api";
 
 /** Queries and mutations report a refusal by throwing; the API functions return it. */
 export async function unwrap<T>(result: Promise<Result<T>>): Promise<T> {

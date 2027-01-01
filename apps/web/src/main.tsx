@@ -1,5 +1,5 @@
-import "./fonts";
-import "./styles.css";
+import "./app/fonts";
+import "./app/styles.css";
 import "./i18n/i18n";
 
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -8,9 +8,9 @@ import * as React from "react";
 import { createRoot } from "react-dom/client";
 
 import { queryClient } from "./api/queries";
+import { router } from "./app/router";
 import { loadLanguage } from "./i18n/load";
-import { router } from "./router";
-import { startTheme } from "./theme";
+import { startTheme } from "./lib/theme";
 
 startTheme();
 
