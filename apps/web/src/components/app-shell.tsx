@@ -20,6 +20,7 @@ import { CalendarClockIcon, FolderGit2Icon, LayoutDashboardIcon, ListTodoIcon, U
 
 import { StaleNotice } from "~/components/load-states.tsx";
 import { ui } from "~/i18n/index.ts";
+import { useTheme } from "~/theme.ts";
 
 import { AppBreadcrumbs } from "./app-breadcrumbs.tsx";
 import { AppLogo } from "./app-logo.tsx";
@@ -114,7 +115,7 @@ export function AppShell() {
           <Outlet />
         </div>
       </SidebarInset>
-      <Toaster />
+      <Toaster theme={useTheme()} />
     </SidebarProvider>
   );
 }

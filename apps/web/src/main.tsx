@@ -8,15 +8,9 @@ import { createRoot } from "react-dom/client";
 import { queryClient } from "./api/queries.ts";
 import { loadLanguage } from "./i18n/load.ts";
 import { router } from "./router.tsx";
+import { startTheme } from "./theme.ts";
 
-const darkScheme = window.matchMedia("(prefers-color-scheme: dark)");
-
-function applyTheme(): void {
-  document.documentElement.classList.toggle("dark", darkScheme.matches);
-}
-
-applyTheme();
-darkScheme.addEventListener("change", applyTheme);
+startTheme();
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing #root element");

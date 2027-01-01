@@ -234,6 +234,7 @@ export const pl = {
       none: "brak",
       title: "Dane i kopie"
     },
+    groups: { data: "Dane", general: "Ogólne", team: "Zespół i agenci" },
     language: {
       hint: "Język interfejsu, komunikatów i nowych zadań Strażnika. Zapisane wcześniej teksty się nie zmieniają, poza tytułem i opisem pomysłów Strażnika, które odświeża następna kontrola.",
       label: "Język aplikacji",
@@ -266,6 +267,11 @@ export const pl = {
       kinds: { plugin: "Wtyczki", project: "Projekt", user: "Użytkownik" },
       none: "Nie znaleziono żadnego źródła.",
       title: "Źródła agentów"
+    },
+    theme: {
+      hint: "Zapisywany w tej przeglądarce.",
+      options: { dark: "Ciemny", light: "Jasny", system: "Systemowy" },
+      title: "Motyw"
     },
     title: "Ustawienia"
   },

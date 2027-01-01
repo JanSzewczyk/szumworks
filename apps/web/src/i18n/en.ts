@@ -232,6 +232,7 @@ export const en: UiMessages = {
       none: "none",
       title: "Data and backups"
     },
+    groups: { data: "Data", general: "General", team: "Team and agents" },
     language: {
       hint: "Language of the interface, the messages and new Guard tasks. Texts saved earlier stay as they are, except the title and description of the Guard's ideas, which the next check refreshes.",
       label: "App language",
@@ -264,6 +265,11 @@ export const en: UiMessages = {
       kinds: { plugin: "Plugins", project: "Project", user: "User" },
       none: "No source found.",
       title: "Agent sources"
+    },
+    theme: {
+      hint: "Kept in this browser.",
+      options: { dark: "Dark", light: "Light", system: "System" },
+      title: "Theme"
     },
     title: "Settings"
   },
