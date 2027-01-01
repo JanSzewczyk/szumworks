@@ -1,11 +1,11 @@
-import { GateStatus, type Task } from "@szumworks/shared";
+import { GateStatus, ServiceError, type Task } from "@szumworks/shared";
 import { type FetchQueryOptions, type QueryKey, useQueries, useSuspenseQuery } from "@tanstack/react-query";
-import { createRootRoute, createRoute, createRouter, redirect } from "@tanstack/react-router";
+import { createRootRoute, createRoute, createRouter, notFound, redirect } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
 import { live, queries, queryClient } from "./api/queries.ts";
 import { AppShell } from "./components/app-shell.tsx";
-import { PageError, PagePending } from "./components/load-states.tsx";
+import { PageError, PageNotFound, PagePending } from "./components/load-states.tsx";
 import { DashboardPage } from "./features/dashboard/dashboard-page.tsx";
 import { NewProjectPage } from "./features/projects/new-project-page.tsx";
 import { ProjectPage } from "./features/projects/project-page.tsx";
@@ -27,9 +27,17 @@ const GATE_RUNNING_MS = 1500;
 /**
  * Loaders always ask the server: forms start from what they get, and a cached copy would show old values and
  * the next save would write them back.
+ *
+ * What the server does not have becomes the router's not-found, with the server's message. Without this the router
+ * would still take the error for its own, because of `ServiceError.isNotFound`, and lose the message.
  */
-function load<T, K extends QueryKey>(query: FetchQueryOptions<T, Error, T, K>): Promise<T> {
-  return queryClient.fetchQuery({ ...query, staleTime: 0 });
+async function load<T, K extends QueryKey>(query: FetchQueryOptions<T, Error, T, K>): Promise<T> {
+  try {
+    return await queryClient.fetchQuery({ ...query, staleTime: 0 });
+  } catch (error) {
+    if (error instanceof ServiceError && error.isNotFound) throw notFound({ data: error.message });
+    throw error;
+  }
 }
 
 const rootRoute = createRootRoute({ component: AppShell });
@@ -164,7 +172,7 @@ const projectTeamRoute = createRoute({
     const { data: templates } = useSuspenseQuery(queries.templates());
     const { data: checks } = useSuspenseQuery(queries.checks());
     const project = projects.find((item) => item.id === projectId);
-    if (!project) throw new Error(t("noProject"));
+    if (!project) return <PageNotFound data={t("noProject")} />;
     return (
       <TeamPage
         checks={checks.filter((check) => check.projectId === projectId)}
@@ -221,7 +229,7 @@ const memberRoute = createRoute({
     const { projectId, memberId } = memberRoute.useParams();
     const data = useMemberData(projectId);
     const member = useSuspenseQuery(queries.team(projectId)).data.find((item) => item.id === memberId);
-    if (!member) throw new Error(t("noMember"));
+    if (!member) return <PageNotFound data={t("noMember")} />;
     return <MemberPage key={member.id} member={member} {...data} />;
   },
   getParentRoute: () => rootRoute,
@@ -260,7 +268,7 @@ const templateRoute = createRoute({
     const { data: catalog } = useSuspenseQuery(queries.catalog());
     const { data: limits } = useSuspenseQuery(queries.memberDefaults());
     const template = templates.find((item) => item.id === templateId) ?? null;
-    if (!template && templateId !== "new") throw new Error(t("noTemplate"));
+    if (!template && templateId !== "new") return <PageNotFound data={t("noTemplate")} />;
     return <TemplatePage catalog={catalog} key={template?.id ?? "new"} limits={limits} template={template} />;
   },
   getParentRoute: () => rootRoute,
@@ -306,6 +314,7 @@ export const router = createRouter({
   defaultErrorComponent: PageError,
   /** A kept match would render from the query cache before its loader has asked the server again. */
   defaultGcTime: 0,
+  defaultNotFoundComponent: PageNotFound,
   defaultPendingComponent: PagePending,
   /** Data changes outside this page too, so a visit always loads it again. */
   defaultStaleTime: 0,
