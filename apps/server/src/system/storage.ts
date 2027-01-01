@@ -13,6 +13,8 @@ const BACKUP_CHECK_INTERVAL_MS = 60 * 60 * 1000;
 
 export type Storage = {
   database: AppDatabase;
+  /** What sessions of runs said, one file per step. */
+  transcriptsDir: string;
   worktreesDir: string;
   status(): Result<SystemStatus>;
   backupIfDue(): Promise<void>;
@@ -69,6 +71,7 @@ export async function openStorage(root: string): Promise<Result<Storage>> {
           }
         ];
       },
+      transcriptsDir: dataDir.transcriptsDir,
       worktreesDir: dataDir.worktreesDir
     }
   ];

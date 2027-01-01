@@ -8,7 +8,8 @@ import { asc, desc, eq } from "drizzle-orm";
 import i18next from "i18next";
 import { defaultProfiles } from "#catalog/profiles";
 import type { AppDatabase } from "#db/client";
-import { gateRuns, modules, projects, settings } from "#db/schema";
+import { hasOpenRun } from "#db/open-runs";
+import { gateRuns, modules, projects, runs, settings } from "#db/schema";
 
 const PROFILES_KEY = "technology-profiles";
 
@@ -143,6 +144,9 @@ export function createCatalogRepository({ orm }: AppDatabase) {
 
     remove(id: string): Result<true> {
       try {
+        if (hasOpenRun(orm, eq(runs.projectId, id))) {
+          return [new ServiceError(ServiceErrorCode.ALREADY_EXISTS, i18next.t("errors:projectHasRun")), null];
+        }
         const { changes } = orm.delete(projects).where(eq(projects.id, id)).run();
         return changes > 0 ? [null, true] : [notFound(), null];
       } catch (error) {

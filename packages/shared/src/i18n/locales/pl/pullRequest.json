@@ -1,0 +1,8 @@
+{
+  "criteria": "Kryteria akceptacji",
+  "gate": "Sprawdzenia przed publikacją",
+  "neutralBody": "Szczegóły tej zmiany są poza GitHubem.",
+  "neutralTitle": "Zmiana utrzymaniowa",
+  "notes": "Uwagi z przeglądu",
+  "notJudged": "nieocenione"
+}
