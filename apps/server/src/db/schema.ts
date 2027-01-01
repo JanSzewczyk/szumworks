@@ -1,9 +1,23 @@
 import type { CheckOutcome } from "@szumworks/shared/check";
 import type { CheckKind } from "@szumworks/shared/check-kind";
-import type { GateRun, LineKind, ModuleInput, Project, ProjectInput } from "@szumworks/shared/project";
+import type { GateRun, GateStep, LineKind, ModuleInput, Project, ProjectInput } from "@szumworks/shared/project";
+import type {
+  AgentResult,
+  CiState,
+  ConfigVersion,
+  DecisionKind,
+  Failure,
+  FindingSeverity,
+  RunEventKind,
+  RunFlow,
+  RunStatus,
+  RunStepKind,
+  RunStepStatus,
+  RunTask
+} from "@szumworks/shared/run";
 import type { TaskPriority, TaskState } from "@szumworks/shared/task";
-import type { MemberOverrides, MemberSettings, Scope, TemplateInput } from "@szumworks/shared/team";
-import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import type { MemberOverrides, MemberRole, MemberSettings, Scope, TemplateInput } from "@szumworks/shared/team";
+import { index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 import type { CardSnapshot } from "#board/card";
 
@@ -177,4 +191,176 @@ export const taskHistory = sqliteTable(
     text: text().notNull()
   },
   (table) => [index("task_history_task").on(table.taskId)]
+);
+
+/** Process groups the server started and that have not ended yet, to be stopped after a crash. */
+export const processGroups = sqliteTable("process_groups", {
+  id: integer().primaryKey({ autoIncrement: true }),
+  label: text().notNull(),
+  pid: integer().notNull(),
+  startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull()
+});
+
+/** What runs were made with, once per distinct content; the id is a digest of it. */
+export const configVersions = sqliteTable("config_versions", {
+  content: text({ mode: "json" }).$type<ConfigVersion>().notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  id: text().primaryKey()
+});
+
+/**
+ * The history of work, which outlives what it was about: tasks, members and projects are plain ids with the
+ * values of the time beside them, so removing one of them never removes a run.
+ */
+export const runs = sqliteTable(
+  "runs",
+  {
+    baseCommit: text("base_commit").notNull(),
+    baseRef: text("base_ref").notNull(),
+    branch: text().notNull(),
+    ci: text().$type<CiState>(),
+    /** The latest one; each step keeps the one it ran with. */
+    configVersionId: text("config_version_id")
+      .notNull()
+      .references(() => configVersions.id),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    failure: text({ mode: "json" }).$type<Failure>(),
+    finishedAt: integer("finished_at", { mode: "timestamp_ms" }),
+    flow: text().$type<RunFlow>().notNull(),
+    headCommit: text("head_commit").notNull(),
+    id: text().primaryKey(),
+    modulePath: text("module_path"),
+    projectId: text("project_id").notNull(),
+    projectName: text("project_name").notNull(),
+    prUrl: text("pr_url"),
+    /** The single commit that was pushed, so publishing again pushes the same one. */
+    publishedCommit: text("published_commit"),
+    resumeAt: integer("resume_at", { mode: "timestamp_ms" }),
+    status: text().$type<RunStatus>().notNull(),
+    task: text({ mode: "json" }).$type<RunTask>().notNull(),
+    taskId: text("task_id").notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull()
+  },
+  (table) => [index("runs_task").on(table.taskId), index("runs_project").on(table.projectId, table.createdAt)]
+);
+
+/** One row per attempt of a step, so a restart never overwrites what happened before. */
+export const runSteps = sqliteTable(
+  "run_steps",
+  {
+    attempt: integer().notNull(),
+    cacheReadTokens: integer("cache_read_tokens").notNull().default(0),
+    cacheWriteTokens: integer("cache_write_tokens").notNull().default(0),
+    changedFiles: text("changed_files", { mode: "json" }).$type<Array<string>>().notNull(),
+    configVersionId: text("config_version_id").references(() => configVersions.id),
+    costUsd: real("cost_usd").notNull().default(0),
+    durationMs: integer("duration_ms"),
+    /** Commit of the worktree after the step, or `null` until it has finished. */
+    endCommit: text("end_commit"),
+    failure: text({ mode: "json" }).$type<Failure>(),
+    finishedAt: integer("finished_at", { mode: "timestamp_ms" }),
+    gate: text({ mode: "json" }).$type<Array<GateStep>>(),
+    id: text().primaryKey(),
+    inputTokens: integer("input_tokens").notNull().default(0),
+    kind: text().$type<RunStepKind>().notNull(),
+    memberId: text("member_id"),
+    memberName: text("member_name"),
+    memberVersion: integer("member_version"),
+    model: text(),
+    outputTokens: integer("output_tokens").notNull().default(0),
+    /** Order of the steps in the run, from 1. */
+    position: integer().notNull(),
+    result: text({ mode: "json" }).$type<AgentResult>(),
+    revertedFiles: text("reverted_files", { mode: "json" }).$type<Array<string>>().notNull(),
+    role: text().$type<MemberRole>(),
+    round: integer().notNull(),
+    runId: text("run_id")
+      .notNull()
+      .references(() => runs.id, { onDelete: "cascade" }),
+    /** Claude session, kept to go on with it after an answer or a renewed limit. */
+    sessionId: text("session_id"),
+    /** Commit the step started from and restarts from. */
+    startCommit: text("start_commit").notNull(),
+    startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull(),
+    status: text().$type<RunStepStatus>().notNull(),
+    transcriptPath: text("transcript_path"),
+    turns: integer().notNull().default(0)
+  },
+  (table) => [
+    uniqueIndex("run_steps_run").on(table.runId, table.position),
+    index("run_steps_member").on(table.memberId)
+  ]
+);
+
+export const runEvents = sqliteTable(
+  "run_events",
+  {
+    at: integer({ mode: "timestamp_ms" }).notNull(),
+    command: text(),
+    durationMs: integer("duration_ms"),
+    exitCode: integer("exit_code"),
+    id: integer().primaryKey({ autoIncrement: true }),
+    kind: text().$type<RunEventKind>().notNull(),
+    runId: text("run_id")
+      .notNull()
+      .references(() => runs.id, { onDelete: "cascade" }),
+    stepId: text("step_id")
+      .notNull()
+      .references(() => runSteps.id, { onDelete: "cascade" }),
+    text: text().notNull(),
+    tool: text()
+  },
+  (table) => [index("run_events_run").on(table.runId, table.id)]
+);
+
+export const reviewNotes = sqliteTable(
+  "review_notes",
+  {
+    file: text(),
+    id: integer().primaryKey({ autoIncrement: true }),
+    line: integer(),
+    runId: text("run_id")
+      .notNull()
+      .references(() => runs.id, { onDelete: "cascade" }),
+    severity: text().$type<FindingSeverity>().notNull(),
+    stepId: text("step_id")
+      .notNull()
+      .references(() => runSteps.id, { onDelete: "cascade" }),
+    text: text().notNull()
+  },
+  (table) => [index("review_notes_run").on(table.runId)]
+);
+
+export const runQuestions = sqliteTable(
+  "run_questions",
+  {
+    answer: text(),
+    answeredAt: integer("answered_at", { mode: "timestamp_ms" }),
+    askedAt: integer("asked_at", { mode: "timestamp_ms" }).notNull(),
+    id: text().primaryKey(),
+    question: text().notNull(),
+    runId: text("run_id")
+      .notNull()
+      .references(() => runs.id, { onDelete: "cascade" }),
+    stepId: text("step_id")
+      .notNull()
+      .references(() => runSteps.id, { onDelete: "cascade" })
+  },
+  (table) => [index("run_questions_run").on(table.runId)]
+);
+
+export const runDecisions = sqliteTable(
+  "run_decisions",
+  {
+    at: integer({ mode: "timestamp_ms" }).notNull(),
+    id: integer().primaryKey({ autoIncrement: true }),
+    kind: text().$type<DecisionKind>().notNull(),
+    reason: text().notNull(),
+    reviewMs: integer("review_ms").notNull(),
+    runId: text("run_id")
+      .notNull()
+      .references(() => runs.id, { onDelete: "cascade" }),
+    waitingMs: integer("waiting_ms").notNull()
+  },
+  (table) => [index("run_decisions_run").on(table.runId)]
 );

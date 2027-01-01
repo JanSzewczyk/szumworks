@@ -8,6 +8,7 @@ import type { TaskInput } from "@szumworks/shared/task";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { createTaskRepository, type TaskRepository } from "#board/repository";
 import { createCatalogRepository } from "#catalog/repository";
+import { modules } from "#db/schema";
 import { openStorage, type Storage } from "#system/storage";
 
 let tmp: string;
@@ -89,4 +90,25 @@ test("refuses a task of a project that does not exist", () => {
   const [error] = tasks.create({ ...input, projectId: "none" });
 
   expect(error?.code).toBe("not-found");
+});
+
+test.each([
+  ["unknown", ["apps/none"]],
+  ["repeated", [".", "."]]
+])("refuses %s modules, new or changed", (_name, modulePaths) => {
+  const task = ok(tasks.create({ ...input, modulePaths: ["."] }));
+
+  const [createError] = tasks.create({ ...input, modulePaths });
+  const [updateError] = tasks.update(task.id, { ...input, modulePaths });
+
+  expect([createError?.code, updateError?.code]).toEqual(["validation", "validation"]);
+});
+
+test("a task keeps a module the project has lost, so it can still be edited", () => {
+  const task = ok(tasks.create({ ...input, modulePaths: ["."] }));
+  storage.database.orm.update(modules).set({ path: "apps/web" }).run();
+
+  const updated = ok(tasks.update(task.id, { ...input, modulePaths: ["."], title: "Nowy tytuł" }));
+
+  expect(updated).toMatchObject({ modulePaths: ["."], title: "Nowy tytuł" });
 });

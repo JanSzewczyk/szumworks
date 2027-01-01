@@ -133,7 +133,7 @@ function pulled(task: Task, changes: Partial<CardValues>, projects: Array<Projec
       .map((name) => name.trim().toLowerCase())
       .filter(Boolean);
     const paths = names.map((name) => modules.find((module) => module.name.toLowerCase() === name)?.path);
-    if (paths.every((path) => path !== undefined)) input.modulePaths = paths;
+    if (paths.every((path) => path !== undefined)) input.modulePaths = [...new Set(paths)];
     else refuse("modules", i18next.t("boardSync:reasons.noModule"));
   }
   if (changes.state !== undefined) {

@@ -1,4 +1,6 @@
 import { spawn } from "node:child_process";
+import i18next from "i18next";
+import { killGroup, type ProcessRegistry } from "#adapters/processes";
 
 const MAX_OUTPUT = 20_000;
 
@@ -29,6 +31,10 @@ export type CommandOptions = {
   timeoutMs: number;
   /** Aborting kills the command and everything it started. */
   signal: AbortSignal;
+  /** Where the command's process group is remembered, so it does not outlive a killed server. */
+  processes?: ProcessRegistry | undefined;
+  /** Program the shell runs under, such as a sandbox. */
+  wrapper?: ReadonlyArray<string> | undefined;
 };
 
 export function runCommand(command: string, options: CommandOptions): Promise<CommandResult> {
@@ -36,21 +42,17 @@ export function runCommand(command: string, options: CommandOptions): Promise<Co
   return new Promise((resolve) => {
     let output = "";
     let note = "";
-    const child = spawn(command, {
+    const [program = "/bin/sh", ...args] = [...(options.wrapper ?? []), "/bin/sh", "-c", command];
+    const child = spawn(program, args, {
       cwd: options.cwd,
       detached: true,
       env: options.env,
-      shell: "/bin/sh",
       stdio: ["ignore", "pipe", "pipe"]
     });
+    const forget = child.pid === undefined ? undefined : options.processes?.track(child.pid, command);
 
-    function killGroup(): void {
-      if (child.pid === undefined) return;
-      try {
-        process.kill(-child.pid, "SIGKILL");
-      } catch {
-        /** The group has already ended. */
-      }
+    function endGroup(): void {
+      if (child.pid !== undefined) killGroup(child.pid);
     }
 
     function append(chunk: string): void {
@@ -58,13 +60,16 @@ export function runCommand(command: string, options: CommandOptions): Promise<Co
     }
 
     function stop(reason: string): void {
-      note = reason;
-      killGroup();
+      note = `\n${reason}`;
+      endGroup();
     }
 
-    const timer = setTimeout(() => stop(`\nPrzerwano po ${options.timeoutMs / 1000} s.`), options.timeoutMs);
+    const timer = setTimeout(
+      () => stop(i18next.t("errors:commandTimedOut", { seconds: options.timeoutMs / 1000 })),
+      options.timeoutMs
+    );
     function onAbort(): void {
-      stop("\nPrzerwano.");
+      stop(i18next.t("errors:commandStopped"));
     }
     options.signal.addEventListener("abort", onAbort, { once: true });
     if (options.signal.aborted) onAbort();
@@ -77,6 +82,7 @@ export function runCommand(command: string, options: CommandOptions): Promise<Co
       clearTimeout(timer);
       clearTimeout(drain);
       options.signal.removeEventListener("abort", onAbort);
+      forget?.();
       child.stdout.destroy();
       child.stderr.destroy();
       resolve({ durationMs: Date.now() - startedAt, exitCode: note ? null : exitCode, output: output + note });
@@ -90,7 +96,7 @@ export function runCommand(command: string, options: CommandOptions): Promise<Co
     });
     child.on("exit", (code) => {
       /** Whatever the command left in the background is stopped with it. */
-      killGroup();
+      endGroup();
       drain = setTimeout(() => finish(code), DRAIN_MS);
     });
     child.on("close", (code) => finish(code));

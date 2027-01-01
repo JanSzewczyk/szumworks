@@ -13,6 +13,7 @@ import {
 import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
 import i18next from "i18next";
 
+import type { ProcessRegistry } from "#adapters/processes";
 import { commandEnv, runCommand } from "#catalog/command";
 import { git, resolveBranch } from "#catalog/git";
 import type { CatalogRepository } from "#catalog/repository";
@@ -21,22 +22,67 @@ const log = getLogger(["app", "catalog", "gate"]);
 
 const STEP_TIMEOUT_MS = 15 * 60_000;
 
-/** Separates the project id from the run id in a worktree's folder name. */
+/** A gate run's folder is `<project id>__<run id>`; the worktrees of tasks beside it have another shape. */
 const SEPARATOR = "__";
+const UUID = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}";
+const GATE_FOLDER = new RegExp(`^(${UUID})${SEPARATOR}${UUID}$`);
 
 function step(command: string, cwd: string, module: string | null): GateStep {
   return { command, cwd, durationMs: null, exitCode: null, module, output: "", status: StepStatus.PENDING };
 }
 
-/** Preparation first, then the gate of the whole repository, then of each module. */
-function planSteps(project: Project): Array<GateStep> {
+export function prepareSteps(project: Project): Array<GateStep> {
+  return project.prepareCommand ? [step(project.prepareCommand, ".", null)] : [];
+}
+
+/** The gate of the whole repository, then of each module. */
+export function gateSteps(project: Project): Array<GateStep> {
   return [
-    ...(project.prepareCommand ? [step(project.prepareCommand, ".", null)] : []),
     ...project.gateCommands.map((command) => step(command, ".", null)),
     ...project.modules.flatMap((module) =>
       module.gateCommands.map((command) => step(command, module.path, module.path))
     )
   ];
+}
+
+export type StepsOptions = {
+  /** Checked-out commit the commands run on. */
+  folder: string;
+  commit: string;
+  env: Record<string, string | undefined>;
+  signal: AbortSignal;
+  timeoutMs?: number;
+  /** When set, a failure of the first step, the preparation, skips the rest. */
+  prepared: boolean;
+  processes?: ProcessRegistry | undefined;
+  wrapper?: ReadonlyArray<string> | undefined;
+  onChange(): void;
+};
+
+/** Runs the steps one after another and writes each result into them. */
+export async function runSteps(steps: Array<GateStep>, options: StepsOptions): Promise<void> {
+  const { commit, env, folder, prepared, processes, signal, timeoutMs = STEP_TIMEOUT_MS, wrapper } = options;
+  for (const [index, current] of steps.entries()) {
+    const preparationFailed = prepared && steps[0]?.status === StepStatus.FAILED;
+    if (signal.aborted || (index > 0 && preparationFailed)) {
+      current.status = StepStatus.SKIPPED;
+      continue;
+    }
+    current.status = StepStatus.RUNNING;
+    options.onChange();
+
+    const cwd = path.join(folder, current.cwd);
+    if (!existsSync(cwd)) {
+      current.status = StepStatus.FAILED;
+      current.output = i18next.t("errors:noFolderInCommit", { commit: commit.slice(0, 7), folder: current.cwd });
+      continue;
+    }
+    const result = await runCommand(current.command, { cwd, env, processes, signal, timeoutMs, wrapper });
+    current.status = result.exitCode === 0 ? StepStatus.PASSED : StepStatus.FAILED;
+    current.exitCode = result.exitCode;
+    current.durationMs = result.durationMs;
+    current.output = result.output;
+  }
 }
 
 export type GateRunner = ReturnType<typeof createGateRunner>;
@@ -45,8 +91,9 @@ export function createGateRunner(options: {
   repository: CatalogRepository;
   worktreesDir: string;
   stepTimeoutMs?: number;
+  processes?: ProcessRegistry;
 }) {
-  const { repository, worktreesDir, stepTimeoutMs = STEP_TIMEOUT_MS } = options;
+  const { processes, repository, worktreesDir, stepTimeoutMs = STEP_TIMEOUT_MS } = options;
   const active = new Map<string, { controller: AbortController; finished: Promise<void> }>();
   let stopped = false;
 
@@ -55,31 +102,6 @@ export function createGateRunner(options: {
     if (!error) return;
     log.warn("Remove worktree failed", { error, folder });
     rmSync(folder, { force: true, recursive: true });
-  }
-
-  async function runSteps(project: Project, run: GateRun, folder: string, signal: AbortSignal): Promise<void> {
-    const env = commandEnv(process.env, project.env);
-    for (const [index, current] of run.steps.entries()) {
-      const preparationFailed = project.prepareCommand !== "" && run.steps[0]?.status === StepStatus.FAILED;
-      if (signal.aborted || (index > 0 && preparationFailed)) {
-        current.status = StepStatus.SKIPPED;
-        continue;
-      }
-      current.status = StepStatus.RUNNING;
-      repository.saveRun(run);
-
-      const cwd = path.join(folder, current.cwd);
-      if (!existsSync(cwd)) {
-        current.status = StepStatus.FAILED;
-        current.output = i18next.t("errors:noFolderInCommit", { commit: run.commit.slice(0, 7), folder: current.cwd });
-        continue;
-      }
-      const result = await runCommand(current.command, { cwd, env, signal, timeoutMs: stepTimeoutMs });
-      current.status = result.exitCode === 0 ? StepStatus.PASSED : StepStatus.FAILED;
-      current.exitCode = result.exitCode;
-      current.durationMs = result.durationMs;
-      current.output = result.output;
-    }
   }
 
   async function execute(project: Project, run: GateRun, signal: AbortSignal): Promise<void> {
@@ -91,7 +113,16 @@ export function createGateRunner(options: {
         run.steps = [{ ...step("git worktree add", ".", null), output: error.message, status: StepStatus.FAILED }];
       } else {
         try {
-          await runSteps(project, run, folder, signal);
+          await runSteps(run.steps, {
+            commit: run.commit,
+            env: commandEnv(process.env, project.env),
+            folder,
+            onChange: () => repository.saveRun(run),
+            prepared: project.prepareCommand !== "",
+            processes,
+            signal,
+            timeoutMs: stepTimeoutMs
+          });
         } finally {
           await removeWorktree(project.path, folder);
         }
@@ -127,8 +158,10 @@ export function createGateRunner(options: {
       }
       if (!existsSync(worktreesDir)) return;
       for (const name of readdirSync(worktreesDir)) {
+        const projectId = GATE_FOLDER.exec(name)?.[1];
+        if (!projectId) continue;
         const folder = path.join(worktreesDir, name);
-        const [error, project] = repository.find(name.split(SEPARATOR)[0] ?? "");
+        const [error, project] = repository.find(projectId);
         if (error) rmSync(folder, { force: true, recursive: true });
         else await removeWorktree(project.path, folder);
       }
@@ -156,7 +189,7 @@ export function createGateRunner(options: {
         ...revision,
         finishedAt: null,
         startedAt: new Date().toISOString(),
-        steps: planSteps(project)
+        steps: [...prepareSteps(project), ...gateSteps(project)]
       };
       if (run.steps.length === 0) {
         active.delete(project.id);
