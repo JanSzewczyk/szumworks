@@ -5,7 +5,7 @@ import preview from "#.storybook/preview";
 import { queryClient } from "~/api/queries";
 
 import { NextStep } from "./next-step";
-import { run, runDetails } from "./story-data";
+import { run, runDetails, runStep } from "./story-data";
 
 /** No story sends an action: they stop where a request would start. */
 const meta = preview.meta({
@@ -106,4 +106,49 @@ export const Merged = meta.story({
   args: {
     details: runDetails({ run: run({ status: "merged" }) })
   }
+});
+
+export const Running = meta.story({
+  args: {
+    details: runDetails({
+      run: run({ status: "running" }),
+      steps: [runStep({ memberId: "developer", memberName: "Developer", role: "developer", status: "running" })]
+    })
+  }
+});
+
+Running.test("Says who works on which step", async ({ canvas }) => {
+  await expect(canvas.getByText("Build: Developer is working")).toBeVisible();
+});
+
+export const WaitingForLimit = meta.story({
+  args: {
+    details: runDetails({ run: run({ resumeAt: "2026-03-02T15:00:00.000Z", status: "waiting-limit" }) })
+  }
+});
+
+WaitingForLimit.test("Says when the run goes on by itself", async ({ canvas }) => {
+  await expect(canvas.getByRole("heading", { name: "The Claude subscription limit is used up" })).toBeVisible();
+  await expect(canvas.getByText(/The run goes on by itself/)).toBeVisible();
+  await expect(canvas.getByRole("button", { name: "Try now" })).toBeEnabled();
+});
+
+export const WaitingForGithub = meta.story({
+  args: {
+    details: runDetails({ run: run({ status: "waiting-github" }) })
+  }
+});
+
+WaitingForGithub.test("Says that the change is kept", async ({ canvas }) => {
+  await expect(canvas.getByText(/The change is safe on disk/)).toBeVisible();
+});
+
+export const LocalOnlyDecision = meta.story({
+  args: {
+    details: runDetails({ run: run({ task: { ...run().task, localOnly: true } }) })
+  }
+});
+
+LocalOnlyDecision.test("Warns that the change itself goes to GitHub", async ({ canvas }) => {
+  await expect(canvas.getByRole("alert")).toHaveTextContent("the change itself goes to GitHub");
 });
