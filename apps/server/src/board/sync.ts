@@ -20,14 +20,13 @@ import {
 import { asc, eq } from "drizzle-orm";
 import i18next from "i18next";
 import { z } from "zod";
-
-import type { CatalogRepository } from "../catalog/repository.ts";
-import type { AppDatabase } from "../db/client.ts";
-import { cards, settings, taskHistory } from "../db/schema.ts";
-import { repositorySlug } from "../scheduler/github.ts";
-import { bodyOf, type CardField, type CardSnapshot, type CardValues, merge, parseBody, valuesOf } from "./card.ts";
-import { type BoardClient, BoardFieldsSchema, type CardContent, type RemoteItem } from "./client.ts";
-import type { TaskRepository } from "./repository.ts";
+import { bodyOf, type CardField, type CardSnapshot, type CardValues, merge, parseBody, valuesOf } from "#board/card";
+import { type BoardClient, BoardFieldsSchema, type CardContent, type RemoteItem } from "#board/client";
+import type { TaskRepository } from "#board/repository";
+import type { CatalogRepository } from "#catalog/repository";
+import type { AppDatabase } from "#db/client";
+import { cards, settings, taskHistory } from "#db/schema";
+import { repositorySlug } from "#scheduler/github";
 
 const log = getLogger(["app", "board"]);
 

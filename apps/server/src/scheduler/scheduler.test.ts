@@ -13,11 +13,11 @@ import {
 } from "@szumworks/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
-import { createTaskRepository, type TaskRepository } from "../board/repository.ts";
-import { type CatalogRepository, createCatalogRepository } from "../catalog/repository.ts";
-import { openStorage, type Storage } from "../system/storage.ts";
-import type { Probe } from "./probes.ts";
-import { createScheduler, type Scheduler } from "./scheduler.ts";
+import { createTaskRepository, type TaskRepository } from "#board/repository";
+import { type CatalogRepository, createCatalogRepository } from "#catalog/repository";
+import type { Probe } from "#scheduler/probes";
+import { createScheduler, type Scheduler } from "#scheduler/scheduler";
+import { openStorage, type Storage } from "#system/storage";
 
 let tmp: string;
 let storage: Storage;

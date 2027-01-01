@@ -11,7 +11,7 @@ import i18next from "i18next";
 import { parse as parseToml } from "smol-toml";
 import { parse as parseYaml } from "yaml";
 
-import { ProfileId } from "./profiles.ts";
+import { ProfileId } from "#catalog/profiles";
 
 /** The files of one commit. */
 export type Tree = {

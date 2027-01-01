@@ -1,8 +1,8 @@
 import i18next from "i18next";
 import { z } from "zod";
 
-import { CheckKind } from "./check-kind.ts";
-import { LineKind } from "./project.ts";
+import { CheckKind } from "#check-kind";
+import { LineKind } from "#project";
 
 export const TaskState = {
   BLOCKED: "blocked",

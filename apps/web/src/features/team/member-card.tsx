@@ -3,7 +3,7 @@ import { BaseKind, type Member } from "@szumworks/shared";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
-import { initials } from "./labels.ts";
+import { initials } from "./labels";
 
 type MemberStateProps = {
   member: Member;

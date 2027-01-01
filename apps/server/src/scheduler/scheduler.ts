@@ -17,11 +17,11 @@ import {
 import { and, eq } from "drizzle-orm";
 import i18next from "i18next";
 
-import type { TaskRepository } from "../board/repository.ts";
-import type { CatalogRepository } from "../catalog/repository.ts";
-import type { AppDatabase } from "../db/client.ts";
-import { checks } from "../db/schema.ts";
-import type { Probe, Probes } from "./probes.ts";
+import type { TaskRepository } from "#board/repository";
+import type { CatalogRepository } from "#catalog/repository";
+import type { AppDatabase } from "#db/client";
+import { checks } from "#db/schema";
+import type { Probe, Probes } from "#scheduler/probes";
 
 const log = getLogger(["app", "scheduler"]);
 

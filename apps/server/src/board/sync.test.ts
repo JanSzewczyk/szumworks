@@ -15,14 +15,13 @@ import {
 } from "@szumworks/shared";
 import i18next from "i18next";
 import { afterEach, beforeEach, expect, test } from "vitest";
-
-import { createCatalogRepository } from "../catalog/repository.ts";
-import { openStorage, type Storage } from "../system/storage.ts";
-import { bodyOf, parseBody } from "./card.ts";
-import type { BoardClient, BoardFieldKey, BoardOptions, RemoteItem } from "./client.ts";
-import { createTaskRepository, type TaskRepository } from "./repository.ts";
-import { taskRoutes } from "./routes.ts";
-import { type BoardSync, createBoardSync } from "./sync.ts";
+import { bodyOf, parseBody } from "#board/card";
+import type { BoardClient, BoardFieldKey, BoardOptions, RemoteItem } from "#board/client";
+import { createTaskRepository, type TaskRepository } from "#board/repository";
+import { taskRoutes } from "#board/routes";
+import { type BoardSync, createBoardSync } from "#board/sync";
+import { createCatalogRepository } from "#catalog/repository";
+import { openStorage, type Storage } from "#system/storage";
 
 let tmp: string;
 let storage: Storage;

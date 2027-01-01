@@ -3,22 +3,22 @@ import { type FetchQueryOptions, type QueryKey, useQueries, useSuspenseQuery } f
 import { createRootRoute, createRoute, createRouter, notFound, redirect } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
-import { live, queries, queryClient } from "./api/queries.ts";
-import { AppShell } from "./components/app-shell.tsx";
-import { PageError, PageNotFound, PagePending } from "./components/load-states.tsx";
-import { DashboardPage } from "./features/dashboard/dashboard-page.tsx";
-import { NewProjectPage } from "./features/projects/new-project-page.tsx";
-import { ProjectPage } from "./features/projects/project-page.tsx";
-import { ProjectsPage } from "./features/projects/projects-page.tsx";
-import { SchedulePage } from "./features/schedule/schedule-page.tsx";
-import { parseSettingsGroup, type SettingsGroup } from "./features/settings/settings-group.ts";
-import { SettingsPage } from "./features/settings/settings-page.tsx";
-import { TasksPage } from "./features/tasks/tasks-page.tsx";
-import { CatalogPage } from "./features/team/catalog-page.tsx";
-import { MemberPage, NewMemberPage } from "./features/team/member-page.tsx";
-import { NoProjects } from "./features/team/no-projects.tsx";
-import { TeamPage } from "./features/team/team-page.tsx";
-import { TemplatePage } from "./features/team/template-page.tsx";
+import { live, queries, queryClient } from "./api/queries";
+import { AppShell } from "./components/app-shell";
+import { PageError, PageNotFound, PagePending } from "./components/load-states";
+import { DashboardPage } from "./features/dashboard/dashboard-page";
+import { NewProjectPage } from "./features/projects/new-project-page";
+import { ProjectPage } from "./features/projects/project-page";
+import { ProjectsPage } from "./features/projects/projects-page";
+import { SchedulePage } from "./features/schedule/schedule-page";
+import { parseSettingsGroup, type SettingsGroup } from "./features/settings/settings-group";
+import { SettingsPage } from "./features/settings/settings-page";
+import { TasksPage } from "./features/tasks/tasks-page";
+import { CatalogPage } from "./features/team/catalog-page";
+import { MemberPage, NewMemberPage } from "./features/team/member-page";
+import { NoProjects } from "./features/team/no-projects";
+import { TeamPage } from "./features/team/team-page";
+import { TemplatePage } from "./features/team/template-page";
 
 const REFRESH_MS = 30_000;
 const CHECK_RUNNING_MS = 3000;

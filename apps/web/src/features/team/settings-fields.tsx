@@ -24,10 +24,10 @@ import {
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 
-import { SelectField } from "~/components/select-field.tsx";
-import { NumberField, TextAreaField, TextField } from "~/components/text-fields.tsx";
+import { SelectField } from "~/components/select-field";
+import { NumberField, TextAreaField, TextField } from "~/components/text-fields";
 
-import { BASE_KIND_ORDER, MODEL_ORDER, ROLE_ORDER } from "./labels.ts";
+import { BASE_KIND_ORDER, MODEL_ORDER, ROLE_ORDER } from "./labels";
 
 type OriginNoteProps = {
   /** `null` when the value is set on this level. */

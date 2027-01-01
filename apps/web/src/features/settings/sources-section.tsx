@@ -12,7 +12,7 @@ import { type AgentCatalog, CatalogKind } from "@szumworks/shared";
 import { CircleAlertIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { SettingsSection } from "./settings-section.tsx";
+import { SettingsSection } from "./settings-section";
 
 type SourcesSectionProps = {
   catalog: AgentCatalog;

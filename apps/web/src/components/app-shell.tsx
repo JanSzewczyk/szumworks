@@ -20,13 +20,13 @@ import { Link, Outlet, useLocation } from "@tanstack/react-router";
 import { CalendarClockIcon, FolderGit2Icon, LayoutDashboardIcon, ListTodoIcon, UsersIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { StaleNotice } from "~/components/load-states.tsx";
-import { useTheme } from "~/theme.ts";
+import { StaleNotice } from "~/components/load-states";
+import { useTheme } from "~/theme";
 
-import { AppBreadcrumbs } from "./app-breadcrumbs.tsx";
-import { AppLogo } from "./app-logo.tsx";
-import { ClaudeUsage } from "./claude-usage.tsx";
-import { ProfileButton } from "./profile-button.tsx";
+import { AppBreadcrumbs } from "./app-breadcrumbs";
+import { AppLogo } from "./app-logo";
+import { ClaudeUsage } from "./claude-usage";
+import { ProfileButton } from "./profile-button";
 
 const NAV_ITEMS = [
   { icon: LayoutDashboardIcon, label: "dashboard", to: "/dashboard" },

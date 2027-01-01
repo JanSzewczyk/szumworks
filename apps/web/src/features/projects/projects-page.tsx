@@ -18,7 +18,7 @@ import { Link } from "@tanstack/react-router";
 import { FolderGit2Icon, PlusIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { StatusBadges } from "./status-badges.tsx";
+import { StatusBadges } from "./status-badges";
 
 function AddProjectButton() {
   const { t } = useTranslation("common");

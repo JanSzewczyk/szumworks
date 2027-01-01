@@ -12,13 +12,13 @@ import { useNavigate } from "@tanstack/react-router";
 import { Controller, useForm, useFormState } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
-import { queries, queryClient, unwrap } from "~/api/queries.ts";
-import { createTemplate, removeTemplate, updateTemplate } from "~/api/team.ts";
-import { ConfirmButton } from "~/components/confirm-button.tsx";
-import { SaveError } from "~/components/save-error.tsx";
+import { queries, queryClient, unwrap } from "~/api/queries";
+import { createTemplate, removeTemplate, updateTemplate } from "~/api/team";
+import { ConfirmButton } from "~/components/confirm-button";
+import { SaveError } from "~/components/save-error";
 
-import { SettingsFields } from "./settings-fields.tsx";
-import { type TemplateValues, templateResolver } from "./template-resolver.ts";
+import { SettingsFields } from "./settings-fields";
+import { type TemplateValues, templateResolver } from "./template-resolver";
 
 type TemplatePageProps = {
   /** `null` while a new one is being written. */

@@ -1,7 +1,7 @@
 import { DEFAULT_LINES, type ProjectInput } from "@szumworks/shared";
 import { expect, test } from "vitest";
 
-import { toInput, toValues } from "./project-form-values.ts";
+import { toInput, toValues } from "./project-form-values";
 
 const INPUT: ProjectInput = {
   enabled: true,

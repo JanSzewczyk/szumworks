@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { breadcrumbTrail } from "./breadcrumb-trail.ts";
+import { breadcrumbTrail } from "./breadcrumb-trail";
 
 const TEAM = { label: "Zespół", link: { to: "/team" } };
 const PROJECT = { label: "Craft", link: { params: { projectId: "p1" }, to: "/team/$projectId" } };

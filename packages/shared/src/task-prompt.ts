@@ -1,7 +1,7 @@
 import i18next from "i18next";
-import type { Project } from "./project.ts";
-import type { Task } from "./task.ts";
-import { BaseKind, inScope, type Member, MemberRole } from "./team.ts";
+import type { Project } from "#project";
+import type { Task } from "#task";
+import { BaseKind, inScope, type Member, MemberRole } from "#team";
 
 /**
  * The prompt goes to a model and a task may go to GitHub, so a value leaves the machine only when both

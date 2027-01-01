@@ -14,13 +14,12 @@ import path from "node:path";
 
 import { ApiPath, type GateRun, type Project, type ProjectInput, type ScanResult } from "@szumworks/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
-
-import { createApp } from "../http/app.ts";
-import { openStorage, type Storage } from "../system/storage.ts";
-import { commandEnv, runCommand } from "./command.ts";
-import { createGateRunner, type GateRunner } from "./gate.ts";
-import { createCatalogRepository } from "./repository.ts";
-import { catalogRoutes } from "./routes.ts";
+import { commandEnv, runCommand } from "#catalog/command";
+import { createGateRunner, type GateRunner } from "#catalog/gate";
+import { createCatalogRepository } from "#catalog/repository";
+import { catalogRoutes } from "#catalog/routes";
+import { createApp } from "#http/app";
+import { openStorage, type Storage } from "#system/storage";
 
 const HOST = "127.0.0.1:4310";
 

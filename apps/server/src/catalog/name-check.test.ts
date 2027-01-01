@@ -5,7 +5,7 @@ import path from "node:path";
 import type { AgentCatalog, CatalogEntry, Member, Project } from "@szumworks/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
-import { checkNames } from "./name-check.ts";
+import { checkNames } from "#catalog/name-check";
 
 let tmp: string;
 

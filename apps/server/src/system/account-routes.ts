@@ -1,8 +1,8 @@
 import { ApiPath } from "@szumworks/shared";
 import { Hono } from "hono";
 
-import type { ClaudeUsageReader } from "./claude-usage.ts";
-import type { IdentityReader } from "./identity.ts";
+import type { ClaudeUsageReader } from "#system/claude-usage";
+import type { IdentityReader } from "#system/identity";
 
 type AccountRoutesOptions = {
   claudeUsage: ClaudeUsageReader;

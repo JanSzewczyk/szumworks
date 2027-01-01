@@ -4,8 +4,8 @@ import { useMutation } from "@tanstack/react-query";
 import { CircleAlertIcon, ExternalLinkIcon, RefreshCwIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { connectBoard, syncBoard } from "~/api/board.ts";
-import { queries, queryClient, unwrap } from "~/api/queries.ts";
+import { connectBoard, syncBoard } from "~/api/board";
+import { queries, queryClient, unwrap } from "~/api/queries";
 
 /** The state of the GitHub board above the tasks, with what can be done about it. */
 export function BoardBar({ board }: { board: BoardStatus }) {

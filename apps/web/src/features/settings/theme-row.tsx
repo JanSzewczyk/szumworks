@@ -3,8 +3,8 @@ import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 
-import { FieldRow } from "~/components/field-row.tsx";
-import { parseTheme, setTheme, Theme, useTheme } from "~/theme.ts";
+import { FieldRow } from "~/components/field-row";
+import { parseTheme, setTheme, Theme, useTheme } from "~/theme";
 
 const OPTIONS = [
   { icon: SunIcon, value: Theme.LIGHT },

@@ -27,8 +27,8 @@ import { SearchXIcon } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 
-import { SelectField } from "~/components/select-field.tsx";
-import { TextField } from "~/components/text-fields.tsx";
+import { SelectField } from "~/components/select-field";
+import { TextField } from "~/components/text-fields";
 
 type FindingsProps = {
   findings: Array<NameFinding>;

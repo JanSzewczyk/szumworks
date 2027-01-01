@@ -15,9 +15,9 @@ import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
-import { setGuard } from "~/api/checks.ts";
-import { queries, queryClient, unwrap } from "~/api/queries.ts";
-import { checkState } from "~/features/schedule/labels.ts";
+import { setGuard } from "~/api/checks";
+import { queries, queryClient, unwrap } from "~/api/queries";
+import { checkState } from "~/features/schedule/labels";
 
 type GuardCardProps = {
   projectId: string;

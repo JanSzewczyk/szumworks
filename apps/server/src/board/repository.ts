@@ -13,8 +13,8 @@ import {
 import { and, asc, eq, ne } from "drizzle-orm";
 import i18next from "i18next";
 
-import type { AppDatabase } from "../db/client.ts";
-import { projects, tasks } from "../db/schema.ts";
+import type { AppDatabase } from "#db/client";
+import { projects, tasks } from "#db/schema";
 
 type TaskRow = typeof tasks.$inferSelect;
 

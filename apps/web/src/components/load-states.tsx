@@ -23,10 +23,10 @@ import {
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 
-import { queryClient } from "~/api/queries.ts";
+import { queryClient } from "~/api/queries";
 
-import { errorView } from "./error-view.ts";
-import { useBreadcrumbTrail } from "./use-breadcrumb-trail.ts";
+import { errorView } from "./error-view";
+import { useBreadcrumbTrail } from "./use-breadcrumb-trail";
 
 const RETRY_MS = 10_000;
 

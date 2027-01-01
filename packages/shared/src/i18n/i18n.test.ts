@@ -1,10 +1,9 @@
 import i18next from "i18next";
 import { afterEach, expect, test } from "vitest";
-
-import { TaskInputSchema } from "../task.ts";
-import { taskPrompt } from "../task-prompt.ts";
-import { DEFAULT_LIMITS, resolveMember, settingsProblems } from "../team.ts";
-import { DEFAULT_LANGUAGE, Language } from "./language.ts";
+import { DEFAULT_LANGUAGE, Language } from "#i18n/language";
+import { TaskInputSchema } from "#task";
+import { taskPrompt } from "#task-prompt";
+import { DEFAULT_LIMITS, resolveMember, settingsProblems } from "#team";
 
 afterEach(async () => {
   await i18next.changeLanguage(DEFAULT_LANGUAGE);

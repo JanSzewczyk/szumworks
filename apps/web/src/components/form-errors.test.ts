@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { fieldErrors } from "./form-errors.ts";
+import { fieldErrors } from "./form-errors";
 
 test("nests errors by field name and joins the messages of one field", () => {
   const errors = fieldErrors([

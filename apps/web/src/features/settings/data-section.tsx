@@ -1,7 +1,7 @@
 import { formatDateTime, type SystemStatus } from "@szumworks/shared";
 import { useTranslation } from "react-i18next";
 
-import { SettingsSection } from "./settings-section.tsx";
+import { SettingsSection } from "./settings-section";
 
 type DataSectionProps = {
   status: SystemStatus;

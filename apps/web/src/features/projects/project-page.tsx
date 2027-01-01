@@ -28,13 +28,13 @@ import { CircleAlertIcon, PlayIcon, ScanSearchIcon } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 
-import { removeProject, scanRepository, startGateRun, updateProject } from "~/api/projects.ts";
+import { removeProject, scanRepository, startGateRun, updateProject } from "~/api/projects";
 
-import { queries, queryClient, unwrap } from "~/api/queries.ts";
+import { queries, queryClient, unwrap } from "~/api/queries";
 
-import { GateRunCard } from "./gate-run-card.tsx";
-import { ProjectForm } from "./project-form.tsx";
-import { StatusBadges } from "./status-badges.tsx";
+import { GateRunCard } from "./gate-run-card";
+import { ProjectForm } from "./project-form";
+import { StatusBadges } from "./status-badges";
 
 type ProjectPageProps = {
   details: ProjectDetails;

@@ -5,7 +5,7 @@ import path from "node:path";
 import { ApiPath, type SystemStatus, SystemStatusSchema } from "@szumworks/shared";
 import { afterAll, describe, expect, test } from "vitest";
 
-import { createApp } from "./app.ts";
+import { createApp } from "#http/app";
 
 const PORT = 4310;
 const OWN_HOST = `127.0.0.1:${PORT}`;

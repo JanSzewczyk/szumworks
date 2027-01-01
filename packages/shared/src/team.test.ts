@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { DEFAULT_LIMITS, resolveMember, settingsProblems, templateFrom } from "./team.ts";
+import { DEFAULT_LIMITS, resolveMember, settingsProblems, templateFrom } from "#team";
 
 test("a template keeps only what was chosen, plus name and role", () => {
   const resolved = resolveMember(DEFAULT_LIMITS, { description: "d" }, { maxTurns: 10, name: "N" });

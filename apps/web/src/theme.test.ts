@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { isDark, parseTheme, Theme } from "./theme.ts";
+import { isDark, parseTheme, Theme } from "./theme";
 
 test.each([
   [Theme.DARK, false, true],

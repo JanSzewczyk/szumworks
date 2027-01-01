@@ -14,10 +14,10 @@ import { type Context, Hono } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import type { z } from "zod";
 
-import type { GateRunner } from "./gate.ts";
-import { originUrl } from "./git.ts";
-import type { CatalogRepository } from "./repository.ts";
-import { cloneRepository, locateRepository, scanRepository } from "./source.ts";
+import type { GateRunner } from "#catalog/gate";
+import { originUrl } from "#catalog/git";
+import type { CatalogRepository } from "#catalog/repository";
+import { cloneRepository, locateRepository, scanRepository } from "#catalog/source";
 
 const log = getLogger(["app", "catalog", "api"]);
 

@@ -12,7 +12,7 @@ import {
 import i18next from "i18next";
 import type { Resolver } from "react-hook-form";
 
-import { fieldErrors, type Issue } from "~/components/form-errors.ts";
+import { fieldErrors, type Issue } from "~/components/form-errors";
 
 export function newTask(projectId: string): TaskInput {
   return {

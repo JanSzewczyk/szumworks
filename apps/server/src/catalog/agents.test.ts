@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { afterEach, beforeEach, expect, test } from "vitest";
 
-import { readAgentCatalog } from "./agents.ts";
+import { readAgentCatalog } from "#catalog/agents";
 
 let tmp: string;
 

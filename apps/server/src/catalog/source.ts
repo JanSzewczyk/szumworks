@@ -4,8 +4,8 @@ import path from "node:path";
 import { type Profile, type Result, type ScanResult, ServiceError, ServiceErrorCode } from "@szumworks/shared";
 import i18next from "i18next";
 
-import { defaultBranch, git, listBranches, originUrl, repositoryRoot, resolveBranch } from "./git.ts";
-import { scanTree } from "./scan.ts";
+import { defaultBranch, git, listBranches, originUrl, repositoryRoot, resolveBranch } from "#catalog/git";
+import { scanTree } from "#catalog/scan";
 
 const CLONE_TIMEOUT_MS = 10 * 60_000;
 

@@ -1,15 +1,15 @@
 import type { Result } from "@szumworks/shared";
 import { focusManager, QueryClient, queryOptions } from "@tanstack/react-query";
 
-import { getBoard, getTaskCard } from "./board.ts";
-import { listChecks } from "./checks.ts";
-import { getClaudeUsage } from "./claude-usage.ts";
-import { getIdentity } from "./identity.ts";
-import { getLanguageSetting } from "./language.ts";
-import { getProject, listProfiles, listProjects } from "./projects.ts";
-import { getSystemStatus } from "./system.ts";
-import { listTasks } from "./tasks.ts";
-import { getAgentCatalog, getMemberDefaults, getNameCheck, getTeam, listTemplates } from "./team.ts";
+import { getBoard, getTaskCard } from "./board";
+import { listChecks } from "./checks";
+import { getClaudeUsage } from "./claude-usage";
+import { getIdentity } from "./identity";
+import { getLanguageSetting } from "./language";
+import { getProject, listProfiles, listProjects } from "./projects";
+import { getSystemStatus } from "./system";
+import { listTasks } from "./tasks";
+import { getAgentCatalog, getMemberDefaults, getNameCheck, getTeam, listTemplates } from "./team";
 
 /** Queries and mutations report a refusal by throwing; the API functions return it. */
 export async function unwrap<T>(result: Promise<Result<T>>): Promise<T> {

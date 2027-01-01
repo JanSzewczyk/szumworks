@@ -15,7 +15,7 @@ import type {
 } from "@szumworks/shared";
 import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
-import type { CardSnapshot } from "../board/card.ts";
+import type { CardSnapshot } from "#board/card";
 
 export const settings = sqliteTable("settings", {
   key: text().primaryKey(),

@@ -14,10 +14,10 @@ import {
 } from "@szumworks/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
-import { defaultProfiles } from "../catalog/profiles.ts";
-import { type CatalogRepository, createCatalogRepository } from "../catalog/repository.ts";
-import { openStorage, type Storage } from "../system/storage.ts";
-import { createTeamRepository, type TeamRepository } from "./repository.ts";
+import { defaultProfiles } from "#catalog/profiles";
+import { type CatalogRepository, createCatalogRepository } from "#catalog/repository";
+import { openStorage, type Storage } from "#system/storage";
+import { createTeamRepository, type TeamRepository } from "#team/repository";
 
 let tmp: string;
 let storage: Storage;

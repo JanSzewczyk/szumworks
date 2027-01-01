@@ -18,7 +18,7 @@ import { Link } from "@tanstack/react-router";
 import { InfoIcon } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
 
-import { attention } from "./attention.ts";
+import { attention } from "./attention";
 
 type DashboardPageProps = {
   projects: Array<Project>;

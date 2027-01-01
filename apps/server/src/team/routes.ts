@@ -11,10 +11,10 @@ import {
 } from "@szumworks/shared";
 import { Hono } from "hono";
 
-import { checkNames } from "../catalog/name-check.ts";
-import type { CatalogRepository } from "../catalog/repository.ts";
-import { fail, readBody, reply } from "../catalog/routes.ts";
-import type { TeamRepository } from "./repository.ts";
+import { checkNames } from "#catalog/name-check";
+import type { CatalogRepository } from "#catalog/repository";
+import { fail, readBody, reply } from "#catalog/routes";
+import type { TeamRepository } from "#team/repository";
 
 export type TeamRoutesOptions = {
   repository: CatalogRepository;

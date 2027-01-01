@@ -32,10 +32,10 @@ import { Link } from "@tanstack/react-router";
 import { PlayIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { configureCheck, runCheck } from "~/api/checks.ts";
-import { queries, queryClient, unwrap } from "~/api/queries.ts";
+import { configureCheck, runCheck } from "~/api/checks";
+import { queries, queryClient, unwrap } from "~/api/queries";
 
-import { checkState, formatTime } from "./labels.ts";
+import { checkState, formatTime } from "./labels";
 
 type CheckRowProps = {
   check: Check;

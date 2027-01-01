@@ -1,6 +1,6 @@
 import { ApiPath, type Result, type Task, type TaskInput, TaskListSchema, TaskSchema } from "@szumworks/shared";
 
-import { request } from "./request.ts";
+import { request } from "./request";
 
 function taskPath(id: string): string {
   return `${ApiPath.TASKS}/${encodeURIComponent(id)}`;

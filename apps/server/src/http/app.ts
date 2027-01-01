@@ -6,7 +6,7 @@ import { ApiPath, type Result, type SystemStatus } from "@szumworks/shared";
 import { Hono } from "hono";
 import { secureHeaders } from "hono/secure-headers";
 
-import { hostGuard, originGuard } from "./guard.ts";
+import { hostGuard, originGuard } from "#http/guard";
 
 const log = getLogger(["app", "http"]);
 

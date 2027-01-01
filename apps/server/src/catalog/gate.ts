@@ -15,9 +15,9 @@ import {
 } from "@szumworks/shared";
 import i18next from "i18next";
 
-import { commandEnv, runCommand } from "./command.ts";
-import { git, resolveBranch } from "./git.ts";
-import type { CatalogRepository } from "./repository.ts";
+import { commandEnv, runCommand } from "#catalog/command";
+import { git, resolveBranch } from "#catalog/git";
+import type { CatalogRepository } from "#catalog/repository";
 
 const log = getLogger(["app", "catalog", "gate"]);
 

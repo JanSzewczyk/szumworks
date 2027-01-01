@@ -16,7 +16,7 @@ import {
   TemplateListSchema
 } from "@szumworks/shared";
 
-import { request } from "./request.ts";
+import { request } from "./request";
 
 function teamPath(projectId: string): string {
   return `${ApiPath.PROJECTS}/${encodeURIComponent(projectId)}/team`;

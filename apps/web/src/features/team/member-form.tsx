@@ -24,11 +24,11 @@ import * as React from "react";
 import { Controller, useForm, useFormState, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
-import { SaveError } from "~/components/save-error.tsx";
-import { SelectField } from "~/components/select-field.tsx";
+import { SaveError } from "~/components/save-error";
+import { SelectField } from "~/components/select-field";
 
-import { memberResolver } from "./member-resolver.ts";
-import { SettingsFields } from "./settings-fields.tsx";
+import { memberResolver } from "./member-resolver";
+import { SettingsFields } from "./settings-fields";
 
 const NO_TEMPLATE = "none";
 

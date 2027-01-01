@@ -1,7 +1,7 @@
 import type { Member, ModuleInput } from "@szumworks/shared";
 import { expect, test } from "vitest";
 
-import { coverageProblems } from "./coverage.ts";
+import { coverageProblems } from "./coverage";
 
 const MODULE = { name: "api", path: "apps/api" } as ModuleInput;
 

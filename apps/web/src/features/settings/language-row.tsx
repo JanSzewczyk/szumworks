@@ -3,9 +3,9 @@ import { LANGUAGE_NAMES, Language } from "@szumworks/shared";
 import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
-import { saveLanguageSetting } from "~/api/language.ts";
-import { unwrap } from "~/api/queries.ts";
-import { SelectField } from "~/components/select-field.tsx";
+import { saveLanguageSetting } from "~/api/language";
+import { unwrap } from "~/api/queries";
+import { SelectField } from "~/components/select-field";
 
 /** Stands for no choice, because an option needs a value. */
 const AUTOMATIC = "automatic";

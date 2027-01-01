@@ -2,7 +2,7 @@ import type { Task } from "@szumworks/shared";
 import { criteriaFrom } from "@szumworks/shared";
 import { expect, test } from "vitest";
 
-import { matches, NO_FILTERS, newTask, taskResolver, toFields } from "./task-values.ts";
+import { matches, NO_FILTERS, newTask, taskResolver, toFields } from "./task-values";
 
 test("reads one criterion per line without list markers", () => {
   expect(criteriaFrom("- pierwsze\n\n* [x] drugie\n  trzecie - z myślnikiem\n-5 stopni")).toEqual([

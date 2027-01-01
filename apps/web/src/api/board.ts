@@ -7,7 +7,7 @@ import {
   TaskCardSchema
 } from "@szumworks/shared";
 
-import { request } from "./request.ts";
+import { request } from "./request";
 
 /** Creating the board and sending many cards take a while. */
 const GITHUB_TIMEOUT_MS = 180_000;

@@ -15,7 +15,7 @@ import {
   ScanResultSchema
 } from "@szumworks/shared";
 
-import { request } from "./request.ts";
+import { request } from "./request";
 
 const CLONE_TIMEOUT_MS = 11 * 60_000;
 

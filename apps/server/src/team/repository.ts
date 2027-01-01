@@ -25,9 +25,9 @@ import {
 import { asc, desc, eq } from "drizzle-orm";
 import i18next from "i18next";
 
-import type { AppDatabase } from "../db/client.ts";
-import { members, memberTemplates, memberVersions, projects, settings } from "../db/schema.ts";
-import { proposeTeam } from "./proposal.ts";
+import type { AppDatabase } from "#db/client";
+import { members, memberTemplates, memberVersions, projects, settings } from "#db/schema";
+import { proposeTeam } from "#team/proposal";
 
 const LIMITS_KEY = "member-defaults";
 

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { bodyOf, type CardSnapshot, type CardValues, merge, parseBody } from "./card.ts";
+import { bodyOf, type CardSnapshot, type CardValues, merge, parseBody } from "#board/card";
 
 const VALUES: CardValues = {
   criteria: "a\nb",

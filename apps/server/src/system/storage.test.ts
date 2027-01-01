@@ -5,11 +5,11 @@ import path from "node:path";
 import Database from "better-sqlite3";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
-import { BackupKind, ensureDailyBackup } from "../db/backup.ts";
-import { openDatabase } from "../db/client.ts";
-import { MIGRATIONS_DIR, migrateDatabase } from "../db/migrate.ts";
-import { prepareDataDir } from "./data-dir.ts";
-import { openStorage } from "./storage.ts";
+import { BackupKind, ensureDailyBackup } from "#db/backup";
+import { openDatabase } from "#db/client";
+import { MIGRATIONS_DIR, migrateDatabase } from "#db/migrate";
+import { prepareDataDir } from "#system/data-dir";
+import { openStorage } from "#system/storage";
 
 const MIGRATIONS = readdirSync(MIGRATIONS_DIR).filter((name) => name.endsWith(".sql")).length;
 

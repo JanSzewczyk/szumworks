@@ -4,10 +4,9 @@ import path from "node:path";
 
 import { DEFAULT_LINES, type Result, type TaskInput } from "@szumworks/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
-
-import { createCatalogRepository } from "../catalog/repository.ts";
-import { openStorage, type Storage } from "../system/storage.ts";
-import { createTaskRepository, type TaskRepository } from "./repository.ts";
+import { createTaskRepository, type TaskRepository } from "#board/repository";
+import { createCatalogRepository } from "#catalog/repository";
+import { openStorage, type Storage } from "#system/storage";
 
 let tmp: string;
 let storage: Storage;

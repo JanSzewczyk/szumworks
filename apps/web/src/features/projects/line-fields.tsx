@@ -3,7 +3,7 @@ import { LineKind, MAX_AUTONOMY_LEVEL, type ProjectInput } from "@szumworks/shar
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 
-import { SelectField } from "~/components/select-field.tsx";
+import { SelectField } from "~/components/select-field";
 
 /** Every level there is now, from reading only to the highest one allowed. */
 const LEVELS = [0, MAX_AUTONOMY_LEVEL] as const;

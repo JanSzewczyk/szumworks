@@ -1,4 +1,4 @@
-import "./i18n.ts";
+import "./i18n";
 
 import { DEFAULT_LANGUAGE } from "@szumworks/shared";
 import i18next from "i18next";

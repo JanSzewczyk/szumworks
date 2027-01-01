@@ -1,8 +1,8 @@
 import type { ClaudeLimit } from "@szumworks/shared";
 import { expect, test } from "vitest";
 
-import { initials } from "./initials.ts";
-import { formatMoney, headlineLimits, limitLabel, timeLeft } from "./usage-text.ts";
+import { initials } from "./initials";
+import { formatMoney, headlineLimits, limitLabel, timeLeft } from "./usage-text";
 
 function limit(kind: string, scope: string | null = null): ClaudeLimit {
   return { kind, percent: 10, resetsAt: null, scope, severity: "normal" };

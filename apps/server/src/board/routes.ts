@@ -1,10 +1,9 @@
 import { ApiPath, PublishSchema, ServiceError, ServiceErrorCode, TaskInputSchema } from "@szumworks/shared";
 import { Hono } from "hono";
 import i18next from "i18next";
-
-import { fail, readBody, reply } from "../catalog/routes.ts";
-import type { TaskRepository } from "./repository.ts";
-import type { BoardSync } from "./sync.ts";
+import type { TaskRepository } from "#board/repository";
+import type { BoardSync } from "#board/sync";
+import { fail, readBody, reply } from "#catalog/routes";
 
 export function taskRoutes({ tasks, board }: { tasks: TaskRepository; board: BoardSync }): Hono {
   const app = new Hono();

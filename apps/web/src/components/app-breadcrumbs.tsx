@@ -10,7 +10,7 @@ import { Link } from "@tanstack/react-router";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 
-import { useBreadcrumbTrail } from "./use-breadcrumb-trail.ts";
+import { useBreadcrumbTrail } from "./use-breadcrumb-trail";
 
 export function AppBreadcrumbs() {
   const { t } = useTranslation("app");

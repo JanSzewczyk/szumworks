@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { parseSettingsGroup, SettingsGroup } from "./settings-group.ts";
+import { parseSettingsGroup, SettingsGroup } from "./settings-group";
 
 test.each([
   ["team", SettingsGroup.TEAM],

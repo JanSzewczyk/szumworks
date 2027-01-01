@@ -8,7 +8,7 @@ import {
   type Result
 } from "@szumworks/shared";
 
-import { request } from "./request.ts";
+import { request } from "./request";
 
 function projectPath(projectId: string): string {
   return `${ApiPath.PROJECTS}/${encodeURIComponent(projectId)}`;

@@ -1,7 +1,7 @@
 import type { Check, Project, Task } from "@szumworks/shared";
 import { expect, test } from "vitest";
 
-import { attention } from "./attention.ts";
+import { attention } from "./attention";
 
 function project(id: string, patch: Partial<Project> = {}): Project {
   return { enabled: true, folderState: "ok", id, name: id, status: "ready", ...patch } as Project;

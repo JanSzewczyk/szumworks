@@ -1,6 +1,6 @@
 import { ApiPath, type ClaudeUsage, ClaudeUsageSchema, type Result } from "@szumworks/shared";
 
-import { request } from "./request.ts";
+import { request } from "./request";
 
 /** Reading twice in a row, `claude` may need longer than an ordinary request. */
 const TIMEOUT_MS = 70_000;

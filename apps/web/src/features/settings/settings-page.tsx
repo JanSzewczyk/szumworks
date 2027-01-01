@@ -4,14 +4,14 @@ import type { AgentCatalog, Language, Limits, Profile, SystemStatus } from "@szu
 import { BotIcon, DatabaseIcon, SlidersHorizontalIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { DataSection } from "./data-section.tsx";
-import { LanguageRow } from "./language-row.tsx";
-import { LimitsSection } from "./limits-section.tsx";
-import { ProfilesSection } from "./profiles-section.tsx";
-import { parseSettingsGroup, SettingsGroup } from "./settings-group.ts";
-import { SettingsSection } from "./settings-section.tsx";
-import { SourcesSection } from "./sources-section.tsx";
-import { ThemeRow } from "./theme-row.tsx";
+import { DataSection } from "./data-section";
+import { LanguageRow } from "./language-row";
+import { LimitsSection } from "./limits-section";
+import { ProfilesSection } from "./profiles-section";
+import { parseSettingsGroup, SettingsGroup } from "./settings-group";
+import { SettingsSection } from "./settings-section";
+import { SourcesSection } from "./sources-section";
+import { ThemeRow } from "./theme-row";
 
 type SettingsPageProps = {
   status: SystemStatus;

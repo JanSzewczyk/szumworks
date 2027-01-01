@@ -1,9 +1,9 @@
 import { expect, test } from "vitest";
 
-import { DEFAULT_LINES, type Project } from "./project.ts";
-import type { Task } from "./task.ts";
-import { redactSecrets, taskPrompt } from "./task-prompt.ts";
-import type { Member } from "./team.ts";
+import { DEFAULT_LINES, type Project } from "#project";
+import type { Task } from "#task";
+import { redactSecrets, taskPrompt } from "#task-prompt";
+import type { Member } from "#team";
 
 const PROJECT: Project = {
   enabled: true,

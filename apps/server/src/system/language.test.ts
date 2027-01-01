@@ -7,11 +7,11 @@ import { Hono } from "hono";
 import i18next from "i18next";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
-import { createCatalogRepository } from "../catalog/repository.ts";
-import { browserLanguage } from "../http/browser-language.ts";
-import { createLanguageStore, type LanguageStore } from "./language.ts";
-import { languageRoutes } from "./language-routes.ts";
-import { openStorage, type Storage } from "./storage.ts";
+import { createCatalogRepository } from "#catalog/repository";
+import { browserLanguage } from "#http/browser-language";
+import { createLanguageStore, type LanguageStore } from "#system/language";
+import { languageRoutes } from "#system/language-routes";
+import { openStorage, type Storage } from "#system/storage";
 
 let tmp: string;
 let storage: Storage;
