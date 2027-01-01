@@ -22,6 +22,10 @@ import { gh } from "./scheduler/github.ts";
 import { createProbes } from "./scheduler/probes.ts";
 import { checkRoutes } from "./scheduler/routes.ts";
 import { createScheduler } from "./scheduler/scheduler.ts";
+import { accountRoutes } from "./system/account-routes.ts";
+import { createClaudeCli } from "./system/claude-cli.ts";
+import { createClaudeUsageReader } from "./system/claude-usage.ts";
+import { createIdentityReader } from "./system/identity.ts";
 import { createLanguageStore } from "./system/language.ts";
 import { languageRoutes } from "./system/language-routes.ts";
 import { openStorage } from "./system/storage.ts";
@@ -104,7 +108,14 @@ const routes = new Hono()
   .route("/", teamRoutes({ catalog: agentCatalog, repository, team }))
   .route("/", taskRoutes({ board, tasks }))
   .route("/", checkRoutes({ scheduler }))
-  .route("/", languageRoutes({ language }));
+  .route("/", languageRoutes({ language }))
+  .route(
+    "/",
+    accountRoutes({
+      claudeUsage: createClaudeUsageReader({ claude: createClaudeCli({ cwd: env.SZUMWORKS_HOME }) }),
+      identity: createIdentityReader({ gh })
+    })
+  );
 
 const app = createApp({
   ports: env.SZUMWORKS_DEV ? [env.SZUMWORKS_PORT, DEV_WEB_PORT] : [env.SZUMWORKS_PORT],
