@@ -5,6 +5,7 @@ import {
   GateStatus,
   type Project,
   type Result,
+  redactSecrets,
   StepStatus,
   TaskPriority
 } from "@szumworks/shared";
@@ -96,7 +97,11 @@ export function createProbes(options: {
       PullRequests
     );
     if (error) return unknown(error.message);
-    if (pulls.length === 0) return OK;
+    if (pulls.length === 0) {
+      /** With `--author`, `gh` answers an unreadable repository with an empty list, so ask for it by name. */
+      const [accessError] = await gh(["api", `repos/${slug}`, "--jq", ".id"]);
+      return accessError ? unknown(accessError.message) : OK;
+    }
     return problem({
       criteria: ["Każdy PR Dependabota z listy jest scalony albo zamknięty z powodem"],
       description: pulls.map((pull) => `- #${pull.number} ${pull.title} ${pull.url}`).join("\n"),
@@ -180,7 +185,7 @@ export function createProbes(options: {
     return problem({
       criteria: [`Bramka przechodzi na gałęzi ${project.mainBranch}`],
       description: failed
-        ? `Polecenie \`${failed.command}\` w ${failed.cwd}, commit ${run.commit.slice(0, 7)}:\n\n\`\`\`\n${failed.output.slice(-OUTPUT_TAIL)}\n\`\`\``
+        ? `Polecenie \`${failed.command}\` w ${failed.cwd}, commit ${run.commit.slice(0, 7)}:\n\n\`\`\`\n${redactSecrets(failed.output, project.env).slice(-OUTPUT_TAIL)}\n\`\`\``
         : `Bramka nie przeszła na commicie ${run.commit.slice(0, 7)}.`,
       priority: TaskPriority.HIGH,
       title: `Bramka nie przechodzi na ${project.mainBranch}`

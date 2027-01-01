@@ -86,6 +86,15 @@ test("lists the waiting Dependabot pull requests", async () => {
   });
 });
 
+test.each([
+  ["1234", "ok"],
+  [new Error("HTTP 404: Not Found"), "unknown"]
+])("with no Dependabot pull requests and the repository answering %s is %s", async (repository, outcome) => {
+  const probes = probesWith({ "api repos/me/app --jq": repository, "pr list": "[]" });
+
+  expect((await probes(PROJECT, "dependabot")).outcome).toBe(outcome);
+});
+
 test("cannot check a project without a GitHub remote", async () => {
   const probe = await probesWith({})({ ...PROJECT, remoteUrl: null }, "ci");
 

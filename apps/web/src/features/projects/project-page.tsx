@@ -169,7 +169,8 @@ export function ProjectPage({ details, profiles }: ProjectPageProps) {
           <AlertDialogHeader>
             <AlertDialogTitle>Usunąć {project.name} z Szumworks?</AlertDialogTitle>
             <AlertDialogDescription>
-              Znikną ustawienia projektu i historia bramki. Repozytorium na dysku zostanie bez zmian.
+              Znikną ustawienia projektu, jego zespół, zadania, ustawienia Strażnika i historia bramki. Repozytorium na
+              dysku zostanie bez zmian.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

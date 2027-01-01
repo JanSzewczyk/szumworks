@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 
 import { DEFAULT_LINES, type Project } from "./project.ts";
 import type { Task } from "./task.ts";
-import { taskPrompt } from "./task-prompt.ts";
+import { redactSecrets, taskPrompt } from "./task-prompt.ts";
 import type { Member } from "./team.ts";
 
 const PROJECT: Project = {
@@ -80,7 +80,7 @@ test("holds the goal, criteria, the chosen module's gate and its default develop
 
   expect(prompt).toContain("## Cel\nDodaj eksport");
   expect(prompt).toContain("- Plik CSV się pobiera");
-  expect(prompt).toContain("Najpierw `npm ci`.");
+  expect(prompt).toContain("Najpierw `npm ci` (w głównym folderze).");
   expect(prompt).toContain("- `npm run lint` (w głównym folderze)\n- `npm test` (w apps/studio)");
   expect(prompt).toContain("Programista Studio. Użyj subagenta `frontend-team:frontend-developer`. Dba o dostępność");
   expect(prompt).not.toMatch(/pytest|Drugi|Programista API/);
@@ -92,4 +92,30 @@ test("names secret variables without their values", () => {
   expect(prompt).toContain("- TZ=UTC");
   expect(prompt).toContain("- API_TOKEN (ustaw samodzielnie)");
   expect(prompt).not.toContain("abc123");
+});
+
+test.each([
+  ["SMTP_PASS", "fakeval-smtp-901"],
+  ["DB_PWD", "fakeval-pwd-902"],
+  ["NPM_AUTH", "fakeval-auth-903"],
+  ["REDIS_URL", "redis://:fakeval-redis-904@localhost:6379"],
+  ["PRIVATE_PEM", "fakeval-pem-905"],
+  ["SESSION_SALT", "fakeval-salt-906"]
+])("keeps the value of %s on the machine", (name, value) => {
+  const prompt = taskPrompt(TASK, { ...PROJECT, env: { [name]: value } }, []);
+
+  expect(prompt).toContain(`- ${name} (ustaw samodzielnie)`);
+  expect(prompt).not.toContain(value);
+});
+
+test("treats a task whose modules are gone as one for the whole project", () => {
+  const prompt = taskPrompt({ ...TASK, modulePaths: ["gone"] }, PROJECT, []);
+
+  expect(prompt).toBe(taskPrompt({ ...TASK, modulePaths: [] }, PROJECT, []));
+});
+
+test("redacts secrets a command printed, also the password inside an address", () => {
+  const env = { REDIS_URL: "redis://:hunter2secret@localhost:6379", TZ: "UTC" };
+
+  expect(redactSecrets("AUTH hunter2secret failed in UTC", env)).toBe("AUTH [REDIS_URL] failed in UTC");
 });
