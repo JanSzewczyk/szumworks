@@ -1,22 +1,24 @@
-import { Alert, AlertDescription, AlertTitle, Button, toast } from "@szum-tech/design-system";
+import { Button, toast } from "@szum-tech/design-system";
 import {
   type AgentCatalog,
   catalogFor,
   type Limits,
-  type MemberOverrides,
   resolveMember,
   type Template,
-  TemplateInputSchema
+  type TemplateInput
 } from "@szumworks/shared";
+import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { CircleAlertIcon } from "lucide-react";
-import * as React from "react";
+import { Controller, useForm, useFormState } from "react-hook-form";
 
+import { unwrap } from "~/api/queries.ts";
 import { createTemplate, removeTemplate, updateTemplate } from "~/api/team.ts";
 import { ConfirmButton } from "~/components/confirm-button.tsx";
+import { SaveError } from "~/components/save-error.tsx";
 import { ui } from "~/i18n/index.ts";
 
 import { SettingsFields } from "./settings-fields.tsx";
+import { type TemplateValues, templateResolver } from "./template-resolver.ts";
 
 type TemplatePageProps = {
   /** `null` while a new one is being written. */
@@ -27,32 +29,35 @@ type TemplatePageProps = {
 
 export function TemplatePage({ template, catalog, limits }: TemplatePageProps) {
   const navigate = useNavigate();
-  const [overrides, setOverrides] = React.useState<MemberOverrides>(template?.settings ?? { role: "developer" });
-  const [error, setError] = React.useState<string | null>(null);
-  const [saving, setSaving] = React.useState(false);
+  const { control, handleSubmit, setError } = useForm<TemplateValues, unknown, TemplateInput>({
+    defaultValues: { settings: template?.settings ?? { role: "developer" } },
+    resolver: templateResolver
+  });
+  const { errors, isSubmitting } = useFormState({ control });
   const text = ui().team;
 
-  async function save(event: React.FormEvent): Promise<void> {
-    event.preventDefault();
-    const parsed = TemplateInputSchema.safeParse(overrides);
-    if (!parsed.success) {
-      setError(text.invalidTemplate);
-      return;
-    }
-    setSaving(true);
-    const [saveError] = template ? await updateTemplate(template.id, parsed.data) : await createTemplate(parsed.data);
-    setSaving(false);
-    if (saveError) setError(saveError.message);
-    else {
+  const save = useMutation({
+    meta: { keepCache: true },
+    mutationFn: (input: TemplateInput) => unwrap(template ? updateTemplate(template.id, input) : createTemplate(input)),
+    onSuccess() {
       toast.success(text.templateSaved);
-      await navigate({ to: "/zespol" });
+      return navigate({ to: "/zespol" });
     }
-  }
+  });
 
-  async function remove(id: string): Promise<void> {
-    const [removeError] = await removeTemplate(id);
-    if (removeError) setError(removeError.message);
-    else await navigate({ to: "/zespol" });
+  const remove = useMutation({
+    meta: { keepCache: true },
+    mutationFn: (id: string) => unwrap(removeTemplate(id)),
+    onError: (error) => setError("root.server", { message: error.message }),
+    onSuccess: () => navigate({ to: "/zespol" })
+  });
+
+  async function submit(settings: TemplateInput): Promise<void> {
+    try {
+      await save.mutateAsync(settings);
+    } catch (error) {
+      setError("root.server", { message: error instanceof Error ? error.message : String(error) });
+    }
   }
 
   return (
@@ -61,21 +66,21 @@ export function TemplatePage({ template, catalog, limits }: TemplatePageProps) {
       {template && template.usedIn.length > 0 ? (
         <p className="text-mute">{text.templateChange([...new Set(template.usedIn)].join(", "))}</p>
       ) : null}
-      <form className="flex flex-col gap-6" noValidate onSubmit={(event) => void save(event)}>
-        <SettingsFields
-          catalog={catalogFor(catalog, null)}
-          inherited={resolveMember(limits, null, {})}
-          onChange={setOverrides}
-          overrides={overrides}
+      <form className="flex flex-col gap-6" noValidate onSubmit={(event) => void handleSubmit(submit)(event)}>
+        <Controller
+          control={control}
+          name="settings"
+          render={({ field }) => (
+            <SettingsFields
+              catalog={catalogFor(catalog, null)}
+              inherited={resolveMember(limits, null, {})}
+              onChange={field.onChange}
+              overrides={field.value}
+            />
+          )}
         />
-        {error ? (
-          <Alert variant="destructive">
-            <CircleAlertIcon />
-            <AlertTitle>{ui().common.failed}</AlertTitle>
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        ) : null}
-        <Button className="self-start" loading={saving} type="submit">
+        <SaveError messages={[errors.settings?.message, errors.root?.server?.message]} title={ui().common.failed} />
+        <Button className="self-start" loading={isSubmitting} type="submit">
           {text.saveTemplate}
         </Button>
       </form>
@@ -83,7 +88,7 @@ export function TemplatePage({ template, catalog, limits }: TemplatePageProps) {
         <ConfirmButton
           description={text.templateUnused}
           label={text.removeTemplate}
-          onConfirm={() => void remove(template.id)}
+          onConfirm={() => remove.mutate(template.id)}
           title={text.removeTemplateTitle(template.settings.name)}
         />
       ) : null}

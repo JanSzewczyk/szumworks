@@ -1,4 +1,8 @@
-import type { Profile } from "@szumworks/shared";
+import { type Profile, ProfileSchema } from "@szumworks/shared";
+import type { Resolver } from "react-hook-form";
+
+import { fieldErrors } from "~/components/form-errors.ts";
+import { ui } from "~/i18n/index.ts";
 
 function rows(text: string): Array<Array<string>> {
   return text
@@ -16,7 +20,7 @@ export function formatGate(gateScripts: Profile["gateScripts"]): string {
   return gateScripts.map((alternatives) => alternatives.join(" | ")).join("\n");
 }
 
-export function parseGate(text: string): Profile["gateScripts"] {
+function parseGate(text: string): Profile["gateScripts"] {
   return rows(text);
 }
 
@@ -25,6 +29,21 @@ export function formatTeam(team: Profile["team"]): string {
 }
 
 /** Incomplete rows are kept, so that the schema rejects them instead of losing them. */
-export function parseTeam(text: string): Array<Record<string, string | undefined>> {
+function parseTeam(text: string): Array<Record<string, string | undefined>> {
   return rows(text).map(([role, name, base]) => ({ base, name, role }));
+}
+
+export type ProfileValues = { gate: string; team: string };
+
+/** Only the team can be wrong: blank gate lines are dropped. */
+export function profileResolver(profile: Profile): Resolver<ProfileValues, unknown, Profile> {
+  return ({ gate, team }) => {
+    const parsed = ProfileSchema.safeParse({ ...profile, gateScripts: parseGate(gate), team: parseTeam(team) });
+    return parsed.success
+      ? { errors: {}, values: parsed.data }
+      : {
+          errors: fieldErrors<ProfileValues>([{ field: "team", message: ui().settings.profiles.invalidTeam }]),
+          values: {}
+        };
+  };
 }

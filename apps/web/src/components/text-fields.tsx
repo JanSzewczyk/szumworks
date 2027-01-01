@@ -1,4 +1,4 @@
-import { Field, FieldDescription, FieldLabel, Input, Textarea } from "@szum-tech/design-system";
+import { Field, FieldDescription, FieldError, FieldLabel, Input, Textarea } from "@szum-tech/design-system";
 import * as React from "react";
 
 type TextFieldProps = {
@@ -7,47 +7,62 @@ type TextFieldProps = {
   onValueChange(value: string): void;
   description?: string;
   placeholder?: string;
+  error?: { message?: string | undefined } | undefined;
+  /** For a form library: it names the control and focuses the first invalid one. */
+  name?: string;
+  onBlur?(): void;
+  ref?: React.Ref<HTMLInputElement & HTMLTextAreaElement>;
 };
 
-export function TextField({ label, value, onValueChange, description, placeholder }: TextFieldProps) {
+export function TextField({ label, onValueChange, description, error, ...control }: TextFieldProps) {
   const id = React.useId();
+  const errorId = `${id}-error`;
 
   return (
-    <Field>
+    <Field data-invalid={Boolean(error)}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <Input id={id} onChange={(event) => onValueChange(event.target.value)} placeholder={placeholder} value={value} />
-      {description ? <FieldDescription>{description}</FieldDescription> : null}
-    </Field>
-  );
-}
-
-export function TextAreaField({ label, value, onValueChange, description, placeholder }: TextFieldProps) {
-  const id = React.useId();
-
-  return (
-    <Field>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <Textarea
+      <Input
+        {...control}
+        aria-describedby={error ? errorId : undefined}
         id={id}
+        invalid={Boolean(error)}
         onChange={(event) => onValueChange(event.target.value)}
-        placeholder={placeholder}
-        spellCheck={false}
-        value={value}
       />
       {description ? <FieldDescription>{description}</FieldDescription> : null}
+      <FieldError className="whitespace-pre-line" errors={[error]} id={errorId} />
     </Field>
   );
 }
 
-type NumberFieldProps = {
-  label: string;
+export function TextAreaField({ label, onValueChange, description, error, ...control }: TextFieldProps) {
+  const id = React.useId();
+  const errorId = `${id}-error`;
+
+  return (
+    <Field data-invalid={Boolean(error)}>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <Textarea
+        {...control}
+        aria-describedby={error ? errorId : undefined}
+        id={id}
+        invalid={Boolean(error)}
+        onChange={(event) => onValueChange(event.target.value)}
+        spellCheck={false}
+      />
+      {description ? <FieldDescription>{description}</FieldDescription> : null}
+      <FieldError className="whitespace-pre-line" errors={[error]} id={errorId} />
+    </Field>
+  );
+}
+
+type NumberFieldProps = Pick<TextFieldProps, "label" | "error" | "name" | "onBlur" | "ref"> & {
   value: number;
   /** `NaN` while the text is not a number. */
   onValueChange(value: number): void;
 };
 
 /** Keeps the typed text, so "2." can become "2.5" instead of being rewritten to "2" on the way. */
-export function NumberField({ label, value, onValueChange }: NumberFieldProps) {
+export function NumberField({ value, onValueChange, ...props }: NumberFieldProps) {
   const [draft, setDraft] = React.useState({ text: String(value), value });
   /** A value changed from outside (a reset, another template) replaces the text. */
   if (!Object.is(draft.value, value)) setDraft({ text: String(value), value });
@@ -58,5 +73,5 @@ export function NumberField({ label, value, onValueChange }: NumberFieldProps) {
     onValueChange(parsed);
   }
 
-  return <TextField label={label} onValueChange={change} value={draft.text} />;
+  return <TextField {...props} onValueChange={change} value={draft.text} />;
 }

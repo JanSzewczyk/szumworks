@@ -153,9 +153,9 @@ export const en: Messages = {
     pathInRepository: "The path must be inside the repository",
     projectName: "Enter a project name",
     targetFolder: "Enter a target folder",
-    timePositive: "The time limit must be positive",
+    timePositive: "The time limit must be a positive whole number",
     title: "Enter a title",
-    turnsPositive: "The turn limit must be positive",
+    turnsPositive: "The turn limit must be a positive whole number",
     uniqueModulePaths: "Module paths cannot repeat"
   }
 };

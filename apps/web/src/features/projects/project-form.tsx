@@ -1,24 +1,16 @@
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-  Button,
-  Field,
-  FieldGroup,
-  FieldLabel,
-  Switch
-} from "@szum-tech/design-system";
+import { Button, Field, FieldError, FieldGroup, FieldLabel, Switch } from "@szum-tech/design-system";
 import type { Profile, ProjectInput } from "@szumworks/shared";
-import { CircleAlertIcon, PlusIcon } from "lucide-react";
+import { PlusIcon } from "lucide-react";
 import * as React from "react";
+import { Controller, useFieldArray, useForm, useFormState } from "react-hook-form";
 
-import { TextAreaField, TextField } from "~/components/text-fields.tsx";
-
+import { FormTextAreaField, FormTextField } from "~/components/form-fields.tsx";
+import { SaveError } from "~/components/save-error.tsx";
 import { ui } from "~/i18n/index.ts";
 
 import { LineFields } from "./line-fields.tsx";
 import { ModuleFields } from "./module-fields.tsx";
-import { emptyModule, type ModuleValues, type ProjectValues, toInput, toValues } from "./project-form-values.ts";
+import { emptyModule, type ProjectValues, projectResolver, toValues } from "./project-form-values.ts";
 
 type ProjectFormProps = {
   initial: ProjectInput;
@@ -26,92 +18,61 @@ type ProjectFormProps = {
   submitLabel: string;
   /** `outline` where the page already has a primary action. */
   submitVariant?: "default" | "outline";
-  /** Returns the message to show when saving failed. */
-  onSubmit(input: ProjectInput): Promise<string | null>;
+  /** Rejects when saving failed, and the form shows why. */
+  onSubmit(input: ProjectInput): Promise<unknown>;
 };
 
 export function ProjectForm({ initial, profiles, submitLabel, submitVariant = "default", onSubmit }: ProjectFormProps) {
-  const [values, setValues] = React.useState(() => toValues(initial));
-  const [errors, setErrors] = React.useState<Array<string>>([]);
-  const [saving, setSaving] = React.useState(false);
+  const { control, handleSubmit, setError } = useForm<ProjectValues, unknown, ProjectInput>({
+    defaultValues: toValues(initial),
+    resolver: projectResolver
+  });
+  const { errors, isSubmitting } = useFormState({ control });
+  const modules = useFieldArray({ control, name: "modules" });
   const enabledId = React.useId();
   const text = ui().projects.form;
 
-  function change(changes: Partial<ProjectValues>): void {
-    setValues((current) => ({ ...current, ...changes }));
-  }
-
-  function changeModules(modules: Array<ModuleValues>): void {
-    change({ modules });
-  }
-
-  async function submit(event: React.FormEvent): Promise<void> {
-    event.preventDefault();
-    const result = toInput(values);
-    if (result.errors) {
-      setErrors(result.errors);
-      return;
+  async function submit(input: ProjectInput): Promise<void> {
+    try {
+      await onSubmit(input);
+    } catch (error) {
+      setError("root.server", { message: error instanceof Error ? error.message : String(error) });
     }
-    setErrors([]);
-    setSaving(true);
-    const message = await onSubmit(result.input);
-    setSaving(false);
-    if (message) setErrors([message]);
   }
 
   return (
-    <form className="flex flex-col gap-6" noValidate onSubmit={(event) => void submit(event)}>
+    <form className="flex flex-col gap-6" noValidate onSubmit={(event) => void handleSubmit(submit)(event)}>
       <FieldGroup>
         <div className="grid gap-4 md:grid-cols-2">
-          <TextField label={ui().common.name} onValueChange={(name) => change({ name })} value={values.name} />
-          <TextField label={ui().common.folder} onValueChange={(path) => change({ path })} value={values.path} />
-          <TextField
+          <FormTextField control={control} label={ui().common.name} name="name" />
+          <FormTextField control={control} label={ui().common.folder} name="path" />
+          <FormTextField
+            control={control}
             description={text.mainBranchHint}
             label={text.mainBranch}
-            onValueChange={(mainBranch) => change({ mainBranch })}
-            value={values.mainBranch}
+            name="mainBranch"
           />
-          <TextField
-            description={text.prepareHint}
-            label={text.prepare}
-            onValueChange={(prepareCommand) => change({ prepareCommand })}
-            value={values.prepareCommand}
-          />
+          <FormTextField control={control} description={text.prepareHint} label={text.prepare} name="prepareCommand" />
         </div>
-        <TextAreaField
-          description={text.gateHint}
-          label={text.gate}
-          onValueChange={(gateCommands) => change({ gateCommands })}
-          value={values.gateCommands}
-        />
-        <TextAreaField
-          description={text.envHint}
-          label={text.env}
-          onValueChange={(env) => change({ env })}
-          value={values.env}
-        />
+        <FormTextAreaField control={control} description={text.gateHint} label={text.gate} name="gateCommands" />
+        <FormTextAreaField control={control} description={text.envHint} label={text.env} name="env" />
       </FieldGroup>
 
       <section className="flex flex-col gap-4">
         <h2 className="text-heading-h3">{ui().common.modules}</h2>
-        {values.modules.map((module) => (
+        {modules.fields.map((item, index) => (
           <ModuleFields
-            key={module.key}
-            module={module}
-            onChange={(changed) =>
-              changeModules(values.modules.map((item) => (item.key === changed.key ? changed : item)))
-            }
-            onRemove={
-              values.modules.length > 1
-                ? () => changeModules(values.modules.filter((item) => item.key !== module.key))
-                : null
-            }
+            control={control}
+            index={index}
+            key={item.id}
+            onRemove={modules.fields.length > 1 ? () => modules.remove(index) : null}
             profiles={profiles}
           />
         ))}
+        <FieldError errors={[errors.modules?.root]} />
         <Button
           className="self-start"
-          onClick={() => changeModules([...values.modules, emptyModule(crypto.randomUUID())])}
+          onClick={() => modules.append(emptyModule())}
           startIcon={<PlusIcon />}
           variant="outline"
         >
@@ -119,28 +80,26 @@ export function ProjectForm({ initial, profiles, submitLabel, submitVariant = "d
         </Button>
       </section>
 
-      <LineFields lines={values.lines} onChange={(lines) => change({ lines })} />
+      <Controller
+        control={control}
+        name="lines"
+        render={({ field }) => <LineFields lines={field.value} onChange={field.onChange} />}
+      />
 
-      <Field orientation="horizontal">
-        <Switch checked={values.enabled} id={enabledId} onCheckedChange={(enabled) => change({ enabled })} />
-        <FieldLabel htmlFor={enabledId}>{text.enabled}</FieldLabel>
-      </Field>
+      <Controller
+        control={control}
+        name="enabled"
+        render={({ field }) => (
+          <Field orientation="horizontal">
+            <Switch checked={field.value} id={enabledId} onCheckedChange={field.onChange} />
+            <FieldLabel htmlFor={enabledId}>{text.enabled}</FieldLabel>
+          </Field>
+        )}
+      />
 
-      {errors.length > 0 ? (
-        <Alert variant="destructive">
-          <CircleAlertIcon />
-          <AlertTitle>{ui().common.notSaved}</AlertTitle>
-          <AlertDescription>
-            <ul>
-              {errors.map((error) => (
-                <li key={error}>{error}</li>
-              ))}
-            </ul>
-          </AlertDescription>
-        </Alert>
-      ) : null}
+      <SaveError messages={[errors.root?.server?.message]} title={ui().common.notSaved} />
 
-      <Button className="self-start" loading={saving} type="submit" variant={submitVariant}>
+      <Button className="self-start" loading={isSubmitting} type="submit" variant={submitVariant}>
         {submitLabel}
       </Button>
     </form>

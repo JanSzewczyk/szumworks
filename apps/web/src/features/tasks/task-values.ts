@@ -18,6 +18,13 @@ export function asInput({ checkKind, createdAt, id, updatedAt, ...input }: Task)
   return input;
 }
 
+/** The form keeps the criteria as the text the user types, one per line. */
+export type TaskFields = Omit<TaskInput, "criteria"> & { criteria: string };
+
+export function toFields({ criteria, ...input }: TaskInput): TaskFields {
+  return { ...input, criteria: criteria.join("\n") };
+}
+
 export type TaskFilters = { projectId: string; modulePath: string; line: string; priority: string };
 
 export const ALL = "all";

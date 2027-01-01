@@ -1,10 +1,9 @@
-import { type ModuleInput, type ProjectInput, ProjectInputSchema } from "@szumworks/shared";
+import { type ModuleInput, messages, type ProjectInput, ProjectInputSchema } from "@szumworks/shared";
+import type { Resolver } from "react-hook-form";
 
-import { ui } from "~/i18n/index.ts";
+import { fieldErrors, type Issue } from "~/components/form-errors.ts";
 
 export type ModuleValues = Omit<ModuleInput, "gateCommands" | "dependsOn"> & {
-  /** Identifies the module's fields while its path is being edited. */
-  key: string;
   gateCommands: string;
   dependsOn: string;
 };
@@ -23,12 +22,11 @@ function lines(text: string): Array<string> {
     .filter(Boolean);
 }
 
-export function emptyModule(key: string): ModuleValues {
+export function emptyModule(): ModuleValues {
   return {
     dependsOn: "",
     gateCommands: "",
     implementer: null,
-    key,
     name: "",
     path: "",
     profileId: "other",
@@ -44,16 +42,22 @@ export function toValues(input: ProjectInput): ProjectValues {
       .map(([name, value]) => `${name}=${value}`)
       .join("\n"),
     gateCommands: gateCommands.join("\n"),
-    modules: modules.map((module, index) => ({
+    modules: modules.map((module) => ({
       ...module,
       dependsOn: module.dependsOn.join(", "),
-      gateCommands: module.gateCommands.join("\n"),
-      key: `${index}:${module.path}`
+      gateCommands: module.gateCommands.join("\n")
     }))
   };
 }
 
-export type FormResult = { input: ProjectInput; errors: null } | { input: null; errors: Array<string> };
+/** The form field an issue belongs to: a list typed as text is one field. */
+function fieldOf([field, index, moduleField]: ReadonlyArray<PropertyKey>): string {
+  if (field !== "modules") return String(field);
+  if (typeof index !== "number") return "modules.root";
+  return `modules.${index}.${String(moduleField)}`;
+}
+
+export type FormResult = { input: ProjectInput; errors: null } | { input: null; errors: Array<Issue> };
 
 export function toInput(values: ProjectValues): FormResult {
   const parsed = ProjectInputSchema.safeParse({
@@ -65,7 +69,7 @@ export function toInput(values: ProjectValues): FormResult {
       })
     ),
     gateCommands: lines(values.gateCommands),
-    modules: values.modules.map(({ key, ...module }) => ({
+    modules: values.modules.map((module) => ({
       ...module,
       dependsOn: module.dependsOn
         .split(",")
@@ -76,10 +80,17 @@ export function toInput(values: ProjectValues): FormResult {
   });
   if (parsed.success) return { errors: null, input: parsed.data };
 
-  const errors = parsed.error.issues.map((issue) => {
-    const [field, index] = issue.path;
-    const where = field === "modules" && typeof index === "number" ? ui().projects.form.modulePrefix(index + 1) : "";
-    return `${where}${issue.message}`;
-  });
-  return { errors: [...new Set(errors)], input: null };
+  const errors = parsed.error.issues.map((issue) => ({
+    field: fieldOf(issue.path),
+    /** A bad record key is reported with a message of Zod's own. */
+    message: issue.code === "invalid_key" ? messages().validation.envName : issue.message
+  }));
+  return { errors, input: null };
 }
+
+export const projectResolver: Resolver<ProjectValues, unknown, ProjectInput> = (values) => {
+  const result = toInput(values);
+  return result.errors
+    ? { errors: fieldErrors<ProjectValues>(result.errors), values: {} }
+    : { errors: {}, values: result.input };
+};

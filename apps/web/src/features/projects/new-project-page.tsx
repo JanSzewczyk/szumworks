@@ -1,7 +1,5 @@
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
   Button,
   Card,
   CardContent,
@@ -11,13 +9,22 @@ import {
   FieldGroup,
   toast
 } from "@szum-tech/design-system";
-import type { Profile, ProjectInput, Result, ScanResult } from "@szumworks/shared";
+import {
+  CloneRequestSchema,
+  type Profile,
+  type ProjectInput,
+  ScanRequestSchema,
+  type ScanResult
+} from "@szumworks/shared";
+import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { CircleAlertIcon } from "lucide-react";
 import * as React from "react";
+import { useForm } from "react-hook-form";
 
 import { cloneRepository, createProject, scanRepository, startGateRun } from "~/api/projects.ts";
-import { TextField } from "~/components/text-fields.tsx";
+import { unwrap } from "~/api/queries.ts";
+import { FormTextField } from "~/components/form-fields.tsx";
+import { SaveError } from "~/components/save-error.tsx";
 
 import { ui } from "~/i18n/index.ts";
 
@@ -29,31 +36,25 @@ type SourceFormProps = {
 
 /** Either a folder on disk or a GitHub repository to clone into a new folder. */
 function SourceForm({ onScanned }: SourceFormProps) {
-  const [folder, setFolder] = React.useState("");
-  const [url, setUrl] = React.useState("");
-  const [target, setTarget] = React.useState("");
-  const [busy, setBusy] = React.useState<"scan" | "clone" | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
+  const local = useForm({ defaultValues: { path: "" }, resolver: zodResolver(ScanRequestSchema) });
+  const github = useForm({ defaultValues: { targetPath: "", url: "" }, resolver: zodResolver(CloneRequestSchema) });
+  /** Reading a repository changes nothing on the server. */
+  const scan = useMutation({
+    meta: { keepCache: true },
+    mutationFn: ({ path }: { path: string }) => unwrap(scanRepository(path)),
+    onSuccess: onScanned
+  });
+  const clone = useMutation({
+    meta: { keepCache: true },
+    mutationFn: ({ url, targetPath }: { url: string; targetPath: string }) => unwrap(cloneRepository(url, targetPath)),
+    onSuccess: onScanned
+  });
+  const busy = scan.isPending || clone.isPending;
   const text = ui().projects.new;
-
-  async function run(kind: "scan" | "clone", action: () => Promise<Result<ScanResult>>): Promise<void> {
-    setBusy(kind);
-    setError(null);
-    const [scanError, scan] = await action();
-    setBusy(null);
-    if (scanError) setError(scanError.message);
-    else onScanned(scan);
-  }
 
   return (
     <div className="flex flex-col gap-4">
-      {error ? (
-        <Alert variant="destructive">
-          <CircleAlertIcon />
-          <AlertTitle>{text.readFailed}</AlertTitle>
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      ) : null}
+      <SaveError messages={[scan.error?.message, clone.error?.message]} title={text.readFailed} />
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
@@ -63,18 +64,21 @@ function SourceForm({ onScanned }: SourceFormProps) {
           <CardContent>
             <form
               className="flex flex-col gap-4"
-              onSubmit={(event) => {
-                event.preventDefault();
-                void run("scan", () => scanRepository(folder));
-              }}
+              noValidate
+              onSubmit={(event) =>
+                void local.handleSubmit((values) => {
+                  clone.reset();
+                  scan.mutate(values);
+                })(event)
+              }
             >
-              <TextField
+              <FormTextField
+                control={local.control}
                 label={ui().common.path}
-                onValueChange={setFolder}
+                name="path"
                 placeholder={text.pathPlaceholder}
-                value={folder}
               />
-              <Button className="self-start" disabled={busy !== null} loading={busy === "scan"} type="submit">
+              <Button className="self-start" disabled={busy} loading={scan.isPending} type="submit">
                 {text.scan}
               </Button>
             </form>
@@ -88,32 +92,29 @@ function SourceForm({ onScanned }: SourceFormProps) {
           <CardContent>
             <form
               className="flex flex-col gap-4"
-              onSubmit={(event) => {
-                event.preventDefault();
-                void run("clone", () => cloneRepository(url, target));
-              }}
+              noValidate
+              onSubmit={(event) =>
+                void github.handleSubmit((values) => {
+                  scan.reset();
+                  clone.mutate(values);
+                })(event)
+              }
             >
               <FieldGroup>
-                <TextField
+                <FormTextField
+                  control={github.control}
                   label={text.address}
-                  onValueChange={setUrl}
+                  name="url"
                   placeholder={text.addressPlaceholder}
-                  value={url}
                 />
-                <TextField
+                <FormTextField
+                  control={github.control}
                   label={text.target}
-                  onValueChange={setTarget}
+                  name="targetPath"
                   placeholder={text.pathPlaceholder}
-                  value={target}
                 />
               </FieldGroup>
-              <Button
-                className="self-start"
-                disabled={busy !== null}
-                loading={busy === "clone"}
-                type="submit"
-                variant="outline"
-              >
+              <Button className="self-start" disabled={busy} loading={clone.isPending} type="submit" variant="outline">
                 {text.cloneAndScan}
               </Button>
             </form>
@@ -134,14 +135,16 @@ export function NewProjectPage({ profiles }: NewProjectPageProps) {
   const text = ui().projects.new;
 
   /** Saves, then starts the trial run; the project page shows its progress. */
-  async function add(input: ProjectInput): Promise<string | null> {
-    const [error, project] = await createProject(input);
-    if (error) return error.message;
-    const [gateError] = await startGateRun(project.id);
-    if (gateError) toast.error(gateError.message);
-    await navigate({ params: { projectId: project.id }, to: "/projekty/$projectId" });
-    return null;
-  }
+  const add = useMutation({
+    meta: { keepCache: true },
+    async mutationFn(input: ProjectInput) {
+      const project = await unwrap(createProject(input));
+      const [gateError] = await startGateRun(project.id);
+      if (gateError) toast.error(gateError.message);
+      return project;
+    },
+    onSuccess: (project) => navigate({ params: { projectId: project.id }, to: "/projekty/$projectId" })
+  });
 
   return (
     <>
@@ -157,7 +160,7 @@ export function NewProjectPage({ profiles }: NewProjectPageProps) {
           <ProjectForm
             initial={scan.input}
             key={`${scan.input.path}:${scan.commit}`}
-            onSubmit={add}
+            onSubmit={add.mutateAsync}
             profiles={profiles}
             submitLabel={text.submit}
           />

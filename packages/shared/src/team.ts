@@ -64,17 +64,16 @@ export const MemberBaseSchema = z.strictObject({
 
 export type MemberBase = z.infer<typeof MemberBaseSchema>;
 
+/** The message covers the type too, so that text that is not a number is explained in the user's language. */
+const costError = { error: () => messages().validation.costPositive };
+const turnsError = { error: () => messages().validation.turnsPositive };
+const timeError = { error: () => messages().validation.timePositive };
+
 export const LimitsSchema = z.strictObject({
-  maxCostUsd: z.number().positive({ error: () => messages().validation.costPositive }),
-  maxTurns: z
-    .number()
-    .int()
-    .min(1, { error: () => messages().validation.turnsPositive }),
+  maxCostUsd: z.number(costError).positive(costError),
+  maxTurns: z.number(turnsError).int(turnsError).min(1, turnsError),
   model: z.enum(MemberModel),
-  timeoutMinutes: z
-    .number()
-    .int()
-    .min(1, { error: () => messages().validation.timePositive })
+  timeoutMinutes: z.number(timeError).int(timeError).min(1, timeError)
 });
 
 export type Limits = z.infer<typeof LimitsSchema>;

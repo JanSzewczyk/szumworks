@@ -11,10 +11,11 @@ import {
   toast
 } from "@szum-tech/design-system";
 import type { Check } from "@szumworks/shared";
+import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 
 import { setGuard } from "~/api/checks.ts";
-import { refresh } from "~/api/queries.ts";
+import { refresh, unwrap } from "~/api/queries.ts";
 import { checkState } from "~/features/schedule/labels.ts";
 import { ui } from "~/i18n/index.ts";
 
@@ -29,11 +30,13 @@ export function GuardCard({ projectId, checks }: GuardCardProps) {
   const text = ui().team.guard;
   const schedule = ui().schedule;
 
-  async function toggle(value: boolean): Promise<void> {
-    const [error] = await setGuard(projectId, value);
-    if (error) toast.error(error.message);
-    await refresh();
-  }
+  const toggle = useMutation({
+    mutationFn: (value: boolean) => unwrap(setGuard(projectId, value)),
+    onError(error) {
+      toast.error(error.message);
+      return refresh();
+    }
+  });
 
   return (
     <Card>
@@ -46,7 +49,7 @@ export function GuardCard({ projectId, checks }: GuardCardProps) {
           <span className="text-mute">{text.hint}</span>
         </div>
         <CardAction className="ml-auto">
-          <Switch aria-label={text.enabled} checked={enabled} onCheckedChange={(value) => void toggle(value)} />
+          <Switch aria-label={text.enabled} checked={enabled} onCheckedChange={(value) => toggle.mutate(value)} />
         </CardAction>
       </CardHeader>
       <CardContent className="flex flex-col gap-2">

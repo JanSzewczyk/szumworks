@@ -108,7 +108,6 @@ export const en: UiMessages = {
       gateHint: "One command per line. Leave empty when the module gates are enough.",
       mainBranch: "Main branch",
       mainBranchHint: "The gate runs on this branch: the one from origin, or the local one without it.",
-      modulePrefix: (number) => `Module ${number}: `,
       prepare: "Preparation command",
       prepareHint: "Run once in the root of a fresh copy, e.g. installing dependencies."
     },
@@ -220,7 +219,6 @@ export const en: UiMessages = {
     limits: {
       cost: "Cost limit (USD)",
       hint: "Apply when neither the template nor the project says otherwise.",
-      invalid: "Limits must be positive numbers, and turns and minutes whole ones.",
       minutes: "Time limit (min)",
       save: "Save defaults",
       saved: "Defaults saved",

@@ -22,20 +22,21 @@ import {
   type TaskInput,
   taskPrompt
 } from "@szumworks/shared";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import * as React from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
 
-import { queries, refresh } from "~/api/queries.ts";
+import { queries, refresh, unwrap } from "~/api/queries.ts";
 import { createTask, removeTask, updateTask } from "~/api/tasks.ts";
 import { ConfirmButton } from "~/components/confirm-button.tsx";
+import { FormTextAreaField, FormTextField } from "~/components/form-fields.tsx";
 import { SelectField } from "~/components/select-field.tsx";
-import { TextAreaField, TextField } from "~/components/text-fields.tsx";
 import { ui } from "~/i18n/index.ts";
 
 import { CardSection } from "./card-section.tsx";
 import { copyPrompt } from "./copy-prompt.ts";
 import { LINE_ORDER, PRIORITY_ORDER } from "./labels.ts";
-import { asInput, knownModules, newTask } from "./task-values.ts";
+import { asInput, knownModules, newTask, type TaskFields, toFields } from "./task-values.ts";
 
 type CheckboxRowProps = {
   label: string;
@@ -65,9 +66,10 @@ type TaskFormProps = {
 };
 
 function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps) {
-  const [values, setValues] = React.useState<TaskInput>(() => (task ? asInput(task) : newTask(projectId)));
-  const [criteria, setCriteria] = React.useState(() => values.criteria.join("\n"));
-  const [saving, setSaving] = React.useState(false);
+  const { control, handleSubmit, setValue } = useForm<TaskFields>({
+    defaultValues: toFields(task ? asInput(task) : newTask(projectId))
+  });
+  const values = useWatch({ control }) as TaskFields;
   /** The version the form was filled from. */
   const [seen] = React.useState(task?.updatedAt ?? "");
   /** The panel works without it, so a failure only leaves the section out. */
@@ -80,42 +82,30 @@ function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps
   const published = card?.kind === "issue";
   const input: TaskInput = {
     ...values,
-    criteria: criteriaFrom(criteria),
+    criteria: criteriaFrom(values.criteria),
     modulePaths: knownModules(values.modulePaths, project)
   };
 
-  function change(patch: Partial<TaskInput>): void {
-    setValues((current) => ({ ...current, ...patch }));
-  }
-
-  async function finish(error: Error | null, message: string): Promise<void> {
-    if (error) {
-      toast.error(error.message);
-      return;
+  const save = useMutation({
+    mutationFn: (next: TaskInput) => unwrap(task ? updateTask(task.id, next, seen) : createTask(next)),
+    onError: (error) => toast.error(error.message),
+    onSuccess() {
+      toast.success(text.saved);
+      onClose();
     }
-    toast.success(message);
-    await refresh();
-    onClose();
-  }
+  });
 
-  async function save(): Promise<void> {
-    setSaving(true);
-    const [error] = task ? await updateTask(task.id, input, seen) : await createTask(input);
-    setSaving(false);
-    await finish(error, text.saved);
-  }
-
-  async function remove(id: string): Promise<void> {
-    const [error] = await removeTask(id);
-    if (error) {
-      toast.error(error.message);
-      return;
+  const remove = useMutation({
+    meta: { keepCache: true },
+    mutationFn: (id: string) => unwrap(removeTask(id)),
+    onError: (error) => toast.error(error.message),
+    onSuccess() {
+      toast.success(text.removed);
+      /** Closed first: reloading while the panel is open would report the task as missing. */
+      onClose();
+      void refresh();
     }
-    toast.success(text.removed);
-    /** Closed first: reloading while the panel is open would report the task as missing. */
-    onClose();
-    await refresh();
-  }
+  });
 
   function copy(): void {
     if (!project) return;
@@ -133,67 +123,95 @@ function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps
   return (
     <>
       <div className="flex flex-col gap-4 overflow-y-auto px-4">
-        <SelectField
-          disabled={Boolean(task?.checkKind)}
-          label={ui().common.project}
-          onValueChange={(value) => change({ modulePaths: [], projectId: value })}
-          options={projects.map((item) => ({ label: item.name, value: item.id }))}
-          value={values.projectId}
+        <Controller
+          control={control}
+          name="projectId"
+          render={({ field }) => (
+            <SelectField
+              disabled={Boolean(task?.checkKind)}
+              label={ui().common.project}
+              onValueChange={(value) => {
+                field.onChange(value);
+                setValue("modulePaths", []);
+              }}
+              options={projects.map((item) => ({ label: item.name, value: item.id }))}
+              value={field.value}
+            />
+          )}
         />
-        <TextField label={text.titleField} onValueChange={(title) => change({ title })} value={values.title} />
-        <TextAreaField
-          label={text.goal}
-          onValueChange={(description) => change({ description })}
-          value={values.description}
-        />
-        <TextAreaField
-          description={text.criteriaHint}
-          label={text.criteria}
-          onValueChange={setCriteria}
-          value={criteria}
-        />
+        <FormTextField control={control} label={text.titleField} name="title" />
+        <FormTextAreaField control={control} label={text.goal} name="description" />
+        <FormTextAreaField control={control} description={text.criteriaHint} label={text.criteria} name="criteria" />
         {project && project.modules.length > 1 ? (
-          <fieldset className="flex flex-col gap-2">
-            <legend className="text-body-sm mb-2">{text.modulesLegend}</legend>
-            {project.modules.map((module) => (
-              <CheckboxRow
-                checked={values.modulePaths.includes(module.path)}
-                key={module.path}
-                label={module.name}
-                onCheckedChange={(checked) =>
-                  change({
-                    modulePaths: checked
-                      ? [...values.modulePaths, module.path]
-                      : values.modulePaths.filter((path) => path !== module.path)
-                  })
-                }
-              />
-            ))}
-          </fieldset>
+          <Controller
+            control={control}
+            name="modulePaths"
+            render={({ field }) => (
+              <fieldset className="flex flex-col gap-2">
+                <legend className="text-body-sm mb-2">{text.modulesLegend}</legend>
+                {project.modules.map((module) => (
+                  <CheckboxRow
+                    checked={field.value.includes(module.path)}
+                    key={module.path}
+                    label={module.name}
+                    onCheckedChange={(checked) =>
+                      field.onChange(
+                        checked ? [...field.value, module.path] : field.value.filter((path) => path !== module.path)
+                      )
+                    }
+                  />
+                ))}
+              </fieldset>
+            )}
+          />
         ) : null}
-        <SelectField
-          label={text.state}
-          onValueChange={(state) => change({ state: state as TaskInput["state"] })}
-          options={TASK_STATES.map((state) => ({ label: text.states[state], value: state }))}
-          value={values.state}
+        <Controller
+          control={control}
+          name="state"
+          render={({ field }) => (
+            <SelectField
+              label={text.state}
+              onValueChange={field.onChange}
+              options={TASK_STATES.map((state) => ({ label: text.states[state], value: state }))}
+              value={field.value}
+            />
+          )}
         />
-        <SelectField
-          label={text.priority}
-          onValueChange={(priority) => change({ priority: priority as TaskInput["priority"] })}
-          options={PRIORITY_ORDER.map((priority) => ({ label: text.priorities[priority], value: priority }))}
-          value={values.priority}
+        <Controller
+          control={control}
+          name="priority"
+          render={({ field }) => (
+            <SelectField
+              label={text.priority}
+              onValueChange={field.onChange}
+              options={PRIORITY_ORDER.map((priority) => ({ label: text.priorities[priority], value: priority }))}
+              value={field.value}
+            />
+          )}
         />
-        <SelectField
-          label={text.line}
-          onValueChange={(line) => change({ line: line as TaskInput["line"] })}
-          options={LINE_ORDER.map((line) => ({ label: text.lines[line], value: line }))}
-          value={values.line}
+        <Controller
+          control={control}
+          name="line"
+          render={({ field }) => (
+            <SelectField
+              label={text.line}
+              onValueChange={field.onChange}
+              options={LINE_ORDER.map((line) => ({ label: text.lines[line], value: line }))}
+              value={field.value}
+            />
+          )}
         />
-        <CheckboxRow
-          checked={security || values.localOnly}
-          disabled={security || published}
-          label={text.localOnly}
-          onCheckedChange={(localOnly) => change({ localOnly })}
+        <Controller
+          control={control}
+          name="localOnly"
+          render={({ field }) => (
+            <CheckboxRow
+              checked={security || field.value}
+              disabled={security || published}
+              label={text.localOnly}
+              onCheckedChange={field.onChange}
+            />
+          )}
         />
         {missingCriteria(input) ? <p className="text-body-sm text-error">{text.criteriaMissing}</p> : null}
         {task && card ? <CardSection card={card} taskId={task.id} /> : null}
@@ -201,7 +219,7 @@ function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps
           <ConfirmButton
             description={text.removeHint}
             label={text.remove}
-            onConfirm={() => void remove(task.id)}
+            onConfirm={() => remove.mutate(task.id)}
             title={text.removeTitle}
           />
         ) : null}
@@ -209,8 +227,8 @@ function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps
       <SheetFooter>
         <Button
           disabled={missingCriteria(input) || input.title.trim() === "" || !project}
-          loading={saving}
-          onClick={() => void save()}
+          loading={save.isPending}
+          onClick={() => void handleSubmit(() => save.mutate(input))()}
         >
           {ui().common.save}
         </Button>

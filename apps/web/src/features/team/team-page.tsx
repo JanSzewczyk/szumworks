@@ -17,10 +17,10 @@ import {
   toast
 } from "@szum-tech/design-system";
 import type { Check, Member, Project, Template } from "@szumworks/shared";
+import { useMutation } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { CircleAlertIcon, PlusIcon } from "lucide-react";
-import * as React from "react";
-import { refresh } from "~/api/queries.ts";
+import { refresh, unwrap } from "~/api/queries.ts";
 import { proposeTeam } from "~/api/team.ts";
 import { SelectField } from "~/components/select-field.tsx";
 import { ui } from "~/i18n/index.ts";
@@ -92,18 +92,19 @@ type TeamPageProps = {
 
 export function TeamPage({ projects, project, members, templates, checks }: TeamPageProps) {
   const navigate = useNavigate();
-  const [proposing, setProposing] = React.useState(false);
   const problems = members.length > 0 ? coverageProblems(project.modules, members) : [];
   const text = ui().team;
 
-  async function propose(): Promise<void> {
-    setProposing(true);
-    const [error, proposed] = await proposeTeam(project.id);
-    setProposing(false);
-    if (error) toast.error(error.message);
-    else if (proposed.length === 0) toast.info(text.noProposal);
-    await refresh();
-  }
+  const propose = useMutation({
+    mutationFn: () => unwrap(proposeTeam(project.id)),
+    onError(error) {
+      toast.error(error.message);
+      return refresh();
+    },
+    onSuccess(proposed) {
+      if (proposed.length === 0) toast.info(text.noProposal);
+    }
+  });
 
   const addMember = (
     <Button asChild variant={members.length === 0 ? "outline" : "default"}>
@@ -152,7 +153,7 @@ export function TeamPage({ projects, project, members, templates, checks }: Team
             <EmptyDescription>{text.noneHint}</EmptyDescription>
           </EmptyHeader>
           <EmptyContent className="flex-row justify-center">
-            <Button loading={proposing} onClick={() => void propose()}>
+            <Button loading={propose.isPending} onClick={() => propose.mutate()}>
               {text.propose}
             </Button>
             {addMember}
