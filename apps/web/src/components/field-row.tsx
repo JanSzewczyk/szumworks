@@ -1,0 +1,38 @@
+import { Field, FieldContent, FieldDescription, FieldError, FieldLabel, FieldTitle } from "@szum-tech/design-system";
+import { cn } from "@szum-tech/design-system/utils";
+import type * as React from "react";
+
+type FieldRowProps = {
+  label: string;
+  description?: string | undefined;
+  error?: { message?: string | undefined } | undefined;
+  errorId?: string;
+  /** The control, on the right; in a narrow group it goes under the texts. */
+  children: React.ReactNode;
+} & (
+  | { controlId: string; labelId?: never }
+  /** For a control that a `label` cannot name: it points at this id with `aria-labelledby`. */
+  | { controlId?: never; labelId: string }
+);
+
+/** One setting: its name and description on the left, its control on the right. Put it in a `FieldGroup`. */
+export function FieldRow({ label, description, error, errorId, children, controlId, labelId }: FieldRowProps) {
+  return (
+    <Field
+      className={cn("justify-between gap-4 py-4", !description && "@md/field-group:items-center!")}
+      data-invalid={Boolean(error)}
+      orientation="responsive"
+    >
+      <FieldContent>
+        {controlId ? (
+          <FieldLabel htmlFor={controlId}>{label}</FieldLabel>
+        ) : (
+          <FieldTitle id={labelId}>{label}</FieldTitle>
+        )}
+        {description ? <FieldDescription>{description}</FieldDescription> : null}
+        <FieldError className="whitespace-pre-line" errors={[error]} id={errorId} />
+      </FieldContent>
+      <div className="flex shrink-0 @md/field-group:w-56! @md/field-group:justify-end">{children}</div>
+    </Field>
+  );
+}

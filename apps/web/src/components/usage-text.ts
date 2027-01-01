@@ -32,10 +32,11 @@ export function shortLimitLabel(limit: ClaudeLimit): string {
 export function timeLeft(resetsAt: string, now: number): string | null {
   const minutes = Math.ceil((new Date(resetsAt).getTime() - now) / MINUTE_MS);
   if (minutes <= 0) return null;
+  const units = ui().claudeUsage.units;
   const parts = [
-    { unit: ui().claudeUsage.day, value: Math.floor(minutes / MINUTES_IN_DAY) },
-    { unit: "h", value: Math.floor((minutes % MINUTES_IN_DAY) / MINUTES_IN_HOUR) },
-    { unit: "min", value: minutes % MINUTES_IN_HOUR }
+    { unit: units.day, value: Math.floor(minutes / MINUTES_IN_DAY) },
+    { unit: units.hour, value: Math.floor((minutes % MINUTES_IN_DAY) / MINUTES_IN_HOUR) },
+    { unit: units.minute, value: minutes % MINUTES_IN_HOUR }
   ];
   const largest = parts.findIndex(({ value }) => value > 0);
   return parts

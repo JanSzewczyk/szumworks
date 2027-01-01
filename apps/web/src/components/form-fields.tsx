@@ -41,8 +41,8 @@ export function FormTextAreaField<T extends FieldValues, Output>({
 export function FormNumberField<T extends FieldValues, Output>({
   control,
   name,
-  label
-}: Pick<FormFieldProps<T, Output>, "control" | "name" | "label">) {
+  ...props
+}: Pick<FormFieldProps<T, Output>, "control" | "name" | "label"> & { row?: boolean }) {
   const { value, ...bound } = useTextControl(control, name);
-  return <NumberField label={label} {...bound} value={value as number} />;
+  return <NumberField {...props} {...bound} value={value as number} />;
 }

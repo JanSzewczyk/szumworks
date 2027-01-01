@@ -1,4 +1,4 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, toast } from "@szum-tech/design-system";
+import { toast } from "@szum-tech/design-system";
 import { getLanguage, LANGUAGE_NAMES, Language } from "@szumworks/shared";
 import { useMutation } from "@tanstack/react-query";
 
@@ -7,7 +7,7 @@ import { unwrap } from "~/api/queries.ts";
 import { SelectField } from "~/components/select-field.tsx";
 import { ui } from "~/i18n/index.ts";
 
-export function LanguageCard() {
+export function LanguageRow() {
   const text = ui().settings.language;
   // react-doctor-disable-next-line react-doctor/query-mutation-missing-invalidation -- the page reloads, which drops the cache
   const save = useMutation({
@@ -18,22 +18,14 @@ export function LanguageCard() {
   });
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{text.title}</CardTitle>
-        <CardDescription>{text.hint}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="max-w-xs">
-          <SelectField
-            disabled={save.isPending || save.isSuccess}
-            label={text.label}
-            onValueChange={(value) => save.mutate(value as Language)}
-            options={Object.values(Language).map((value) => ({ label: LANGUAGE_NAMES[value], value }))}
-            value={getLanguage()}
-          />
-        </div>
-      </CardContent>
-    </Card>
+    <SelectField
+      description={text.hint}
+      disabled={save.isPending || save.isSuccess}
+      label={text.label}
+      onValueChange={(value) => save.mutate(value as Language)}
+      options={Object.values(Language).map((value) => ({ label: LANGUAGE_NAMES[value], value }))}
+      row
+      value={getLanguage()}
+    />
   );
 }
