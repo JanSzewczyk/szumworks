@@ -1,0 +1,70 @@
+import { getLogger } from "@logtape/logtape";
+import type { Result, SystemStatus } from "@szumworks/shared";
+
+import { ensureDailyBackup, findLastBackupTime } from "../db/backup.ts";
+import { openDatabase } from "../db/client.ts";
+import { migrateDatabase } from "../db/migrate.ts";
+import { prepareDataDir } from "./data-dir.ts";
+
+const log = getLogger(["app", "system", "storage"]);
+
+const BACKUP_CHECK_INTERVAL_MS = 60 * 60 * 1000;
+
+export type Storage = {
+  status(): Result<SystemStatus>;
+  backupIfDue(): Promise<void>;
+  close(): void;
+};
+
+export async function openStorage(root: string): Promise<Result<Storage>> {
+  const [dirError, dataDir] = prepareDataDir(root);
+  if (dirError) return [dirError, null];
+
+  const [openError, database] = openDatabase(dataDir.databaseFile);
+  if (openError) return [openError, null];
+
+  const [migrateError, migration] = await migrateDatabase(database, { backupsDir: dataDir.backupsDir });
+  if (migrateError) {
+    database.sqlite.close();
+    return [migrateError, null];
+  }
+
+  const { sqlite } = database;
+  const { backupsDir, databaseFile } = dataDir;
+
+  /** A missed backup is logged and retried; it must not stop the app. */
+  async function backupIfDue(): Promise<void> {
+    const [error, backup] = await ensureDailyBackup(sqlite, backupsDir);
+    if (error) log.error("Daily backup failed", { error });
+    else if (backup.created) log.info("Daily backup written", { file: backup.file });
+  }
+
+  await backupIfDue();
+  /** Checked hourly, not every 24 h: timers do not run while the Mac sleeps. */
+  const timer = setInterval(() => void backupIfDue(), BACKUP_CHECK_INTERVAL_MS);
+  timer.unref();
+
+  return [
+    null,
+    {
+      backupIfDue,
+      status() {
+        const [error, lastBackup] = findLastBackupTime(backupsDir);
+        if (error) return [error, null];
+        return [
+          null,
+          {
+            dataDir: root,
+            databaseFile,
+            migrationsApplied: migration.applied,
+            lastBackupAt: lastBackup?.toISOString() ?? null
+          }
+        ];
+      },
+      close() {
+        clearInterval(timer);
+        sqlite.close();
+      }
+    }
+  ];
+}

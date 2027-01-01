@@ -1,0 +1,31 @@
+{
+  "name": "szumworks",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "start": "npm run build && node apps/server/src/index.ts",
+    "dev": "concurrently --kill-others --names server,web \"npm run dev -w @szumworks/server\" \"npm run dev -w @szumworks/web\"",
+    "build": "npm run build -w @szumworks/web",
+    "check": "npm run type-check && npm run lint && npm run test && npm run build",
+    "type-check": "npm run type-check --workspaces",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "test": "vitest run",
+    "db:generate": "npm run db:generate -w @szumworks/server"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@types/node": "^26.6.12",
+    "concurrently": "^10.1.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

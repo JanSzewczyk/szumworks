@@ -1,0 +1,28 @@
+{
+  "name": "@szumworks/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "SZUMWORKS_DEV=true node --watch src/index.ts",
+    "type-check": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.2.0",
+    "@logtape/logtape": "^2.4.3",
+    "@logtape/pretty": "^2.4.3",
+    "@logtape/redaction": "^2.4.3",
+    "@szumworks/shared": "^0.1.0",
+    "@t3-oss/env-core": "^0.13.11",
+    "better-sqlite3": "^13.2.0",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^5.0.8",
+    "serialize-error": "^13.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "drizzle-kit": "^0.31.11"
+  }
+}

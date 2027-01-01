@@ -1,0 +1,25 @@
+import "./styles.css";
+
+import { RouterProvider } from "@tanstack/react-router";
+import * as React from "react";
+import { createRoot } from "react-dom/client";
+
+import { router } from "./router.tsx";
+
+const darkScheme = window.matchMedia("(prefers-color-scheme: dark)");
+
+function applyTheme(): void {
+  document.documentElement.classList.toggle("dark", darkScheme.matches);
+}
+
+applyTheme();
+darkScheme.addEventListener("change", applyTheme);
+
+const root = document.getElementById("root");
+if (!root) throw new Error("Missing #root element");
+
+createRoot(root).render(
+  <React.StrictMode>
+    <RouterProvider router={router} />
+  </React.StrictMode>
+);
