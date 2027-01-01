@@ -7,6 +7,7 @@ export type DataDir = {
   root: string;
   databaseFile: string;
   backupsDir: string;
+  transcriptsDir: string;
   worktreesDir: string;
 };
 
@@ -15,7 +16,8 @@ export function prepareDataDir(root: string): Result<DataDir> {
     const backupsDir = path.join(root, "backups");
     mkdirSync(backupsDir, { mode: 0o700, recursive: true });
     const worktreesDir = path.join(root, "worktrees");
-    return [null, { backupsDir, databaseFile: path.join(root, "szumworks.db"), root, worktreesDir }];
+    const transcriptsDir = path.join(root, "transcripts");
+    return [null, { backupsDir, databaseFile: path.join(root, "szumworks.db"), root, transcriptsDir, worktreesDir }];
   } catch (error) {
     return [categorizeServiceError(error, "Data directory"), null];
   }

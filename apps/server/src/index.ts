@@ -8,6 +8,8 @@ import { getLogger } from "@logtape/logtape";
 import { DEV_WEB_PORT } from "@szumworks/shared/api";
 import { Hono } from "hono";
 
+import { createClaudeAgent } from "#adapters/claude-agent";
+import { createCodeHost } from "#adapters/code-host";
 import { createProcessRegistry } from "#adapters/processes";
 import { ghGraphql } from "#board/client";
 import { createGithubBoard } from "#board/github-board";
@@ -18,6 +20,9 @@ import { readAgentCatalog } from "#catalog/agents";
 import { createGateRunner } from "#catalog/gate";
 import { createCatalogRepository } from "#catalog/repository";
 import { catalogRoutes } from "#catalog/routes";
+import { createEngine } from "#engine/engine";
+import { createRunRepository } from "#engine/repository";
+import { runRoutes } from "#engine/routes";
 import { env } from "#env";
 import { createApp } from "#http/app";
 import { browserLanguage } from "#http/browser-language";
@@ -85,6 +90,22 @@ board = createBoardSync({
   tasks,
   title: env.SZUMWORKS_BOARD_TITLE
 });
+const runs = createRunRepository(storage.database);
+const engine = createEngine({
+  agents: createClaudeAgent({ processes }),
+  catalog: agentCatalog,
+  claudeDir: env.SZUMWORKS_CLAUDE_DIR,
+  codeHost: createCodeHost({ gh }),
+  dataDir: env.SZUMWORKS_HOME,
+  port: env.SZUMWORKS_PORT,
+  processes,
+  projects: repository,
+  runs,
+  tasks,
+  team,
+  transcriptsDir: storage.transcriptsDir,
+  worktreesDir: storage.worktreesDir
+});
 const scheduler = createScheduler({
   catalogFingerprint,
   database: storage.database,
@@ -113,6 +134,7 @@ const routes = new Hono()
   )
   .route("/", teamRoutes({ catalog: agentCatalog, repository, team }))
   .route("/", taskRoutes({ board, tasks }))
+  .route("/", runRoutes({ engine, runs }))
   .route("/", checkRoutes({ scheduler }))
   .route("/", languageRoutes({ language }))
   .route(
@@ -142,7 +164,9 @@ const server = serve({ fetch: app.fetch, hostname: HOSTNAME, port: env.SZUMWORKS
     .then(() => {
       scheduler.start();
       board.start();
-    });
+      return engine.recover();
+    })
+    .catch((recoverError: unknown) => log.error("Recover runs failed", { error: recoverError }));
 });
 
 server.on("error", (serverError) => {
@@ -156,7 +180,7 @@ const closeStorage = storage.close;
 async function shutdown(): Promise<void> {
   scheduler.stop();
   board?.stop();
-  await gate.stop();
+  await Promise.all([gate.stop(), engine.close()]);
   await scheduler.idle();
   await board?.idle();
   closeStorage();

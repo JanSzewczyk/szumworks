@@ -1,0 +1,8 @@
+{
+  "criteria": "Acceptance criteria",
+  "gate": "Checks run before publishing",
+  "neutralBody": "The details of this change are kept outside GitHub.",
+  "neutralTitle": "Maintenance change",
+  "notes": "Notes of the review",
+  "notJudged": "not judged"
+}

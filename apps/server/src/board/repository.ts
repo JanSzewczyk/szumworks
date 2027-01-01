@@ -6,7 +6,8 @@ import { and, asc, eq, ne } from "drizzle-orm";
 import i18next from "i18next";
 
 import type { AppDatabase } from "#db/client";
-import { modules, projects, tasks } from "#db/schema";
+import { hasOpenRun } from "#db/open-runs";
+import { modules, projects, runs, tasks } from "#db/schema";
 
 type TaskRow = typeof tasks.$inferSelect;
 
@@ -95,6 +96,16 @@ export function createTaskRepository(
       }
     },
 
+    /** Follows the task's run. Does nothing for a task that is gone. */
+    move(id: string, state: TaskState): void {
+      const { changes } = orm
+        .update(tasks)
+        .set({ state, updatedAt: now() })
+        .where(and(eq(tasks.id, id), ne(tasks.state, state)))
+        .run();
+      if (changes > 0) onChange();
+    },
+
     /**
      * The tasks a check has opened and that are not done, oldest first. Found by what opened them, so a
      * task moved back from done counts again.
@@ -111,6 +122,9 @@ export function createTaskRepository(
 
     remove(id: string): Result<true> {
       try {
+        if (hasOpenRun(orm, eq(runs.taskId, id))) {
+          return [new ServiceError(ServiceErrorCode.ALREADY_EXISTS, i18next.t("errors:taskHasRun")), null];
+        }
         const { changes } = orm.delete(tasks).where(eq(tasks.id, id)).run();
         if (changes > 0) onChange();
         return changes > 0 ? [null, true] : [notFound(), null];
