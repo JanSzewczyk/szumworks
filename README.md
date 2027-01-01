@@ -54,6 +54,15 @@ The “Create a board on GitHub” button in Tasks creates a private `Szumworks`
 - The board's columns, fields and options and the `## Kryteria akceptacji` heading are in Polish whatever the interface language, because they are read back from GitHub.
 - `SZUMWORKS_BOARD_TITLE` changes the title of the board to create, e.g. for trials.
 
+## Runs
+
+“Run” on a task in Ready prepares a change for you to approve. The steps: prepare, gate before the change, build, tests, gate, review, fixes, your decision, publish.
+
+- The project needs a GitHub remote, the task's line at level 1 or higher, and a developer and a reviewer in the team; a tester is optional. One run per project at a time.
+- Agents work in a separate worktree, signed in through `claude auth login`. They cannot push, reach GitHub or this app, or read your own checkout. On macOS the gate's commands run in a sandbox too; on other systems they do not.
+- Approving pushes the branch `szumworks/<id>` and opens a pull request. Nothing is merged until you press Merge, which needs green CI or a repository without checks.
+- Stopping the server interrupts a run; the next start continues from the interrupted step.
+
 ## Data
 
 `~/.szumworks/` (change it with `SZUMWORKS_HOME`):
