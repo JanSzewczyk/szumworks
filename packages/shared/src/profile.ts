@@ -1,11 +1,6 @@
 import { z } from "zod";
 
-export const MemberRole = {
-  DEVELOPER: "developer",
-  TESTER: "tester",
-  REVIEWER: "reviewer",
-  QA: "qa"
-} as const;
+import { MemberRole } from "./team.ts";
 
 export const TeamTemplateSchema = z.object({
   role: z.enum(MemberRole),

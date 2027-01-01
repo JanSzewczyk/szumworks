@@ -1,0 +1,88 @@
+import {
+  type AgentCatalog,
+  ApiPath,
+  LimitsSchema,
+  type Member,
+  MemberInputSchema,
+  type Project,
+  type Result,
+  TemplateInputSchema
+} from "@szumworks/shared";
+import { Hono } from "hono";
+
+import type { CatalogRepository } from "../catalog/repository.ts";
+import { fail, readBody, reply } from "../catalog/routes.ts";
+import type { TeamRepository } from "./repository.ts";
+
+export type TeamRoutesOptions = {
+  repository: CatalogRepository;
+  team: TeamRepository;
+  catalog(): AgentCatalog;
+};
+
+export function teamRoutes({ repository, team, catalog }: TeamRoutesOptions): Hono {
+  const app = new Hono();
+  const teamPath = `${ApiPath.PROJECTS}/:id/team` as const;
+
+  app.get(ApiPath.AGENT_CATALOG, (c) => c.json(catalog()));
+
+  app.get(ApiPath.MEMBER_DEFAULTS, (c) => reply(c, team.limits()));
+
+  app.put(ApiPath.MEMBER_DEFAULTS, async (c) => {
+    const [bodyError, limits] = await readBody(c, LimitsSchema);
+    return bodyError ? fail(c, bodyError) : reply(c, team.saveLimits(limits));
+  });
+
+  app.get(ApiPath.TEMPLATES, (c) => reply(c, team.templates()));
+
+  app.post(ApiPath.TEMPLATES, async (c) => {
+    const [bodyError, input] = await readBody(c, TemplateInputSchema);
+    return bodyError ? fail(c, bodyError) : reply(c, team.createTemplate(input));
+  });
+
+  app.put(`${ApiPath.TEMPLATES}/:id`, async (c) => {
+    const [bodyError, input] = await readBody(c, TemplateInputSchema);
+    return bodyError ? fail(c, bodyError) : reply(c, team.updateTemplate(c.req.param("id"), input));
+  });
+
+  app.delete(`${ApiPath.TEMPLATES}/:id`, (c) => reply(c, team.removeTemplate(c.req.param("id"))));
+
+  app.get(teamPath, (c) => {
+    const [projectError, project] = repository.find(c.req.param("id"));
+    return projectError ? fail(c, projectError) : reply(c, team.team(project, catalog()));
+  });
+
+  app.post(teamPath, async (c) => {
+    const [projectError, project] = repository.find(c.req.param("id"));
+    if (projectError) return fail(c, projectError);
+    const [bodyError, input] = await readBody(c, MemberInputSchema);
+    return bodyError ? fail(c, bodyError) : reply(c, team.createMember(project, input, catalog()));
+  });
+
+  app.post(`${teamPath}/proposal`, (c) => {
+    const [projectError, project] = repository.find(c.req.param("id"));
+    if (projectError) return fail(c, projectError);
+    return reply(c, proposeFor(project));
+  });
+
+  function proposeFor(project: Project): Result<Array<Member>> {
+    const [profilesError, profiles] = repository.profiles();
+    return profilesError ? [profilesError, null] : team.propose(project, profiles, catalog());
+  }
+
+  app.put(`${ApiPath.MEMBERS}/:id`, async (c) => {
+    const [memberError, projectId] = team.projectOf(c.req.param("id"));
+    if (memberError) return fail(c, memberError);
+    const [projectError, project] = repository.find(projectId);
+    if (projectError) return fail(c, projectError);
+    const [bodyError, input] = await readBody(c, MemberInputSchema);
+    return bodyError ? fail(c, bodyError) : reply(c, team.updateMember(c.req.param("id"), project, input, catalog()));
+  });
+
+  app.delete(`${ApiPath.MEMBERS}/:id`, (c) => {
+    const [error] = team.removeMember(c.req.param("id"));
+    return error ? fail(c, error) : c.json({ removed: true });
+  });
+
+  return app;
+}
