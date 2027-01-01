@@ -61,9 +61,9 @@ export function SourcesCard({ catalog }: SourcesCardProps) {
           </ItemGroup>
         )}
         {catalog.errors.length > 0 ? (
-          <Alert variant="destructive">
+          <Alert>
             <CircleAlertIcon />
-            <AlertTitle>Pliki z błędami ({catalog.errors.length})</AlertTitle>
+            <AlertTitle>Niepoprawne nagłówki ({catalog.errors.length})</AlertTitle>
             <AlertDescription>
               <ul>
                 {catalog.errors.map((error) => (
