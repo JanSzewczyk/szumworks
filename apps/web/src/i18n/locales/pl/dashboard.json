@@ -8,7 +8,16 @@
   "noFolder": "Nie ma folderu projektu",
   "nothingWaits": "Nic na Ciebie nie czeka",
   "review": "Do przeglądu",
+  "runs": {
+    "blocked": "Przebieg zablokowany: {{title}}",
+    "ciFailed": "CI nie przeszło: {{title}}",
+    "decision": "Zmiana do decyzji: {{title}}",
+    "merge": "PR gotowy do scalenia: {{title}}",
+    "question": "Pytanie zespołu: {{title}}",
+    "stopped": "Przebieg zatrzymany: {{title}}"
+  },
   "title": "Pulpit",
   "unchecked": "Nie udało się sprawdzić ({{check}}): {{message}}",
-  "urgent": "Pilne"
+  "urgent": "Pilne",
+  "working": "W toku"
 }

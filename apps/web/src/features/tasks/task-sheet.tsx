@@ -13,15 +13,19 @@ import {
 } from "@szum-tech/design-system";
 import { CheckKind } from "@szumworks/shared/check-kind";
 import type { Project } from "@szumworks/shared/project";
-import { TASK_STATES, type Task, type TaskInput } from "@szumworks/shared/task";
+import type { RunSummary } from "@szumworks/shared/run";
+import { TASK_STATES, type Task, type TaskInput, TaskState } from "@szumworks/shared/task";
 import { taskPrompt } from "@szumworks/shared/task-prompt";
 import type { Member } from "@szumworks/shared/team";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { PlayIcon } from "lucide-react";
 import * as React from "react";
 import { Controller, useForm, useFormState, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import { queries, queryClient, unwrap } from "~/api/queries";
+import { startRun } from "~/api/runs";
 import { createTask, removeTask, updateTask } from "~/api/tasks";
 import { ConfirmButton } from "~/components/confirm-button";
 import { FormTextAreaField, FormTextField } from "~/components/form-fields";
@@ -54,21 +58,24 @@ type TaskFormProps = {
   task: Task | null;
   projects: Array<Project>;
   members: Array<Member>;
+  /** The task's open run. */
+  run: RunSummary | undefined;
   /** Preselected for a new task. */
   projectId: string;
   onClose(): void;
 };
 
-function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps) {
+function TaskForm({ task, projects, members, run, projectId, onClose }: TaskFormProps) {
   const { t } = useTranslation(["tasks", "common"]);
-  const { control, handleSubmit, setValue, trigger } = useForm<TaskFields, unknown, TaskInput>({
+  const navigate = useNavigate();
+  const { control, handleSubmit, reset, setValue, trigger } = useForm<TaskFields, unknown, TaskInput>({
     defaultValues: toFields(task ? asInput(task) : newTask(projectId)),
     resolver: taskResolver(projects)
   });
-  const { isSubmitted } = useFormState({ control });
+  const { isDirty, isSubmitted } = useFormState({ control });
   const values = useWatch({ control }) as TaskFields;
   /** The version the form was filled from. */
-  const [seen] = React.useState(task?.updatedAt ?? "");
+  const [seen, setSeen] = React.useState(task?.updatedAt ?? "");
   /** The panel works without it, so a failure only leaves the section out. */
   const { data: card } = useQuery({ ...queries.taskCard(task?.id ?? ""), enabled: Boolean(task) });
 
@@ -87,6 +94,22 @@ function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps
       onClose();
       return queryClient.invalidateQueries({ queryKey: queries.tasks().queryKey });
     }
+  });
+
+  /** Runs what is on the screen, so unsaved changes are saved first. */
+  const start = useMutation({
+    async mutationFn({ id, next }: { id: string; next: TaskInput }) {
+      if (isDirty) {
+        const saved = await unwrap(updateTask(id, next, seen));
+        /** The panel stays open when the run is refused, and may be saved again. */
+        setSeen(saved.updatedAt);
+        reset(toFields(asInput(saved)));
+      }
+      return unwrap(startRun(id));
+    },
+    onError: (error) => toast.error(error.message),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: queries.tasks().queryKey }),
+    onSuccess: ({ id }) => navigate({ params: { runId: id }, to: "/runs/$runId" })
   });
 
   const remove = useMutation({
@@ -228,6 +251,23 @@ function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps
         >
           {t("common:save")}
         </Button>
+        {run ? (
+          <Button asChild variant="outline">
+            <Link params={{ runId: run.id }} to="/runs/$runId">
+              {t("openRun")}
+            </Link>
+          </Button>
+        ) : null}
+        {task && !run && values.state === TaskState.READY ? (
+          <Button
+            loading={start.isPending}
+            onClick={() => void handleSubmit((next) => start.mutate({ id: task.id, next }))()}
+            startIcon={<PlayIcon />}
+            variant="outline"
+          >
+            {t("run")}
+          </Button>
+        ) : null}
         <Button disabled={!project || input.title.trim() === ""} onClick={copy} variant="outline">
           {t("copy")}
         </Button>

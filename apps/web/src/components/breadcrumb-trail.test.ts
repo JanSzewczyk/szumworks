@@ -4,13 +4,14 @@ import { breadcrumbTrail } from "./breadcrumb-trail";
 
 const TEAM = { label: "Zespół", link: { to: "/team" } };
 const PROJECT = { label: "Craft", link: { params: { projectId: "p1" }, to: "/team/$projectId" } };
-const NAMES = { member: "Tester", project: "Craft", template: "Recenzent" };
+const NAMES = { member: "Tester", project: "Craft", run: "Filtry", template: "Recenzent" };
 
 test.each([
   ["/dashboard", [{ label: "Pulpit" }]],
   ["/settings", [{ label: "Ustawienia" }]],
   ["/projects/new", [{ label: "Projekty", link: { to: "/projects" } }, { label: "Nowy projekt" }]],
   ["/projects/$projectId", [{ label: "Projekty", link: { to: "/projects" } }, { label: "Craft" }]],
+  ["/runs/$runId", [{ label: "Przebiegi", link: { to: "/runs" } }, { label: "Filtry" }]],
   ["/team/$projectId", [TEAM, { label: "Craft" }]],
   ["/team/$projectId/new", [TEAM, PROJECT, { label: "Nowy członek zespołu" }]],
   ["/team/$projectId/$memberId", [TEAM, PROJECT, { label: "Tester" }]],

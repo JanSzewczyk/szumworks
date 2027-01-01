@@ -11,26 +11,63 @@ import {
   Empty,
   EmptyDescription,
   EmptyHeader,
-  EmptyTitle
+  EmptyTitle,
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle
 } from "@szum-tech/design-system";
 import type { Check } from "@szumworks/shared/check";
 import type { Project } from "@szumworks/shared/project";
+import type { RunSummary } from "@szumworks/shared/run";
 import type { Task } from "@szumworks/shared/task";
 import { Link } from "@tanstack/react-router";
 import { InfoIcon } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
 
-import { attention } from "./attention";
+import { RunStatus } from "~/features/runs/run-status";
+
+import { type Attention, attention, working } from "./attention";
+
+type ReasonTextProps = {
+  reason: Attention["reasons"][number];
+};
+
+/** Leads to the run or the task that waits, when there is one. */
+function ReasonText({ reason }: ReasonTextProps) {
+  if (!(reason.runId || reason.taskId)) return <span className="text-body-sm">{reason.text}</span>;
+  return (
+    <Button
+      asChild
+      className="text-primary-text h-auto min-w-0 shrink px-0 text-left wrap-anywhere whitespace-normal"
+      variant="link"
+    >
+      {reason.runId ? (
+        <Link params={{ runId: reason.runId }} to="/runs/$runId">
+          {reason.text}
+        </Link>
+      ) : (
+        <Link search={{ task: reason.taskId ?? "" }} to="/tasks">
+          {reason.text}
+        </Link>
+      )}
+    </Button>
+  );
+}
 
 type DashboardPageProps = {
   projects: Array<Project>;
   tasks: Array<Task>;
   checks: Array<Check>;
+  runs: Array<RunSummary>;
 };
 
-export function DashboardPage({ projects, tasks, checks }: DashboardPageProps) {
-  const { t } = useTranslation(["dashboard", "common"]);
-  const waiting = attention(projects, tasks, checks);
+export function DashboardPage({ projects, tasks, checks, runs }: DashboardPageProps) {
+  const { t } = useTranslation(["dashboard", "common", "runs"]);
+  const waiting = attention({ checks, projects, runs, tasks });
+  const inProgress = working(runs);
   const guarded = checks.some((check) => check.enabled);
 
   return (
@@ -70,19 +107,7 @@ export function DashboardPage({ projects, tasks, checks }: DashboardPageProps) {
                   {reasons.map((reason) => (
                     <li className="flex flex-wrap items-center gap-2" key={reason.key}>
                       {reason.urgent ? <Badge variant="error">{t("urgent")}</Badge> : null}
-                      {reason.taskId ? (
-                        <Button
-                          asChild
-                          className="text-primary-text h-auto px-0 text-left whitespace-normal"
-                          variant="link"
-                        >
-                          <Link search={{ task: reason.taskId }} to="/tasks">
-                            {reason.text}
-                          </Link>
-                        </Button>
-                      ) : (
-                        <span className="text-body-sm">{reason.text}</span>
-                      )}
+                      <ReasonText reason={reason} />
                     </li>
                   ))}
                 </ul>
@@ -91,6 +116,36 @@ export function DashboardPage({ projects, tasks, checks }: DashboardPageProps) {
           ))}
         </div>
       )}
+      {inProgress.length > 0 ? (
+        <section className="flex flex-col gap-4">
+          <h2 className="text-heading-h3">{t("working")}</h2>
+          <ItemGroup>
+            {inProgress.map((run) => (
+              <Item key={run.id} role="listitem" variant="outline">
+                <ItemContent>
+                  <ItemTitle>
+                    <Link className="text-primary-text" params={{ runId: run.id }} to="/runs/$runId">
+                      {run.task.title}
+                    </Link>
+                  </ItemTitle>
+                  <ItemDescription>
+                    {[
+                      run.projectName,
+                      run.currentStep ? t(`runs:steps.${run.currentStep.kind}`) : null,
+                      run.currentStep?.memberName
+                    ]
+                      .filter(Boolean)
+                      .join(", ")}
+                  </ItemDescription>
+                </ItemContent>
+                <ItemActions>
+                  <RunStatus status={run.status} />
+                </ItemActions>
+              </Item>
+            ))}
+          </ItemGroup>
+        </section>
+      ) : null}
     </>
   );
 }

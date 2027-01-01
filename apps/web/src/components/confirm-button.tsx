@@ -17,15 +17,25 @@ type ConfirmButtonProps = {
   label: string;
   title: string;
   description: string;
+  /** The view's main action instead of one that takes something away. */
+  primary?: boolean;
+  disabled?: boolean;
   onConfirm(): void;
 };
 
-export function ConfirmButton({ label, title, description, onConfirm }: ConfirmButtonProps) {
+export function ConfirmButton({
+  label,
+  title,
+  description,
+  primary = false,
+  disabled = false,
+  onConfirm
+}: ConfirmButtonProps) {
   const { t } = useTranslation("common");
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button className="self-start" variant="outline">
+        <Button className="self-start" disabled={disabled} variant={primary ? "default" : "outline"}>
           {label}
         </Button>
       </AlertDialogTrigger>
@@ -36,7 +46,7 @@ export function ConfirmButton({ label, title, description, onConfirm }: ConfirmB
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
-          <AlertDialogAction onClick={onConfirm} variant="error">
+          <AlertDialogAction onClick={onConfirm} variant={primary ? "default" : "error"}>
             {label}
           </AlertDialogAction>
         </AlertDialogFooter>

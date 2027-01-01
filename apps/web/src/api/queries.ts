@@ -1,3 +1,4 @@
+import type { Run } from "@szumworks/shared/run";
 import type { Result } from "@szumworks/shared/service-error";
 import { focusManager, QueryClient, queryOptions } from "@tanstack/react-query";
 
@@ -7,6 +8,7 @@ import { getClaudeUsage } from "./claude-usage";
 import { getIdentity } from "./identity";
 import { getLanguageSetting } from "./language";
 import { getProject, listProfiles, listProjects } from "./projects";
+import { getRun, getRunDiff, listRuns } from "./runs";
 import { getSystemStatus } from "./system";
 import { listTasks } from "./tasks";
 import { getAgentCatalog, getMemberDefaults, getNameCheck, getTeam, listTemplates } from "./team";
@@ -70,6 +72,15 @@ export const queries = {
   profiles: () => queryOptions({ queryFn: () => unwrap(listProfiles()), queryKey: ["profiles"] }),
   project: (id: string) => queryOptions({ queryFn: () => unwrap(getProject(id)), queryKey: ["projects", id] }),
   projects: () => queryOptions({ queryFn: () => unwrap(listProjects()), queryKey: ["projects"] }),
+  run: (id: string) => queryOptions({ queryFn: () => unwrap(getRun(id)), queryKey: ["runs", id] }),
+  /** Keyed by the commit: every step that saves its work makes a new diff. */
+  runDiff: ({ id, headCommit }: Run) =>
+    queryOptions({
+      meta: { isExtra: true },
+      queryFn: () => unwrap(getRunDiff(id)),
+      queryKey: ["run-diff", id, headCommit]
+    }),
+  runs: () => queryOptions({ queryFn: () => unwrap(listRuns()), queryKey: ["runs"] }),
   systemStatus: () => queryOptions({ queryFn: () => unwrap(getSystemStatus()), queryKey: ["system-status"] }),
   /** Not kept after the panel closes: the publish dialog has to show the card as it is. */
   taskCard: (taskId: string) =>

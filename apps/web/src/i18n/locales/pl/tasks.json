@@ -26,6 +26,7 @@
   "none": "Brak zadań",
   "noneHint": "Dodaj pierwsze albo włącz Strażnika, który zgłosi je sam.",
   "one": "Zadanie",
+  "openRun": "Otwórz przebieg",
   "priorities": {
     "high": "Wysoki",
     "low": "Niski",
@@ -36,6 +37,8 @@
   "removed": "Usunięto zadanie",
   "removeHint": "Zadania nie da się przywrócić.",
   "removeTitle": "Usunąć zadanie?",
+  "run": "Uruchom",
+  "runState": "Przebieg: {{state}}",
   "saved": "Zapisano zadanie",
   "sheetHint": "Cel i kryteria trafią do polecenia dla Claude Code.",
   "state": "Stan",

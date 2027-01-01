@@ -26,6 +26,7 @@
   "none": "No tasks",
   "noneHint": "Add the first one, or switch on the Guard and it will report them itself.",
   "one": "Task",
+  "openRun": "Open the run",
   "priorities": {
     "high": "High",
     "low": "Low",
@@ -36,6 +37,8 @@
   "removed": "Task removed",
   "removeHint": "A removed task cannot be restored.",
   "removeTitle": "Remove the task?",
+  "run": "Run",
+  "runState": "Run: {{state}}",
   "saved": "Task saved",
   "sheetHint": "The goal and criteria go into the prompt for Claude Code.",
   "state": "Status",
