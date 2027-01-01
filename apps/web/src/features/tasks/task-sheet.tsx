@@ -19,17 +19,20 @@ import {
   type Project,
   TASK_STATES,
   type Task,
+  type TaskCard,
   type TaskInput,
   taskPrompt
 } from "@szumworks/shared";
 import { useRouter } from "@tanstack/react-router";
 import * as React from "react";
 
+import { getTaskCard } from "~/api/board.ts";
 import { createTask, removeTask, updateTask } from "~/api/tasks.ts";
 import { ConfirmButton } from "~/components/confirm-button.tsx";
 import { SelectField } from "~/components/select-field.tsx";
 import { TextAreaField, TextField } from "~/components/text-fields.tsx";
 
+import { CardSection } from "./card-section.tsx";
 import { copyPrompt } from "./copy-prompt.ts";
 import { LINE_LABELS, LINE_ORDER, PRIORITY_LABELS, PRIORITY_ORDER, STATE_LABELS } from "./labels.ts";
 import { asInput, knownModules, newTask } from "./task-values.ts";
@@ -66,9 +69,27 @@ function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps
   const [values, setValues] = React.useState<TaskInput>(() => (task ? asInput(task) : newTask(projectId)));
   const [criteria, setCriteria] = React.useState(() => values.criteria.join("\n"));
   const [saving, setSaving] = React.useState(false);
+  /** The version the form was filled from. */
+  const [seen] = React.useState(task?.updatedAt ?? "");
+  const [card, setCard] = React.useState<TaskCard | null>(null);
+  const taskId = task?.id;
+
+  React.useEffect(() => {
+    if (!taskId) return;
+    const controller = new AbortController();
+    async function load(id: string): Promise<void> {
+      const [error, data] = await getTaskCard(id, controller.signal);
+      /** The panel works without it, so a failure only leaves the section out. */
+      if (!error) setCard(data);
+    }
+    void load(taskId);
+    return () => controller.abort();
+  }, [taskId]);
 
   const project = projects.find((item) => item.id === values.projectId);
   const security = task?.checkKind === CheckKind.SECURITY;
+  /** A public issue cannot be taken back. */
+  const published = card?.kind === "issue";
   const input: TaskInput = {
     ...values,
     criteria: criteriaFrom(criteria),
@@ -91,7 +112,7 @@ function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps
 
   async function save(): Promise<void> {
     setSaving(true);
-    const [error] = task ? await updateTask(task.id, input) : await createTask(input);
+    const [error] = task ? await updateTask(task.id, input, seen) : await createTask(input);
     setSaving(false);
     await finish(error, "Zapisano zadanie");
   }
@@ -175,13 +196,14 @@ function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps
         />
         <CheckboxRow
           checked={security || values.localOnly}
-          disabled={security}
+          disabled={security || published}
           label="Tylko lokalne (nie trafi na GitHub)"
           onCheckedChange={(localOnly) => change({ localOnly })}
         />
         {missingCriteria(input) ? (
           <p className="text-body-sm text-error">W tym stanie potrzebne jest co najmniej jedno kryterium.</p>
         ) : null}
+        {task && card ? <CardSection card={card} onPublished={setCard} taskId={task.id} /> : null}
         {task ? (
           <ConfirmButton
             description="Zadania nie da się przywrócić."

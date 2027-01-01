@@ -24,6 +24,16 @@ Aplikacja działa pod http://127.0.0.1:4310.
 
 Strażnika włączasz per projekt w zakładce Zespół (częstotliwości w Harmonogramie). Czyta GitHub przez `gh`, nic tam nie zapisuje; wyniki kontroli trafiają do zadań w lokalnej bazie. Kontrola bramki pobiera gałąź główną (`git fetch`) i uruchamia polecenia projektu w osobnym worktree.
 
+### Tablica na GitHubie
+
+Przycisk „Utwórz tablicę na GitHubie” w Zadaniach tworzy prywatną tablicę `Szumworks` na Twoim koncie. Wymaga `gh` z zakresem `project` (`gh auth refresh -s project`).
+
+- Zadania synchronizują się co minutę, a zmiany z aplikacji idą od razu. Gdy ta sama karta zmieniła się w obu miejscach, wygrywa GitHub, a poprzednia wartość trafia do historii zadania.
+- Zadania „Tylko lokalne” i dotyczące bezpieczeństwa nie opuszczają komputera.
+- Karta dodana na GitHubie staje się zadaniem, gdy w polu `Projekt` ma nazwę projektu.
+- „Zamień na issue” publikuje zadanie w repozytorium projektu, po pokazaniu tekstu.
+- `SZUMWORKS_BOARD_TITLE` zmienia nazwę tworzonej tablicy, np. do prób.
+
 ## Dane
 
 `~/.szumworks/` (zmienisz przez `SZUMWORKS_HOME`):
