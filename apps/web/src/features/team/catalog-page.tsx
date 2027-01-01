@@ -120,9 +120,6 @@ export function CatalogPage({ catalog, findings, projects, members }: CatalogPag
 
   return (
     <>
-      <Button asChild className="self-start px-0" variant="link">
-        <Link to="/team">{ui().team.title}</Link>
-      </Button>
       <h1 className="text-heading-h1">{text.title}</h1>
 
       <Findings findings={findings} />

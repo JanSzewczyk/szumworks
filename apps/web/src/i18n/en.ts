@@ -355,7 +355,6 @@ export const en: UiMessages = {
     noProposal: "The module profiles have no default team",
     noRuns: "None. Members start working in stage 3.",
     noTemplate: "No template",
-    of: (project) => `${project} team`,
     off: "Off",
     origins: { default: "default", member: "set here", template: "from template" },
     permissions: {

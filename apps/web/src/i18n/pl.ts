@@ -357,7 +357,6 @@ export const pl = {
     noProposal: "Profile modułów nie mają domyślnego zespołu",
     noRuns: "Brak. Członkowie zaczną pracować w etapie 3.",
     noTemplate: "Bez wzorca",
-    of: (project: string) => `Zespół ${project}`,
     off: "Wyłączony",
     origins: { default: "domyślne", member: "ustawione tutaj", template: "z wzorca" },
     permissions: {
