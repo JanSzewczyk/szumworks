@@ -96,7 +96,8 @@ function plainLines(header: string): Record<string, string> {
   );
 }
 
-function readHeader(file: string): Header {
+/** The YAML header of an agent or a skill. */
+export function readHeader(file: string): Header {
   const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(readFileSync(file, "utf8"));
   if (!match?.[1]) return { problem: i18next.t("errors:noFrontmatter"), values: {} };
   try {

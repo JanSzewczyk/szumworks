@@ -1,0 +1,73 @@
+import type { Tokens } from "@szumworks/shared/run";
+import type { Verdict } from "#engine/access";
+
+export type AgentPlugin = { name: string; folder: string };
+
+/** What the session has used so far, over all its parts. */
+export type AgentSpend = { costUsd: number; tokens: Tokens; turns: number };
+
+export const NOTHING_SPENT: AgentSpend = {
+  costUsd: 0,
+  tokens: { cacheRead: 0, cacheWrite: 0, input: 0, output: 0 },
+  turns: 0
+};
+
+export type AgentEvent =
+  | { type: "text"; text: string }
+  | { type: "tool-start"; id: string; tool: string; input: Record<string, unknown> }
+  | { type: "tool-end"; id: string; isError: boolean; output: string }
+  | { type: "refused"; tool: string; reason: string };
+
+export type AgentRequest = {
+  /** Instructions that stand in the place of the system prompt. */
+  instructions: string;
+  prompt: string;
+  /** Skills loaded into the session from its start, as `plugin:name`. */
+  skills: ReadonlyArray<string>;
+  plugins: ReadonlyArray<AgentPlugin>;
+  model: string;
+  tools: ReadonlyArray<string>;
+  /** Decides every tool call; the session itself allows nothing. */
+  decide(tool: string, input: Record<string, unknown>): Verdict;
+  /** JSON schema of the result. */
+  outputSchema: Record<string, unknown>;
+  limits: { maxTurns: number; maxCostUsd: number; timeoutMs: number };
+  /** An earlier session to go on with, and what it has used. */
+  resume: { sessionId: string; spent: AgentSpend } | null;
+  cwd: string;
+  env: Record<string, string | undefined>;
+  sandbox: { denyRead: ReadonlyArray<string>; allowRead: ReadonlyArray<string>; denyWrite: ReadonlyArray<string> };
+  transcriptFile: string;
+  signal: AbortSignal;
+  onSession(sessionId: string): void;
+  onEvent(event: AgentEvent): void;
+};
+
+/** How a session ended. Everything but `result` leaves the step unfinished. */
+export type AgentEnd =
+  | { kind: "result"; output: unknown }
+  | { kind: "limit"; limit: "turns" | "cost" | "time" }
+  | { kind: "no-result"; detail: string }
+  /** The subscription's limit; `resetsAt` when Claude says it. */
+  | { kind: "usage-limit"; resetsAt: Date | null }
+  | { kind: "plugins-missing"; names: Array<string> }
+  | { kind: "signed-out"; detail: string }
+  /** `isTransient`: the same session may well succeed when tried again. */
+  | { kind: "failed"; detail: string; isTransient: boolean }
+  | { kind: "stopped" };
+
+export type AgentOutcome = { end: AgentEnd; sessionId: string | null; spent: AgentSpend };
+
+/** The one door to a model. Tests put a scripted agent behind it. */
+export type AgentRunner = {
+  /** Version of what runs the agents, part of a run's configuration. */
+  version: string;
+  /** Plugins that Claude Code would not load. Asks no model. */
+  missingPlugins(request: {
+    plugins: ReadonlyArray<AgentPlugin>;
+    cwd: string;
+    env: Record<string, string | undefined>;
+    signal: AbortSignal;
+  }): Promise<Array<string>>;
+  run(request: AgentRequest): Promise<AgentOutcome>;
+};
