@@ -157,7 +157,8 @@ jobs:
         with:
           fetch-depth: 0 # required for --diff
       - name: React Doctor🩺
-        uses: millionco/react-doctor@main
+        uses: millionco/react-doctor@6477745de287cea9bae6aecf6d8847d280ba5ee3 # main, 2026-12-11
         with:
+          version: "0.9.23"
           diff: ${{ github.base_ref }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
