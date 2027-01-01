@@ -7,17 +7,16 @@ import {
   CardContent,
   CardHeader,
   Empty,
-  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle
 } from "@szum-tech/design-system";
 import { type BoardStatus, type Member, type Project, TASK_STATES, type Task, taskPrompt } from "@szumworks/shared";
-import { Link } from "@tanstack/react-router";
 import { CircleAlertIcon, CopyIcon, PlusIcon } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 
+import { FirstProject } from "~/components/first-project.tsx";
 import { SelectField } from "~/components/select-field.tsx";
 
 import { BoardBar } from "./board-bar.tsx";
@@ -111,17 +110,7 @@ export function TasksPage({ board, tasks, projects, members, openId, onOpenChang
     return (
       <>
         <h1 className="text-heading-h1">{t("title")}</h1>
-        <Empty className="border border-dashed">
-          <EmptyHeader>
-            <EmptyTitle>{t("common:noProjects")}</EmptyTitle>
-            <EmptyDescription>{t("needsProject")}</EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent>
-            <Button asChild>
-              <Link to="/projects/new">{t("common:addProject")}</Link>
-            </Button>
-          </EmptyContent>
-        </Empty>
+        <FirstProject hint={t("needsProject")} title={t("common:noProjects")} />
       </>
     );
   }
