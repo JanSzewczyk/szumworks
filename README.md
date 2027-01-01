@@ -22,7 +22,7 @@ The app runs at http://127.0.0.1:4310.
 
 ## Language
 
-The interface is in Polish (default) or English; choose it under Settings → Language. The server writes its messages and new Guard tasks in the same language. Texts already stored in the database keep the language they were written in, except the title and description of the Guard's ideas, which the next check refreshes.
+The interface is in Polish (default) or English; choose it under Settings → General. The server writes its messages and new Guard tasks in the same language. Texts already stored in the database keep the language they were written in, except the title and description of the Guard's ideas, which the next check refreshes.
 
 ## Account
 

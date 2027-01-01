@@ -10,6 +10,7 @@ import { NewProjectPage } from "./features/projects/new-project-page.tsx";
 import { ProjectPage } from "./features/projects/project-page.tsx";
 import { ProjectsPage } from "./features/projects/projects-page.tsx";
 import { SchedulePage } from "./features/schedule/schedule-page.tsx";
+import { parseSettingsGroup, type SettingsGroup } from "./features/settings/settings-group.ts";
 import { SettingsPage } from "./features/settings/settings-page.tsx";
 import { TasksPage } from "./features/tasks/tasks-page.tsx";
 import { CatalogPage } from "./features/team/catalog-page.tsx";
@@ -270,7 +271,17 @@ const settingsRoute = createRoute({
     const { data: profiles } = useSuspenseQuery(queries.profiles());
     const { data: limits } = useSuspenseQuery(queries.memberDefaults());
     const { data: catalog } = useSuspenseQuery(queries.catalog());
-    return <SettingsPage catalog={catalog} limits={limits} profiles={profiles} status={status} />;
+    const navigate = settingsRoute.useNavigate();
+    return (
+      <SettingsPage
+        catalog={catalog}
+        group={parseSettingsGroup(settingsRoute.useSearch().group)}
+        limits={limits}
+        onGroupChange={(group) => void navigate({ replace: true, search: { group } })}
+        profiles={profiles}
+        status={status}
+      />
+    );
   },
   getParentRoute: () => rootRoute,
   loader: () =>
@@ -280,7 +291,9 @@ const settingsRoute = createRoute({
       load(queries.memberDefaults()),
       load(queries.catalog())
     ]),
-  path: "/settings"
+  path: "/settings",
+  validateSearch: (search: Record<string, unknown>): { group?: SettingsGroup } =>
+    search.group === undefined ? {} : { group: parseSettingsGroup(search.group) }
 });
 
 export const router = createRouter({
