@@ -1,6 +1,7 @@
 /** Texts of the page, in Polish. The shape here is the contract: `en.ts` has to match it. */
 export const pl = {
   app: {
+    breadcrumbs: "Ścieżka do strony",
     loadFailed: "Nie udało się wczytać strony",
     menu: "Pokaż lub ukryj menu",
     noMember: "Nie ma takiego członka zespołu",
@@ -52,6 +53,25 @@ export const pl = {
     toolsAndModel: "Narzędzia i model",
     usedBy: "Używają"
   },
+  claudeUsage: {
+    day: "d",
+    extra: "Dodatkowe użycie",
+    extraOff: "Wyłączone",
+    none: "Ten plan nie ma limitów do pokazania.",
+    readAt: (time: string) => `Stan z ${time}`,
+    refresh: "Odśwież limity",
+    resetDone: "Limit już się odnowił",
+    resets: (left: string, date: string) => `Odnowi się za ${left} · ${date}`,
+    session: "Limit 5-godzinny",
+    sessionShort: "5 h",
+    signedOut: "Claude Code w terminalu nie jest zalogowany. Uruchom raz to polecenie i odśwież limity:",
+    spentOf: (spent: string, limit: string) => `${spent} z ${limit}`,
+    title: "Limity Claude",
+    unavailable: "Nie udało się odczytać limitów. Sprawdź, czy polecenie claude działa w terminalu.",
+    weekly: "Limit tygodniowy",
+    weeklyFor: (scope: string) => `Limit tygodniowy: ${scope}`,
+    weeklyShort: "7 d"
+  },
   common: {
     actions: "Akcje",
     addProject: "Dodaj projekt",
@@ -90,6 +110,7 @@ export const pl = {
   },
   nav: {
     dashboard: "Pulpit",
+    label: "Menu główne",
     projects: "Projekty",
     schedule: "Harmonogram",
     settings: "Ustawienia",
