@@ -16,7 +16,7 @@ import {
   ItemTitle,
   toast
 } from "@szum-tech/design-system";
-import type { Member, Project, Template } from "@szumworks/shared";
+import type { Check, Member, Project, Template } from "@szumworks/shared";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { CircleAlertIcon, PlusIcon } from "lucide-react";
 import * as React from "react";
@@ -25,6 +25,7 @@ import { proposeTeam } from "~/api/team.ts";
 import { SelectField } from "~/components/select-field.tsx";
 
 import { coverageProblems } from "./coverage.ts";
+import { GuardCard } from "./guard-card.tsx";
 import { ROLE_LABELS } from "./labels.ts";
 import { MemberCard } from "./member-card.tsx";
 
@@ -83,9 +84,11 @@ type TeamPageProps = {
   project: Project;
   members: Array<Member>;
   templates: Array<Template>;
+  /** Checks of this project. */
+  checks: Array<Check>;
 };
 
-export function TeamPage({ projects, project, members, templates }: TeamPageProps) {
+export function TeamPage({ projects, project, members, templates, checks }: TeamPageProps) {
   const router = useRouter();
   const navigate = useNavigate();
   const [proposing, setProposing] = React.useState(false);
@@ -163,6 +166,8 @@ export function TeamPage({ projects, project, members, templates }: TeamPageProp
           <div>{addMember}</div>
         </>
       )}
+
+      <GuardCard checks={checks} projectId={project.id} />
 
       <Templates templates={templates} />
     </>

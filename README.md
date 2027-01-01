@@ -20,6 +20,10 @@ Aplikacja działa pod http://127.0.0.1:4310.
 | `npm run check`       | typy, Biome, knip, ds:check, testy i build            |
 | `npm run db:generate` | migracja po zmianie `apps/server/src/db/schema.ts`    |
 
+## Zadania i Strażnik
+
+Strażnika włączasz per projekt w zakładce Zespół (częstotliwości w Harmonogramie). Czyta GitHub przez `gh`, nic tam nie zapisuje; wyniki kontroli trafiają do zadań w lokalnej bazie. Kontrola bramki pobiera gałąź główną (`git fetch`) i uruchamia polecenia projektu w osobnym worktree.
+
 ## Dane
 
 `~/.szumworks/` (zmienisz przez `SZUMWORKS_HOME`):

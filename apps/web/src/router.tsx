@@ -1,15 +1,20 @@
 import type { Result } from "@szumworks/shared";
 import { createRootRoute, createRoute, createRouter, redirect } from "@tanstack/react-router";
 
+import { listChecks } from "./api/checks.ts";
 import { getProject, listProfiles, listProjects } from "./api/projects.ts";
 import { getSystemStatus } from "./api/system.ts";
+import { listTasks } from "./api/tasks.ts";
 import { getAgentCatalog, getMemberDefaults, getNameCheck, getTeam, listTemplates } from "./api/team.ts";
 import { AppShell } from "./components/app-shell.tsx";
 import { PageError, PagePending } from "./components/load-states.tsx";
+import { DashboardPage } from "./features/dashboard/dashboard-page.tsx";
 import { NewProjectPage } from "./features/projects/new-project-page.tsx";
 import { ProjectPage } from "./features/projects/project-page.tsx";
 import { ProjectsPage } from "./features/projects/projects-page.tsx";
+import { SchedulePage } from "./features/schedule/schedule-page.tsx";
 import { SettingsPage } from "./features/settings/settings-page.tsx";
+import { TasksPage } from "./features/tasks/tasks-page.tsx";
 import { CatalogPage } from "./features/team/catalog-page.tsx";
 import { MemberPage, NewMemberPage } from "./features/team/member-page.tsx";
 import { NoProjects } from "./features/team/no-projects.tsx";
@@ -27,10 +32,60 @@ const rootRoute = createRootRoute({ component: AppShell });
 
 const indexRoute = createRoute({
   beforeLoad: () => {
-    throw redirect({ to: "/projekty" });
+    throw redirect({ to: "/pulpit" });
   },
   getParentRoute: () => rootRoute,
   path: "/"
+});
+
+const dashboardRoute = createRoute({
+  component: function DashboardRoute() {
+    return <DashboardPage {...dashboardRoute.useLoaderData()} />;
+  },
+  getParentRoute: () => rootRoute,
+  loader: async ({ abortController: { signal } }) => {
+    const [projects, tasks, checks] = await Promise.all([
+      load(listProjects(signal)),
+      load(listTasks(signal)),
+      load(listChecks(signal))
+    ]);
+    return { checks, projects, tasks };
+  },
+  path: "/pulpit"
+});
+
+const tasksRoute = createRoute({
+  component: function TasksRoute() {
+    const navigate = tasksRoute.useNavigate();
+    return (
+      <TasksPage
+        {...tasksRoute.useLoaderData()}
+        onOpenChange={(task) => void navigate({ replace: true, search: task ? { task } : {} })}
+        openId={tasksRoute.useSearch().task}
+      />
+    );
+  },
+  getParentRoute: () => rootRoute,
+  loader: async ({ abortController: { signal } }) => {
+    const [projects, tasks] = await Promise.all([load(listProjects(signal)), load(listTasks(signal))]);
+    const teams = await Promise.all(projects.map((project) => load(getTeam(project.id, signal))));
+    return { members: teams.flat(), projects, tasks };
+  },
+  path: "/zadania",
+  validateSearch: (search: Record<string, unknown>): { task?: string } =>
+    typeof search.task === "string" ? { task: search.task } : {}
+});
+
+const scheduleRoute = createRoute({
+  component: function ScheduleRoute() {
+    return <SchedulePage {...scheduleRoute.useLoaderData()} />;
+  },
+  getParentRoute: () => rootRoute,
+  loader: async ({ abortController: { signal } }) => {
+    const [projects, checks] = await Promise.all([load(listProjects(signal)), load(listChecks(signal))]);
+    return { checks, projects };
+  },
+  path: "/harmonogram"
 });
 
 const projectsRoute = createRoute({
@@ -84,14 +139,15 @@ const projectTeamRoute = createRoute({
   },
   getParentRoute: () => rootRoute,
   loader: async ({ abortController: { signal }, params: { projectId } }) => {
-    const [projects, members, templates] = await Promise.all([
+    const [projects, members, templates, checks] = await Promise.all([
       load(listProjects(signal)),
       load(getTeam(projectId, signal)),
-      load(listTemplates(signal))
+      load(listTemplates(signal)),
+      load(listChecks(signal))
     ]);
     const project = projects.find((item) => item.id === projectId);
     if (!project) throw new Error("Nie ma takiego projektu");
-    return { members, project, projects, templates };
+    return { checks: checks.filter((check) => check.projectId === projectId), members, project, projects, templates };
   },
   path: "/zespol/$projectId"
 });
@@ -199,6 +255,9 @@ export const router = createRouter({
   defaultStaleTime: 0,
   routeTree: rootRoute.addChildren([
     indexRoute,
+    dashboardRoute,
+    tasksRoute,
+    scheduleRoute,
     projectsRoute,
     newProjectRoute,
     projectRoute,

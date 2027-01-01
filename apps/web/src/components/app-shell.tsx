@@ -13,9 +13,19 @@ import {
   Toaster
 } from "@szum-tech/design-system";
 import { Link, Outlet, useLocation } from "@tanstack/react-router";
-import { FolderGit2Icon, SettingsIcon, UsersIcon } from "lucide-react";
+import {
+  CalendarClockIcon,
+  FolderGit2Icon,
+  LayoutDashboardIcon,
+  ListTodoIcon,
+  SettingsIcon,
+  UsersIcon
+} from "lucide-react";
 
 const NAV_ITEMS = [
+  { icon: LayoutDashboardIcon, label: "Pulpit", to: "/pulpit" },
+  { icon: ListTodoIcon, label: "Zadania", to: "/zadania" },
+  { icon: CalendarClockIcon, label: "Harmonogram", to: "/harmonogram" },
   { icon: FolderGit2Icon, label: "Projekty", to: "/projekty" },
   { icon: UsersIcon, label: "Zespół", to: "/zespol" },
   { icon: SettingsIcon, label: "Ustawienia", to: "/ustawienia" }
@@ -49,7 +59,7 @@ export function AppShell() {
           </SidebarGroup>
         </SidebarContent>
       </Sidebar>
-      <SidebarInset>
+      <SidebarInset className="min-w-0">
         <header className="border-border flex h-12 items-center border-b px-4">
           <SidebarTrigger aria-label="Pokaż lub ukryj menu" />
         </header>

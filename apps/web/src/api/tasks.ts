@@ -1,0 +1,23 @@
+import { ApiPath, type Result, type Task, type TaskInput, TaskListSchema, TaskSchema } from "@szumworks/shared";
+
+import { request } from "./request.ts";
+
+function taskPath(id: string): string {
+  return `${ApiPath.TASKS}/${encodeURIComponent(id)}`;
+}
+
+export function listTasks(signal?: AbortSignal): Promise<Result<Array<Task>>> {
+  return request("Tasks", ApiPath.TASKS, (body) => TaskListSchema.parse(body), { signal });
+}
+
+export function createTask(input: TaskInput): Promise<Result<Task>> {
+  return request("Task", ApiPath.TASKS, (body) => TaskSchema.parse(body), { body: input, method: "POST" });
+}
+
+export function updateTask(id: string, input: TaskInput): Promise<Result<Task>> {
+  return request("Task", taskPath(id), (body) => TaskSchema.parse(body), { body: input, method: "PUT" });
+}
+
+export function removeTask(id: string): Promise<Result<unknown>> {
+  return request("Task", taskPath(id), (body) => body, { method: "DELETE" });
+}
