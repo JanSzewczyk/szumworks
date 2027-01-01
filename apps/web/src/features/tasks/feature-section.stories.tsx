@@ -1,4 +1,4 @@
-import type { Task } from "@szumworks/shared/task";
+import type { Task } from "@szumworks/shared/schemas/task";
 import { expect } from "storybook/test";
 import preview from "#.storybook/preview";
 import { withRouter } from "#.storybook/with-router";

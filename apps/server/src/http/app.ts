@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto";
 
 import { serveStatic } from "@hono/node-server/serve-static";
 import { getLogger, withContext } from "@logtape/logtape";
-import { ApiPath } from "@szumworks/shared/api";
-import type { Result } from "@szumworks/shared/service-error";
-import type { SystemStatus } from "@szumworks/shared/system-status";
+import { ApiPath } from "@szumworks/shared/constants/api";
+import type { Result } from "@szumworks/shared/lib/service-error";
+import type { SystemStatus } from "@szumworks/shared/schemas/system-status";
 import { Hono } from "hono";
 import { secureHeaders } from "hono/secure-headers";
 

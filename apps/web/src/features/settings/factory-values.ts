@@ -1,4 +1,4 @@
-import { type FactoryLimits, FactoryLimitsSchema } from "@szumworks/shared/factory";
+import { type FactoryLimits, FactoryLimitsSchema } from "@szumworks/shared/schemas/factory";
 import { z } from "zod";
 
 /** The budget is kept as typed: an empty field means no budget, which a number cannot say. */

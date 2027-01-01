@@ -1,17 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { flowStep, RunFlow, RunStepKind } from "@szumworks/shared/flow";
-import type { Project } from "@szumworks/shared/project";
-import {
-  type AgentResult,
-  AgentResultSchema,
-  AgentStatus,
-  DecisionKind,
-  type Finding,
-  FindingSeverity,
-  RunStatus,
-  RunStepStatus
-} from "@szumworks/shared/run";
-import { TaskKind, TaskState } from "@szumworks/shared/task";
+import type { Project } from "@szumworks/shared/schemas/project";
+import { type AgentResult, AgentResultSchema, type Finding } from "@szumworks/shared/schemas/run";
+import { RunFlow, RunStepKind } from "@szumworks/shared/types/flow";
+import { AgentStatus, DecisionKind, FindingSeverity, RunStatus, RunStepStatus } from "@szumworks/shared/types/run";
+import { TaskKind, TaskState } from "@szumworks/shared/types/task";
+import { flowStep } from "@szumworks/shared/utils/flow";
 import i18next from "i18next";
 import { z } from "zod";
 import type { SliceInput, TaskRepository } from "#board/repository";

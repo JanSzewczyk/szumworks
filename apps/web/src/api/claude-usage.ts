@@ -1,6 +1,6 @@
-import { ApiPath } from "@szumworks/shared/api";
-import { type ClaudeUsage, ClaudeUsageSchema } from "@szumworks/shared/claude-usage";
-import type { Result } from "@szumworks/shared/service-error";
+import { ApiPath } from "@szumworks/shared/constants/api";
+import type { Result } from "@szumworks/shared/lib/service-error";
+import { type ClaudeUsage, ClaudeUsageSchema } from "@szumworks/shared/schemas/claude-usage";
 
 import { request } from "./request";
 

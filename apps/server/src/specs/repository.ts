@@ -1,4 +1,4 @@
-import type { RunDocument } from "@szumworks/shared/run";
+import type { RunDocument } from "@szumworks/shared/schemas/run";
 import { and, desc, eq } from "drizzle-orm";
 import type { AppDatabase } from "#db/client";
 import { documents, features, tasks } from "#db/schema";

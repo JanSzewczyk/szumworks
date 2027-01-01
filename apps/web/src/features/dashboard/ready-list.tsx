@@ -1,5 +1,6 @@
 import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@szum-tech/design-system";
-import { HoldReason, type WaitingTask } from "@szumworks/shared/factory";
+import type { WaitingTask } from "@szumworks/shared/schemas/factory";
+import { HoldReason } from "@szumworks/shared/types/factory";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 

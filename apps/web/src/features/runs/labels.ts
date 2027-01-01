@@ -1,4 +1,4 @@
-import { CiState, RunStatus, RunStepStatus } from "@szumworks/shared/run";
+import { CiState, RunStatus, RunStepStatus } from "@szumworks/shared/types/run";
 
 export const RUN_VARIANTS = {
   [RunStatus.BLOCKED]: "error",

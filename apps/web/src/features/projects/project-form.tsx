@@ -1,6 +1,6 @@
 import { Button, Field, FieldError, FieldGroup, FieldLabel, Switch } from "@szum-tech/design-system";
-import type { Profile } from "@szumworks/shared/profile";
-import type { ProjectInput } from "@szumworks/shared/project";
+import type { Profile } from "@szumworks/shared/schemas/profile";
+import type { ProjectInput } from "@szumworks/shared/schemas/project";
 import { PlusIcon } from "lucide-react";
 import * as React from "react";
 import { Controller, useFieldArray, useForm, useFormState } from "react-hook-form";

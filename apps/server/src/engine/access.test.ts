@@ -1,7 +1,8 @@
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { MemberRole, ROLE_PERMISSIONS } from "@szumworks/shared/team";
+import { ROLE_PERMISSIONS } from "@szumworks/shared/constants/team";
+import { MemberRole } from "@szumworks/shared/types/team";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { createAccess, toolsFor } from "#engine/access";
 

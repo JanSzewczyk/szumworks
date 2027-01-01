@@ -1,4 +1,4 @@
-import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
+import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/lib/service-error";
 import { expect, test, vi } from "vitest";
 
 import { accountRoutes } from "#system/account-routes";

@@ -1,11 +1,11 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { DEFAULT_FACTORY_LIMITS } from "@szumworks/shared/factory";
-import type { RoutineKind } from "@szumworks/shared/routine";
-import { RunStatus } from "@szumworks/shared/run";
-import { ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
-import type { Task } from "@szumworks/shared/task";
-import { inputOf } from "@szumworks/shared/task";
+import { DEFAULT_FACTORY_LIMITS } from "@szumworks/shared/constants/factory";
+import { ServiceError, ServiceErrorCode } from "@szumworks/shared/lib/service-error";
+import type { Task } from "@szumworks/shared/schemas/task";
+import type { RoutineKind } from "@szumworks/shared/types/routine";
+import { RunStatus } from "@szumworks/shared/types/run";
+import { inputOf } from "@szumworks/shared/utils/task";
 import { expect, test } from "vitest";
 import {
   addMember,

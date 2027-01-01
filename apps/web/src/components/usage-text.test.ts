@@ -1,4 +1,4 @@
-import type { ClaudeLimit } from "@szumworks/shared/claude-usage";
+import type { ClaudeLimit } from "@szumworks/shared/schemas/claude-usage";
 import { expect, test } from "vitest";
 
 import { initials } from "./initials";

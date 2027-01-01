@@ -5,8 +5,8 @@ import { fileURLToPath } from "node:url";
 
 import { serve } from "@hono/node-server";
 import { getLogger } from "@logtape/logtape";
-import { DEV_WEB_PORT } from "@szumworks/shared/api";
-import { RoutineKind } from "@szumworks/shared/routine";
+import { DEV_WEB_PORT } from "@szumworks/shared/constants/api";
+import { RoutineKind } from "@szumworks/shared/types/routine";
 import { Hono } from "hono";
 
 import { createClaudeAgent } from "#adapters/claude-agent";

@@ -1,23 +1,8 @@
-import {
-  type FlowOfRun,
-  type FlowStep,
-  flowStep,
-  makesChange,
-  RunStepKind,
-  StepActor,
-  StepEach,
-  stepsOf
-} from "@szumworks/shared/flow";
-import {
-  type ReviewNote,
-  type Run,
-  type RunDetails,
-  type RunEvidence,
-  RunStatus,
-  type RunStep,
-  RunStepStatus
-} from "@szumworks/shared/run";
-import { MemberRole } from "@szumworks/shared/team";
+import type { ReviewNote, Run, RunDetails, RunEvidence, RunStep } from "@szumworks/shared/schemas/run";
+import { type FlowOfRun, type FlowStep, RunStepKind, StepActor, StepEach } from "@szumworks/shared/types/flow";
+import { RunStatus, RunStepStatus } from "@szumworks/shared/types/run";
+import { MemberRole } from "@szumworks/shared/types/team";
+import { flowStep, makesChange, stepsOf } from "@szumworks/shared/utils/flow";
 
 export type StepView = {
   /** Tells the same step of two modules apart. */

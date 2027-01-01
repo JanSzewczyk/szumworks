@@ -1,5 +1,6 @@
 import { formatDateTime } from "@szumworks/shared/i18n/language";
-import { type Run, RunStatus } from "@szumworks/shared/run";
+import type { Run } from "@szumworks/shared/schemas/run";
+import { RunStatus } from "@szumworks/shared/types/run";
 import { Link } from "@tanstack/react-router";
 import type * as React from "react";
 import { useTranslation } from "react-i18next";

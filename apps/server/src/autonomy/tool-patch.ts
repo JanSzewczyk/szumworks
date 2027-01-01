@@ -1,6 +1,6 @@
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import type { ToolPatch } from "@szumworks/shared/autonomy";
+import type { ToolPatch } from "@szumworks/shared/schemas/autonomy";
 import { z } from "zod";
 import { git } from "#catalog/git";
 

@@ -1,4 +1,4 @@
-import { DEFAULT_LINES } from "@szumworks/shared/project";
+import { DEFAULT_LINES } from "@szumworks/shared/constants/project";
 import { expect, fn } from "storybook/test";
 import preview from "#.storybook/preview";
 import { withRouter } from "#.storybook/with-router";

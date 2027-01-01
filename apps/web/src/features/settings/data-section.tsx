@@ -1,5 +1,5 @@
 import { formatDateTime } from "@szumworks/shared/i18n/language";
-import type { SystemStatus } from "@szumworks/shared/system-status";
+import type { SystemStatus } from "@szumworks/shared/schemas/system-status";
 import { useTranslation } from "react-i18next";
 
 import { SettingsSection } from "./settings-section";

@@ -1,8 +1,9 @@
 import { Button, Card, CardAction, CardContent, CardHeader, CardTitle } from "@szum-tech/design-system";
-import type { AgentCatalog } from "@szumworks/shared/agent-catalog";
-import { EVALUATED_FLOWS, VariantKind } from "@szumworks/shared/evaluation";
-import type { EditedFlow } from "@szumworks/shared/flow";
-import type { Member } from "@szumworks/shared/team";
+import { EVALUATED_FLOWS } from "@szumworks/shared/constants/evaluation";
+import type { AgentCatalog } from "@szumworks/shared/schemas/agent-catalog";
+import type { EditedFlow } from "@szumworks/shared/schemas/flow";
+import type { Member } from "@szumworks/shared/schemas/team";
+import { VariantKind } from "@szumworks/shared/types/evaluation";
 import { useTranslation } from "react-i18next";
 
 import { flowName } from "~/components/flow-name";

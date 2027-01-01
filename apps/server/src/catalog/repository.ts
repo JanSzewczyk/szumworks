@@ -1,10 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import type { Service } from "@szumworks/shared/factory";
-import { type Profile, ProfileListSchema } from "@szumworks/shared/profile";
-import { FolderState, type GateRun, type Project, type ProjectInput, ProjectStatus } from "@szumworks/shared/project";
-import { categorizeServiceError, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
+import {
+  categorizeServiceError,
+  type Result,
+  ServiceError,
+  ServiceErrorCode
+} from "@szumworks/shared/lib/service-error";
+import type { Service } from "@szumworks/shared/schemas/factory";
+import { type Profile, ProfileListSchema } from "@szumworks/shared/schemas/profile";
+import type { GateRun, Project, ProjectInput } from "@szumworks/shared/schemas/project";
+import { FolderState, ProjectStatus } from "@szumworks/shared/types/project";
 import { asc, desc, eq } from "drizzle-orm";
 import i18next from "i18next";
 import { defaultProfiles } from "#catalog/profiles";

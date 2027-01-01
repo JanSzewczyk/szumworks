@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 
-import { categorizeServiceError, type Result } from "@szumworks/shared/service-error";
+import { categorizeServiceError, type Result } from "@szumworks/shared/lib/service-error";
 
 const run = promisify(execFile);
 

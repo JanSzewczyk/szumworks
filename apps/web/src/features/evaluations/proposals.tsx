@@ -1,5 +1,6 @@
 import { Alert, AlertDescription, AlertTitle, Button } from "@szum-tech/design-system";
-import { CaseSet, type Proposal } from "@szumworks/shared/evaluation";
+import type { Proposal } from "@szumworks/shared/schemas/evaluation";
+import { CaseSet } from "@szumworks/shared/types/evaluation";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 

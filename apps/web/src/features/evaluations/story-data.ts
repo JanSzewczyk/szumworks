@@ -1,4 +1,4 @@
-import type { EvalCase, Evaluation, Trial, Variant } from "@szumworks/shared/evaluation";
+import type { EvalCase, Evaluation, Trial, Variant } from "@szumworks/shared/schemas/evaluation";
 
 const AT = "2026-03-02T10:00:00.000Z";
 

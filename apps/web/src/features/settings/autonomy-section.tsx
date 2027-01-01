@@ -8,9 +8,14 @@ import {
   Switch,
   toast
 } from "@szum-tech/design-system";
-import type { AutomaticMerge, Autonomy, ProjectAutonomy, ProjectAutonomyInput } from "@szumworks/shared/autonomy";
 import { formatDateTime } from "@szumworks/shared/i18n/language";
-import type { Result } from "@szumworks/shared/service-error";
+import type { Result } from "@szumworks/shared/lib/service-error";
+import type {
+  AutomaticMerge,
+  Autonomy,
+  ProjectAutonomy,
+  ProjectAutonomyInput
+} from "@szumworks/shared/schemas/autonomy";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import * as React from "react";

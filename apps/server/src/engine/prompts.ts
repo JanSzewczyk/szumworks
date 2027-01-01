@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { type GateStep, type Project, StepStatus } from "@szumworks/shared/project";
-import type { Finding, RunQuestion, RunTask } from "@szumworks/shared/run";
-import { redactSecrets, shareableEnv } from "@szumworks/shared/task-prompt";
-import { MemberRole } from "@szumworks/shared/team";
+import type { GateStep, Project } from "@szumworks/shared/schemas/project";
+import type { Finding, RunQuestion, RunTask } from "@szumworks/shared/schemas/run";
+import { StepStatus } from "@szumworks/shared/types/project";
+import { MemberRole } from "@szumworks/shared/types/team";
+import { redactSecrets, shareableEnv } from "@szumworks/shared/utils/task-prompt";
 import { criterionNumbers } from "#engine/criteria";
 import type { Worker } from "#engine/members";
 

@@ -9,7 +9,8 @@ import {
   ItemGroup,
   ItemTitle
 } from "@szum-tech/design-system";
-import { FindingSeverity, type RunDetails } from "@szumworks/shared/run";
+import type { RunDetails } from "@szumworks/shared/schemas/run";
+import { FindingSeverity } from "@szumworks/shared/types/run";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 

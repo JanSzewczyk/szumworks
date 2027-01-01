@@ -1,24 +1,27 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { type AgentCatalog, catalogFor } from "@szumworks/shared/agent-catalog";
-import type { Profile } from "@szumworks/shared/profile";
-import type { Project } from "@szumworks/shared/project";
-import { categorizeServiceError, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
+import { DEFAULT_LIMITS } from "@szumworks/shared/constants/team";
 import {
-  BaseKind,
-  DEFAULT_LIMITS,
+  categorizeServiceError,
+  type Result,
+  ServiceError,
+  ServiceErrorCode
+} from "@szumworks/shared/lib/service-error";
+import type { AgentCatalog } from "@szumworks/shared/schemas/agent-catalog";
+import type { Profile } from "@szumworks/shared/schemas/profile";
+import type { Project } from "@szumworks/shared/schemas/project";
+import {
   type Limits,
   LimitsSchema,
   type Member,
   type MemberInput,
-  MemberModel,
-  MemberRole,
-  resolveMember,
   type Scope,
-  settingsProblems,
   type Template,
   type TemplateInput
-} from "@szumworks/shared/team";
+} from "@szumworks/shared/schemas/team";
+import { BaseKind, MemberModel, MemberRole } from "@szumworks/shared/types/team";
+import { catalogFor } from "@szumworks/shared/utils/agent-catalog";
+import { resolveMember, settingsProblems } from "@szumworks/shared/utils/member";
 import { asc, desc, eq } from "drizzle-orm";
 import i18next from "i18next";
 

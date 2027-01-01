@@ -1,4 +1,4 @@
-import { ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
+import { ServiceError, ServiceErrorCode } from "@szumworks/shared/lib/service-error";
 import { expect, test } from "vitest";
 import { auditRepository } from "#engine/audit";
 import type { Gh } from "#scheduler/github";

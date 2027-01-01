@@ -1,5 +1,5 @@
 import { Button, toast } from "@szum-tech/design-system";
-import type { Improvement } from "@szumworks/shared/improvement";
+import type { Improvement } from "@szumworks/shared/schemas/improvement";
 import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 

@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
+import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/lib/service-error";
 import i18next from "i18next";
 import { git } from "#catalog/git";
 import { isTestFile } from "#engine/access";

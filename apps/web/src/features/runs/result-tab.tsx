@@ -20,9 +20,11 @@ import {
   TimelineTime,
   TimelineTitle
 } from "@szum-tech/design-system";
-import { makesChange, RunFlow } from "@szumworks/shared/flow";
 import { formatDateTime, getLanguage } from "@szumworks/shared/i18n/language";
-import { type RunDetails, RunStatus, type RunStep } from "@szumworks/shared/run";
+import type { RunDetails, RunStep } from "@szumworks/shared/schemas/run";
+import { RunFlow } from "@szumworks/shared/types/flow";
+import { RunStatus } from "@szumworks/shared/types/run";
+import { makesChange } from "@szumworks/shared/utils/flow";
 import { useTranslation } from "react-i18next";
 
 import { formatDuration, formatUsd } from "~/components/format";

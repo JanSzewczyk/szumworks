@@ -1,7 +1,7 @@
-import { ApiPath } from "@szumworks/shared/api";
-import { type Check, CheckListSchema, CheckSchema, type CheckSettings } from "@szumworks/shared/check";
-import type { CheckKind } from "@szumworks/shared/check-kind";
-import type { Result } from "@szumworks/shared/service-error";
+import { ApiPath } from "@szumworks/shared/constants/api";
+import type { Result } from "@szumworks/shared/lib/service-error";
+import { type Check, CheckListSchema, CheckSchema, type CheckSettings } from "@szumworks/shared/schemas/check";
+import type { CheckKind } from "@szumworks/shared/types/check";
 
 import { request } from "./request";
 

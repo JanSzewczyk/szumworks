@@ -1,7 +1,8 @@
+import { DEFAULT_LIMITS } from "@szumworks/shared/constants/team";
 import { DEFAULT_LANGUAGE, Language } from "@szumworks/shared/i18n/language";
-import { TaskInputSchema } from "@szumworks/shared/task";
-import { taskPrompt } from "@szumworks/shared/task-prompt";
-import { DEFAULT_LIMITS, resolveMember, settingsProblems } from "@szumworks/shared/team";
+import { TaskInputSchema } from "@szumworks/shared/schemas/task";
+import { resolveMember, settingsProblems } from "@szumworks/shared/utils/member";
+import { taskPrompt } from "@szumworks/shared/utils/task-prompt";
 import i18next from "i18next";
 import { afterEach, expect, test } from "vitest";
 

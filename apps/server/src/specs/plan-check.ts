@@ -1,4 +1,4 @@
-import type { Project } from "@szumworks/shared/project";
+import type { Project } from "@szumworks/shared/schemas/project";
 import i18next from "i18next";
 import type { Criterion, ParsedSlice } from "#specs/documents";
 

@@ -1,11 +1,11 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-
+import { DEFAULT_LINES } from "@szumworks/shared/constants/project";
 import { DEFAULT_LANGUAGE, Language } from "@szumworks/shared/i18n/language";
-import { DEFAULT_LINES, type Project } from "@szumworks/shared/project";
-import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
-import type { Task, TaskInput } from "@szumworks/shared/task";
+import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/lib/service-error";
+import type { Project } from "@szumworks/shared/schemas/project";
+import type { Task, TaskInput } from "@szumworks/shared/schemas/task";
 import i18next from "i18next";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { bodyOf, parseBody } from "#board/card";

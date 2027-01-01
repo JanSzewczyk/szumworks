@@ -1,12 +1,6 @@
 import { randomUUID } from "node:crypto";
-import {
-  type Evaluation,
-  EvaluationStatus,
-  type Trial,
-  TrialOutcome,
-  type Variant,
-  type VariantResult
-} from "@szumworks/shared/evaluation";
+import type { Evaluation, Trial, Variant, VariantResult } from "@szumworks/shared/schemas/evaluation";
+import { EvaluationStatus, TrialOutcome } from "@szumworks/shared/types/evaluation";
 import { and, asc, desc, eq, isNull } from "drizzle-orm";
 import type { AppDatabase } from "#db/client";
 import { evalTrials, evaluations } from "#db/schema";

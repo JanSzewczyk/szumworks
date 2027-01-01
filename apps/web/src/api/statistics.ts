@@ -1,13 +1,13 @@
-import { ApiPath } from "@szumworks/shared/api";
-import { type Outcome, type OutcomeInput, OutcomeSchema } from "@szumworks/shared/run";
-import type { Result } from "@szumworks/shared/service-error";
+import { ApiPath } from "@szumworks/shared/constants/api";
+import type { Result } from "@szumworks/shared/lib/service-error";
+import { type Outcome, type OutcomeInput, OutcomeSchema } from "@szumworks/shared/schemas/run";
 import {
   type MemberStatistics,
   MemberStatisticsSchema,
   type Statistics,
   type StatisticsFilter,
   StatisticsSchema
-} from "@szumworks/shared/statistics";
+} from "@szumworks/shared/schemas/statistics";
 
 import { request } from "./request";
 

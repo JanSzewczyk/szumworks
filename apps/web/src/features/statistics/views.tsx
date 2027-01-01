@@ -13,7 +13,7 @@ import {
   TableRow
 } from "@szum-tech/design-system";
 import { formatDateTime } from "@szumworks/shared/i18n/language";
-import type { ConfigStep, Results, Statistics } from "@szumworks/shared/statistics";
+import type { ConfigStep, Results, Statistics } from "@szumworks/shared/schemas/statistics";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { ConfigChanges } from "~/components/config-changes";

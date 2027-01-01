@@ -1,5 +1,6 @@
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@szum-tech/design-system";
-import { type EditedFlow, RunFlow } from "@szumworks/shared/flow";
+import type { EditedFlow } from "@szumworks/shared/schemas/flow";
+import { RunFlow } from "@szumworks/shared/types/flow";
 import { useTranslation } from "react-i18next";
 
 import { flowName } from "~/components/flow-name";

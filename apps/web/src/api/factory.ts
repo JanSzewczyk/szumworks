@@ -1,15 +1,20 @@
-import { ApiPath } from "@szumworks/shared/api";
-import { type FactoryLimits, type FactoryState, FactoryStateSchema, type Service } from "@szumworks/shared/factory";
-import { type Project, ProjectSchema } from "@szumworks/shared/project";
+import { ApiPath } from "@szumworks/shared/constants/api";
+import type { Result } from "@szumworks/shared/lib/service-error";
+import {
+  type FactoryLimits,
+  type FactoryState,
+  FactoryStateSchema,
+  type Service
+} from "@szumworks/shared/schemas/factory";
+import { type Project, ProjectSchema } from "@szumworks/shared/schemas/project";
 import {
   type Routine,
-  type RoutineKind,
   RoutineListSchema,
   RoutineSchema,
   type RoutineSettings
-} from "@szumworks/shared/routine";
-import { type Run, RunSchema } from "@szumworks/shared/run";
-import type { Result } from "@szumworks/shared/service-error";
+} from "@szumworks/shared/schemas/routine";
+import { type Run, RunSchema } from "@szumworks/shared/schemas/run";
+import type { RoutineKind } from "@szumworks/shared/types/routine";
 
 import { request } from "./request";
 

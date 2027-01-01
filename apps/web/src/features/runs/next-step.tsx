@@ -17,19 +17,12 @@ import {
   StatusIndicator,
   StatusLabel
 } from "@szum-tech/design-system";
-import { makesChange, RunFlow, RunStepKind } from "@szumworks/shared/flow";
 import { formatDateTime, formatList } from "@szumworks/shared/i18n/language";
-import {
-  CiState,
-  DecisionKind,
-  type Run,
-  type RunDetails,
-  type RunQuestion,
-  RunStatus,
-  type RunStep,
-  RunStepStatus
-} from "@szumworks/shared/run";
-import type { Result } from "@szumworks/shared/service-error";
+import type { Result } from "@szumworks/shared/lib/service-error";
+import type { Run, RunDetails, RunQuestion, RunStep } from "@szumworks/shared/schemas/run";
+import { RunFlow, RunStepKind } from "@szumworks/shared/types/flow";
+import { CiState, DecisionKind, RunStatus, RunStepStatus } from "@szumworks/shared/types/run";
+import { makesChange } from "@szumworks/shared/utils/flow";
 import { Link } from "@tanstack/react-router";
 import { CircleAlertIcon, ExternalLinkIcon } from "lucide-react";
 import * as React from "react";

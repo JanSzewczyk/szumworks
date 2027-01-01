@@ -1,9 +1,9 @@
 import { existsSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
-import type { Profile } from "@szumworks/shared/profile";
-import type { ScanResult } from "@szumworks/shared/project";
-import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
+import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/lib/service-error";
+import type { Profile } from "@szumworks/shared/schemas/profile";
+import type { ScanResult } from "@szumworks/shared/schemas/project";
 import i18next from "i18next";
 
 import { defaultBranch, git, listBranches, originUrl, repositoryRoot, resolveBranch } from "#catalog/git";

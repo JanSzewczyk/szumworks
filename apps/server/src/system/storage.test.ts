@@ -2,9 +2,10 @@ import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, write
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { FLOWS, RunFlow } from "@szumworks/shared/flow";
-import { DEFAULT_LINES } from "@szumworks/shared/project";
-import { RunSummarySchema } from "@szumworks/shared/run";
+import { FLOWS } from "@szumworks/shared/constants/flow";
+import { DEFAULT_LINES } from "@szumworks/shared/constants/project";
+import { RunSummarySchema } from "@szumworks/shared/schemas/run";
+import { RunFlow } from "@szumworks/shared/types/flow";
 import Database from "better-sqlite3";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { z } from "zod";

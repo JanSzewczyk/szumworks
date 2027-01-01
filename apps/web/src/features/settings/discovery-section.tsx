@@ -1,5 +1,5 @@
 import { Button, toast } from "@szum-tech/design-system";
-import type { ProjectDiscovery } from "@szumworks/shared/improvement";
+import type { ProjectDiscovery } from "@szumworks/shared/schemas/improvement";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import * as React from "react";
 import { useTranslation } from "react-i18next";

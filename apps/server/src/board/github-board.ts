@@ -1,4 +1,4 @@
-import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
+import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/lib/service-error";
 import i18next from "i18next";
 import { z } from "zod";
 

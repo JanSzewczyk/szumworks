@@ -1,7 +1,7 @@
-import type { Check } from "@szumworks/shared/check";
-import type { Project } from "@szumworks/shared/project";
-import type { RunSummary } from "@szumworks/shared/run";
-import type { Task } from "@szumworks/shared/task";
+import type { Check } from "@szumworks/shared/schemas/check";
+import type { Project } from "@szumworks/shared/schemas/project";
+import type { RunSummary } from "@szumworks/shared/schemas/run";
+import type { Task } from "@szumworks/shared/schemas/task";
 import { expect, test } from "vitest";
 
 import { attention, working } from "./attention";

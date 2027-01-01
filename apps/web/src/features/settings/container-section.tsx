@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Switch, toast } from "@szum-tech/design-system";
-import type { ContainerSettings, ContainerState } from "@szumworks/shared/container";
+import type { ContainerSettings, ContainerState } from "@szumworks/shared/schemas/container";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import * as React from "react";
 import { Controller, useForm } from "react-hook-form";

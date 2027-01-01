@@ -1,5 +1,5 @@
-import type { Profile } from "@szumworks/shared/profile";
-import { MemberRole } from "@szumworks/shared/team";
+import type { Profile } from "@szumworks/shared/schemas/profile";
+import { MemberRole } from "@szumworks/shared/types/team";
 import i18next from "i18next";
 
 const NODE_GATE = [["generate:check"], ["type-check", "typecheck"], ["biome:check", "lint"], ["test:unit", "test"]];

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { CiState } from "@szumworks/shared/run";
-import { inputOf } from "@szumworks/shared/task";
+import { CiState } from "@szumworks/shared/types/run";
+import { inputOf } from "@szumworks/shared/utils/task";
 import { expect, test } from "vitest";
 import { decide, details, ok, run, sh, startWorld, taskState, walked, world, writes } from "#engine/test-world";
 

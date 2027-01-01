@@ -1,6 +1,6 @@
-import { ApiPath } from "@szumworks/shared/api";
-import type { Result } from "@szumworks/shared/service-error";
-import { type SystemStatus, SystemStatusSchema } from "@szumworks/shared/system-status";
+import { ApiPath } from "@szumworks/shared/constants/api";
+import type { Result } from "@szumworks/shared/lib/service-error";
+import { type SystemStatus, SystemStatusSchema } from "@szumworks/shared/schemas/system-status";
 
 import { request } from "./request";
 

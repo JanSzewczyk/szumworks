@@ -1,15 +1,9 @@
 import { toast } from "@szum-tech/design-system";
-import type { AgentCatalog } from "@szumworks/shared/agent-catalog";
-import type { Project } from "@szumworks/shared/project";
-import type { RunSummary } from "@szumworks/shared/run";
-import {
-  type Limits,
-  type Member,
-  type MemberInput,
-  MemberRole,
-  type Template,
-  type TemplateInput
-} from "@szumworks/shared/team";
+import type { AgentCatalog } from "@szumworks/shared/schemas/agent-catalog";
+import type { Project } from "@szumworks/shared/schemas/project";
+import type { RunSummary } from "@szumworks/shared/schemas/run";
+import type { Limits, Member, MemberInput, Template, TemplateInput } from "@szumworks/shared/schemas/team";
+import { MemberRole } from "@szumworks/shared/types/team";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import * as React from "react";

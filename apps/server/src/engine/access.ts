@@ -1,6 +1,6 @@
 import { realpathSync } from "node:fs";
 import path from "node:path";
-import { Permission } from "@szumworks/shared/team";
+import { Permission } from "@szumworks/shared/types/team";
 
 /** The disk of a Mac does not tell `.ENV` from `.env`, so paths are compared without case. */
 function fold(value: string): string {

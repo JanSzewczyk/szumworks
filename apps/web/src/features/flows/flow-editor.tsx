@@ -1,17 +1,9 @@
 import { Button, Select, SelectContent, SelectItem } from "@szum-tech/design-system";
-import {
-  type FlowContent,
-  type FlowStep,
-  isOptionalStep,
-  isSameContent,
-  isVerdictStep,
-  MAX_FLOW_ROUNDS,
-  type RunFlow,
-  type RunStepKind,
-  rolesFor,
-  StepGate
-} from "@szumworks/shared/flow";
-import type { MemberRole } from "@szumworks/shared/team";
+import { MAX_FLOW_ROUNDS } from "@szumworks/shared/constants/flow";
+import type { FlowContent } from "@szumworks/shared/schemas/flow";
+import { type FlowStep, type RunFlow, type RunStepKind, StepGate } from "@szumworks/shared/types/flow";
+import type { MemberRole } from "@szumworks/shared/types/team";
+import { isOptionalStep, isSameContent, isVerdictStep, rolesFor } from "@szumworks/shared/utils/flow";
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, TrashIcon } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";

@@ -1,14 +1,8 @@
-import { LineKind, type Project } from "@szumworks/shared/project";
-import {
-  criteriaFrom,
-  missingCriteria,
-  type Task,
-  type TaskInput,
-  TaskInputSchema,
-  TaskKind,
-  TaskPriority,
-  TaskState
-} from "@szumworks/shared/task";
+import type { Project } from "@szumworks/shared/schemas/project";
+import { type Task, type TaskInput, TaskInputSchema } from "@szumworks/shared/schemas/task";
+import { LineKind } from "@szumworks/shared/types/project";
+import { TaskKind, TaskPriority, TaskState } from "@szumworks/shared/types/task";
+import { criteriaFrom, missingCriteria } from "@szumworks/shared/utils/task-criteria";
 import i18next from "i18next";
 import type { Resolver } from "react-hook-form";
 

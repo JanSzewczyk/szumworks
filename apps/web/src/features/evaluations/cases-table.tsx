@@ -16,7 +16,8 @@ import {
   TableHeader,
   TableRow
 } from "@szum-tech/design-system";
-import { CaseSet, CaseState, type EvalCase } from "@szumworks/shared/evaluation";
+import type { EvalCase } from "@szumworks/shared/schemas/evaluation";
+import { CaseSet, CaseState } from "@szumworks/shared/types/evaluation";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 

@@ -1,5 +1,5 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@szum-tech/design-system";
-import type { Variant } from "@szumworks/shared/evaluation";
+import type { Variant } from "@szumworks/shared/schemas/evaluation";
 import { useTranslation } from "react-i18next";
 
 import { ConfigChanges } from "~/components/config-changes";

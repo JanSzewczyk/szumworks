@@ -1,13 +1,7 @@
-import {
-  builtInContent,
-  FLOWS,
-  type FlowContent,
-  flowProblem,
-  isOptionalStep,
-  type PlannedFlowStep,
-  type RunFlow,
-  type RunStepKind
-} from "@szumworks/shared/flow";
+import { FLOWS } from "@szumworks/shared/constants/flow";
+import type { FlowContent, PlannedFlowStep } from "@szumworks/shared/schemas/flow";
+import type { RunFlow, RunStepKind } from "@szumworks/shared/types/flow";
+import { builtInContent, flowProblem, isOptionalStep } from "@szumworks/shared/utils/flow";
 
 function withSteps(content: FlowContent, steps: Array<PlannedFlowStep>): FlowContent {
   return { ...content, steps };

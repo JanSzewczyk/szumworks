@@ -1,12 +1,8 @@
 import { Button, toast } from "@szum-tech/design-system";
-import {
-  type EditedFlow,
-  type FlowContent,
-  type FlowVersion,
-  isEditableFlow,
-  type RunFlow
-} from "@szumworks/shared/flow";
 import { formatDateTime } from "@szumworks/shared/i18n/language";
+import type { EditedFlow, FlowContent, FlowVersion } from "@szumworks/shared/schemas/flow";
+import type { RunFlow } from "@szumworks/shared/types/flow";
+import { isEditableFlow } from "@szumworks/shared/utils/flow";
 import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { PencilIcon } from "lucide-react";

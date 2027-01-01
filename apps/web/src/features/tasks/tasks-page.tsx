@@ -13,13 +13,17 @@ import {
   EmptyMedia,
   EmptyTitle
 } from "@szum-tech/design-system";
-import type { BoardStatus } from "@szumworks/shared/board";
-import { type Improvement, ImprovementState } from "@szumworks/shared/improvement";
-import type { Project } from "@szumworks/shared/project";
-import { isRunOpen, type RunSummary } from "@szumworks/shared/run";
-import { TASK_STATES, type Task, TaskKind } from "@szumworks/shared/task";
-import { taskPrompt } from "@szumworks/shared/task-prompt";
-import type { Member } from "@szumworks/shared/team";
+import { TASK_STATES } from "@szumworks/shared/constants/task";
+import type { BoardStatus } from "@szumworks/shared/schemas/board";
+import type { Improvement } from "@szumworks/shared/schemas/improvement";
+import type { Project } from "@szumworks/shared/schemas/project";
+import type { RunSummary } from "@szumworks/shared/schemas/run";
+import type { Task } from "@szumworks/shared/schemas/task";
+import type { Member } from "@szumworks/shared/schemas/team";
+import { ImprovementState } from "@szumworks/shared/types/improvement";
+import { TaskKind } from "@szumworks/shared/types/task";
+import { isRunOpen } from "@szumworks/shared/utils/run-status";
+import { taskPrompt } from "@szumworks/shared/utils/task-prompt";
 import { Link } from "@tanstack/react-router";
 import { CircleAlertIcon, CopyIcon, PlusIcon, SearchXIcon } from "lucide-react";
 import * as React from "react";

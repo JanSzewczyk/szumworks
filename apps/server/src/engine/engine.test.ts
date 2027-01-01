@@ -1,6 +1,6 @@
 import { rmSync } from "node:fs";
 import path from "node:path";
-import { MemberRole } from "@szumworks/shared/team";
+import { MemberRole } from "@szumworks/shared/types/team";
 import { expect, test } from "vitest";
 import {
   approves,

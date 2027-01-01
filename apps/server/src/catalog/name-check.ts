@@ -1,14 +1,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import {
-  type AgentCatalog,
-  catalogFor,
-  type NameFinding,
-  NameKind,
-  suggestNames
-} from "@szumworks/shared/agent-catalog";
-import type { Project } from "@szumworks/shared/project";
-import type { Member } from "@szumworks/shared/team";
+import type { AgentCatalog, NameFinding } from "@szumworks/shared/schemas/agent-catalog";
+import type { Project } from "@szumworks/shared/schemas/project";
+import type { Member } from "@szumworks/shared/schemas/team";
+import { NameKind } from "@szumworks/shared/types/agent-catalog";
+import { catalogFor, suggestNames } from "@szumworks/shared/utils/agent-catalog";
 import i18next from "i18next";
 import { parse as parseYaml } from "yaml";
 

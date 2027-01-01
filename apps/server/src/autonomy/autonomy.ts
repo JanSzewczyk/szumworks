@@ -1,23 +1,27 @@
 import { getLogger } from "@logtape/logtape";
+import { AUTONOMY_CONDITIONS, DEFAULT_REQUIRED } from "@szumworks/shared/constants/autonomy";
 import {
-  AUTONOMY_CONDITIONS,
+  categorizeServiceError,
+  type Result,
+  ServiceError,
+  ServiceErrorCode
+} from "@szumworks/shared/lib/service-error";
+import {
   type AutomaticMerge,
   type Autonomy,
-  AutonomyCondition,
   AutonomySwitchSchema,
   type ConditionState,
-  DEFAULT_REQUIRED,
-  LoweredReason,
-  MergeCheck,
   type MergeFacts,
   type ProjectAutonomy,
   type ProjectAutonomyInput
-} from "@szumworks/shared/autonomy";
-import { flowStep, RunStepKind, StepGate } from "@szumworks/shared/flow";
-import { LineKind, type Project, ProjectStatus, StepStatus } from "@szumworks/shared/project";
-import { CiState, DecisionKind, RunStepStatus } from "@szumworks/shared/run";
-import { categorizeServiceError, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
-import { TaskKind, TaskPriority, TaskState } from "@szumworks/shared/task";
+} from "@szumworks/shared/schemas/autonomy";
+import type { Project } from "@szumworks/shared/schemas/project";
+import { AutonomyCondition, LoweredReason, MergeCheck } from "@szumworks/shared/types/autonomy";
+import { RunStepKind, StepGate } from "@szumworks/shared/types/flow";
+import { LineKind, ProjectStatus, StepStatus } from "@szumworks/shared/types/project";
+import { CiState, DecisionKind, RunStepStatus } from "@szumworks/shared/types/run";
+import { TaskKind, TaskPriority, TaskState } from "@szumworks/shared/types/task";
+import { flowStep } from "@szumworks/shared/utils/flow";
 import { and, desc, eq, isNotNull, isNull } from "drizzle-orm";
 import i18next from "i18next";
 import type { CodeHost, PullRequest } from "#adapters/code-host";

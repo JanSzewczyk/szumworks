@@ -1,5 +1,6 @@
-import { type AgentResult, AgentStatus, type Finding, FindingSeverity } from "@szumworks/shared/run";
-import type { Result } from "@szumworks/shared/service-error";
+import type { Result } from "@szumworks/shared/lib/service-error";
+import type { AgentResult, Finding } from "@szumworks/shared/schemas/run";
+import { AgentStatus, FindingSeverity } from "@szumworks/shared/types/run";
 import i18next from "i18next";
 import { z } from "zod";
 import { readApi, readBranchRules } from "#autonomy/protection";

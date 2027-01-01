@@ -1,4 +1,4 @@
-import type { Member } from "@szumworks/shared/team";
+import type { Member } from "@szumworks/shared/schemas/team";
 import { expect } from "storybook/test";
 import preview from "#.storybook/preview";
 import { withRouter } from "#.storybook/with-router";

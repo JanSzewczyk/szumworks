@@ -13,7 +13,7 @@ import {
   TableRow
 } from "@szum-tech/design-system";
 import { formatDateTime } from "@szumworks/shared/i18n/language";
-import type { RunSummary } from "@szumworks/shared/run";
+import type { RunSummary } from "@szumworks/shared/schemas/run";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 

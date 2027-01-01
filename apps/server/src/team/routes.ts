@@ -1,8 +1,8 @@
-import type { AgentCatalog, NameFinding } from "@szumworks/shared/agent-catalog";
-import { ApiPath } from "@szumworks/shared/api";
-import type { Project } from "@szumworks/shared/project";
-import type { Result } from "@szumworks/shared/service-error";
-import { LimitsSchema, type Member, MemberInputSchema, TemplateInputSchema } from "@szumworks/shared/team";
+import { ApiPath } from "@szumworks/shared/constants/api";
+import type { Result } from "@szumworks/shared/lib/service-error";
+import type { AgentCatalog, NameFinding } from "@szumworks/shared/schemas/agent-catalog";
+import type { Project } from "@szumworks/shared/schemas/project";
+import { LimitsSchema, type Member, MemberInputSchema, TemplateInputSchema } from "@szumworks/shared/schemas/team";
 import { Hono } from "hono";
 
 import { checkNames } from "#catalog/name-check";

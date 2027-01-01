@@ -1,4 +1,7 @@
-import { builtInContent, type EditedFlow, FLOWS, RunFlow } from "@szumworks/shared/flow";
+import { FLOWS } from "@szumworks/shared/constants/flow";
+import type { EditedFlow } from "@szumworks/shared/schemas/flow";
+import { RunFlow } from "@szumworks/shared/types/flow";
+import { builtInContent } from "@szumworks/shared/utils/flow";
 import { expect, screen } from "storybook/test";
 import preview from "#.storybook/preview";
 import { withQuery } from "#.storybook/with-query";

@@ -2,15 +2,9 @@ import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import path from "node:path";
 import { getLogger } from "@logtape/logtape";
-import {
-  type GateRun,
-  GateStatus,
-  type GateStep,
-  type Project,
-  ProjectStatus,
-  StepStatus
-} from "@szumworks/shared/project";
-import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
+import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/lib/service-error";
+import type { GateRun, GateStep, Project } from "@szumworks/shared/schemas/project";
+import { GateStatus, ProjectStatus, StepStatus } from "@szumworks/shared/types/project";
 import i18next from "i18next";
 
 import type { ProcessRegistry } from "#adapters/processes";

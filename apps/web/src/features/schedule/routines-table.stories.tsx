@@ -1,5 +1,7 @@
-import { DEFAULT_ROUTINE_DAYS, ROUTINE_KINDS, type Routine, type RoutineKind } from "@szumworks/shared/routine";
-import type { Member } from "@szumworks/shared/team";
+import { DEFAULT_ROUTINE_DAYS, ROUTINE_KINDS } from "@szumworks/shared/constants/routine";
+import type { Routine } from "@szumworks/shared/schemas/routine";
+import type { Member } from "@szumworks/shared/schemas/team";
+import type { RoutineKind } from "@szumworks/shared/types/routine";
 import { expect, fn, screen } from "storybook/test";
 import preview from "#.storybook/preview";
 import { withRouter } from "#.storybook/with-router";

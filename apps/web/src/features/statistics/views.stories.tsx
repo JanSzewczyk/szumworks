@@ -1,4 +1,4 @@
-import type { Statistics } from "@szumworks/shared/statistics";
+import type { Statistics } from "@szumworks/shared/schemas/statistics";
 import { expect, screen } from "storybook/test";
 import preview from "#.storybook/preview";
 import { withRouter } from "#.storybook/with-router";

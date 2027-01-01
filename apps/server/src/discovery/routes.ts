@@ -1,5 +1,5 @@
-import { ApiPath } from "@szumworks/shared/api";
-import { DiscoverySettingsSchema, ImprovementAnswerSchema } from "@szumworks/shared/improvement";
+import { ApiPath } from "@szumworks/shared/constants/api";
+import { DiscoverySettingsSchema, ImprovementAnswerSchema } from "@szumworks/shared/schemas/improvement";
 import { Hono } from "hono";
 import { fail, readBody, reply } from "#catalog/routes";
 import type { DiscoveryRepository } from "#discovery/repository";

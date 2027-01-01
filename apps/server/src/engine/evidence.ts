@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { RunStepKind } from "@szumworks/shared/flow";
-import { type AgentResult, EvidenceKind, type Proof, type RunEvidence, RunStepStatus } from "@szumworks/shared/run";
+import type { AgentResult, Proof, RunEvidence } from "@szumworks/shared/schemas/run";
+import { RunStepKind } from "@szumworks/shared/types/flow";
+import { EvidenceKind, RunStepStatus } from "@szumworks/shared/types/run";
 import { isTestFile } from "#engine/access";
 import type { EvidenceRow, RunRepository, StepRow } from "#engine/repository";
 import type { Worktree } from "#engine/worktree";

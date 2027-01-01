@@ -1,14 +1,14 @@
-import { ApiPath } from "@szumworks/shared/api";
-import { type Autonomy, AutonomySchema, type ProjectAutonomyInput } from "@szumworks/shared/autonomy";
-import { type ContainerSettings, type ContainerState, ContainerStateSchema } from "@szumworks/shared/container";
+import { ApiPath } from "@szumworks/shared/constants/api";
+import type { Result } from "@szumworks/shared/lib/service-error";
+import { type Autonomy, AutonomySchema, type ProjectAutonomyInput } from "@szumworks/shared/schemas/autonomy";
+import { type ContainerSettings, type ContainerState, ContainerStateSchema } from "@szumworks/shared/schemas/container";
 import {
   type DiscoverySettings,
   type Improvement,
   ImprovementListSchema,
   type ProjectDiscovery,
   ProjectDiscoveryListSchema
-} from "@szumworks/shared/improvement";
-import type { Result } from "@szumworks/shared/service-error";
+} from "@szumworks/shared/schemas/improvement";
 
 import { request } from "./request";
 

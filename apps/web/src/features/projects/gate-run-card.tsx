@@ -11,7 +11,8 @@ import {
   EmptyTitle
 } from "@szum-tech/design-system";
 import { formatDateTime } from "@szumworks/shared/i18n/language";
-import { type GateRun, GateStatus, type ModuleInput } from "@szumworks/shared/project";
+import type { GateRun, ModuleInput } from "@szumworks/shared/schemas/project";
+import { GateStatus } from "@szumworks/shared/types/project";
 import { useTranslation } from "react-i18next";
 
 import { GateSteps } from "~/components/gate-steps";

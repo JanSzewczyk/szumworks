@@ -1,4 +1,6 @@
-import { ChangeClass, STOPPED_BY_USER, type Stop } from "@szumworks/shared/statistics";
+import { STOPPED_BY_USER } from "@szumworks/shared/constants/statistics";
+import type { Stop } from "@szumworks/shared/schemas/statistics";
+import { ChangeClass } from "@szumworks/shared/types/statistics";
 import i18next from "i18next";
 
 import { flowName } from "~/components/flow-name";

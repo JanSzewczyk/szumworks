@@ -1,5 +1,5 @@
-import type { RunSummary } from "@szumworks/shared/run";
-import type { Member } from "@szumworks/shared/team";
+import type { RunSummary } from "@szumworks/shared/schemas/run";
+import type { Member } from "@szumworks/shared/schemas/team";
 import { expect, test } from "vitest";
 
 import { memberStatus } from "./member-state";

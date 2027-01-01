@@ -1,5 +1,5 @@
 import { toast } from "@szum-tech/design-system";
-import type { Result } from "@szumworks/shared/service-error";
+import type { Result } from "@szumworks/shared/lib/service-error";
 import { useMutation } from "@tanstack/react-query";
 
 import { queries, queryClient, unwrap } from "~/api/queries";

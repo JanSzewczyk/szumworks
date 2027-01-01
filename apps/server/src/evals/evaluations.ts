@@ -2,32 +2,41 @@ import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { getLogger } from "@logtape/logtape";
-import type { AgentCatalog } from "@szumworks/shared/agent-catalog";
-import { configChanges } from "@szumworks/shared/config-change";
+import { EVALUATED_FLOWS } from "@szumworks/shared/constants/evaluation";
 import {
-  type CaseInput,
+  categorizeServiceError,
+  type Result,
+  ServiceError,
+  ServiceErrorCode
+} from "@szumworks/shared/lib/service-error";
+import type { AgentCatalog } from "@szumworks/shared/schemas/agent-catalog";
+import type {
+  CaseInput,
+  ChoiceInput,
+  Evaluation,
+  EvaluationDetails,
+  EvaluationInput,
+  Evaluations,
+  Proposal,
+  Trial
+} from "@szumworks/shared/schemas/evaluation";
+import type { FlowPlan } from "@szumworks/shared/schemas/flow";
+import type { Project } from "@szumworks/shared/schemas/project";
+import type { ConfigVersion, FileChange, RunDetails } from "@szumworks/shared/schemas/run";
+import type { Member } from "@szumworks/shared/schemas/team";
+import {
   CaseSet,
   CaseState,
-  type ChoiceInput,
   ChoiceKind,
-  EVALUATED_FLOWS,
-  type Evaluation,
-  type EvaluationDetails,
-  type EvaluationInput,
   EvaluationStatus,
-  type Evaluations,
-  estimateUsd,
-  type Proposal,
   StopReason,
-  type Trial,
   TrialOutcome,
   VariantKind
-} from "@szumworks/shared/evaluation";
-import { builtInContent, type FlowPlan, isSameContent } from "@szumworks/shared/flow";
-import type { Project } from "@szumworks/shared/project";
-import { type ConfigVersion, FailureCode, type FileChange, type RunDetails, RunStatus } from "@szumworks/shared/run";
-import { categorizeServiceError, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
-import type { Member } from "@szumworks/shared/team";
+} from "@szumworks/shared/types/evaluation";
+import { FailureCode, RunStatus } from "@szumworks/shared/types/run";
+import { configChanges } from "@szumworks/shared/utils/config-change";
+import { estimateUsd } from "@szumworks/shared/utils/evaluation";
+import { builtInContent, isSameContent } from "@szumworks/shared/utils/flow";
 import { eq } from "drizzle-orm";
 import i18next from "i18next";
 import type { AgentRunner } from "#adapters/agent-runner";

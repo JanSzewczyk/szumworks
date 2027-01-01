@@ -1,4 +1,5 @@
-import { type AgentResult, FindingSeverity } from "@szumworks/shared/run";
+import type { AgentResult } from "@szumworks/shared/schemas/run";
+import { FindingSeverity } from "@szumworks/shared/types/run";
 
 const ID = /^AC(\d+):/;
 

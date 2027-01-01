@@ -1,7 +1,8 @@
 import { getLogger } from "@logtape/logtape";
-import type { Project } from "@szumworks/shared/project";
-import { CiState, type Outcome, type OutcomeInput, RunStatus } from "@szumworks/shared/run";
-import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
+import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/lib/service-error";
+import type { Project } from "@szumworks/shared/schemas/project";
+import type { Outcome, OutcomeInput } from "@szumworks/shared/schemas/run";
+import { CiState, RunStatus } from "@szumworks/shared/types/run";
 import { and, eq, isNotNull } from "drizzle-orm";
 import i18next from "i18next";
 import type { CodeHost } from "#adapters/code-host";

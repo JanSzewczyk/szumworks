@@ -1,6 +1,6 @@
-import { RunFlow } from "@szumworks/shared/flow";
-import { CiState, DecisionKind, RunStatus } from "@szumworks/shared/run";
-import { ChangeClass } from "@szumworks/shared/statistics";
+import { RunFlow } from "@szumworks/shared/types/flow";
+import { CiState, DecisionKind, RunStatus } from "@szumworks/shared/types/run";
+import { ChangeClass } from "@szumworks/shared/types/statistics";
 import { classOf, type Fact, isAutomatic, isWithoutFixes } from "#statistics/facts";
 
 const REFUSED = new Set<RunStatus>([RunStatus.CLOSED, RunStatus.DISCARDED]);

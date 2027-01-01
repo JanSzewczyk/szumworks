@@ -8,14 +8,19 @@ import {
   SheetTitle,
   toast
 } from "@szum-tech/design-system";
-import type { TaskCard } from "@szumworks/shared/board";
-import { CheckKind } from "@szumworks/shared/check-kind";
-import type { Improvement } from "@szumworks/shared/improvement";
-import { LineKind, type Project } from "@szumworks/shared/project";
-import type { RunSummary } from "@szumworks/shared/run";
-import { inputOf, TASK_STATES, type Task, type TaskInput, TaskKind, TaskState } from "@szumworks/shared/task";
-import { taskPrompt } from "@szumworks/shared/task-prompt";
-import { type Member, MemberRole } from "@szumworks/shared/team";
+import { TASK_STATES } from "@szumworks/shared/constants/task";
+import type { TaskCard } from "@szumworks/shared/schemas/board";
+import type { Improvement } from "@szumworks/shared/schemas/improvement";
+import type { Project } from "@szumworks/shared/schemas/project";
+import type { RunSummary } from "@szumworks/shared/schemas/run";
+import type { Task, TaskInput } from "@szumworks/shared/schemas/task";
+import type { Member } from "@szumworks/shared/schemas/team";
+import { CheckKind } from "@szumworks/shared/types/check";
+import { LineKind } from "@szumworks/shared/types/project";
+import { TaskKind, TaskState } from "@szumworks/shared/types/task";
+import { MemberRole } from "@szumworks/shared/types/team";
+import { inputOf } from "@szumworks/shared/utils/task";
+import { taskPrompt } from "@szumworks/shared/utils/task-prompt";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { PlayIcon } from "lucide-react";

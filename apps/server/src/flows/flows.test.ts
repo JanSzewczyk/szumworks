@@ -1,6 +1,8 @@
-import { builtInContent, type FlowContent, RunFlow, RunStepKind } from "@szumworks/shared/flow";
-import { inputOf } from "@szumworks/shared/task";
-import { MemberRole } from "@szumworks/shared/team";
+import type { FlowContent } from "@szumworks/shared/schemas/flow";
+import { RunFlow, RunStepKind } from "@szumworks/shared/types/flow";
+import { MemberRole } from "@szumworks/shared/types/team";
+import { builtInContent } from "@szumworks/shared/utils/flow";
+import { inputOf } from "@szumworks/shared/utils/task";
 import { expect, test } from "vitest";
 import {
   approves,

@@ -1,6 +1,6 @@
 import { mkdirSync } from "node:fs";
 import path from "node:path";
-import { shareableEnv } from "@szumworks/shared/task-prompt";
+import { shareableEnv } from "@szumworks/shared/utils/task-prompt";
 import { commandEnv } from "#catalog/command";
 import { claudeEnv } from "#system/claude-cli";
 

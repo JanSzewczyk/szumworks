@@ -1,7 +1,7 @@
 import { Checkbox, Field, FieldLabel } from "@szum-tech/design-system";
-import type { Project } from "@szumworks/shared/project";
-import type { TaskInput } from "@szumworks/shared/task";
-import type { Member } from "@szumworks/shared/team";
+import type { Project } from "@szumworks/shared/schemas/project";
+import type { TaskInput } from "@szumworks/shared/schemas/task";
+import type { Member } from "@szumworks/shared/schemas/team";
 import * as React from "react";
 import { type Control, Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";

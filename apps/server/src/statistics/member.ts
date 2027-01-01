@@ -1,5 +1,5 @@
-import { RunStepKind } from "@szumworks/shared/flow";
-import type { CommonNote, MemberStatistics } from "@szumworks/shared/statistics";
+import type { CommonNote, MemberStatistics } from "@szumworks/shared/schemas/statistics";
+import { RunStepKind } from "@szumworks/shared/types/flow";
 import { likeness, SIMILAR, wordsOf } from "#lib/likeness";
 import { type Fact, type Facts, isSettled } from "#statistics/facts";
 import { countedRuns, notesFor, resultsOf } from "#statistics/measures";

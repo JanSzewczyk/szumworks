@@ -1,6 +1,9 @@
-import { stepsOf } from "@szumworks/shared/flow";
-import { isRunOpen, RunStatus, type RunSummary } from "@szumworks/shared/run";
-import type { Member, MemberRole } from "@szumworks/shared/team";
+import type { RunSummary } from "@szumworks/shared/schemas/run";
+import type { Member } from "@szumworks/shared/schemas/team";
+import { RunStatus } from "@szumworks/shared/types/run";
+import type { MemberRole } from "@szumworks/shared/types/team";
+import { stepsOf } from "@szumworks/shared/utils/flow";
+import { isRunOpen } from "@szumworks/shared/utils/run-status";
 
 export const MemberStatus = {
   FREE: "idle",

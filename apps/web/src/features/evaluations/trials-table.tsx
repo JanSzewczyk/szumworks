@@ -16,8 +16,9 @@ import {
   ToggleGroup,
   ToggleGroupItem
 } from "@szum-tech/design-system";
-import type { Judgement, Trial } from "@szumworks/shared/evaluation";
-import { GateStatus, type GateStep } from "@szumworks/shared/project";
+import type { Judgement, Trial } from "@szumworks/shared/schemas/evaluation";
+import type { GateStep } from "@szumworks/shared/schemas/project";
+import { GateStatus } from "@szumworks/shared/types/project";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 

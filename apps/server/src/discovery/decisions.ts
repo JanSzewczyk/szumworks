@@ -1,4 +1,4 @@
-import { ImprovementState } from "@szumworks/shared/improvement";
+import { ImprovementState } from "@szumworks/shared/types/improvement";
 import { eq } from "drizzle-orm";
 import type { AppDatabase } from "#db/client";
 import { discovery, improvements } from "#db/schema";

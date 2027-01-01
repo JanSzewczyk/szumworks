@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 
-import { categorizeServiceError, type Result } from "@szumworks/shared/service-error";
+import { categorizeServiceError, type Result } from "@szumworks/shared/lib/service-error";
 import type Database from "better-sqlite3";
 import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 import { readMigrationFiles } from "drizzle-orm/migrator";

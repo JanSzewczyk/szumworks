@@ -1,40 +1,35 @@
-import type { LoweredReason, MergeFacts } from "@szumworks/shared/autonomy";
-import type { CheckOutcome } from "@szumworks/shared/check";
-import type { CheckKind } from "@szumworks/shared/check-kind";
+import type { MergeFacts } from "@szumworks/shared/schemas/autonomy";
+import type { Judgement } from "@szumworks/shared/schemas/evaluation";
+import type { FlowContent, FlowPlan } from "@szumworks/shared/schemas/flow";
+import type { ImprovementEvidence } from "@szumworks/shared/schemas/improvement";
+import type { GateRun, GateStep, ModuleInput, Project, ProjectInput } from "@szumworks/shared/schemas/project";
+import type { AgentResult, ConfigVersion, Failure, RunTask } from "@szumworks/shared/schemas/run";
+import type { SlicePart } from "@szumworks/shared/schemas/task";
+import type { MemberOverrides, MemberSettings, Scope, TemplateInput } from "@szumworks/shared/schemas/team";
+import type { LoweredReason } from "@szumworks/shared/types/autonomy";
+import type { CheckKind, CheckOutcome } from "@szumworks/shared/types/check";
 import type {
   CaseSet,
   CaseState,
   EvaluationStatus,
-  Judgement,
   StopReason,
   TrialOutcome
-} from "@szumworks/shared/evaluation";
-import type { FlowContent, FlowPlan, RunFlow, RunStepKind } from "@szumworks/shared/flow";
-import type { ImprovementEvidence, ImprovementSize, ImprovementState } from "@szumworks/shared/improvement";
-import type { GateRun, GateStep, LineKind, ModuleInput, Project, ProjectInput } from "@szumworks/shared/project";
-import type { RoutineKind } from "@szumworks/shared/routine";
+} from "@szumworks/shared/types/evaluation";
+import type { RunFlow, RunStepKind } from "@szumworks/shared/types/flow";
+import type { ImprovementSize, ImprovementState } from "@szumworks/shared/types/improvement";
+import type { LineKind } from "@szumworks/shared/types/project";
+import type { RoutineKind } from "@szumworks/shared/types/routine";
 import type {
-  AgentResult,
   CiState,
-  ConfigVersion,
   DecisionKind,
   EvidenceKind,
-  Failure,
   FindingSeverity,
   RunEventKind,
   RunStatus,
-  RunStepStatus,
-  RunTask
-} from "@szumworks/shared/run";
-import type { SlicePart, TaskKind, TaskPriority, TaskState } from "@szumworks/shared/task";
-import type {
-  MemberModel,
-  MemberOverrides,
-  MemberRole,
-  MemberSettings,
-  Scope,
-  TemplateInput
-} from "@szumworks/shared/team";
+  RunStepStatus
+} from "@szumworks/shared/types/run";
+import type { TaskKind, TaskPriority, TaskState } from "@szumworks/shared/types/task";
+import type { MemberModel, MemberRole } from "@szumworks/shared/types/team";
 import { index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 import type { CardSnapshot } from "#board/card";

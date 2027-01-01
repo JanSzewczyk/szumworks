@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { RunFlow, RunStepKind } from "@szumworks/shared/flow";
-import { type AgentResult, CiState, type ConfigVersion, DecisionKind, RunStatus } from "@szumworks/shared/run";
-import type { Mean, Share, Statistics, StatisticsFilter } from "@szumworks/shared/statistics";
+import type { AgentResult, ConfigVersion } from "@szumworks/shared/schemas/run";
+import type { Mean, Share, Statistics, StatisticsFilter } from "@szumworks/shared/schemas/statistics";
+import { RunFlow, RunStepKind } from "@szumworks/shared/types/flow";
+import { CiState, DecisionKind, RunStatus } from "@szumworks/shared/types/run";
 import { expect, test } from "vitest";
 import { reviewNotes, runDecisions, runSteps, runs } from "#db/schema";
 import { mergeRun, prepare, start, useMonorepo } from "#engine/feature-world";

@@ -1,7 +1,9 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { ContainerSettingsSchema, DEFAULT_CONTAINER_SETTINGS, isUnattended } from "@szumworks/shared/container";
-import { RunStatus } from "@szumworks/shared/run";
+import { DEFAULT_CONTAINER_SETTINGS } from "@szumworks/shared/constants/container";
+import { ContainerSettingsSchema } from "@szumworks/shared/schemas/container";
+import { RunStatus } from "@szumworks/shared/types/run";
+import { isUnattended } from "@szumworks/shared/utils/container";
 import { beforeEach, describe, expect, test } from "vitest";
 import { type Containers, createContainers, IMAGE } from "#container/containers";
 import { openDocker } from "#container/docker";

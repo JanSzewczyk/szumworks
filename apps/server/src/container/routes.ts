@@ -1,5 +1,5 @@
-import { ApiPath } from "@szumworks/shared/api";
-import { ContainerSettingsSchema } from "@szumworks/shared/container";
+import { ApiPath } from "@szumworks/shared/constants/api";
+import { ContainerSettingsSchema } from "@szumworks/shared/schemas/container";
 import { Hono } from "hono";
 import { fail, readBody, reply } from "#catalog/routes";
 import type { Containers } from "#container/containers";

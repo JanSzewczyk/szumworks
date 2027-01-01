@@ -1,8 +1,10 @@
 import { writeFileSync } from "node:fs";
 import path from "node:path";
-import type { AgentResult, Proof } from "@szumworks/shared/run";
-import { type Task, TaskKind } from "@szumworks/shared/task";
-import { type Member, MemberRole } from "@szumworks/shared/team";
+import type { AgentResult, Proof } from "@szumworks/shared/schemas/run";
+import type { Task } from "@szumworks/shared/schemas/task";
+import type { Member } from "@szumworks/shared/schemas/team";
+import { TaskKind } from "@szumworks/shared/types/task";
+import { MemberRole } from "@szumworks/shared/types/team";
 import {
   addMember,
   addTask,

@@ -1,8 +1,11 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { type Judgement, StopReason, TrialOutcome } from "@szumworks/shared/evaluation";
-import { type GateStep, type Project, StepStatus } from "@szumworks/shared/project";
-import { type Failure, FailureCode, RunStatus } from "@szumworks/shared/run";
-import type { MemberModel } from "@szumworks/shared/team";
+import type { Judgement } from "@szumworks/shared/schemas/evaluation";
+import type { GateStep, Project } from "@szumworks/shared/schemas/project";
+import type { Failure } from "@szumworks/shared/schemas/run";
+import { StopReason, TrialOutcome } from "@szumworks/shared/types/evaluation";
+import { StepStatus } from "@szumworks/shared/types/project";
+import { FailureCode, RunStatus } from "@szumworks/shared/types/run";
+import type { MemberModel } from "@szumworks/shared/types/team";
 import type { AgentEnd, AgentRunner } from "#adapters/agent-runner";
 import { prepareSteps } from "#catalog/gate";
 import type { RunRow } from "#engine/repository";

@@ -2,19 +2,15 @@ import { randomUUID } from "node:crypto";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { getLogger } from "@logtape/logtape";
-import {
-  type CaseDraft,
-  type CaseInput,
-  type CaseSet,
-  CaseState,
-  EVALUATED_FLOWS,
-  type EvalCase,
-  EvaluationStatus
-} from "@szumworks/shared/evaluation";
-import type { RunFlow } from "@szumworks/shared/flow";
-import { type GateStep, type Project, StepStatus } from "@szumworks/shared/project";
-import { EvidenceKind, type RunDetails, RunStatus } from "@szumworks/shared/run";
-import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
+import { EVALUATED_FLOWS } from "@szumworks/shared/constants/evaluation";
+import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/lib/service-error";
+import type { CaseDraft, CaseInput, EvalCase } from "@szumworks/shared/schemas/evaluation";
+import type { GateStep, Project } from "@szumworks/shared/schemas/project";
+import type { RunDetails } from "@szumworks/shared/schemas/run";
+import { type CaseSet, CaseState, EvaluationStatus } from "@szumworks/shared/types/evaluation";
+import type { RunFlow } from "@szumworks/shared/types/flow";
+import { StepStatus } from "@szumworks/shared/types/project";
+import { EvidenceKind, RunStatus } from "@szumworks/shared/types/run";
 import { and, desc, eq, ne } from "drizzle-orm";
 import i18next from "i18next";
 import type { TaskRepository } from "#board/repository";

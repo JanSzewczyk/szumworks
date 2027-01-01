@@ -2,29 +2,41 @@ import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { getLogger } from "@logtape/logtape";
-import { HoldReason } from "@szumworks/shared/factory";
-import { type FlowPlan, flowStep, makesChange, RunFlow, RunStepKind, StepActor, stepsOf } from "@szumworks/shared/flow";
-import { FolderState, type LineKind, type Project } from "@szumworks/shared/project";
-import { lineOfRoutine, RoutineKind } from "@szumworks/shared/routine";
 import {
-  type AnswerInput,
+  categorizeServiceError,
+  type Result,
+  ServiceError,
+  ServiceErrorCode
+} from "@szumworks/shared/lib/service-error";
+import type { FlowPlan } from "@szumworks/shared/schemas/flow";
+import type { Project } from "@szumworks/shared/schemas/project";
+import type {
+  AnswerInput,
+  DecisionInput,
+  FileChange,
+  Run,
+  RunDetails,
+  RunSummary,
+  RunTask
+} from "@szumworks/shared/schemas/run";
+import type { Task } from "@szumworks/shared/schemas/task";
+import { HoldReason } from "@szumworks/shared/types/factory";
+import { RunFlow, RunStepKind, StepActor } from "@szumworks/shared/types/flow";
+import { FolderState, type LineKind } from "@szumworks/shared/types/project";
+import { RoutineKind } from "@szumworks/shared/types/routine";
+import {
   CiState,
-  type DecisionInput,
   DecisionKind,
   EvidenceKind,
   FailureCode,
-  type FileChange,
-  isRunOpen,
-  type Run,
-  type RunDetails,
   RunEventKind,
   RunStatus,
-  RunStepStatus,
-  type RunSummary,
-  type RunTask
-} from "@szumworks/shared/run";
-import { categorizeServiceError, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
-import { type Task, TaskKind, TaskPriority, TaskState } from "@szumworks/shared/task";
+  RunStepStatus
+} from "@szumworks/shared/types/run";
+import { TaskKind, TaskPriority, TaskState } from "@szumworks/shared/types/task";
+import { flowStep, makesChange, stepsOf } from "@szumworks/shared/utils/flow";
+import { lineOfRoutine } from "@szumworks/shared/utils/routine";
+import { isRunOpen } from "@szumworks/shared/utils/run-status";
 import i18next from "i18next";
 import { type PullRequest, PullState } from "#adapters/code-host";
 import type { AutonomyService } from "#autonomy/autonomy";

@@ -1,5 +1,6 @@
 import { Badge, Spinner } from "@szum-tech/design-system";
-import { type GateStep, StepStatus } from "@szumworks/shared/project";
+import type { GateStep } from "@szumworks/shared/schemas/project";
+import { StepStatus } from "@szumworks/shared/types/project";
 import { useTranslation } from "react-i18next";
 
 import { formatDuration } from "./format";

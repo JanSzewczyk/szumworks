@@ -1,7 +1,9 @@
-import { type AutonomyCondition, DEFAULT_REQUIRED } from "@szumworks/shared/autonomy";
-import { LinesSchema, ProjectStatus } from "@szumworks/shared/project";
-import { CiState, RunStatus } from "@szumworks/shared/run";
-import { inputOf } from "@szumworks/shared/task";
+import { DEFAULT_REQUIRED } from "@szumworks/shared/constants/autonomy";
+import { LinesSchema } from "@szumworks/shared/schemas/project";
+import type { AutonomyCondition } from "@szumworks/shared/types/autonomy";
+import { ProjectStatus } from "@szumworks/shared/types/project";
+import { CiState, RunStatus } from "@szumworks/shared/types/run";
+import { inputOf } from "@szumworks/shared/utils/task";
 import { beforeEach, describe, expect, test } from "vitest";
 import { autonomyRoutes } from "#autonomy/routes";
 import { automaticMerges, autonomy as autonomyTable, runOutcomes, runs as runTable } from "#db/schema";

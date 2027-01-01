@@ -5,7 +5,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { Project } from "@szumworks/shared/project";
+import type { Project } from "@szumworks/shared/schemas/project";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import type { Evidence } from "#discovery/evidence";
 import { type RunningApp, startApp } from "#engine/app-browser";

@@ -1,5 +1,5 @@
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@szum-tech/design-system";
-import type { Task } from "@szumworks/shared/task";
+import type { Task } from "@szumworks/shared/schemas/task";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 

@@ -1,5 +1,5 @@
 import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from "@szum-tech/design-system";
-import type { RunDetails } from "@szumworks/shared/run";
+import type { RunDetails } from "@szumworks/shared/schemas/run";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 

@@ -1,9 +1,9 @@
-import { ApiPath } from "@szumworks/shared/api";
+import { ApiPath } from "@szumworks/shared/constants/api";
+import type { Result } from "@szumworks/shared/lib/service-error";
 import {
   type CaseDraft,
   CaseDraftSchema,
   type CaseInput,
-  type CaseSet,
   type ChoiceInput,
   type EvalCase,
   EvalCaseSchema,
@@ -16,8 +16,8 @@ import {
   EvaluationsSchema,
   type Trial,
   TrialSchema
-} from "@szumworks/shared/evaluation";
-import type { Result } from "@szumworks/shared/service-error";
+} from "@szumworks/shared/schemas/evaluation";
+import type { CaseSet } from "@szumworks/shared/types/evaluation";
 
 import { type RequestOptions, request } from "./request";
 

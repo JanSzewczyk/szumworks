@@ -1,4 +1,4 @@
-import { type ModuleInput, type ProjectInput, ProjectInputSchema } from "@szumworks/shared/project";
+import { type ModuleInput, type ProjectInput, ProjectInputSchema } from "@szumworks/shared/schemas/project";
 import i18next from "i18next";
 import type { Resolver } from "react-hook-form";
 

@@ -8,7 +8,8 @@ import {
   ItemDescription,
   ItemTitle
 } from "@szum-tech/design-system";
-import { type AgentCatalog, CatalogKind } from "@szumworks/shared/agent-catalog";
+import type { AgentCatalog } from "@szumworks/shared/schemas/agent-catalog";
+import { CatalogKind } from "@szumworks/shared/types/agent-catalog";
 import { CircleAlertIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 

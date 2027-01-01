@@ -1,5 +1,6 @@
-import { FLOWS, RunFlow } from "@szumworks/shared/flow";
-import { FailureCode, RunStepStatus } from "@szumworks/shared/run";
+import { FLOWS } from "@szumworks/shared/constants/flow";
+import { RunFlow } from "@szumworks/shared/types/flow";
+import { FailureCode, RunStepStatus } from "@szumworks/shared/types/run";
 import { expect, test } from "vitest";
 import { nextSteps, type PastStep } from "#engine/flow";
 

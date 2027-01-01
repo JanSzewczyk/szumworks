@@ -1,16 +1,22 @@
 import { randomUUID } from "node:crypto";
+import { MAX_PROPOSALS } from "@szumworks/shared/constants/improvement";
 import {
-  type DiscoverySettings,
-  type Improvement,
-  type ImprovementEvidence,
-  type ImprovementSize,
-  ImprovementState,
-  MAX_PROPOSALS,
-  type ProjectDiscovery
-} from "@szumworks/shared/improvement";
-import { RoutineKind } from "@szumworks/shared/routine";
-import { categorizeServiceError, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
-import { inputOf, type TaskInput, TaskState } from "@szumworks/shared/task";
+  categorizeServiceError,
+  type Result,
+  ServiceError,
+  ServiceErrorCode
+} from "@szumworks/shared/lib/service-error";
+import type {
+  DiscoverySettings,
+  Improvement,
+  ImprovementEvidence,
+  ProjectDiscovery
+} from "@szumworks/shared/schemas/improvement";
+import type { TaskInput } from "@szumworks/shared/schemas/task";
+import { type ImprovementSize, ImprovementState } from "@szumworks/shared/types/improvement";
+import { RoutineKind } from "@szumworks/shared/types/routine";
+import { TaskState } from "@szumworks/shared/types/task";
+import { inputOf } from "@szumworks/shared/utils/task";
 import { and, desc, eq, gte } from "drizzle-orm";
 import i18next from "i18next";
 import type { TaskRepository } from "#board/repository";

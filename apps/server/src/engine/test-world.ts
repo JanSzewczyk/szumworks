@@ -2,13 +2,18 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { AgentCatalog } from "@szumworks/shared/agent-catalog";
-import { DEFAULT_CONTAINER_SETTINGS } from "@szumworks/shared/container";
-import { DEFAULT_LINES, ProjectStatus } from "@szumworks/shared/project";
-import { type AgentResult, CiState, type RunDetails } from "@szumworks/shared/run";
-import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
-import { inputOf, type Task, type TaskInput, TaskState } from "@szumworks/shared/task";
-import { type Member, MemberRole, type Scope } from "@szumworks/shared/team";
+import { DEFAULT_CONTAINER_SETTINGS } from "@szumworks/shared/constants/container";
+import { DEFAULT_LINES } from "@szumworks/shared/constants/project";
+import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/lib/service-error";
+import type { AgentCatalog } from "@szumworks/shared/schemas/agent-catalog";
+import type { AgentResult, RunDetails } from "@szumworks/shared/schemas/run";
+import type { Task, TaskInput } from "@szumworks/shared/schemas/task";
+import type { Member, Scope } from "@szumworks/shared/schemas/team";
+import { ProjectStatus } from "@szumworks/shared/types/project";
+import { CiState } from "@szumworks/shared/types/run";
+import { TaskState } from "@szumworks/shared/types/task";
+import { MemberRole } from "@szumworks/shared/types/team";
+import { inputOf } from "@szumworks/shared/utils/task";
 import { afterEach, beforeEach } from "vitest";
 import {
   type AgentEnd,

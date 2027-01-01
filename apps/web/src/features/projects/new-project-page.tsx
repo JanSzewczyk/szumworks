@@ -9,8 +9,13 @@ import {
   FieldGroup,
   toast
 } from "@szum-tech/design-system";
-import type { Profile } from "@szumworks/shared/profile";
-import { CloneRequestSchema, type ProjectInput, ScanRequestSchema, type ScanResult } from "@szumworks/shared/project";
+import type { Profile } from "@szumworks/shared/schemas/profile";
+import {
+  CloneRequestSchema,
+  type ProjectInput,
+  ScanRequestSchema,
+  type ScanResult
+} from "@szumworks/shared/schemas/project";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import * as React from "react";
