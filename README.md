@@ -58,8 +58,8 @@ The “Create a board on GitHub” button in Tasks creates a private `Szumworks`
 
 “Run” on a task in Ready prepares a change for you to approve. The steps: prepare, gate before the change, build, tests, gate, review, fixes, your decision, publish.
 
-- The project needs a GitHub remote, the task's line at level 1 or higher, and a developer and a reviewer in the team; a tester is optional. One run per project at a time.
-- Agents work in a separate worktree, signed in through `claude auth login`. They cannot push, reach GitHub or this app, or read your own checkout. On macOS the gate's commands run in a sandbox too; on other systems they do not.
+- The project needs a GitHub remote, the task's line at level 1 or higher, and a developer and a reviewer in the team; a tester is optional. A task has one open run at a time; runs of different tasks, also in one project, are not limited and do not see each other's changes.
+- Agents work in a separate worktree, signed in through `claude auth login`. They cannot push, reach GitHub or this app, or read your own checkout except its `.git` folder. On macOS the gate's commands run in a sandbox too; on other systems they do not.
 - Approving pushes the branch `szumworks/<id>` and opens a pull request. Nothing is merged until you press Merge, which needs green CI or a repository without checks.
 - Stopping the server interrupts a run; the next start continues from the interrupted step.
 
