@@ -11,7 +11,8 @@ import {
   Button,
   toast
 } from "@szum-tech/design-system";
-import { formatDateTime, type TaskCard } from "@szumworks/shared";
+import type { TaskCard } from "@szumworks/shared/board";
+import { formatDateTime } from "@szumworks/shared/i18n/language";
 import { useMutation } from "@tanstack/react-query";
 import { ExternalLinkIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";

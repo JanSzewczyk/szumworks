@@ -6,6 +6,7 @@ Local app: `apps/web` (React 19, Vite, TanStack Router and Query, React Hook For
 
 - Gate: `npm run check` (type-check, Biome, knip, ds:check, i18n:check, tests, build).
 - The server and the `shared` package run on Node's native TypeScript: no enums, no build step.
+- Apps import `shared` by module (`@szumworks/shared/task`); a new module needs an entry in `exports` of `packages/shared/package.json`.
 - No `.ts`/`.tsx` extensions in imports. In the server and `shared` import own modules through the `#` subpath (`#db/client` is `src/db/client.ts`), never by a relative path: Node cannot resolve one without an extension. JSON imports stay relative. In `web` use relative paths or `~/`.
 - Functions that can fail return `[error, data]` (`Result<T>`).
 - The server listens only on `127.0.0.1`. Every new API route must be under `/api/`, because `originGuard` works there.

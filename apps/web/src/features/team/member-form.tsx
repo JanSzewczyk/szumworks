@@ -8,18 +8,17 @@ import {
   FieldSet,
   Switch
 } from "@szum-tech/design-system";
+import { type AgentCatalog, catalogFor } from "@szumworks/shared/agent-catalog";
+import type { Project } from "@szumworks/shared/project";
 import {
-  type AgentCatalog,
-  catalogFor,
   type Limits,
   type MemberInput,
   MemberRole,
-  type Project,
   resolveMember,
   type Template,
   type TemplateInput,
   templateFrom
-} from "@szumworks/shared";
+} from "@szumworks/shared/team";
 import * as React from "react";
 import { Controller, useForm, useFormState, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";

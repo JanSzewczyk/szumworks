@@ -1,4 +1,4 @@
-import { sharedResources } from "@szumworks/shared";
+import { sharedResources } from "@szumworks/shared/i18n/resources";
 import { expect, test } from "vitest";
 
 import { webResources } from "./resources";

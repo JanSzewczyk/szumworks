@@ -2,16 +2,10 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import {
-  type AgentCatalog,
-  DEFAULT_LIMITS,
-  DEFAULT_LINES,
-  type Member,
-  type MemberInput,
-  type Project,
-  type ProjectInput,
-  type Result
-} from "@szumworks/shared";
+import type { AgentCatalog } from "@szumworks/shared/agent-catalog";
+import { DEFAULT_LINES, type Project, type ProjectInput } from "@szumworks/shared/project";
+import type { Result } from "@szumworks/shared/service-error";
+import { DEFAULT_LIMITS, type Member, type MemberInput } from "@szumworks/shared/team";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
 import { defaultProfiles } from "#catalog/profiles";

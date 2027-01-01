@@ -13,7 +13,9 @@ import {
   EmptyHeader,
   EmptyTitle
 } from "@szum-tech/design-system";
-import type { Check, Project, Task } from "@szumworks/shared";
+import type { Check } from "@szumworks/shared/check";
+import type { Project } from "@szumworks/shared/project";
+import type { Task } from "@szumworks/shared/task";
 import { Link } from "@tanstack/react-router";
 import { InfoIcon } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";

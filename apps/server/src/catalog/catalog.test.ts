@@ -12,7 +12,8 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { ApiPath, type GateRun, type Project, type ProjectInput, type ScanResult } from "@szumworks/shared";
+import { ApiPath } from "@szumworks/shared/api";
+import type { GateRun, Project, ProjectInput, ScanResult } from "@szumworks/shared/project";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { commandEnv, runCommand } from "#catalog/command";
 import { createGateRunner, type GateRunner } from "#catalog/gate";

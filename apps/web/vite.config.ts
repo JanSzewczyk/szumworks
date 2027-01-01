@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 
 import babel from "@rolldown/plugin-babel";
-import { DEFAULT_SERVER_PORT, DEV_WEB_PORT } from "@szumworks/shared";
+import { DEFAULT_SERVER_PORT, DEV_WEB_PORT } from "@szumworks/shared/api";
 import tailwindcss from "@tailwindcss/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig } from "vite";

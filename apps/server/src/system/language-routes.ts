@@ -1,4 +1,5 @@
-import { ApiPath, LanguageSettingSchema } from "@szumworks/shared";
+import { ApiPath } from "@szumworks/shared/api";
+import { LanguageSettingSchema } from "@szumworks/shared/i18n/language";
 import { Hono } from "hono";
 
 import { fail, readBody, reply } from "#catalog/routes";

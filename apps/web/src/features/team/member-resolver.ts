@@ -1,4 +1,4 @@
-import { type Limits, type MemberInput, resolveMember, settingsProblems, type Template } from "@szumworks/shared";
+import { type Limits, type MemberInput, resolveMember, settingsProblems, type Template } from "@szumworks/shared/team";
 import i18next from "i18next";
 import type { Resolver } from "react-hook-form";
 

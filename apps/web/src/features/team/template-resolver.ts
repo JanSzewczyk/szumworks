@@ -1,4 +1,4 @@
-import { type MemberOverrides, type TemplateInput, TemplateInputSchema } from "@szumworks/shared";
+import { type MemberOverrides, type TemplateInput, TemplateInputSchema } from "@szumworks/shared/team";
 import i18next from "i18next";
 import type { Resolver } from "react-hook-form";
 

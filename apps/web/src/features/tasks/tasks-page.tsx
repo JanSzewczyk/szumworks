@@ -13,7 +13,11 @@ import {
   EmptyMedia,
   EmptyTitle
 } from "@szum-tech/design-system";
-import { type BoardStatus, type Member, type Project, TASK_STATES, type Task, taskPrompt } from "@szumworks/shared";
+import type { BoardStatus } from "@szumworks/shared/board";
+import type { Project } from "@szumworks/shared/project";
+import { TASK_STATES, type Task } from "@szumworks/shared/task";
+import { taskPrompt } from "@szumworks/shared/task-prompt";
+import type { Member } from "@szumworks/shared/team";
 import { CircleAlertIcon, CopyIcon, PlusIcon, SearchXIcon } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";

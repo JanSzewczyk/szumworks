@@ -14,14 +14,14 @@ import {
   Button,
   toast
 } from "@szum-tech/design-system";
+import type { Profile } from "@szumworks/shared/profile";
 import {
   FolderState,
   GateStatus,
-  type Profile,
   type ProjectDetails,
   type ProjectInput,
   ProjectInputSchema
-} from "@szumworks/shared";
+} from "@szumworks/shared/project";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { CircleAlertIcon, PlayIcon, ScanSearchIcon } from "lucide-react";

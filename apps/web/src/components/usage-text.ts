@@ -1,4 +1,5 @@
-import { type ClaudeLimit, ClaudeLimitKind, getLanguage } from "@szumworks/shared";
+import { type ClaudeLimit, ClaudeLimitKind } from "@szumworks/shared/claude-usage";
+import { getLanguage } from "@szumworks/shared/i18n/language";
 import i18next from "i18next";
 
 const MINUTE_MS = 60_000;

@@ -1,19 +1,9 @@
 import { getLogger } from "@logtape/logtape";
-import {
-  CHECK_KINDS,
-  type Check,
-  CheckKind,
-  CheckOutcome,
-  type CheckSettings,
-  categorizeServiceError,
-  DEFAULT_INTERVALS,
-  FolderState,
-  LineKind,
-  type Result,
-  ServiceError,
-  ServiceErrorCode,
-  TaskState
-} from "@szumworks/shared";
+import { type Check, CheckOutcome, type CheckSettings, DEFAULT_INTERVALS } from "@szumworks/shared/check";
+import { CHECK_KINDS, CheckKind } from "@szumworks/shared/check-kind";
+import { FolderState, LineKind } from "@szumworks/shared/project";
+import { categorizeServiceError, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
+import { TaskState } from "@szumworks/shared/task";
 import { and, eq } from "drizzle-orm";
 import i18next from "i18next";
 

@@ -1,6 +1,10 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@szum-tech/design-system";
 import { useIsMobile } from "@szum-tech/design-system/hooks";
-import type { AgentCatalog, Language, Limits, Profile, SystemStatus } from "@szumworks/shared";
+import type { AgentCatalog } from "@szumworks/shared/agent-catalog";
+import type { Language } from "@szumworks/shared/i18n/language";
+import type { Profile } from "@szumworks/shared/profile";
+import type { SystemStatus } from "@szumworks/shared/system-status";
+import type { Limits } from "@szumworks/shared/team";
 import { BotIcon, DatabaseIcon, SlidersHorizontalIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 

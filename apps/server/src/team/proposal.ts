@@ -1,12 +1,6 @@
-import {
-  BaseKind,
-  MemberRole,
-  type Profile,
-  type Project,
-  type Scope,
-  type Template,
-  type TemplateInput
-} from "@szumworks/shared";
+import type { Profile } from "@szumworks/shared/profile";
+import type { Project } from "@szumworks/shared/project";
+import { BaseKind, MemberRole, type Scope, type Template, type TemplateInput } from "@szumworks/shared/team";
 
 const QA_BASE = "qa-team:qa-engineer";
 

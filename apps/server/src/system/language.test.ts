@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { DEFAULT_LANGUAGE, getLanguage, Language } from "@szumworks/shared";
+import { DEFAULT_LANGUAGE, getLanguage, Language } from "@szumworks/shared/i18n/language";
 import { Hono } from "hono";
 import i18next from "i18next";
 import { afterEach, beforeEach, expect, test } from "vitest";

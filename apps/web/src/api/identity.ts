@@ -1,4 +1,6 @@
-import { ApiPath, type Identity, IdentitySchema, type Result } from "@szumworks/shared";
+import { ApiPath } from "@szumworks/shared/api";
+import { type Identity, IdentitySchema } from "@szumworks/shared/identity";
+import type { Result } from "@szumworks/shared/service-error";
 
 import { request } from "./request";
 

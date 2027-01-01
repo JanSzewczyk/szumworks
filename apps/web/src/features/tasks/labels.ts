@@ -1,4 +1,5 @@
-import { LineKind, TaskPriority } from "@szumworks/shared";
+import { LineKind } from "@szumworks/shared/project";
+import { TaskPriority } from "@szumworks/shared/task";
 
 export const PRIORITY_VARIANTS = {
   [TaskPriority.HIGH]: "error",

@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, renameSync, rmSync, statSync } from "node:fs";
 import path from "node:path";
 
-import { categorizeServiceError, type Result } from "@szumworks/shared";
+import { categorizeServiceError, type Result } from "@szumworks/shared/service-error";
 import type Database from "better-sqlite3";
 
 export const BackupKind = {

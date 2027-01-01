@@ -2,7 +2,9 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import type { AgentCatalog, CatalogEntry, Member, Project } from "@szumworks/shared";
+import type { AgentCatalog, CatalogEntry } from "@szumworks/shared/agent-catalog";
+import type { Project } from "@szumworks/shared/project";
+import type { Member } from "@szumworks/shared/team";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
 import { checkNames } from "#catalog/name-check";

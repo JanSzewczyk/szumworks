@@ -1,15 +1,15 @@
 import { Card, CardContent, CardHeader, CardTitle, toast } from "@szum-tech/design-system";
+import type { AgentCatalog } from "@szumworks/shared/agent-catalog";
+import { formatDateTime } from "@szumworks/shared/i18n/language";
+import type { Project } from "@szumworks/shared/project";
 import {
-  type AgentCatalog,
-  formatDateTime,
   type Limits,
   type Member,
   type MemberInput,
   MemberRole,
-  type Project,
   type Template,
   type TemplateInput
-} from "@szumworks/shared";
+} from "@szumworks/shared/team";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import * as React from "react";

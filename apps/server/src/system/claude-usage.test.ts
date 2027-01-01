@@ -1,4 +1,5 @@
-import { ClaudeUsageStatus, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared";
+import { ClaudeUsageStatus } from "@szumworks/shared/claude-usage";
+import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
 import { expect, test, vi } from "vitest";
 
 import { claudeEnv } from "#system/claude-cli";

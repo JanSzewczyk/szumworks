@@ -1,5 +1,5 @@
 import { Badge } from "@szum-tech/design-system";
-import { FolderState, type Project, ProjectStatus } from "@szumworks/shared";
+import { FolderState, type Project, ProjectStatus } from "@szumworks/shared/project";
 import { useTranslation } from "react-i18next";
 
 const STATUS_VARIANTS = {

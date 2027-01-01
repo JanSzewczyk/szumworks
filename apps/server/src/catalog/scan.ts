@@ -1,12 +1,7 @@
 import path from "node:path";
-import {
-  categorizeServiceError,
-  DEFAULT_LINES,
-  type ModuleInput,
-  type Profile,
-  type ProjectInput,
-  type Result
-} from "@szumworks/shared";
+import type { Profile } from "@szumworks/shared/profile";
+import { DEFAULT_LINES, type ModuleInput, type ProjectInput } from "@szumworks/shared/project";
+import { categorizeServiceError, type Result } from "@szumworks/shared/service-error";
 import i18next from "i18next";
 import { parse as parseToml } from "smol-toml";
 import { parse as parseYaml } from "yaml";

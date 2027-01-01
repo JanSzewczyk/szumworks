@@ -1,4 +1,4 @@
-import { getLanguage, type Language } from "@szumworks/shared";
+import { getLanguage, type Language } from "@szumworks/shared/i18n/language";
 import i18next from "i18next";
 
 import { getLanguageSetting } from "~/api/language";

@@ -1,4 +1,4 @@
-import type { Result } from "@szumworks/shared";
+import type { Result } from "@szumworks/shared/service-error";
 import { focusManager, QueryClient, queryOptions } from "@tanstack/react-query";
 
 import { getBoard, getTaskCard } from "./board";

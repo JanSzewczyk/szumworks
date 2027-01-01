@@ -1,4 +1,4 @@
-import { type Profile, ProfileSchema } from "@szumworks/shared";
+import { type Profile, ProfileSchema } from "@szumworks/shared/profile";
 import i18next from "i18next";
 import type { Resolver } from "react-hook-form";
 

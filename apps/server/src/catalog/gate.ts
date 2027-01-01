@@ -8,11 +8,9 @@ import {
   type GateStep,
   type Project,
   ProjectStatus,
-  type Result,
-  ServiceError,
-  ServiceErrorCode,
   StepStatus
-} from "@szumworks/shared";
+} from "@szumworks/shared/project";
+import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
 import i18next from "i18next";
 
 import { commandEnv, runCommand } from "#catalog/command";

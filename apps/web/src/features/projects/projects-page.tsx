@@ -13,7 +13,7 @@ import {
   TableHeader,
   TableRow
 } from "@szum-tech/design-system";
-import type { Project } from "@szumworks/shared";
+import type { Project } from "@szumworks/shared/project";
 import { Link } from "@tanstack/react-router";
 import { FolderGit2Icon, PlusIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";

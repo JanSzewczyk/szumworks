@@ -1,5 +1,5 @@
 import { getLogger } from "@logtape/logtape";
-import { Language } from "@szumworks/shared";
+import { Language } from "@szumworks/shared/i18n/language";
 import type { MiddlewareHandler } from "hono";
 import { accepts } from "hono/accepts";
 

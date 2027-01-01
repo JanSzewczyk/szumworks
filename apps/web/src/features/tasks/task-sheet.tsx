@@ -11,15 +11,11 @@ import {
   SheetTitle,
   toast
 } from "@szum-tech/design-system";
-import {
-  CheckKind,
-  type Member,
-  type Project,
-  TASK_STATES,
-  type Task,
-  type TaskInput,
-  taskPrompt
-} from "@szumworks/shared";
+import { CheckKind } from "@szumworks/shared/check-kind";
+import type { Project } from "@szumworks/shared/project";
+import { TASK_STATES, type Task, type TaskInput } from "@szumworks/shared/task";
+import { taskPrompt } from "@szumworks/shared/task-prompt";
+import type { Member } from "@szumworks/shared/team";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import * as React from "react";
 import { Controller, useForm, useFormState, useWatch } from "react-hook-form";

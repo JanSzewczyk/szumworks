@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 import { serve } from "@hono/node-server";
 import { getLogger } from "@logtape/logtape";
-import { DEV_WEB_PORT } from "@szumworks/shared";
+import { DEV_WEB_PORT } from "@szumworks/shared/api";
 import { Hono } from "hono";
 
 import { ghGraphql } from "#board/client";

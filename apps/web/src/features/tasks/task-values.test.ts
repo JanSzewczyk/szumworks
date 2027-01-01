@@ -1,5 +1,5 @@
-import type { Task } from "@szumworks/shared";
-import { criteriaFrom } from "@szumworks/shared";
+import type { Task } from "@szumworks/shared/task";
+import { criteriaFrom } from "@szumworks/shared/task";
 import { expect, test } from "vitest";
 
 import { matches, NO_FILTERS, newTask, taskResolver, toFields } from "./task-values";

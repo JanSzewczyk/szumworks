@@ -1,5 +1,5 @@
 import { Field, FieldLabel, FieldLegend, FieldSet, Switch } from "@szum-tech/design-system";
-import { LineKind, MAX_AUTONOMY_LEVEL, type ProjectInput } from "@szumworks/shared";
+import { LineKind, MAX_AUTONOMY_LEVEL, type ProjectInput } from "@szumworks/shared/project";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 

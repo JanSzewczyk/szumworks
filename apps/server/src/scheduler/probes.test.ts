@@ -1,4 +1,5 @@
-import { type Project, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared";
+import type { Project } from "@szumworks/shared/project";
+import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
 import { expect, test } from "vitest";
 
 import { repositorySlug } from "#scheduler/github";

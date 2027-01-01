@@ -1,20 +1,22 @@
 import {
   type AgentCatalog,
   AgentCatalogSchema,
-  ApiPath,
+  type NameFinding,
+  NameFindingListSchema
+} from "@szumworks/shared/agent-catalog";
+import { ApiPath } from "@szumworks/shared/api";
+import type { Result } from "@szumworks/shared/service-error";
+import {
   type Limits,
   LimitsSchema,
   type Member,
   type MemberInput,
   MemberListSchema,
   MemberSchema,
-  type NameFinding,
-  NameFindingListSchema,
-  type Result,
   type Template,
   type TemplateInput,
   TemplateListSchema
-} from "@szumworks/shared";
+} from "@szumworks/shared/team";
 
 import { request } from "./request";
 

@@ -15,10 +15,9 @@ import {
   type ClaudeExtraUsage,
   type ClaudeLimit,
   ClaudeUsageStatus,
-  formatClockTime,
-  formatDateTime,
   type ClaudeUsage as Usage
-} from "@szumworks/shared";
+} from "@szumworks/shared/claude-usage";
+import { formatClockTime, formatDateTime } from "@szumworks/shared/i18n/language";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { GaugeIcon, RefreshCwIcon } from "lucide-react";
 import * as React from "react";

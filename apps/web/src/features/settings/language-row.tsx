@@ -1,5 +1,5 @@
 import { toast } from "@szum-tech/design-system";
-import { LANGUAGE_NAMES, Language } from "@szumworks/shared";
+import { LANGUAGE_NAMES, Language } from "@szumworks/shared/i18n/language";
 import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 

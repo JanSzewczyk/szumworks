@@ -1,4 +1,4 @@
-import { ServiceError, ServiceErrorCode } from "@szumworks/shared";
+import { ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
 
 /** What a page that did not load tells the user: each kind has its own icon and title. */
 export type ErrorView = "denied" | "failed" | "offline";

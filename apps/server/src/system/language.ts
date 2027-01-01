@@ -1,12 +1,11 @@
 import {
-  categorizeServiceError,
   DEFAULT_LANGUAGE,
   getLanguage,
   Language,
   type LanguageSetting,
-  LanguageSettingSchema,
-  type Result
-} from "@szumworks/shared";
+  LanguageSettingSchema
+} from "@szumworks/shared/i18n/language";
+import { categorizeServiceError, type Result } from "@szumworks/shared/service-error";
 import { eq } from "drizzle-orm";
 import i18next from "i18next";
 import { z } from "zod";

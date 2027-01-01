@@ -3,12 +3,12 @@ import path from "node:path";
 import {
   type AgentCatalog,
   catalogFor,
-  type Member,
   type NameFinding,
   NameKind,
-  type Project,
   suggestNames
-} from "@szumworks/shared";
+} from "@szumworks/shared/agent-catalog";
+import type { Project } from "@szumworks/shared/project";
+import type { Member } from "@szumworks/shared/team";
 import i18next from "i18next";
 import { parse as parseYaml } from "yaml";
 

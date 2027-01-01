@@ -2,15 +2,10 @@ import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import {
-  CheckKind,
-  DEFAULT_LINES,
-  type Project,
-  type Result,
-  type Task,
-  type TaskInput,
-  TaskState
-} from "@szumworks/shared";
+import { CheckKind } from "@szumworks/shared/check-kind";
+import { DEFAULT_LINES, type Project } from "@szumworks/shared/project";
+import type { Result } from "@szumworks/shared/service-error";
+import { type Task, type TaskInput, TaskState } from "@szumworks/shared/task";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
 import { createTaskRepository, type TaskRepository } from "#board/repository";

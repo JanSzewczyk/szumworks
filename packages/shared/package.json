@@ -7,7 +7,24 @@
     "#*": "./src/*.ts"
   },
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./agent-catalog": "./src/agent-catalog.ts",
+    "./api": "./src/api.ts",
+    "./board": "./src/board.ts",
+    "./check": "./src/check.ts",
+    "./check-kind": "./src/check-kind.ts",
+    "./claude-usage": "./src/claude-usage.ts",
+    "./i18n/config": "./src/i18n/config.ts",
+    "./i18n/language": "./src/i18n/language.ts",
+    "./i18n/resources": "./src/i18n/resources.ts",
+    "./identity": "./src/identity.ts",
+    "./profile": "./src/profile.ts",
+    "./project": "./src/project.ts",
+    "./service-error": "./src/service-error.ts",
+    "./system-status": "./src/system-status.ts",
+    "./task": "./src/task.ts",
+    "./task-prompt": "./src/task-prompt.ts",
+    "./team": "./src/team.ts"
   },
   "scripts": {
     "i18n:check": "i18next-cli types --ci && i18next-cli status && i18next-cli status --unused",

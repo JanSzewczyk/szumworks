@@ -1,4 +1,4 @@
-import { DEFAULT_LINES, type ProjectInput } from "@szumworks/shared";
+import { DEFAULT_LINES, type ProjectInput } from "@szumworks/shared/project";
 import { expect, test } from "vitest";
 
 import { toInput, toValues } from "./project-form-values";

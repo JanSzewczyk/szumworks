@@ -1,4 +1,5 @@
-import type { Member, ModuleInput } from "@szumworks/shared";
+import type { ModuleInput } from "@szumworks/shared/project";
+import type { Member } from "@szumworks/shared/team";
 import { expect, test } from "vitest";
 
 import { coverageProblems } from "./coverage";

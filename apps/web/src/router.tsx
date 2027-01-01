@@ -1,4 +1,6 @@
-import { GateStatus, ServiceError, type Task } from "@szumworks/shared";
+import { GateStatus } from "@szumworks/shared/project";
+import { ServiceError } from "@szumworks/shared/service-error";
+import type { Task } from "@szumworks/shared/task";
 import { type FetchQueryOptions, type QueryKey, useQueries, useSuspenseQuery } from "@tanstack/react-query";
 import { createRootRoute, createRoute, createRouter, notFound, redirect } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";

@@ -1,5 +1,5 @@
 import { Button, FieldGroup, toast } from "@szum-tech/design-system";
-import type { Profile } from "@szumworks/shared";
+import type { Profile } from "@szumworks/shared/profile";
 import { useMutation } from "@tanstack/react-query";
 import { ChevronDownIcon } from "lucide-react";
 import { useForm } from "react-hook-form";

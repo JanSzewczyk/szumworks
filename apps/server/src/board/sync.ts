@@ -1,22 +1,9 @@
 import { getLogger } from "@logtape/logtape";
-import {
-  BOARD_LINES,
-  BOARD_PRIORITIES,
-  BOARD_STATES,
-  type BoardStatus,
-  CheckKind,
-  categorizeServiceError,
-  missingCriteria,
-  type Project,
-  type Result,
-  ServiceError,
-  ServiceErrorCode,
-  TASK_STATES,
-  type Task,
-  type TaskCard,
-  type TaskInput,
-  TaskState
-} from "@szumworks/shared";
+import { BOARD_LINES, BOARD_PRIORITIES, BOARD_STATES, type BoardStatus, type TaskCard } from "@szumworks/shared/board";
+import { CheckKind } from "@szumworks/shared/check-kind";
+import type { Project } from "@szumworks/shared/project";
+import { categorizeServiceError, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
+import { missingCriteria, TASK_STATES, type Task, type TaskInput, TaskState } from "@szumworks/shared/task";
 import { asc, eq } from "drizzle-orm";
 import i18next from "i18next";
 import { z } from "zod";

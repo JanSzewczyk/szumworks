@@ -19,14 +19,9 @@ import {
   TableRow,
   toast
 } from "@szum-tech/design-system";
-import {
-  CHECK_INTERVALS,
-  type Check,
-  CheckOutcome,
-  type CheckSettings,
-  type Project,
-  type Result
-} from "@szumworks/shared";
+import { CHECK_INTERVALS, type Check, CheckOutcome, type CheckSettings } from "@szumworks/shared/check";
+import type { Project } from "@szumworks/shared/project";
+import type { Result } from "@szumworks/shared/service-error";
 import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { PlayIcon } from "lucide-react";
