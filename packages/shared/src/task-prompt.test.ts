@@ -100,7 +100,8 @@ test.each([
   ["NPM_AUTH", "fakeval-auth-903"],
   ["REDIS_URL", "redis://:fakeval-redis-904@localhost:6379"],
   ["PRIVATE_PEM", "fakeval-pem-905"],
-  ["SESSION_SALT", "fakeval-salt-906"]
+  ["SESSION_SALT", "fakeval-salt-906"],
+  ["LOGIN_PIN", "48213"]
 ])("keeps the value of %s on the machine", (name, value) => {
   const prompt = taskPrompt(TASK, { ...PROJECT, env: { [name]: value } }, []);
 
@@ -118,4 +119,14 @@ test("redacts secrets a command printed, also the password inside an address", (
   const env = { REDIS_URL: "redis://:hunter2secret@localhost:6379", TZ: "UTC" };
 
   expect(redactSecrets("AUTH hunter2secret failed in UTC", env)).toBe("AUTH [REDIS_URL] failed in UTC");
+});
+
+test("shows a number only when its name says what it counts", () => {
+  expect(taskPrompt(TASK, { ...PROJECT, env: { PORT: "3000" } }, [])).toContain("- PORT=3000");
+});
+
+test("redacts a password a command printed decoded", () => {
+  const env = { ENC_URL: "redis://:fake%40enc-777@localhost:6379" };
+
+  expect(redactSecrets("decoded fake@enc-777", env)).toBe("decoded [ENC_URL]");
 });
