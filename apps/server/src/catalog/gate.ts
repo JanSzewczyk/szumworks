@@ -50,6 +50,7 @@ export function createGateRunner(options: {
 }) {
   const { repository, worktreesDir, stepTimeoutMs = STEP_TIMEOUT_MS } = options;
   const active = new Map<string, { controller: AbortController; finished: Promise<void> }>();
+  let stopped = false;
 
   async function removeWorktree(projectPath: string, folder: string): Promise<void> {
     const [error] = await git(projectPath, ["worktree", "remove", "--force", folder]);
@@ -136,6 +137,7 @@ export function createGateRunner(options: {
     },
     /** Starts a run in the background and returns it; the caller polls for its progress. */
     async start(project: Project): Promise<Result<GateRun>> {
+      if (stopped) return [new ServiceError(ServiceErrorCode.UNAVAILABLE, "Aplikacja się zamyka"), null];
       if (active.has(project.id)) {
         return [new ServiceError(ServiceErrorCode.ALREADY_EXISTS, "Bramka tego projektu już działa"), null];
       }
@@ -169,6 +171,7 @@ export function createGateRunner(options: {
     },
 
     async stop(): Promise<void> {
+      stopped = true;
       const running = [...active.values()];
       for (const { controller } of running) controller.abort();
       await Promise.all(running.map(({ finished }) => finished));

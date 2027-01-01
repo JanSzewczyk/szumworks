@@ -1,0 +1,68 @@
+import { z } from "zod";
+
+import { CheckKind } from "./check-kind.ts";
+import { LineKind } from "./project.ts";
+
+export const TaskState = {
+  BLOCKED: "blocked",
+  DOING: "doing",
+  DONE: "done",
+  IDEA: "idea",
+  READY: "ready",
+  REVIEW: "review"
+} as const;
+
+export type TaskState = (typeof TaskState)[keyof typeof TaskState];
+
+/** The columns of the board, in the order a task travels through them. Biome sorts the keys above. */
+export const TASK_STATES: ReadonlyArray<TaskState> = [
+  TaskState.IDEA,
+  TaskState.READY,
+  TaskState.DOING,
+  TaskState.REVIEW,
+  TaskState.BLOCKED,
+  TaskState.DONE
+];
+
+export const TaskPriority = {
+  HIGH: "high",
+  LOW: "low",
+  MEDIUM: "medium"
+} as const;
+
+export type TaskPriority = (typeof TaskPriority)[keyof typeof TaskPriority];
+
+/** Work on these states starts from the criteria, so a task cannot be there without one. */
+const NEEDS_CRITERIA = new Set<TaskState>([TaskState.READY, TaskState.DOING, TaskState.REVIEW]);
+
+export function missingCriteria({ state, criteria }: { state: TaskState; criteria: Array<string> }): boolean {
+  return NEEDS_CRITERIA.has(state) && criteria.length === 0;
+}
+
+export const TaskInputSchema = z.strictObject({
+  criteria: z.array(z.string().trim().min(1, "Kryterium nie może być puste")),
+  description: z.string().trim(),
+  line: z.enum(LineKind),
+  /** Never sent to GitHub. */
+  localOnly: z.boolean(),
+  /** Empty means the whole project. */
+  modulePaths: z.array(z.string().min(1)),
+  priority: z.enum(TaskPriority),
+  projectId: z.string().min(1, "Wybierz projekt"),
+  state: z.enum(TaskState),
+  title: z.string().trim().min(1, "Podaj tytuł")
+});
+
+export type TaskInput = z.infer<typeof TaskInputSchema>;
+
+export const TaskSchema = TaskInputSchema.extend({
+  /** The check that opened the task, if one did. */
+  checkKind: z.enum(CheckKind).nullable(),
+  createdAt: z.iso.datetime(),
+  id: z.string(),
+  updatedAt: z.iso.datetime()
+});
+
+export type Task = z.infer<typeof TaskSchema>;
+
+export const TaskListSchema = z.array(TaskSchema);

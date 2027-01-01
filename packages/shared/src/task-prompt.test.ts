@@ -1,0 +1,95 @@
+import { expect, test } from "vitest";
+
+import { DEFAULT_LINES, type Project } from "./project.ts";
+import type { Task } from "./task.ts";
+import { taskPrompt } from "./task-prompt.ts";
+import type { Member } from "./team.ts";
+
+const PROJECT: Project = {
+  enabled: true,
+  env: { API_TOKEN: "abc123", TZ: "UTC" },
+  folderState: "ok",
+  gateCommands: ["npm run lint"],
+  id: "p",
+  lines: DEFAULT_LINES,
+  mainBranch: "main",
+  modules: [
+    {
+      dependsOn: [],
+      gateCommands: ["npm test"],
+      implementer: null,
+      name: "Studio",
+      path: "apps/studio",
+      profileId: "nextjs",
+      technology: "Next.js"
+    },
+    {
+      dependsOn: [],
+      gateCommands: ["pytest"],
+      implementer: null,
+      name: "API",
+      path: "apps/api",
+      profileId: "python",
+      technology: "Python"
+    }
+  ],
+  name: "formlens",
+  path: "/code/formlens",
+  prepareCommand: "npm ci",
+  remoteUrl: null,
+  status: "ready"
+};
+
+const TASK: Task = {
+  checkKind: null,
+  createdAt: "2027-01-01T00:00:00.000Z",
+  criteria: ["Plik CSV się pobiera"],
+  description: "Dodaj eksport",
+  id: "t",
+  line: "features",
+  localOnly: false,
+  modulePaths: ["apps/studio"],
+  priority: "medium",
+  projectId: "p",
+  state: "ready",
+  title: "Eksport CSV",
+  updatedAt: "2027-01-01T00:00:00.000Z"
+};
+
+function developer(name: string, paths: Array<string>, isDefault: boolean): Member {
+  return {
+    baseMissing: false,
+    enabled: true,
+    isDefault,
+    scope: { kind: "modules", paths },
+    settings: {
+      base: { kind: "agent", ref: "frontend-team:frontend-developer" },
+      description: "Dba o dostępność",
+      name,
+      role: "developer"
+    }
+  } as unknown as Member;
+}
+
+test("holds the goal, criteria, the chosen module's gate and its default developer", () => {
+  const prompt = taskPrompt(TASK, PROJECT, [
+    developer("Drugi", ["apps/studio"], false),
+    developer("Programista Studio", ["apps/studio"], true),
+    developer("Programista API", ["apps/api"], true)
+  ]);
+
+  expect(prompt).toContain("## Cel\nDodaj eksport");
+  expect(prompt).toContain("- Plik CSV się pobiera");
+  expect(prompt).toContain("Najpierw `npm ci`.");
+  expect(prompt).toContain("- `npm run lint` (w głównym folderze)\n- `npm test` (w apps/studio)");
+  expect(prompt).toContain("Programista Studio. Użyj subagenta `frontend-team:frontend-developer`. Dba o dostępność");
+  expect(prompt).not.toMatch(/pytest|Drugi|Programista API/);
+});
+
+test("names secret variables without their values", () => {
+  const prompt = taskPrompt(TASK, PROJECT, []);
+
+  expect(prompt).toContain("- TZ=UTC");
+  expect(prompt).toContain("- API_TOKEN (ustaw samodzielnie)");
+  expect(prompt).not.toContain("abc123");
+});
