@@ -35,7 +35,7 @@ const rootRoute = createRootRoute({ component: AppShell });
 
 const indexRoute = createRoute({
   beforeLoad: () => {
-    throw redirect({ to: "/pulpit" });
+    throw redirect({ to: "/dashboard" });
   },
   getParentRoute: () => rootRoute,
   path: "/"
@@ -50,7 +50,7 @@ const dashboardRoute = createRoute({
   },
   getParentRoute: () => rootRoute,
   loader: () => Promise.all([load(queries.projects()), load(queries.tasks()), load(queries.checks())]),
-  path: "/pulpit"
+  path: "/dashboard"
 });
 
 const tasksRoute = createRoute({
@@ -89,7 +89,7 @@ const tasksRoute = createRoute({
     const [projects] = await Promise.all([load(queries.projects()), load(queries.tasks()), load(queries.board())]);
     await Promise.all(projects.map((project) => load(queries.team(project.id))));
   },
-  path: "/zadania",
+  path: "/tasks",
   validateSearch: (search: Record<string, unknown>): { task?: string } =>
     typeof search.task === "string" ? { task: search.task } : {}
 });
@@ -106,7 +106,7 @@ const scheduleRoute = createRoute({
   },
   getParentRoute: () => rootRoute,
   loader: () => Promise.all([load(queries.projects()), load(queries.checks())]),
-  path: "/harmonogram"
+  path: "/schedule"
 });
 
 const projectsRoute = createRoute({
@@ -115,7 +115,7 @@ const projectsRoute = createRoute({
   },
   getParentRoute: () => rootRoute,
   loader: () => load(queries.projects()),
-  path: "/projekty"
+  path: "/projects"
 });
 
 const newProjectRoute = createRoute({
@@ -124,7 +124,7 @@ const newProjectRoute = createRoute({
   },
   getParentRoute: () => rootRoute,
   loader: () => load(queries.profiles()),
-  path: "/projekty/nowy"
+  path: "/projects/new"
 });
 
 const projectRoute = createRoute({
@@ -141,7 +141,7 @@ const projectRoute = createRoute({
   },
   getParentRoute: () => rootRoute,
   loader: ({ params }) => Promise.all([load(queries.project(params.projectId)), load(queries.profiles())]),
-  path: "/projekty/$projectId"
+  path: "/projects/$projectId"
 });
 
 const teamRoute = createRoute({
@@ -149,9 +149,9 @@ const teamRoute = createRoute({
   getParentRoute: () => rootRoute,
   loader: async () => {
     const [first] = await load(queries.projects());
-    if (first) throw redirect({ params: { projectId: first.id }, to: "/zespol/$projectId" });
+    if (first) throw redirect({ params: { projectId: first.id }, to: "/team/$projectId" });
   },
-  path: "/zespol"
+  path: "/team"
 });
 
 const projectTeamRoute = createRoute({
@@ -182,7 +182,7 @@ const projectTeamRoute = createRoute({
       load(queries.templates()),
       load(queries.checks())
     ]),
-  path: "/zespol/$projectId"
+  path: "/team/$projectId"
 });
 
 /** What a member form needs besides the member. */
@@ -210,7 +210,7 @@ const newMemberRoute = createRoute({
   },
   getParentRoute: () => rootRoute,
   loader: ({ params }) => loadMemberData(params.projectId),
-  path: "/zespol/$projectId/nowy"
+  path: "/team/$projectId/new"
 });
 
 const memberRoute = createRoute({
@@ -223,7 +223,7 @@ const memberRoute = createRoute({
   },
   getParentRoute: () => rootRoute,
   loader: ({ params }) => Promise.all([loadMemberData(params.projectId), load(queries.team(params.projectId))]),
-  path: "/zespol/$projectId/$memberId"
+  path: "/team/$projectId/$memberId"
 });
 
 const catalogRoute = createRoute({
@@ -246,7 +246,7 @@ const catalogRoute = createRoute({
     ]);
     await Promise.all(projects.map((project) => load(queries.team(project.id))));
   },
-  path: "/zespol/katalog"
+  path: "/team/catalog"
 });
 
 const templateRoute = createRoute({
@@ -256,12 +256,12 @@ const templateRoute = createRoute({
     const { data: catalog } = useSuspenseQuery(queries.catalog());
     const { data: limits } = useSuspenseQuery(queries.memberDefaults());
     const template = templates.find((item) => item.id === templateId) ?? null;
-    if (!template && templateId !== "nowy") throw new Error(ui().app.noTemplate);
-    return <TemplatePage catalog={catalog} key={template?.id ?? "nowy"} limits={limits} template={template} />;
+    if (!template && templateId !== "new") throw new Error(ui().app.noTemplate);
+    return <TemplatePage catalog={catalog} key={template?.id ?? "new"} limits={limits} template={template} />;
   },
   getParentRoute: () => rootRoute,
   loader: () => Promise.all([load(queries.templates()), load(queries.catalog()), load(queries.memberDefaults())]),
-  path: "/zespol/wzorce/$templateId"
+  path: "/team/templates/$templateId"
 });
 
 const settingsRoute = createRoute({
@@ -280,7 +280,7 @@ const settingsRoute = createRoute({
       load(queries.memberDefaults()),
       load(queries.catalog())
     ]),
-  path: "/ustawienia"
+  path: "/settings"
 });
 
 export const router = createRouter({

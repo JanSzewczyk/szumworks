@@ -28,7 +28,7 @@ type BackLinkProps = {
 function BackLink({ project }: BackLinkProps) {
   return (
     <Button asChild className="self-start px-0" variant="link">
-      <Link params={{ projectId: project.id }} to="/zespol/$projectId">
+      <Link params={{ projectId: project.id }} to="/team/$projectId">
         {ui().team.of(project.name)}
       </Link>
     </Button>
@@ -50,7 +50,7 @@ export function NewMemberPage(data: PageData) {
     mutationFn: (input: MemberInput) => unwrap(createMember(data.project.id, input)),
     onSuccess() {
       void queryClient.invalidateQueries({ queryKey: queries.team(data.project.id).queryKey, refetchType: "none" });
-      return navigate({ params: { projectId: data.project.id }, to: "/zespol/$projectId" });
+      return navigate({ params: { projectId: data.project.id }, to: "/team/$projectId" });
     }
   });
 
@@ -117,7 +117,7 @@ export function MemberPage({ member, ...data }: PageData & { member: Member }) {
     onSuccess() {
       /** Only marked: asking again while this page is still up would not find the member. */
       void queryClient.invalidateQueries({ queryKey: queries.team(data.project.id).queryKey, refetchType: "none" });
-      return navigate({ params: { projectId: data.project.id }, to: "/zespol/$projectId" });
+      return navigate({ params: { projectId: data.project.id }, to: "/team/$projectId" });
     }
   });
 

@@ -39,7 +39,7 @@ export function DashboardPage({ projects, tasks, checks }: DashboardPageProps) {
           <InfoIcon />
           <AlertTitle>{text.guardOff}</AlertTitle>
           <AlertDescription>
-            <Link to="/zespol">{text.guardOffLink}</Link>
+            <Link to="/team">{text.guardOffLink}</Link>
             {text.guardOffRest}
           </AlertDescription>
         </Alert>
@@ -49,7 +49,7 @@ export function DashboardPage({ projects, tasks, checks }: DashboardPageProps) {
           <EmptyHeader>
             <EmptyTitle>{projects.length === 0 ? ui().common.noProjects : text.nothingWaits}</EmptyTitle>
             <EmptyDescription>
-              {projects.length === 0 ? <Link to="/projekty/nowy">{text.addFirst}</Link> : text.emptyHint}
+              {projects.length === 0 ? <Link to="/projects/new">{text.addFirst}</Link> : text.emptyHint}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
@@ -59,7 +59,7 @@ export function DashboardPage({ projects, tasks, checks }: DashboardPageProps) {
             <Card key={project.id}>
               <CardHeader>
                 <CardTitle>
-                  <Link params={{ projectId: project.id }} to="/projekty/$projectId">
+                  <Link params={{ projectId: project.id }} to="/projects/$projectId">
                     {project.name}
                   </Link>
                 </CardTitle>
@@ -75,7 +75,7 @@ export function DashboardPage({ projects, tasks, checks }: DashboardPageProps) {
                           className="text-primary-text h-auto px-0 text-left whitespace-normal"
                           variant="link"
                         >
-                          <Link search={{ task: reason.taskId }} to="/zadania">
+                          <Link search={{ task: reason.taskId }} to="/tasks">
                             {reason.text}
                           </Link>
                         </Button>

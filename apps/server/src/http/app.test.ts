@@ -45,7 +45,7 @@ describe("own requests", () => {
   });
 
   test("serves the UI for a client route and forbids framing it", async () => {
-    const response = await get("/projekty");
+    const response = await get("/projects");
 
     expect(response.status).toBe(200);
     expect(await response.text()).toContain("<title>ui</title>");

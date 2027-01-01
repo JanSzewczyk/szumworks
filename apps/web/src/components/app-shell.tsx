@@ -27,12 +27,12 @@ import { StaleNotice } from "~/components/load-states.tsx";
 import { ui } from "~/i18n/index.ts";
 
 const NAV_ITEMS = [
-  { icon: LayoutDashboardIcon, label: "dashboard", to: "/pulpit" },
-  { icon: ListTodoIcon, label: "tasks", to: "/zadania" },
-  { icon: CalendarClockIcon, label: "schedule", to: "/harmonogram" },
-  { icon: FolderGit2Icon, label: "projects", to: "/projekty" },
-  { icon: UsersIcon, label: "team", to: "/zespol" },
-  { icon: SettingsIcon, label: "settings", to: "/ustawienia" }
+  { icon: LayoutDashboardIcon, label: "dashboard", to: "/dashboard" },
+  { icon: ListTodoIcon, label: "tasks", to: "/tasks" },
+  { icon: CalendarClockIcon, label: "schedule", to: "/schedule" },
+  { icon: FolderGit2Icon, label: "projects", to: "/projects" },
+  { icon: UsersIcon, label: "team", to: "/team" },
+  { icon: SettingsIcon, label: "settings", to: "/settings" }
 ] as const;
 
 function NavMenu() {

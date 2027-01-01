@@ -144,7 +144,7 @@ export function NewProjectPage({ profiles }: NewProjectPageProps) {
     },
     onSuccess(project) {
       void queryClient.invalidateQueries({ queryKey: queries.projects().queryKey, refetchType: "none" });
-      return navigate({ params: { projectId: project.id }, to: "/projekty/$projectId" });
+      return navigate({ params: { projectId: project.id }, to: "/projects/$projectId" });
     }
   });
 

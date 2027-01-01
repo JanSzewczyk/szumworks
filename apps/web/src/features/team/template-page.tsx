@@ -41,7 +41,7 @@ export function TemplatePage({ template, catalog, limits }: TemplatePageProps) {
     onSuccess() {
       toast.success(text.templateSaved);
       void queryClient.invalidateQueries({ queryKey: queries.templates().queryKey, refetchType: "none" });
-      return navigate({ to: "/zespol" });
+      return navigate({ to: "/team" });
     }
   });
 
@@ -50,7 +50,7 @@ export function TemplatePage({ template, catalog, limits }: TemplatePageProps) {
     onError: (error) => setError("root.server", { message: error.message }),
     onSuccess() {
       void queryClient.invalidateQueries({ queryKey: queries.templates().queryKey, refetchType: "none" });
-      return navigate({ to: "/zespol" });
+      return navigate({ to: "/team" });
     }
   });
 

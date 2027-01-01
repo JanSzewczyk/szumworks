@@ -48,7 +48,7 @@ function Templates({ templates }: TemplatesProps) {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h2 className="text-heading-h2">{text.templates}</h2>
         <Button asChild variant="outline">
-          <Link params={{ templateId: "nowy" }} to="/zespol/wzorce/$templateId">
+          <Link params={{ templateId: "new" }} to="/team/templates/$templateId">
             {text.addTemplate}
           </Link>
         </Button>
@@ -68,7 +68,7 @@ function Templates({ templates }: TemplatesProps) {
               </ItemContent>
               <ItemActions>
                 <Button asChild size="sm" variant="ghost">
-                  <Link params={{ templateId: template.id }} to="/zespol/wzorce/$templateId">
+                  <Link params={{ templateId: template.id }} to="/team/templates/$templateId">
                     {text.edit}
                   </Link>
                 </Button>
@@ -110,7 +110,7 @@ export function TeamPage({ projects, project, members, templates, checks }: Team
 
   const addMember = (
     <Button asChild variant={members.length === 0 ? "outline" : "default"}>
-      <Link params={{ projectId: project.id }} to="/zespol/$projectId/nowy">
+      <Link params={{ projectId: project.id }} to="/team/$projectId/new">
         <PlusIcon />
         {text.addMember}
       </Link>
@@ -122,12 +122,12 @@ export function TeamPage({ projects, project, members, templates, checks }: Team
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="text-heading-h1">{text.title}</h1>
         <Button asChild className="mr-auto" variant="link">
-          <Link to="/zespol/katalog">{text.catalogLink}</Link>
+          <Link to="/team/catalog">{text.catalogLink}</Link>
         </Button>
         <div className="w-64">
           <SelectField
             label={ui().common.project}
-            onValueChange={(projectId) => void navigate({ params: { projectId }, to: "/zespol/$projectId" })}
+            onValueChange={(projectId) => void navigate({ params: { projectId }, to: "/team/$projectId" })}
             options={projects.map((item) => ({ label: item.name, value: item.id }))}
             value={project.id}
           />

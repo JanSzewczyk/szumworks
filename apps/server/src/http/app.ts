@@ -43,7 +43,7 @@ export function createApp({ ports, webDir, status, routes }: AppOptions): Hono {
   app.all("/api/*", (c) => c.json({ error: "not-found" }, 404));
 
   app.use(serveStatic({ root: webDir }));
-  /** Client-side routes such as /projekty load the same page. */
+  /** Client-side routes such as /projects load the same page. */
   app.get("*", serveStatic({ path: "index.html", root: webDir }));
 
   return app;
