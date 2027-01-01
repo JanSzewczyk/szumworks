@@ -4,7 +4,8 @@
 
 Local app: `apps/web` (React 19, Vite, TanStack Router and Query, React Hook Form, `@szum-tech/design-system`), `apps/server` (Node 26, Hono, SQLite through Drizzle and better-sqlite3), `packages/shared` (Zod schemas, `ServiceError`). npm workspaces, no Nx.
 
-- Gate: `npm run check` (type-check, Biome, knip, ds:check, i18n:check, tests, build).
+- Gate: `npm run check` (type-check, Biome, knip, ds:check, i18n:check, tests, build). The story tests need Chromium: `npx playwright install chromium`.
+- Stories: `<component>.stories.tsx` next to the component, CSF factories, `import preview from "#.storybook/preview"`. They are shown and tested in English.
 - The server and the `shared` package run on Node's native TypeScript: no enums, no build step.
 - Apps import `shared` by module (`@szumworks/shared/task`); a new module needs an entry in `exports` of `packages/shared/package.json`.
 - No `.ts`/`.tsx` extensions in imports. In the server and `shared` import own modules through the `#` subpath (`#db/client` is `src/db/client.ts`), never by a relative path: Node cannot resolve one without an extension. JSON imports stay relative. In `web` use relative paths or `~/`.

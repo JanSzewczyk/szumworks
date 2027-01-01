@@ -3,12 +3,18 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#.storybook/preview": "./.storybook/preview.tsx"
+  },
   "scripts": {
     "build": "vite build",
     "dev": "vite",
     "ds:check": "szum-ds check src",
     "i18n:check": "i18next-cli types --ci && i18next-cli status && i18next-cli status --unused",
     "i18n:types": "i18next-cli types",
+    "storybook:build": "storybook build",
+    "storybook:dev": "storybook dev -p 6006 --host 127.0.0.1",
+    "storybook:serve": "serve storybook-static -l tcp://127.0.0.1:6006",
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
@@ -29,12 +35,20 @@
   },
   "devDependencies": {
     "@babel/core": "^7.29.21",
+    "@chromatic-com/storybook": "^5.6.2",
     "@rolldown/plugin-babel": "^0.3.2",
+    "@storybook-community/storybook-dark-mode": "^8.0.0",
+    "@storybook/addon-a11y": "^11.1.2",
+    "@storybook/addon-docs": "^11.1.2",
+    "@storybook/react-vite": "^11.1.2",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "babel-plugin-react-compiler": "^1.0.0",
+    "serve": "^14.2.8",
+    "storybook": "^11.1.2",
+    "storybook-addon-tag-badges": "^4.1.2",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.6"
   }

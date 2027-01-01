@@ -1,10 +1,20 @@
+import { fileURLToPath } from "node:url";
+
+import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
+import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
+
+import { sharedConfig } from "./apps/web/vite.shared";
+
+const web = sharedConfig();
+const storybookDir = fileURLToPath(new URL("./apps/web/.storybook", import.meta.url));
 
 export default defineConfig({
   test: {
     coverage: {
-      exclude: ["**/*.{test,spec}.{ts,tsx}", "**/*.d.ts", "**/env.ts"],
-      include: ["{apps,packages}/*/src/**/*.{ts,tsx}"],
+      exclude: ["**/*.{test,spec,stories}.{ts,tsx}", "**/*.d.ts", "**/env.ts"],
+      /** Matched against each project's root, and the storybook one is `apps/web`. */
+      include: ["{apps,packages}/*/src/**/*.{ts,tsx}", "src/**/*.{ts,tsx}"],
       provider: "v8",
       reporter: ["text", "html", "json-summary", "json"],
       reportOnFailure: true
@@ -26,6 +36,20 @@ export default defineConfig({
           include: ["apps/web/src/**/*.{test,spec}.{ts,tsx}"],
           name: "web",
           setupFiles: ["apps/web/src/i18n/test-setup.ts"]
+        }
+      },
+      /** Every story, and its `.test()` checks, in a real browser. */
+      {
+        plugins: [...web.plugins, storybookTest({ configDir: storybookDir })],
+        resolve: web.resolve,
+        test: {
+          browser: {
+            enabled: true,
+            headless: true,
+            instances: [{ browser: "chromium" }],
+            provider: playwright()
+          },
+          name: "storybook"
         }
       }
     ],

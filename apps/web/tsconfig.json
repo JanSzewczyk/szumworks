@@ -14,7 +14,11 @@
     "../../types/reset.d.ts",
     "../../packages/shared/src/@types",
     "src",
+    ".storybook/*.ts",
+    ".storybook/*.tsx",
+    ".storybook/theme/*.ts",
     "vite.config.ts",
+    "vite.shared.ts",
     "i18next.config.ts"
   ]
 }
