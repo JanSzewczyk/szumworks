@@ -1,7 +1,4 @@
 import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
   Button,
   Checkbox,
   Field,
@@ -19,17 +16,18 @@ import {
   MemberRole,
   type Project,
   resolveMember,
-  settingsProblems,
   type Template,
   type TemplateInput,
   templateFrom
 } from "@szumworks/shared";
-import { CircleAlertIcon } from "lucide-react";
 import * as React from "react";
+import { Controller, useForm, useFormState, useWatch } from "react-hook-form";
 
+import { SaveError } from "~/components/save-error.tsx";
 import { SelectField } from "~/components/select-field.tsx";
 import { ui } from "~/i18n/index.ts";
 
+import { memberResolver } from "./member-resolver.ts";
 import { SettingsFields } from "./settings-fields.tsx";
 
 const NO_TEMPLATE = "none";
@@ -41,10 +39,10 @@ type MemberFormProps = {
   catalog: AgentCatalog;
   limits: Limits;
   submitLabel: string;
-  /** Returns the message to show when saving failed. */
-  onSubmit(input: MemberInput): Promise<string | null>;
+  /** Rejects when saving failed, and the form shows why. */
+  onSubmit(input: MemberInput): Promise<unknown>;
   /** Offered for an existing member; gets the form as it is, saved or not. */
-  onSaveAsTemplate?(input: MemberInput, template: TemplateInput): Promise<string | null>;
+  onSaveAsTemplate?(input: MemberInput, template: TemplateInput): Promise<unknown>;
 };
 
 export function MemberForm({
@@ -57,133 +55,151 @@ export function MemberForm({
   onSubmit,
   onSaveAsTemplate
 }: MemberFormProps) {
-  const [input, setInput] = React.useState(initial);
-  const [errors, setErrors] = React.useState<Array<string>>([]);
-  const [saving, setSaving] = React.useState(false);
+  const { control, handleSubmit, setError, trigger } = useForm<MemberInput>({
+    defaultValues: initial,
+    resolver: memberResolver(limits, templates)
+  });
+  const { errors, isSubmitted, isSubmitting } = useFormState({ control });
+  const [templateId, overrides, scope] = useWatch({ control, name: ["templateId", "overrides", "scope"] });
   const id = React.useId();
   const text = ui().team;
-  const template = templates.find((item) => item.id === input.templateId)?.settings ?? null;
+  const template = templates.find((item) => item.id === templateId)?.settings ?? null;
   const inherited = resolveMember(limits, template, {});
-  const resolved = resolveMember(limits, template, input.overrides);
-  const { settings } = resolved;
-  const paths = input.scope.kind === "modules" ? input.scope.paths : [];
+  const { settings } = resolveMember(limits, template, overrides);
+  const paths = scope.kind === "modules" ? scope.paths : [];
 
-  function change(changes: Partial<MemberInput>): void {
-    setInput((current) => ({ ...current, ...changes }));
-  }
-
-  async function run(action: () => Promise<string | null>): Promise<void> {
-    const problems = [
-      ...settingsProblems(settings),
-      ...(input.scope.kind === "modules" && paths.length === 0 ? [text.chooseModule] : [])
-    ];
-    setErrors(problems);
-    if (problems.length > 0) return;
-    setSaving(true);
-    const message = await action();
-    setSaving(false);
-    if (message) setErrors([message]);
+  async function run(action: () => Promise<unknown>): Promise<void> {
+    try {
+      await action();
+    } catch (error) {
+      setError("root.server", { message: error instanceof Error ? error.message : String(error) });
+    }
   }
 
   return (
     <form
       className="flex flex-col gap-6"
       noValidate
-      onSubmit={(event) => {
-        event.preventDefault();
-        void run(() => onSubmit(input));
-      }}
+      onSubmit={(event) => void handleSubmit((input) => run(() => onSubmit(input)))(event)}
     >
-      <SelectField
-        label={text.template}
-        onValueChange={(value) => change({ templateId: value === NO_TEMPLATE ? null : value })}
-        options={[
-          { label: text.noTemplate, value: NO_TEMPLATE },
-          ...templates.map((item) => ({ label: item.settings.name, value: item.id }))
-        ]}
-        value={input.templateId ?? NO_TEMPLATE}
-      />
-
-      <SettingsFields
-        catalog={catalogFor(catalog, project.id)}
-        inherited={inherited}
-        onChange={(overrides) => change({ overrides })}
-        overrides={input.overrides}
-      />
-
-      <FieldSet>
-        <FieldLegend>{text.scope}</FieldLegend>
-        <Field orientation="horizontal">
-          <Switch
-            checked={input.scope.kind === "project"}
-            id={`${id}-project`}
-            onCheckedChange={(whole) => change({ scope: whole ? { kind: "project" } : { kind: "modules", paths: [] } })}
+      <Controller
+        control={control}
+        name="templateId"
+        render={({ field }) => (
+          <SelectField
+            label={text.template}
+            onValueChange={(value) => {
+              field.onChange(value === NO_TEMPLATE ? null : value);
+              /** What is missing depends on what the template brings. */
+              if (isSubmitted) void trigger();
+            }}
+            options={[
+              { label: text.noTemplate, value: NO_TEMPLATE },
+              ...templates.map((item) => ({ label: item.settings.name, value: item.id }))
+            ]}
+            value={field.value ?? NO_TEMPLATE}
           />
-          <FieldLabel htmlFor={`${id}-project`}>{text.wholeProject}</FieldLabel>
-        </Field>
-        {input.scope.kind === "modules"
-          ? [
-              ...project.modules,
-              ...paths
-                .filter((path) => !project.modules.some((module) => module.path === path))
-                .map((path) => ({ name: text.goneModule(path), path }))
-            ].map((module) => (
-              <Field key={module.path} orientation="horizontal">
-                <Checkbox
-                  checked={paths.includes(module.path)}
-                  id={`${id}-${module.path}`}
-                  onCheckedChange={(checked) => {
-                    const others = paths.filter((path) => path !== module.path);
-                    change({
-                      scope: { kind: "modules", paths: checked === true ? [...others, module.path] : others }
-                    });
-                  }}
-                />
-                <FieldLabel htmlFor={`${id}-${module.path}`}>{module.name}</FieldLabel>
-              </Field>
-            ))
-          : null}
-      </FieldSet>
+        )}
+      />
+
+      <Controller
+        control={control}
+        name="overrides"
+        render={({ field }) => (
+          <SettingsFields
+            catalog={catalogFor(catalog, project.id)}
+            inherited={inherited}
+            onChange={field.onChange}
+            overrides={field.value}
+          />
+        )}
+      />
+
+      <Controller
+        control={control}
+        name="scope"
+        render={({ field }) => (
+          <FieldSet>
+            <FieldLegend>{text.scope}</FieldLegend>
+            <Field orientation="horizontal">
+              <Switch
+                checked={field.value.kind === "project"}
+                id={`${id}-project`}
+                onCheckedChange={(whole) =>
+                  field.onChange(whole ? { kind: "project" } : { kind: "modules", paths: [] })
+                }
+              />
+              <FieldLabel htmlFor={`${id}-project`}>{text.wholeProject}</FieldLabel>
+            </Field>
+            {field.value.kind === "modules"
+              ? [
+                  ...project.modules,
+                  ...paths
+                    .filter((path) => !project.modules.some((module) => module.path === path))
+                    .map((path) => ({ name: text.goneModule(path), path }))
+                ].map((module) => (
+                  <Field key={module.path} orientation="horizontal">
+                    <Checkbox
+                      checked={paths.includes(module.path)}
+                      id={`${id}-${module.path}`}
+                      onCheckedChange={(checked) => {
+                        const others = paths.filter((path) => path !== module.path);
+                        field.onChange({
+                          kind: "modules",
+                          paths: checked === true ? [...others, module.path] : others
+                        });
+                      }}
+                    />
+                    <FieldLabel htmlFor={`${id}-${module.path}`}>{module.name}</FieldLabel>
+                  </Field>
+                ))
+              : null}
+          </FieldSet>
+        )}
+      />
 
       <FieldGroup>
-        <Field orientation="horizontal">
-          <Switch checked={input.enabled} id={`${id}-enabled`} onCheckedChange={(enabled) => change({ enabled })} />
-          <FieldLabel htmlFor={`${id}-enabled`}>{text.enabled}</FieldLabel>
-        </Field>
+        <Controller
+          control={control}
+          name="enabled"
+          render={({ field }) => (
+            <Field orientation="horizontal">
+              <Switch checked={field.value} id={`${id}-enabled`} onCheckedChange={field.onChange} />
+              <FieldLabel htmlFor={`${id}-enabled`}>{text.enabled}</FieldLabel>
+            </Field>
+          )}
+        />
         {settings.role === MemberRole.DEVELOPER ? (
-          <Field orientation="horizontal">
-            <Switch
-              checked={input.isDefault}
-              id={`${id}-default`}
-              onCheckedChange={(isDefault) => change({ isDefault })}
-            />
-            <FieldLabel htmlFor={`${id}-default`}>{text.defaultDeveloper}</FieldLabel>
-          </Field>
+          <Controller
+            control={control}
+            name="isDefault"
+            render={({ field }) => (
+              <Field orientation="horizontal">
+                <Switch checked={field.value} id={`${id}-default`} onCheckedChange={field.onChange} />
+                <FieldLabel htmlFor={`${id}-default`}>{text.defaultDeveloper}</FieldLabel>
+              </Field>
+            )}
+          />
         ) : null}
       </FieldGroup>
 
-      {errors.length > 0 ? (
-        <Alert variant="destructive">
-          <CircleAlertIcon />
-          <AlertTitle>{ui().common.notSaved}</AlertTitle>
-          <AlertDescription>
-            <ul>
-              {errors.map((error) => (
-                <li key={error}>{error}</li>
-              ))}
-            </ul>
-          </AlertDescription>
-        </Alert>
-      ) : null}
+      <SaveError
+        messages={[errors.overrides?.message, errors.scope?.message, errors.root?.server?.message]}
+        title={ui().common.notSaved}
+      />
 
       <div className="flex flex-wrap gap-4">
-        <Button loading={saving} type="submit">
+        <Button loading={isSubmitting} type="submit">
           {submitLabel}
         </Button>
         {onSaveAsTemplate ? (
           <Button
-            disabled={saving}
-            onClick={() => void run(() => onSaveAsTemplate(input, templateFrom(resolved)))}
+            disabled={isSubmitting}
+            onClick={() =>
+              void handleSubmit((input) =>
+                run(() => onSaveAsTemplate(input, templateFrom(resolveMember(limits, template, input.overrides))))
+              )()
+            }
             type="button"
             variant="outline"
           >

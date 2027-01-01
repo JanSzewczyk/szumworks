@@ -37,12 +37,24 @@ test("blank command lines are dropped", () => {
   expect(result.input?.gateCommands).toEqual(["npm test"]);
 });
 
-test("says which module is wrong", () => {
+test("puts an error on the field it belongs to", () => {
   const values = toValues(INPUT);
   const [module] = values.modules;
   if (!module) throw new Error("setup failed");
 
-  const result = toInput({ ...values, modules: [{ ...module, path: "../x" }] });
+  const result = toInput({ ...values, env: "1BAD=x", modules: [{ ...module, dependsOn: "../x", path: "" }] });
 
-  expect(result.errors).toEqual(["Moduł 1: Ścieżka musi leżeć w repozytorium"]);
+  expect(result.errors).toEqual([
+    { field: "env", message: "Niepoprawna nazwa zmiennej" },
+    { field: "modules.0.dependsOn", message: "Ścieżka musi leżeć w repozytorium" },
+    { field: "modules.0.path", message: "Podaj ścieżkę modułu" }
+  ]);
+});
+
+test("an error of the module list is not tied to one module", () => {
+  const values = toValues(INPUT);
+
+  const result = toInput({ ...values, modules: [] });
+
+  expect(result.errors?.map((error) => error.field)).toEqual(["modules.root"]);
 });

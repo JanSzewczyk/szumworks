@@ -22,13 +22,14 @@ import {
   type ProjectInput,
   ProjectInputSchema
 } from "@szumworks/shared";
+import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { CircleAlertIcon, PlayIcon, ScanSearchIcon } from "lucide-react";
 import * as React from "react";
 
 import { removeProject, scanRepository, startGateRun, updateProject } from "~/api/projects.ts";
 
-import { refresh } from "~/api/queries.ts";
+import { refresh, unwrap } from "~/api/queries.ts";
 import { ui } from "~/i18n/index.ts";
 
 import { GateRunCard } from "./gate-run-card.tsx";
@@ -53,46 +54,53 @@ export function ProjectPage({ details, profiles }: ProjectPageProps) {
     revision: 0,
     scanned: false
   }));
-  const [scanning, setScanning] = React.useState(false);
   const running = latestRun?.status === GateStatus.RUNNING;
   const text = ui().projects.page;
 
-  async function runGate(): Promise<void> {
-    setError(null);
-    const [startError] = await startGateRun(project.id);
-    if (startError) setError(startError.message);
-    await refresh();
+  function fail(failure: Error): void {
+    setError(failure.message);
   }
+
+  const gate = useMutation({
+    mutationFn: () => unwrap(startGateRun(project.id)),
+    onError(failure) {
+      fail(failure);
+      return refresh();
+    },
+    onMutate: () => setError(null)
+  });
 
   /** A fresh proposal replaces the form's modules and commands; the name, lines and variables stay. */
-  async function rescan(): Promise<void> {
-    setError(null);
-    setScanning(true);
-    const [scanError, scan] = await scanRepository(project.path, project.mainBranch);
-    setScanning(false);
-    if (scanError) {
-      setError(scanError.message);
-      return;
+  const rescan = useMutation({
+    meta: { keepCache: true },
+    mutationFn: () => unwrap(scanRepository(project.path, project.mainBranch)),
+    onError: fail,
+    onMutate: () => setError(null),
+    onSuccess(scan) {
+      const { name, lines, enabled, env } = project;
+      const input = { ...scan.input, enabled, env: { ...scan.input.env, ...env }, lines, name };
+      setForm((current) => ({ input, revision: current.revision + 1, scanned: true }));
     }
-    const { name, lines, enabled, env } = project;
-    const input = { ...scan.input, enabled, env: { ...scan.input.env, ...env }, lines, name };
-    setForm((current) => ({ input, revision: current.revision + 1, scanned: true }));
-  }
+  });
 
-  async function save(input: ProjectInput): Promise<string | null> {
-    const [saveError, saved] = await updateProject(project.id, input);
-    if (saveError) return saveError.message;
-    setForm((current) => ({ input: ProjectInputSchema.parse(saved), revision: current.revision + 1, scanned: false }));
-    toast.success(ui().common.savedChanges);
-    await refresh();
-    return null;
-  }
+  const save = useMutation({
+    mutationFn: (input: ProjectInput) => unwrap(updateProject(project.id, input)),
+    onSuccess(saved) {
+      setForm((current) => ({
+        input: ProjectInputSchema.parse(saved),
+        revision: current.revision + 1,
+        scanned: false
+      }));
+      toast.success(ui().common.savedChanges);
+    }
+  });
 
-  async function remove(): Promise<void> {
-    const [removeError] = await removeProject(project.id);
-    if (removeError) setError(removeError.message);
-    else await navigate({ to: "/projekty" });
-  }
+  const remove = useMutation({
+    meta: { keepCache: true },
+    mutationFn: () => unwrap(removeProject(project.id)),
+    onError: fail,
+    onSuccess: () => navigate({ to: "/projekty" })
+  });
 
   return (
     <>
@@ -104,7 +112,7 @@ export function ProjectPage({ details, profiles }: ProjectPageProps) {
         <Button
           disabled={running || project.folderState === FolderState.MISSING}
           loading={running}
-          onClick={() => void runGate()}
+          onClick={() => gate.mutate()}
           startIcon={<PlayIcon />}
         >
           {text.runGate}
@@ -133,8 +141,8 @@ export function ProjectPage({ details, profiles }: ProjectPageProps) {
           <h2 className="text-heading-h2">{text.settings}</h2>
           <Button
             disabled={project.folderState === FolderState.MISSING}
-            loading={scanning}
-            onClick={() => void rescan()}
+            loading={rescan.isPending}
+            onClick={() => rescan.mutate()}
             startIcon={<ScanSearchIcon />}
             variant="outline"
           >
@@ -145,7 +153,7 @@ export function ProjectPage({ details, profiles }: ProjectPageProps) {
         <ProjectForm
           initial={form.input}
           key={form.revision}
-          onSubmit={save}
+          onSubmit={save.mutateAsync}
           profiles={profiles}
           submitLabel={ui().common.saveChanges}
           submitVariant="outline"
@@ -165,7 +173,7 @@ export function ProjectPage({ details, profiles }: ProjectPageProps) {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{ui().common.cancel}</AlertDialogCancel>
-            <AlertDialogAction onClick={() => void remove()} variant="error">
+            <AlertDialogAction onClick={() => remove.mutate()} variant="error">
               {text.remove}
             </AlertDialogAction>
           </AlertDialogFooter>

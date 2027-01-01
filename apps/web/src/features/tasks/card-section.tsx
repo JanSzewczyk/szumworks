@@ -12,11 +12,11 @@ import {
   toast
 } from "@szum-tech/design-system";
 import { formatDateTime, type TaskCard } from "@szumworks/shared";
+import { useMutation } from "@tanstack/react-query";
 import { ExternalLinkIcon } from "lucide-react";
-import * as React from "react";
 
 import { publishTask } from "~/api/board.ts";
-import { queries, queryClient, refresh } from "~/api/queries.ts";
+import { queries, queryClient, unwrap } from "~/api/queries.ts";
 import { ui } from "~/i18n/index.ts";
 
 type PublishButtonProps = {
@@ -60,24 +60,19 @@ type CardSectionProps = {
 
 /** What a task's card on GitHub is, and what has happened to the task. */
 export function CardSection({ taskId, card }: CardSectionProps) {
-  const [publishing, setPublishing] = React.useState(false);
   const text = ui().board;
-
-  async function publish({ title, body }: NonNullable<TaskCard["publish"]>): Promise<void> {
-    setPublishing(true);
-    const [error, next] = await publishTask(taskId, { body, title });
-    if (error) {
+  const publish = useMutation({
+    mutationFn: ({ title, body }: NonNullable<TaskCard["publish"]>) => unwrap(publishTask(taskId, { body, title })),
+    /** The text may have changed: the dialog has to show the current one. */
+    onError(error) {
       toast.error(error.message);
-      /** The text may have changed: the dialog has to show the current one. */
-      await queryClient.invalidateQueries({ queryKey: queries.taskCard(taskId).queryKey });
-      setPublishing(false);
-      return;
+      return queryClient.invalidateQueries({ queryKey: queries.taskCard(taskId).queryKey });
+    },
+    onSuccess(next) {
+      toast.success(text.issueCreated);
+      queryClient.setQueryData(queries.taskCard(taskId).queryKey, next);
     }
-    setPublishing(false);
-    toast.success(text.issueCreated);
-    queryClient.setQueryData(queries.taskCard(taskId).queryKey, next);
-    await refresh();
-  }
+  });
 
   return (
     <div className="flex flex-col gap-2">
@@ -95,8 +90,8 @@ export function CardSection({ taskId, card }: CardSectionProps) {
       ) : null}
       {card.publish ? (
         <PublishButton
-          loading={publishing}
-          onConfirm={() => card.publish && void publish(card.publish)}
+          loading={publish.isPending}
+          onConfirm={() => card.publish && publish.mutate(card.publish)}
           publish={card.publish}
         />
       ) : null}

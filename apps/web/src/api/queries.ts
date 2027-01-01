@@ -9,7 +9,7 @@ import { listTasks } from "./tasks.ts";
 import { getAgentCatalog, getMemberDefaults, getNameCheck, getTeam, listTemplates } from "./team.ts";
 
 /** Queries and mutations report a refusal by throwing; the API functions return it. */
-async function unwrap<T>(result: Promise<Result<T>>): Promise<T> {
+export async function unwrap<T>(result: Promise<Result<T>>): Promise<T> {
   const [error, data] = await result;
   if (error) throw error;
   return data;

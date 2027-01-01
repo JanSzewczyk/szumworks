@@ -10,9 +10,10 @@ import {
   type Template,
   type TemplateInput
 } from "@szumworks/shared";
+import { useMutation } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import * as React from "react";
-import { refresh } from "~/api/queries.ts";
+import { refresh, unwrap } from "~/api/queries.ts";
 import { createMember, createTemplate, removeMember, updateMember } from "~/api/team.ts";
 import { ConfirmButton } from "~/components/confirm-button.tsx";
 import { ui } from "~/i18n/index.ts";
@@ -45,12 +46,11 @@ export function NewMemberPage(data: PageData) {
   const navigate = useNavigate();
   const text = ui().team;
 
-  async function add(input: MemberInput): Promise<string | null> {
-    const [error] = await createMember(data.project.id, input);
-    if (error) return error.message;
-    await navigate({ params: { projectId: data.project.id }, to: "/zespol/$projectId" });
-    return null;
-  }
+  const add = useMutation({
+    meta: { keepCache: true },
+    mutationFn: (input: MemberInput) => unwrap(createMember(data.project.id, input)),
+    onSuccess: () => navigate({ params: { projectId: data.project.id }, to: "/zespol/$projectId" })
+  });
 
   return (
     <>
@@ -59,7 +59,7 @@ export function NewMemberPage(data: PageData) {
       <MemberForm
         {...data}
         initial={{ enabled: true, isDefault: false, overrides: {}, scope: { kind: "project" }, templateId: null }}
-        onSubmit={add}
+        onSubmit={add.mutateAsync}
         submitLabel={text.addMember}
       />
     </>
@@ -80,35 +80,36 @@ export function MemberPage({ member, ...data }: PageData & { member: Member }) {
     setForm((current) => ({ input: toInput(saved), revision: current.revision + 1 }));
   }
 
-  async function save(input: MemberInput): Promise<string | null> {
-    const [error, saved] = await updateMember(member.id, input);
-    if (error) return error.message;
-    adopt(saved);
-    toast.success(ui().common.savedChanges);
-    await refresh();
-    return null;
-  }
+  const save = useMutation({
+    mutationFn: (input: MemberInput) => unwrap(updateMember(member.id, input)),
+    onSuccess(saved) {
+      adopt(saved);
+      toast.success(ui().common.savedChanges);
+    }
+  });
 
   /** The member becomes the template, and from now on inherits from it. */
-  async function saveAsTemplate(input: MemberInput, template: TemplateInput): Promise<string | null> {
-    const [templateError, templates] = await createTemplate(template);
-    if (templateError) return templateError.message;
-    const created = templates.find((item) => !data.templates.some((known) => known.id === item.id));
-    if (!created) return text.templateNotCreated;
-    const [error, saved] = await updateMember(member.id, { ...input, overrides: {}, templateId: created.id });
-    if (!error) {
+  const saveAsTemplate = useMutation({
+    async mutationFn({ input, template }: { input: MemberInput; template: TemplateInput }) {
+      const templates = await unwrap(createTemplate(template));
+      const created = templates.find((item) => !data.templates.some((known) => known.id === item.id));
+      if (!created) throw new Error(text.templateNotCreated);
+      return unwrap(updateMember(member.id, { ...input, overrides: {}, templateId: created.id }));
+    },
+    /** The template may already exist when updating the member failed. */
+    onError: () => refresh(),
+    onSuccess(saved) {
       adopt(saved);
       toast.success(text.templateCreated);
     }
-    await refresh();
-    return error ? error.message : null;
-  }
+  });
 
-  async function remove(): Promise<void> {
-    const [error] = await removeMember(member.id);
-    if (error) toast.error(error.message);
-    else await navigate({ params: { projectId: data.project.id }, to: "/zespol/$projectId" });
-  }
+  const remove = useMutation({
+    meta: { keepCache: true },
+    mutationFn: () => unwrap(removeMember(member.id)),
+    onError: (error) => toast.error(error.message),
+    onSuccess: () => navigate({ params: { projectId: data.project.id }, to: "/zespol/$projectId" })
+  });
 
   return (
     <>
@@ -149,15 +150,15 @@ export function MemberPage({ member, ...data }: PageData & { member: Member }) {
         {...data}
         initial={form.input}
         key={form.revision}
-        onSaveAsTemplate={saveAsTemplate}
-        onSubmit={save}
+        onSaveAsTemplate={(input, template) => saveAsTemplate.mutateAsync({ input, template })}
+        onSubmit={save.mutateAsync}
         submitLabel={ui().common.saveChanges}
       />
 
       <ConfirmButton
         description={text.removeMemberHint}
         label={text.removeMember}
-        onConfirm={() => void remove()}
+        onConfirm={() => remove.mutate()}
         title={text.removeMemberTitle(member.settings.name)}
       />
     </>

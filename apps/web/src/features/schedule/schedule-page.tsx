@@ -19,12 +19,20 @@ import {
   TableRow,
   toast
 } from "@szum-tech/design-system";
-import { CHECK_INTERVALS, type Check, CheckOutcome, type CheckSettings, type Project } from "@szumworks/shared";
+import {
+  CHECK_INTERVALS,
+  type Check,
+  CheckOutcome,
+  type CheckSettings,
+  type Project,
+  type Result
+} from "@szumworks/shared";
+import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { PlayIcon } from "lucide-react";
 
 import { configureCheck, runCheck } from "~/api/checks.ts";
-import { refresh } from "~/api/queries.ts";
+import { refresh, unwrap } from "~/api/queries.ts";
 import { ui } from "~/i18n/index.ts";
 
 import { checkState, formatTime } from "./labels.ts";
@@ -39,15 +47,17 @@ function CheckRow({ check, projectName }: CheckRowProps) {
   const label = `${text.checks[check.kind]}, ${projectName}`;
   const state = checkState(check);
 
-  async function apply(request: Promise<[Error, null] | [null, unknown]>): Promise<void> {
-    const [error] = await request;
-    if (error) toast.error(error.message);
-    await refresh();
-  }
+  const apply = useMutation({
+    mutationFn: (request: () => Promise<Result<unknown>>) => unwrap(request()),
+    onError(error) {
+      toast.error(error.message);
+      return refresh();
+    }
+  });
 
   function configure(patch: Partial<CheckSettings>): void {
     const { enabled, intervalMinutes } = check;
-    void apply(configureCheck(check.projectId, check.kind, { enabled, intervalMinutes, ...patch }));
+    apply.mutate(() => configureCheck(check.projectId, check.kind, { enabled, intervalMinutes, ...patch }));
   }
 
   return (
@@ -102,7 +112,7 @@ function CheckRow({ check, projectName }: CheckRowProps) {
         <Button
           aria-label={text.runNowLabel(label)}
           disabled={check.running}
-          onClick={() => void apply(runCheck(check.projectId, check.kind))}
+          onClick={() => apply.mutate(() => runCheck(check.projectId, check.kind))}
           size="icon-sm"
           title={text.runNow}
           variant="outline"

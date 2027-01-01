@@ -158,9 +158,9 @@ export const pl = {
     pathInRepository: "Ścieżka musi leżeć w repozytorium",
     projectName: "Podaj nazwę projektu",
     targetFolder: "Podaj folder docelowy",
-    timePositive: "Limit czasu musi być dodatni",
+    timePositive: "Limit czasu musi być dodatnią liczbą całkowitą",
     title: "Podaj tytuł",
-    turnsPositive: "Limit tur musi być dodatni",
+    turnsPositive: "Limit tur musi być dodatnią liczbą całkowitą",
     uniqueModulePaths: "Ścieżki modułów nie mogą się powtarzać"
   }
 };

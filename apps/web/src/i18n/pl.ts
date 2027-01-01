@@ -107,7 +107,6 @@ export const pl = {
       gateHint: "Jedno polecenie w linii. Zostaw puste, gdy wystarczą bramki modułów.",
       mainBranch: "Gałąź główna",
       mainBranchHint: "Bramka działa na tej gałęzi: w wersji z origin, a bez niej lokalnej.",
-      modulePrefix: (number: number) => `Moduł ${number}: `,
       prepare: "Polecenie przygotowania",
       prepareHint: "Uruchamiane raz w korzeniu świeżej kopii, np. instalacja zależności."
     },
@@ -222,7 +221,6 @@ export const pl = {
     limits: {
       cost: "Limit kosztu (USD)",
       hint: "Obowiązują, gdy ani wzorzec, ani projekt nie mówi inaczej.",
-      invalid: "Limity muszą być dodatnimi liczbami, a tury i minuty całkowitymi.",
       minutes: "Limit czasu (min)",
       save: "Zapisz wartości domyślne",
       saved: "Zapisano wartości domyślne",
