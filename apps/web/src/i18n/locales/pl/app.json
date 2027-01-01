@@ -1,11 +1,20 @@
 {
+  "backTo": "Wróć do: {{label}}",
   "breadcrumbs": "Ścieżka do strony",
-  "loadFailed": "Nie udało się wczytać strony",
+  "errorTitles": {
+    "denied": "Serwer odrzucił zapytanie",
+    "failed": "Nie udało się wczytać strony",
+    "offline": "Brak połączenia z aplikacją"
+  },
   "menu": "Pokaż lub ukryj menu",
   "noMember": "Nie ma takiego członka zespołu",
+  "noPage": "Nie ma takiej strony",
   "noProject": "Nie ma takiego projektu",
   "noTemplate": "Nie ma takiego wzorca",
+  "notFoundHint": "Adres jest błędny albo ten element został usunięty.",
   "offline": "Brak połączenia z aplikacją. Sprawdź, czy serwer działa.",
+  "offlineHint": "Sprawdź, czy serwer działa. Strona wczyta się sama, gdy odpowie.",
   "retry": "Spróbuj ponownie",
-  "serverError": "Serwer odpowiedział błędem {{status}}"
+  "serverError": "Serwer odpowiedział błędem {{status}}",
+  "toDashboard": "Przejdź do pulpitu"
 }

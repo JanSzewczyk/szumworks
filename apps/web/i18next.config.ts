@@ -9,6 +9,7 @@ export default defineConfig({
     output: "src/i18n/locales/{{language}}/{{namespace}}.json",
     /** Keys built at run time, which the search for unused texts cannot see. */
     preservePatterns: [
+      "app:errorTitles.*",
       "catalog:kinds.*",
       "nav:*",
       "projects:gate.run.*",

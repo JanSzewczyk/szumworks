@@ -1,11 +1,20 @@
 {
+  "backTo": "Back to: {{label}}",
   "breadcrumbs": "Path to the page",
-  "loadFailed": "The page could not be loaded",
+  "errorTitles": {
+    "denied": "The server refused the request",
+    "failed": "The page could not be loaded",
+    "offline": "No connection to the app"
+  },
   "menu": "Show or hide the menu",
   "noMember": "There is no such team member",
+  "noPage": "There is no such page",
   "noProject": "There is no such project",
   "noTemplate": "There is no such template",
+  "notFoundHint": "The address is wrong, or this item has been removed.",
   "offline": "No connection to the app. Check that the server is running.",
+  "offlineHint": "Check that the server is running. The page loads by itself once it answers.",
   "retry": "Try again",
-  "serverError": "The server answered with error {{status}}"
+  "serverError": "The server answered with error {{status}}",
+  "toDashboard": "Go to the dashboard"
 }
