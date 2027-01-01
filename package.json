@@ -8,20 +8,29 @@
     "packages/*"
   ],
   "scripts": {
+    "biome:check": "biome check .",
+    "biome:ci": "biome ci --reporter=github",
+    "biome:fix": "biome check --write .",
     "build": "npm run build -w @szumworks/web",
-    "check": "npm run type-check && npm run lint && npm run test && npm run build",
+    "check": "npm run type-check && npm run biome:check && npm run knip && npm run ds:check && npm run test && npm run build",
     "db:generate": "npm run db:generate -w @szumworks/server",
     "dev": "concurrently --kill-others --names server,web \"npm run dev -w @szumworks/server\" \"npm run dev -w @szumworks/web\"",
-    "lint": "biome check .",
-    "lint:fix": "biome check --write .",
+    "ds:check": "npm run ds:check -w @szumworks/web",
+    "knip": "knip",
+    "knip:ci": "knip --reporter github-actions",
     "start": "npm run build && node apps/server/src/index.ts",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest watch",
     "type-check": "npm run type-check --workspaces"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",
+    "@total-typescript/ts-reset": "^0.6.1",
     "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
     "concurrently": "^10.1.0",
+    "knip": "^6.59.0",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },

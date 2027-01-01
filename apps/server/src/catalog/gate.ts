@@ -31,7 +31,7 @@ function step(command: string, cwd: string, module: string | null): GateStep {
 }
 
 /** Preparation first, then the gate of the whole repository, then of each module. */
-export function planSteps(project: Project): Array<GateStep> {
+function planSteps(project: Project): Array<GateStep> {
   return [
     ...(project.prepareCommand ? [step(project.prepareCommand, ".", null)] : []),
     ...project.gateCommands.map((command) => step(command, ".", null)),
