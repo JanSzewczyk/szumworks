@@ -10,24 +10,34 @@ const LINE_NAMES = { discovery: "odkrywanie", features: "nowe funkcje", maintena
  */
 const SECRET_NAME = /key|token|secret|pass|pwd|auth|private|salt|pem|cookie|credential|dsn/i;
 const HARMLESS_VALUE =
-  /^(true|false|on|off|yes|no|\d{1,5}|utc|[a-z]+\/[a-z_]+|test|development|production|staging|local|debug|info|warn|error)$/i;
+  /^(true|false|on|off|yes|no|utc|[a-z]+\/[a-z_]+|test|development|production|staging|local|debug|info|warn|error)$/i;
+/** A number may be a PIN or a code, so only one whose name says what it counts is shown. */
+const COUNTED_NAME = /port|timeout|limit|workers|retries|concurrency|size|count|_ms$/i;
 
 /** Shorter values would blank out ordinary words of a command's output. */
 const SHORTEST_REDACTED = 4;
 
 function isShareable(name: string, value: string): boolean {
-  return !SECRET_NAME.test(name) && HARMLESS_VALUE.test(value);
+  const harmless = HARMLESS_VALUE.test(value) || (/^\d{1,6}$/.test(value) && COUNTED_NAME.test(name));
+  return harmless && !SECRET_NAME.test(name);
 }
 
-function passwordIn(value: string): string {
-  return URL.canParse(value) ? new URL(value).password : "";
+/** The password of an address, as written and as a program reads it. */
+function passwordsIn(value: string): Array<string> {
+  if (!URL.canParse(value)) return [];
+  const { password } = new URL(value);
+  try {
+    return [password, decodeURIComponent(password)];
+  } catch {
+    return [password];
+  }
 }
 
 /** Text a command printed, with the project's values that may not leave the machine replaced by names. */
 export function redactSecrets(text: string, env: Record<string, string>): string {
   return Object.entries(env)
     .filter(([name, value]) => !isShareable(name, value))
-    .flatMap(([name, value]) => [value, passwordIn(value)].map((secret) => ({ name, secret })))
+    .flatMap(([name, value]) => [value, ...passwordsIn(value)].map((secret) => ({ name, secret })))
     .filter(({ secret }) => secret.length >= SHORTEST_REDACTED)
     .sort((a, b) => b.secret.length - a.secret.length)
     .reduce((result, { name, secret }) => result.replaceAll(secret, `[${name}]`), text);
