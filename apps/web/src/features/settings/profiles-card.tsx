@@ -28,7 +28,7 @@ function ProfileFields({ profile }: ProfileFieldsProps) {
   async function save(): Promise<void> {
     const parsed = ProfileSchema.safeParse({ ...profile, gateScripts: parseGate(gate), team: parseTeam(team) });
     if (!parsed.success) {
-      toast.error(`Popraw zespół: rola to developer, tester, reviewer albo qa, potem nazwa i podstawa.`);
+      toast.error(`Popraw zespół: rola to np. developer, tester, reviewer albo qa, potem nazwa i podstawa.`);
       return;
     }
     setSaving(true);

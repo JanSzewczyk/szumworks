@@ -1,0 +1,88 @@
+import {
+  type AgentCatalog,
+  AgentCatalogSchema,
+  ApiPath,
+  type Limits,
+  LimitsSchema,
+  type Member,
+  type MemberInput,
+  MemberListSchema,
+  MemberSchema,
+  type Result,
+  type Template,
+  type TemplateInput,
+  TemplateListSchema
+} from "@szumworks/shared";
+
+import { request } from "./request.ts";
+
+function teamPath(projectId: string): string {
+  return `${ApiPath.PROJECTS}/${encodeURIComponent(projectId)}/team`;
+}
+
+function memberPath(id: string): string {
+  return `${ApiPath.MEMBERS}/${encodeURIComponent(id)}`;
+}
+
+function templatePath(id: string): string {
+  return `${ApiPath.TEMPLATES}/${encodeURIComponent(id)}`;
+}
+
+export function getAgentCatalog(signal?: AbortSignal): Promise<Result<AgentCatalog>> {
+  return request("Agent catalog", ApiPath.AGENT_CATALOG, (body) => AgentCatalogSchema.parse(body), { signal });
+}
+
+export function getTeam(projectId: string, signal?: AbortSignal): Promise<Result<Array<Member>>> {
+  return request("Team", teamPath(projectId), (body) => MemberListSchema.parse(body), { signal });
+}
+
+export function proposeTeam(projectId: string): Promise<Result<Array<Member>>> {
+  return request("Team", `${teamPath(projectId)}/proposal`, (body) => MemberListSchema.parse(body), {
+    method: "POST"
+  });
+}
+
+export function createMember(projectId: string, input: MemberInput): Promise<Result<Member>> {
+  return request("Member", teamPath(projectId), (body) => MemberSchema.parse(body), { method: "POST", body: input });
+}
+
+export function updateMember(id: string, input: MemberInput): Promise<Result<Member>> {
+  return request("Member", memberPath(id), (body) => MemberSchema.parse(body), { method: "PUT", body: input });
+}
+
+export function removeMember(id: string): Promise<Result<unknown>> {
+  return request("Member", memberPath(id), (body) => body, { method: "DELETE" });
+}
+
+export function listTemplates(signal?: AbortSignal): Promise<Result<Array<Template>>> {
+  return request("Templates", ApiPath.TEMPLATES, (body) => TemplateListSchema.parse(body), { signal });
+}
+
+export function createTemplate(input: TemplateInput): Promise<Result<Array<Template>>> {
+  return request("Template", ApiPath.TEMPLATES, (body) => TemplateListSchema.parse(body), {
+    method: "POST",
+    body: input
+  });
+}
+
+export function updateTemplate(id: string, input: TemplateInput): Promise<Result<Array<Template>>> {
+  return request("Template", templatePath(id), (body) => TemplateListSchema.parse(body), {
+    method: "PUT",
+    body: input
+  });
+}
+
+export function removeTemplate(id: string): Promise<Result<Array<Template>>> {
+  return request("Template", templatePath(id), (body) => TemplateListSchema.parse(body), { method: "DELETE" });
+}
+
+export function getMemberDefaults(signal?: AbortSignal): Promise<Result<Limits>> {
+  return request("Member defaults", ApiPath.MEMBER_DEFAULTS, (body) => LimitsSchema.parse(body), { signal });
+}
+
+export function saveMemberDefaults(limits: Limits): Promise<Result<Limits>> {
+  return request("Member defaults", ApiPath.MEMBER_DEFAULTS, (body) => LimitsSchema.parse(body), {
+    method: "PUT",
+    body: limits
+  });
+}
