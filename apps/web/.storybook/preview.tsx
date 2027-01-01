@@ -1,5 +1,5 @@
-import "../src/fonts";
-import "../src/styles.css";
+import "../src/app/fonts";
+import "../src/app/styles.css";
 import "../src/i18n/i18n";
 
 import addonA11y from "@storybook/addon-a11y";
