@@ -16,9 +16,11 @@ export type AppOptions = {
   /** Folder with the built UI. */
   webDir: string;
   status(): Result<SystemStatus>;
+  /** API routes of the application's features. */
+  routes?: Hono;
 };
 
-export function createApp({ ports, webDir, status }: AppOptions): Hono {
+export function createApp({ ports, webDir, status, routes }: AppOptions): Hono {
   const app = new Hono();
 
   app.use(async (_c, next) => {
@@ -37,6 +39,7 @@ export function createApp({ ports, webDir, status }: AppOptions): Hono {
     }
     return c.json(data);
   });
+  if (routes) app.route("/", routes);
   app.all("/api/*", (c) => c.json({ error: "not-found" }, 404));
 
   app.use(serveStatic({ root: webDir }));

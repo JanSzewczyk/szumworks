@@ -1,0 +1,129 @@
+import { getLogger } from "@logtape/logtape";
+import {
+  ApiPath,
+  CloneRequestSchema,
+  ProfileSchema,
+  ProjectInputSchema,
+  type Result,
+  ScanRequestSchema,
+  ServiceError,
+  ServiceErrorCode
+} from "@szumworks/shared";
+import { type Context, Hono } from "hono";
+import type { ContentfulStatusCode } from "hono/utils/http-status";
+import type { z } from "zod";
+
+import type { GateRunner } from "./gate.ts";
+import { originUrl } from "./git.ts";
+import type { CatalogRepository } from "./repository.ts";
+import { cloneRepository, locateRepository, scanRepository } from "./source.ts";
+
+const log = getLogger(["app", "catalog", "api"]);
+
+const STATUS_BY_CODE: Partial<Record<ServiceErrorCode, ContentfulStatusCode>> = {
+  [ServiceErrorCode.NOT_FOUND]: 404,
+  [ServiceErrorCode.ALREADY_EXISTS]: 409,
+  [ServiceErrorCode.PERMISSION_DENIED]: 403,
+  [ServiceErrorCode.VALIDATION]: 422
+};
+
+/** The one place a catalog error is logged and turned into a response. */
+function fail(c: Context, error: ServiceError) {
+  const status = STATUS_BY_CODE[error.code] ?? 500;
+  const properties = { error, errorCode: error.code, isRetryable: error.isRetryable, path: c.req.path };
+  if (status === 500) log.error("Catalog request failed", properties);
+  else log.warn("Catalog request refused", properties);
+  return c.json({ error: error.code, message: error.message }, status);
+}
+
+function reply<T>(c: Context, [error, data]: Result<T>) {
+  return error ? fail(c, error) : c.json(data as object);
+}
+
+async function readBody<T>(c: Context, schema: z.ZodType<T>): Promise<Result<T>> {
+  const parsed = schema.safeParse(await c.req.json().catch(() => null));
+  if (parsed.success) return [null, parsed.data];
+  const message = parsed.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`).join("; ");
+  return [new ServiceError(ServiceErrorCode.VALIDATION, message), null];
+}
+
+export type CatalogRoutesOptions = {
+  repository: CatalogRepository;
+  gate: GateRunner;
+};
+
+export function catalogRoutes({ repository, gate }: CatalogRoutesOptions): Hono {
+  const app = new Hono();
+
+  app.get(ApiPath.PROJECTS, (c) => reply(c, repository.list()));
+
+  app.post(ApiPath.PROJECT_SCAN, async (c) => {
+    const [bodyError, body] = await readBody(c, ScanRequestSchema);
+    if (bodyError) return fail(c, bodyError);
+    const [profilesError, profiles] = repository.profiles();
+    if (profilesError) return fail(c, profilesError);
+    return reply(c, await scanRepository(body.path, profiles, body.branch));
+  });
+
+  app.post(ApiPath.PROJECT_CLONE, async (c) => {
+    const [bodyError, body] = await readBody(c, CloneRequestSchema);
+    if (bodyError) return fail(c, bodyError);
+    const [cloneError, root] = await cloneRepository(body.url, body.targetPath);
+    if (cloneError) return fail(c, cloneError);
+    const [profilesError, profiles] = repository.profiles();
+    if (profilesError) return fail(c, profilesError);
+    return reply(c, await scanRepository(root, profiles));
+  });
+
+  app.post(ApiPath.PROJECTS, async (c) => {
+    const [bodyError, input] = await readBody(c, ProjectInputSchema);
+    if (bodyError) return fail(c, bodyError);
+    const [locateError, root] = await locateRepository(input.path);
+    if (locateError) return fail(c, locateError);
+    return reply(c, repository.create({ ...input, path: root }, await originUrl(root)));
+  });
+
+  app.get(`${ApiPath.PROJECTS}/:id`, (c) => {
+    const [projectError, project] = repository.find(c.req.param("id"));
+    if (projectError) return fail(c, projectError);
+    const [runError, latestRun] = repository.latestRun(project.id);
+    if (runError) return fail(c, runError);
+    return c.json({ project, latestRun });
+  });
+
+  app.put(`${ApiPath.PROJECTS}/:id`, async (c) => {
+    const [bodyError, input] = await readBody(c, ProjectInputSchema);
+    if (bodyError) return fail(c, bodyError);
+    const [currentError, current] = repository.find(c.req.param("id"));
+    if (currentError) return fail(c, currentError);
+
+    /** A missing folder may stay as it is, so the project can still be edited or switched off. */
+    if (input.path === current.path) return reply(c, repository.update(current.id, input, current.remoteUrl));
+    const [locateError, root] = await locateRepository(input.path);
+    if (locateError) return fail(c, locateError);
+    return reply(c, repository.update(current.id, { ...input, path: root }, await originUrl(root)));
+  });
+
+  app.delete(`${ApiPath.PROJECTS}/:id`, async (c) => {
+    const id = c.req.param("id");
+    await gate.wait(id);
+    const [error] = repository.remove(id);
+    return error ? fail(c, error) : c.json({ removed: true });
+  });
+
+  app.post(`${ApiPath.PROJECTS}/:id/gate-runs`, async (c) => {
+    const [projectError, project] = repository.find(c.req.param("id"));
+    if (projectError) return fail(c, projectError);
+    return reply(c, await gate.start(project));
+  });
+
+  app.get(ApiPath.PROFILES, (c) => reply(c, repository.profiles()));
+
+  app.put(`${ApiPath.PROFILES}/:id`, async (c) => {
+    const [bodyError, profile] = await readBody(c, ProfileSchema);
+    if (bodyError) return fail(c, bodyError);
+    return reply(c, repository.saveProfile({ ...profile, id: c.req.param("id") }));
+  });
+
+  return app;
+}

@@ -1,0 +1,244 @@
+import { execFileSync } from "node:child_process";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  realpathSync,
+  renameSync,
+  rmSync,
+  writeFileSync
+} from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+import { ApiPath, type GateRun, type Project, type ProjectInput, type ScanResult } from "@szumworks/shared";
+import { afterEach, beforeEach, expect, test } from "vitest";
+
+import { createApp } from "../http/app.ts";
+import { openStorage, type Storage } from "../system/storage.ts";
+import { commandEnv, runCommand } from "./command.ts";
+import { createGateRunner, type GateRunner } from "./gate.ts";
+import { createCatalogRepository } from "./repository.ts";
+import { catalogRoutes } from "./routes.ts";
+
+const HOST = "127.0.0.1:4310";
+
+let tmp: string;
+let repo: string;
+let home: string;
+let storage: Storage;
+let gate: GateRunner;
+let app: ReturnType<typeof createApp>;
+
+function git(...args: Array<string>): string {
+  return execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.test", ...args], {
+    cwd: repo,
+    encoding: "utf8"
+  }).trim();
+}
+
+/** HEAD, branch, every file's state and the worktrees: what a gate run must leave as it was. */
+function repositoryState(): string {
+  return [
+    git("rev-parse", "HEAD"),
+    git("branch", "--show-current"),
+    git("status", "--porcelain", "--ignored"),
+    git("branch", "--list"),
+    git("worktree", "list")
+  ].join("\n--\n");
+}
+
+beforeEach(async () => {
+  tmp = realpathSync(mkdtempSync(path.join(tmpdir(), "szumworks-catalog-")));
+  repo = path.join(tmp, "repo");
+  home = path.join(tmp, "home");
+  mkdirSync(repo);
+  git("init", "--initial-branch=main");
+  writeFileSync(path.join(repo, "package.json"), JSON.stringify({ name: "demo", scripts: { test: "echo ok" } }));
+  git("add", ".");
+  git("commit", "-m", "init");
+  /** The user's own unfinished work on another branch. */
+  git("switch", "-c", "wip");
+  writeFileSync(path.join(repo, "notes.txt"), "uncommitted");
+
+  const [error, opened] = await openStorage(home);
+  if (error) throw error;
+  storage = opened;
+  const repository = createCatalogRepository(storage.database);
+  gate = createGateRunner({ repository, worktreesDir: storage.worktreesDir });
+  app = createApp({
+    ports: [4310],
+    webDir: tmp,
+    status: () => storage.status(),
+    routes: catalogRoutes({ repository, gate })
+  });
+});
+
+afterEach(async () => {
+  await gate.stop();
+  storage.close();
+  rmSync(tmp, { recursive: true, force: true });
+});
+
+async function call<T>(method: string, url: string, body?: unknown): Promise<{ status: number; data: T }> {
+  const response = await app.request(url, {
+    method,
+    headers: { host: HOST, "content-type": "application/json" },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) })
+  });
+  return { status: response.status, data: (await response.json()) as T };
+}
+
+async function addProject(changes: Partial<ProjectInput> = {}): Promise<Project> {
+  const scan = await call<ScanResult>("POST", ApiPath.PROJECT_SCAN, { path: repo });
+  const created = await call<Project>("POST", ApiPath.PROJECTS, { ...scan.data.input, ...changes });
+  expect(created.status).toBe(200);
+  return created.data;
+}
+
+async function runGate(project: Project): Promise<GateRun> {
+  const started = await call<GateRun>("POST", `${ApiPath.PROJECTS}/${project.id}/gate-runs`);
+  expect(started.status).toBe(200);
+  await gate.wait(project.id);
+  const details = await call<{ latestRun: GateRun }>("GET", `${ApiPath.PROJECTS}/${project.id}`);
+  return details.data.latestRun;
+}
+
+async function status(project: Project): Promise<string> {
+  const details = await call<{ project: Project }>("GET", `${ApiPath.PROJECTS}/${project.id}`);
+  return details.data.project.status;
+}
+
+test("scans the main branch, not the branch that is checked out", async () => {
+  git("add", "notes.txt");
+  git("commit", "-m", "wip");
+  writeFileSync(path.join(repo, "package.json"), JSON.stringify({ name: "other", scripts: {} }));
+
+  const { data } = await call<ScanResult>("POST", ApiPath.PROJECT_SCAN, { path: repo });
+
+  expect(data).toMatchObject({ ref: "main", remoteUrl: null, branches: ["main", "wip"] });
+  expect(data.input.modules[0]).toMatchObject({ name: "demo", gateCommands: ["npm run test"] });
+});
+
+test("a green gate runs in a separate worktree and leaves the repository as it was", async () => {
+  const project = await addProject({
+    gateCommands: ["pwd", "git rev-parse --abbrev-ref HEAD"],
+    env: { GREETING: "hi" }
+  });
+  const before = repositoryState();
+
+  const run = await runGate(project);
+
+  expect(run.status).toBe("passed");
+  expect(run.steps.map((step) => step.status)).toEqual(["passed", "passed", "passed"]);
+  expect(run.steps[0]?.output).toContain(storage.worktreesDir);
+  expect(run.steps[1]?.output.trim()).toBe("HEAD");
+  expect(await status(project)).toBe("ready");
+  expect(repositoryState()).toBe(before);
+  expect(readdirSync(storage.worktreesDir)).toEqual([]);
+});
+
+test("a red gate marks the project to be fixed and still runs the later steps", async () => {
+  const project = await addProject({ gateCommands: ["echo broken && exit 3", "echo later"] });
+
+  const run = await runGate(project);
+
+  expect(run.status).toBe("failed");
+  expect(run.steps[0]).toMatchObject({ status: "failed", exitCode: 3, output: "broken\n" });
+  expect(run.steps[1]?.status).toBe("passed");
+  expect(await status(project)).toBe("needs-fix");
+});
+
+test("a failed preparation skips the gate", async () => {
+  const project = await addProject({ prepareCommand: "exit 1" });
+
+  const run = await runGate(project);
+
+  expect(run.steps.map((step) => step.status)).toEqual(["failed", "skipped"]);
+});
+
+test("refuses a second run while one is going", async () => {
+  const project = await addProject({ gateCommands: ["sleep 1"] });
+  const url = `${ApiPath.PROJECTS}/${project.id}/gate-runs`;
+
+  const [first, second] = await Promise.all([call("POST", url), call("POST", url)]);
+
+  expect([first.status, second.status].sort((a, b) => a - b)).toEqual([200, 409]);
+});
+
+test("stopping the server interrupts a run and removes its worktree", async () => {
+  const project = await addProject({ gateCommands: ["sleep 30"] });
+  await call("POST", `${ApiPath.PROJECTS}/${project.id}/gate-runs`);
+
+  await gate.stop();
+
+  const details = await call<{ latestRun: GateRun }>("GET", `${ApiPath.PROJECTS}/${project.id}`);
+  expect(details.data.latestRun.status).toBe("interrupted");
+  expect(git("worktree", "list").split("\n")).toHaveLength(1);
+});
+
+test("rejects the same folder twice and a module path outside the repository", async () => {
+  const project = await addProject();
+
+  const again = await call("POST", ApiPath.PROJECTS, project);
+  const outside = await call("POST", ApiPath.PROJECTS, {
+    ...project,
+    modules: [{ ...project.modules[0], path: "../other" }]
+  });
+
+  expect(again.status).toBe(409);
+  expect(outside.status).toBe(422);
+});
+
+test("keeps a project whose folder moved, and lets it point at the new one", async () => {
+  const project = await addProject({ enabled: false });
+  const moved = path.join(tmp, "moved");
+  renameSync(repo, moved);
+
+  const listed = await call<Array<Project>>("GET", ApiPath.PROJECTS);
+  const kept = await call<Project>("PUT", `${ApiPath.PROJECTS}/${project.id}`, { ...project, name: "kept" });
+  const repointed = await call<Project>("PUT", `${ApiPath.PROJECTS}/${project.id}`, { ...project, path: moved });
+
+  expect(listed.data[0]?.folderState).toBe("missing");
+  expect(kept.data).toMatchObject({ name: "kept", folderState: "missing" });
+  expect(repointed.data).toMatchObject({ path: moved, folderState: "ok" });
+});
+
+test("removing a project leaves its repository on disk", async () => {
+  const project = await addProject();
+
+  const removed = await call("DELETE", `${ApiPath.PROJECTS}/${project.id}`);
+
+  expect(removed.status).toBe(200);
+  expect((await call<Array<Project>>("GET", ApiPath.PROJECTS)).data).toEqual([]);
+  expect(existsSync(path.join(repo, "package.json"))).toBe(true);
+});
+
+test("stores an edited profile and uses it in the next scan", async () => {
+  const profiles = await call<Array<{ id: string }>>("GET", ApiPath.PROFILES);
+  const typescript = profiles.data.find((profile) => profile.id === "typescript");
+
+  await call("PUT", `${ApiPath.PROFILES}/typescript`, { ...typescript, gateScripts: [["build"]] });
+  const scan = await call<ScanResult>("POST", ApiPath.PROJECT_SCAN, { path: repo });
+
+  expect(scan.data.input.modules[0]?.gateCommands).toEqual([]);
+});
+
+test("gives a command a clean environment and stops it at the time limit", async () => {
+  const env = commandEnv(
+    { PATH: "/usr/bin:/x/node_modules/.bin:/bin", npm_config_prefix: "/x", SZUMWORKS_HOME: "/y", HOME: "/h" },
+    { EXTRA: "1" }
+  );
+
+  const result = await runCommand("echo started; sleep 30", {
+    cwd: tmp,
+    env,
+    timeoutMs: 300,
+    signal: new AbortController().signal
+  });
+
+  expect(env).toEqual({ PATH: "/usr/bin:/bin", HOME: "/h", CI: "true", EXTRA: "1" });
+  expect(result).toMatchObject({ exitCode: null, output: expect.stringContaining("started") });
+  expect(result.durationMs).toBeLessThan(5000);
+});
