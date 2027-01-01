@@ -12,7 +12,7 @@
     "biome:ci": "biome ci --reporter=github",
     "biome:fix": "biome check --write .",
     "build": "npm run build -w @szumworks/web",
-    "check": "npm run type-check && npm run biome:check && npm run knip && npm run ds:check && npm run test && npm run build",
+    "check": "npm run type-check && npm run biome:check && npm run knip && npm run ds:check && npm run i18n:check && npm run test && npm run build",
     "db:generate": "npm run db:generate -w @szumworks/server",
     "dev": "concurrently --kill-others --names server,web \"npm run dev -w @szumworks/server\" \"npm run dev -w @szumworks/web\"",
     "ds:check": "npm run ds:check -w @szumworks/web",
