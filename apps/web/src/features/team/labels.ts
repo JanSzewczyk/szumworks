@@ -1,4 +1,4 @@
-import { BaseKind, MemberRole, Origin, Permission } from "@szumworks/shared";
+import { BaseKind, MemberModel, MemberRole, Origin, Permission } from "@szumworks/shared";
 
 export const ROLE_LABELS: Record<MemberRole, string> = {
   [MemberRole.DEVELOPER]: "Programista",
@@ -9,6 +9,21 @@ export const ROLE_LABELS: Record<MemberRole, string> = {
   [MemberRole.ARCHITECT]: "Architekt",
   [MemberRole.SPECIALIST]: "Specjalista"
 };
+
+/** Orders of the choices on screen; object keys are kept sorted by Biome and say nothing about it. */
+export const ROLE_ORDER: Array<MemberRole> = [
+  MemberRole.DEVELOPER,
+  MemberRole.TESTER,
+  MemberRole.REVIEWER,
+  MemberRole.QA,
+  MemberRole.RESEARCHER,
+  MemberRole.ARCHITECT,
+  MemberRole.SPECIALIST
+];
+
+export const MODEL_ORDER: Array<MemberModel> = [MemberModel.SONNET, MemberModel.OPUS, MemberModel.HAIKU];
+
+export const BASE_KIND_ORDER: Array<BaseKind> = [BaseKind.AGENT, BaseKind.SKILL, BaseKind.COMMAND, BaseKind.NONE];
 
 export const PERMISSION_LABELS: Record<Permission, string> = {
   [Permission.READ]: "Czyta kod i dokumentację",

@@ -69,25 +69,25 @@ beforeEach(async () => {
   gate = createGateRunner({ repository, worktreesDir: storage.worktreesDir });
   app = createApp({
     ports: [4310],
-    webDir: tmp,
+    routes: catalogRoutes({ gate, repository }),
     status: () => storage.status(),
-    routes: catalogRoutes({ repository, gate })
+    webDir: tmp
   });
 });
 
 afterEach(async () => {
   await gate.stop();
   storage.close();
-  rmSync(tmp, { recursive: true, force: true });
+  rmSync(tmp, { force: true, recursive: true });
 });
 
 async function call<T>(method: string, url: string, body?: unknown): Promise<{ status: number; data: T }> {
   const response = await app.request(url, {
+    headers: { "content-type": "application/json", host: HOST },
     method,
-    headers: { host: HOST, "content-type": "application/json" },
     ...(body === undefined ? {} : { body: JSON.stringify(body) })
   });
-  return { status: response.status, data: (await response.json()) as T };
+  return { data: (await response.json()) as T, status: response.status };
 }
 
 async function addProject(changes: Partial<ProjectInput> = {}): Promise<Project> {
@@ -117,14 +117,14 @@ test("scans the main branch, not the branch that is checked out", async () => {
 
   const { data } = await call<ScanResult>("POST", ApiPath.PROJECT_SCAN, { path: repo });
 
-  expect(data).toMatchObject({ ref: "main", remoteUrl: null, branches: ["main", "wip"] });
-  expect(data.input.modules[0]).toMatchObject({ name: "demo", gateCommands: ["npm run test"] });
+  expect(data).toMatchObject({ branches: ["main", "wip"], ref: "main", remoteUrl: null });
+  expect(data.input.modules[0]).toMatchObject({ gateCommands: ["npm run test"], name: "demo" });
 });
 
 test("a green gate runs in a separate worktree and leaves the repository as it was", async () => {
   const project = await addProject({
-    gateCommands: ["pwd", "git rev-parse --abbrev-ref HEAD"],
-    env: { GREETING: "hi" }
+    env: { GREETING: "hi" },
+    gateCommands: ["pwd", "git rev-parse --abbrev-ref HEAD"]
   });
   const before = repositoryState();
 
@@ -145,7 +145,7 @@ test("a red gate marks the project to be fixed and still runs the later steps", 
   const run = await runGate(project);
 
   expect(run.status).toBe("failed");
-  expect(run.steps[0]).toMatchObject({ status: "failed", exitCode: 3, output: "broken\n" });
+  expect(run.steps[0]).toMatchObject({ exitCode: 3, output: "broken\n", status: "failed" });
   expect(run.steps[1]?.status).toBe("passed");
   expect(await status(project)).toBe("needs-fix");
 });
@@ -201,8 +201,8 @@ test("keeps a project whose folder moved, and lets it point at the new one", asy
   const repointed = await call<Project>("PUT", `${ApiPath.PROJECTS}/${project.id}`, { ...project, path: moved });
 
   expect(listed.data[0]?.folderState).toBe("missing");
-  expect(kept.data).toMatchObject({ name: "kept", folderState: "missing" });
-  expect(repointed.data).toMatchObject({ path: moved, folderState: "ok" });
+  expect(kept.data).toMatchObject({ folderState: "missing", name: "kept" });
+  expect(repointed.data).toMatchObject({ folderState: "ok", path: moved });
 });
 
 test("removing a project leaves its repository on disk", async () => {
@@ -227,18 +227,18 @@ test("stores an edited profile and uses it in the next scan", async () => {
 
 test("gives a command a clean environment and stops it at the time limit", async () => {
   const env = commandEnv(
-    { PATH: "/usr/bin:/x/node_modules/.bin:/bin", npm_config_prefix: "/x", SZUMWORKS_HOME: "/y", HOME: "/h" },
+    { HOME: "/h", npm_config_prefix: "/x", PATH: "/usr/bin:/x/node_modules/.bin:/bin", SZUMWORKS_HOME: "/y" },
     { EXTRA: "1" }
   );
 
   const result = await runCommand("echo started; sleep 30", {
     cwd: tmp,
     env,
-    timeoutMs: 300,
-    signal: new AbortController().signal
+    signal: new AbortController().signal,
+    timeoutMs: 300
   });
 
-  expect(env).toEqual({ PATH: "/usr/bin:/bin", HOME: "/h", CI: "true", EXTRA: "1" });
+  expect(env).toEqual({ CI: "true", EXTRA: "1", HOME: "/h", PATH: "/usr/bin:/bin" });
   expect(result).toMatchObject({ exitCode: null, output: expect.stringContaining("started") });
   expect(result.durationMs).toBeLessThan(5000);
 });

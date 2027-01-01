@@ -25,46 +25,46 @@ let projects: CatalogRepository;
 let team: TeamRepository;
 
 const CATALOG: AgentCatalog = {
-  errors: [],
-  sources: [],
-  unreadPlugins: [],
   entries: ["frontend-team:frontend-developer", "frontend-team:frontend-tester", "qa-team:qa-engineer"].map((name) => ({
-    kind: "agent",
-    name,
     description: "",
-    tools: null,
+    file: name,
+    kind: "agent",
     model: null,
-    source: "plugin",
+    name,
     origin: "test",
     projectId: null,
-    file: name
-  }))
+    source: "plugin",
+    tools: null
+  })),
+  errors: [],
+  sources: [],
+  unreadPlugins: []
 };
 
 function moduleAt(modulePath: string, profileId: string): ProjectInput["modules"][number] {
   return {
-    path: modulePath,
-    name: modulePath,
-    technology: profileId,
-    profileId,
-    gateCommands: [],
     dependsOn: [],
-    implementer: null
+    gateCommands: [],
+    implementer: null,
+    name: modulePath,
+    path: modulePath,
+    profileId,
+    technology: profileId
   };
 }
 
 function addProject(name: string, modules: ProjectInput["modules"]): Project {
   const [error, project] = projects.create(
     {
+      enabled: true,
+      env: {},
+      gateCommands: [],
+      lines: DEFAULT_LINES,
+      mainBranch: "main",
+      modules,
       name,
       path: path.join(tmp, name),
-      mainBranch: "main",
-      prepareCommand: "",
-      gateCommands: [],
-      env: {},
-      lines: DEFAULT_LINES,
-      enabled: true,
-      modules
+      prepareCommand: ""
     },
     null
   );
@@ -78,7 +78,7 @@ function ok<T>([error, data]: Result<T>): T {
 }
 
 function asInput({ templateId, overrides, scope, enabled, isDefault }: Member): MemberInput {
-  return { templateId, overrides, scope, enabled, isDefault };
+  return { enabled, isDefault, overrides, scope, templateId };
 }
 
 function find(members: Array<Member>, name: string): Member {
@@ -98,7 +98,7 @@ beforeEach(async () => {
 
 afterEach(() => {
   storage.close();
-  rmSync(tmp, { recursive: true, force: true });
+  rmSync(tmp, { force: true, recursive: true });
 });
 
 test("proposes one member per base and shares templates between projects", () => {
@@ -140,14 +140,14 @@ test("a template change reaches members, keeps their overrides and adds versions
   const template = ok(team.templates()).find((item) => item.settings.name === "Programista Next.js");
   if (!template) throw new Error("setup failed");
 
-  ok(team.updateTemplate(template.id, { ...template.settings, model: "haiku", maxTurns: 10 }));
+  ok(team.updateTemplate(template.id, { ...template.settings, maxTurns: 10, model: "haiku" }));
 
   const inFirst = find(ok(team.team(first, CATALOG)), "Programista Next.js");
   const inSecond = find(ok(team.team(second, CATALOG)), "Programista Next.js");
-  expect(inFirst.settings).toMatchObject({ model: "haiku", maxTurns: 10 });
+  expect(inFirst.settings).toMatchObject({ maxTurns: 10, model: "haiku" });
   expect(inFirst.origins.maxTurns).toBe("template");
   expect(inFirst.versions.map((item) => item.version)).toEqual([2, 1]);
-  expect(inSecond.settings).toMatchObject({ model: "opus", maxTurns: 10 });
+  expect(inSecond.settings).toMatchObject({ maxTurns: 10, model: "opus" });
   expect(inSecond.origins.model).toBe("member");
   expect(inSecond.versions.map((item) => item.version)).toEqual([3, 2, 1]);
 });
@@ -166,11 +166,11 @@ test("saving without a change adds no version", () => {
 test("creates a member from a description alone, and refuses one with neither", () => {
   const project = addProject("one", [moduleAt(".", "other")]);
   const input: MemberInput = {
-    templateId: null,
-    overrides: { name: "Łowca ulepszeń", role: "specialist", description: "Szuka usprawnień" },
-    scope: { kind: "project" },
     enabled: true,
-    isDefault: true
+    isDefault: true,
+    overrides: { description: "Szuka usprawnień", name: "Łowca ulepszeń", role: "specialist" },
+    scope: { kind: "project" },
+    templateId: null
   };
 
   const created = ok(team.createMember(project, input, CATALOG));
@@ -186,11 +186,11 @@ test("refuses permissions a role does not give", () => {
   const [error] = team.createMember(
     project,
     {
-      templateId: null,
-      overrides: { name: "R", role: "reviewer", description: "d", removedPermissions: ["edit-code"] },
-      scope: { kind: "project" },
       enabled: true,
-      isDefault: false
+      isDefault: false,
+      overrides: { description: "d", name: "R", removedPermissions: ["edit-code"], role: "reviewer" },
+      scope: { kind: "project" },
+      templateId: null
     },
     CATALOG
   );
@@ -214,7 +214,7 @@ test("keeps one default developer per module", () => {
   const project = addProject("one", [moduleAt(".", "nextjs")]);
   const proposed = find(ok(team.propose(project, DEFAULT_PROFILES, CATALOG)), "Programista Next.js");
 
-  ok(team.createMember(project, { ...asInput(proposed), overrides: { name: "Drugi" }, isDefault: true }, CATALOG));
+  ok(team.createMember(project, { ...asInput(proposed), isDefault: true, overrides: { name: "Drugi" } }, CATALOG));
 
   const members = ok(team.team(project, CATALOG));
   expect(find(members, "Drugi").isDefault).toBe(true);
@@ -233,14 +233,14 @@ test("keeps a template that is in use", () => {
 test("sees only the project's own local definitions", () => {
   const owner = addProject("owner", [moduleAt(".", "other")]);
   const other = addProject("other", [moduleAt(".", "other")]);
-  const local = { ...CATALOG.entries[0], name: "local-helper", source: "project", projectId: owner.id };
+  const local = { ...CATALOG.entries[0], name: "local-helper", projectId: owner.id, source: "project" };
   const catalog: AgentCatalog = { ...CATALOG, entries: [local as AgentCatalog["entries"][number]] };
   const input: MemberInput = {
-    templateId: null,
-    overrides: { name: "Pomocnik", role: "developer", base: { kind: "agent", ref: "local-helper" } },
-    scope: { kind: "project" },
     enabled: true,
-    isDefault: false
+    isDefault: false,
+    overrides: { base: { kind: "agent", ref: "local-helper" }, name: "Pomocnik", role: "developer" },
+    scope: { kind: "project" },
+    templateId: null
   };
 
   expect(ok(team.createMember(owner, input, catalog)).baseMissing).toBe(false);

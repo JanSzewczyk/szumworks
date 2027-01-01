@@ -1,25 +1,25 @@
 import { z } from "zod";
 
 export const MemberRole = {
+  ARCHITECT: "architect",
   DEVELOPER: "developer",
-  TESTER: "tester",
-  REVIEWER: "reviewer",
   QA: "qa",
   RESEARCHER: "researcher",
-  ARCHITECT: "architect",
-  SPECIALIST: "specialist"
+  REVIEWER: "reviewer",
+  SPECIALIST: "specialist",
+  TESTER: "tester"
 } as const;
 
 export type MemberRole = (typeof MemberRole)[keyof typeof MemberRole];
 
 export const Permission = {
-  READ: "read",
+  ADD_CARDS: "add-cards",
   EDIT_CODE: "edit-code",
   EDIT_TESTS: "edit-tests",
-  RUN_COMMANDS: "run-commands",
+  READ: "read",
   RUN_APP: "run-app",
-  WRITE_NOTES: "write-notes",
-  ADD_CARDS: "add-cards"
+  RUN_COMMANDS: "run-commands",
+  WRITE_NOTES: "write-notes"
 } as const;
 
 export type Permission = (typeof Permission)[keyof typeof Permission];
@@ -39,18 +39,20 @@ export const ROLE_PERMISSIONS: Record<MemberRole, ReadonlyArray<Permission>> = {
 
 export const BaseKind = {
   AGENT: "agent",
-  SKILL: "skill",
   COMMAND: "command",
-  NONE: "none"
+  NONE: "none",
+  SKILL: "skill"
 } as const;
 
 export type BaseKind = (typeof BaseKind)[keyof typeof BaseKind];
 
 export const MemberModel = {
-  SONNET: "sonnet",
+  HAIKU: "haiku",
   OPUS: "opus",
-  HAIKU: "haiku"
+  SONNET: "sonnet"
 } as const;
+
+export type MemberModel = (typeof MemberModel)[keyof typeof MemberModel];
 
 /** What a member is built on: a catalog entry, a shell command, or nothing but its description. */
 export const MemberBaseSchema = z.strictObject({
@@ -61,23 +63,23 @@ export const MemberBaseSchema = z.strictObject({
 export type MemberBase = z.infer<typeof MemberBaseSchema>;
 
 export const LimitsSchema = z.strictObject({
-  model: z.enum(MemberModel),
+  maxCostUsd: z.number().positive("Limit kosztu musi być dodatni"),
   maxTurns: z.number().int().min(1, "Limit tur musi być dodatni"),
-  timeoutMinutes: z.number().int().min(1, "Limit czasu musi być dodatni"),
-  maxCostUsd: z.number().positive("Limit kosztu musi być dodatni")
+  model: z.enum(MemberModel),
+  timeoutMinutes: z.number().int().min(1, "Limit czasu musi być dodatni")
 });
 
 export type Limits = z.infer<typeof LimitsSchema>;
 
-export const DEFAULT_LIMITS: Limits = { model: "sonnet", maxTurns: 60, timeoutMinutes: 30, maxCostUsd: 5 };
+export const DEFAULT_LIMITS: Limits = { maxCostUsd: 5, maxTurns: 60, model: "sonnet", timeoutMinutes: 30 };
 
 /** Everything a member inherits: defaults, then its template, then the project. */
 export const MemberSettingsSchema = LimitsSchema.extend({
-  name: z.string().trim().min(1, "Podaj nazwę"),
-  role: z.enum(MemberRole),
-  description: z.string().trim(),
   base: MemberBaseSchema,
-  removedPermissions: z.array(z.enum(Permission))
+  description: z.string().trim(),
+  name: z.string().trim().min(1, "Podaj nazwę"),
+  removedPermissions: z.array(z.enum(Permission)),
+  role: z.enum(MemberRole)
 });
 
 export type MemberSettings = z.infer<typeof MemberSettingsSchema>;
@@ -89,8 +91,8 @@ export type MemberOverrides = z.infer<typeof MemberOverridesSchema>;
 
 export const Origin = {
   DEFAULT: "default",
-  TEMPLATE: "template",
-  MEMBER: "member"
+  MEMBER: "member",
+  TEMPLATE: "template"
 } as const;
 
 export type Origin = (typeof Origin)[keyof typeof Origin];
@@ -110,11 +112,11 @@ export function resolveMember(
 ): ResolvedMember {
   const defaults: MemberOverrides = {
     ...limits,
-    name: "",
-    role: MemberRole.DEVELOPER,
-    description: "",
     base: { kind: BaseKind.NONE, ref: "" },
-    removedPermissions: []
+    description: "",
+    name: "",
+    removedPermissions: [],
+    role: MemberRole.DEVELOPER
   };
   const levels = [
     { origin: Origin.MEMBER, values: overrides },
@@ -123,11 +125,11 @@ export function resolveMember(
   ];
   const picked = SETTING_KEYS.map((key) => {
     const level = levels.find(({ values }) => values[key] !== undefined) ?? levels[2];
-    return { key, value: level?.values[key], origin: level?.origin ?? Origin.DEFAULT };
+    return { key, origin: level?.origin ?? Origin.DEFAULT, value: level?.values[key] };
   });
   return {
-    settings: Object.fromEntries(picked.map(({ key, value }) => [key, value])) as MemberSettings,
-    origins: Object.fromEntries(picked.map(({ key, origin }) => [key, origin])) as ResolvedMember["origins"]
+    origins: Object.fromEntries(picked.map(({ key, origin }) => [key, origin])) as ResolvedMember["origins"],
+    settings: Object.fromEntries(picked.map(({ key, value }) => [key, value])) as MemberSettings
   };
 }
 
@@ -136,7 +138,7 @@ export function settingsProblems(settings: MemberSettings): Array<string> {
   const { base, description, name, role, removedPermissions } = settings;
   const allowed = ROLE_PERMISSIONS[role];
   const { model, maxTurns, timeoutMinutes, maxCostUsd } = settings;
-  const limitsValid = LimitsSchema.safeParse({ model, maxTurns, timeoutMinutes, maxCostUsd }).success;
+  const limitsValid = LimitsSchema.safeParse({ maxCostUsd, maxTurns, model, timeoutMinutes }).success;
   return [
     ...(limitsValid ? [] : ["Limity muszą być dodatnimi liczbami, a tury i minuty całkowitymi"]),
     ...(name === "" ? ["Podaj nazwę"] : []),
@@ -165,31 +167,31 @@ export function inScope(scope: Scope, modulePath: string): boolean {
 }
 
 export const MemberInputSchema = z.strictObject({
-  templateId: z.string().nullable(),
-  overrides: MemberOverridesSchema.strict(),
-  scope: ScopeSchema,
   enabled: z.boolean(),
   /** The developer who gets a module's tasks unless a task names another. */
-  isDefault: z.boolean()
+  isDefault: z.boolean(),
+  overrides: MemberOverridesSchema.strict(),
+  scope: ScopeSchema,
+  templateId: z.string().nullable()
 });
 
 export type MemberInput = z.infer<typeof MemberInputSchema>;
 
 export const MemberSchema = z.object({
-  id: z.string(),
-  projectId: z.string(),
-  templateId: z.string().nullable(),
-  overrides: MemberOverridesSchema,
-  scope: ScopeSchema,
-  enabled: z.boolean(),
-  isDefault: z.boolean(),
-  settings: MemberSettingsSchema,
-  origins: z.record(z.string(), z.enum(Origin)),
   /** The base is an agent or skill that the catalog no longer has. */
   baseMissing: z.boolean(),
+  enabled: z.boolean(),
+  id: z.string(),
+  isDefault: z.boolean(),
   /** Modules of the scope that the project no longer has. */
   missingModules: z.array(z.string()),
-  versions: z.array(z.object({ version: z.number().int(), createdAt: z.iso.datetime() }))
+  origins: z.record(z.string(), z.enum(Origin)),
+  overrides: MemberOverridesSchema,
+  projectId: z.string(),
+  scope: ScopeSchema,
+  settings: MemberSettingsSchema,
+  templateId: z.string().nullable(),
+  versions: z.array(z.object({ createdAt: z.iso.datetime(), version: z.number().int() }))
 });
 
 export type Member = z.infer<typeof MemberSchema>;

@@ -14,14 +14,14 @@ export default defineConfig({
     alias: { "~": fileURLToPath(new URL("./src", import.meta.url)) }
   },
   server: {
+    cors: false,
+    headers: { "Content-Security-Policy": "frame-ancestors 'none'", "X-Frame-Options": "DENY" },
     host: "127.0.0.1",
     port: DEV_WEB_PORT,
-    strictPort: true,
-    cors: false,
-    headers: { "X-Frame-Options": "DENY", "Content-Security-Policy": "frame-ancestors 'none'" },
     proxy: {
       /** Host and Origin stay as the browser sent them, so the server's guard sees them. */
-      "/api": { target: `http://127.0.0.1:${serverPort}`, changeOrigin: false }
-    }
+      "/api": { changeOrigin: false, target: `http://127.0.0.1:${serverPort}` }
+    },
+    strictPort: true
   }
 });

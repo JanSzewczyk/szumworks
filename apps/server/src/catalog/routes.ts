@@ -93,7 +93,7 @@ export function catalogRoutes({ repository, gate, onProjectCreated }: CatalogRou
     if (projectError) return fail(c, projectError);
     const [runError, latestRun] = repository.latestRun(project.id);
     if (runError) return fail(c, runError);
-    return c.json({ project, latestRun });
+    return c.json({ latestRun, project });
   });
 
   app.put(`${ApiPath.PROJECTS}/:id`, async (c) => {

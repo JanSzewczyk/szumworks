@@ -13,7 +13,7 @@ function localHosts(ports: ReadonlyArray<number>): Set<string> {
 }
 
 function reject(c: Context, reason: string) {
-  log.warn("Request rejected", { reason, method: c.req.method, path: c.req.path });
+  log.warn("Request rejected", { method: c.req.method, path: c.req.path, reason });
   return c.json({ error: "forbidden" }, 403);
 }
 

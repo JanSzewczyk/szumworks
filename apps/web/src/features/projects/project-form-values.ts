@@ -23,14 +23,14 @@ function lines(text: string): Array<string> {
 
 export function emptyModule(key: string): ModuleValues {
   return {
-    key,
-    path: "",
-    name: "",
-    technology: "",
-    profileId: "other",
-    gateCommands: "",
     dependsOn: "",
-    implementer: null
+    gateCommands: "",
+    implementer: null,
+    key,
+    name: "",
+    path: "",
+    profileId: "other",
+    technology: ""
   };
 }
 
@@ -38,15 +38,15 @@ export function toValues(input: ProjectInput): ProjectValues {
   const { gateCommands, env, modules, ...rest } = input;
   return {
     ...rest,
-    gateCommands: gateCommands.join("\n"),
     env: Object.entries(env)
       .map(([name, value]) => `${name}=${value}`)
       .join("\n"),
+    gateCommands: gateCommands.join("\n"),
     modules: modules.map((module, index) => ({
       ...module,
-      key: `${index}:${module.path}`,
+      dependsOn: module.dependsOn.join(", "),
       gateCommands: module.gateCommands.join("\n"),
-      dependsOn: module.dependsOn.join(", ")
+      key: `${index}:${module.path}`
     }))
   };
 }
@@ -56,28 +56,28 @@ export type FormResult = { input: ProjectInput; errors: null } | { input: null; 
 export function toInput(values: ProjectValues): FormResult {
   const parsed = ProjectInputSchema.safeParse({
     ...values,
-    gateCommands: lines(values.gateCommands),
     env: Object.fromEntries(
       lines(values.env).map((line) => {
         const [name = "", ...value] = line.split("=");
         return [name.trim(), value.join("=")];
       })
     ),
+    gateCommands: lines(values.gateCommands),
     modules: values.modules.map(({ key, ...module }) => ({
       ...module,
-      gateCommands: lines(module.gateCommands),
       dependsOn: module.dependsOn
         .split(",")
         .map((path) => path.trim())
-        .filter(Boolean)
+        .filter(Boolean),
+      gateCommands: lines(module.gateCommands)
     }))
   });
-  if (parsed.success) return { input: parsed.data, errors: null };
+  if (parsed.success) return { errors: null, input: parsed.data };
 
   const errors = parsed.error.issues.map((issue) => {
     const [field, index] = issue.path;
     const where = field === "modules" && typeof index === "number" ? `Moduł ${index + 1}: ` : "";
     return `${where}${issue.message}`;
   });
-  return { input: null, errors: [...new Set(errors)] };
+  return { errors: [...new Set(errors)], input: null };
 }

@@ -36,20 +36,18 @@ export function proposeTeam(
       const key = `${member.role}|${base}`;
       const known = wanted.get(key);
       if (known) known.paths.push(module.path);
-      else wanted.set(key, { role: member.role, base, name: member.name, paths: [module.path] });
+      else wanted.set(key, { base, name: member.name, paths: [module.path], role: member.role });
     }
   }
   if (wanted.size === 0) return [];
-  wanted.set("qa", { role: MemberRole.QA, base: QA_BASE, name: "QA", paths: project.modules.map((m) => m.path) });
+  wanted.set("qa", { base: QA_BASE, name: "QA", paths: project.modules.map((m) => m.path), role: MemberRole.QA });
 
   return [...wanted.values()].map(({ role, base, name, paths }) => {
     const template = templates.find(({ settings }) => settings.role === role && settings.base?.ref === base);
     return {
-      template: template
-        ? { id: template.id }
-        : { settings: { name, role, base: { kind: BaseKind.AGENT, ref: base } } },
+      isDefault: role === MemberRole.DEVELOPER,
       scope: paths.length === project.modules.length ? { kind: "project" } : { kind: "modules", paths },
-      isDefault: role === MemberRole.DEVELOPER
+      template: template ? { id: template.id } : { settings: { base: { kind: BaseKind.AGENT, ref: base }, name, role } }
     };
   });
 }

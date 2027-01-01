@@ -11,17 +11,17 @@ const PORT = 4310;
 const OWN_HOST = `127.0.0.1:${PORT}`;
 
 const STATUS: SystemStatus = {
-  dataDir: "/data",
   databaseFile: "/data/szumworks.db",
-  migrationsApplied: 1,
-  lastBackupAt: null
+  dataDir: "/data",
+  lastBackupAt: null,
+  migrationsApplied: 1
 };
 
 const webDir = mkdtempSync(path.join(tmpdir(), "szumworks-web-"));
 writeFileSync(path.join(webDir, "index.html"), "<!doctype html><title>ui</title>");
-afterAll(() => rmSync(webDir, { recursive: true, force: true }));
+afterAll(() => rmSync(webDir, { force: true, recursive: true }));
 
-const app = createApp({ ports: [PORT], webDir, status: () => [null, STATUS] });
+const app = createApp({ ports: [PORT], status: () => [null, STATUS], webDir });
 
 function get(url: string, headers: Record<string, string> = {}) {
   return app.request(url, { headers: { host: OWN_HOST, ...headers } });
@@ -83,8 +83,8 @@ describe("foreign requests", () => {
 
   test("rejects a foreign origin on a write", async () => {
     const response = await app.request("/api/anything", {
-      method: "POST",
-      headers: { host: OWN_HOST, origin: "https://evil.example" }
+      headers: { host: OWN_HOST, origin: "https://evil.example" },
+      method: "POST"
     });
 
     expect(response.status).toBe(403);

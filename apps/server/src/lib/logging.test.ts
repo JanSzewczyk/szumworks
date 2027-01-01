@@ -11,15 +11,15 @@ test("keeps the stack and cause of a logged error and drops secrets", () => {
     category: ["app"],
     level: "error",
     message: ["failed"],
+    properties: { error: new Error("boom", { cause: new Error("root") }), token: "secret-value" },
     rawMessage: "failed",
-    timestamp: Date.now(),
-    properties: { error: new Error("boom", { cause: new Error("root") }), token: "secret-value" }
+    timestamp: Date.now()
   });
 
   expect(written[0]?.properties.error).toMatchObject({
+    cause: { message: "root" },
     message: "boom",
-    stack: expect.stringContaining("boom"),
-    cause: { message: "root" }
+    stack: expect.stringContaining("boom")
   });
   expect(written[0]?.properties).not.toHaveProperty("token");
 });

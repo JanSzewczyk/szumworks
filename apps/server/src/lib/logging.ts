@@ -33,12 +33,12 @@ export function redacted(sink: Sink): Sink {
 export function configureLogging(options: { isDev: boolean; level: "debug" | "info" | "warning" | "error" }): void {
   const formatter = options.isDev ? getPrettyFormatter({ properties: true }) : getJsonLinesFormatter();
   configureSync({
-    reset: true,
     contextLocalStorage: new AsyncLocalStorage(),
-    sinks: { console: redacted(getConsoleSink({ formatter })) },
     loggers: [
       { category: "app", lowestLevel: options.level, sinks: ["console"] },
       { category: ["logtape", "meta"], lowestLevel: "warning", sinks: ["console"] }
-    ]
+    ],
+    reset: true,
+    sinks: { console: redacted(getConsoleSink({ formatter })) }
   });
 }

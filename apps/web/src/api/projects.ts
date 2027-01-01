@@ -33,25 +33,25 @@ export function getProject(id: string, signal?: AbortSignal): Promise<Result<Pro
 
 export function scanRepository(path: string, branch?: string): Promise<Result<ScanResult>> {
   return request("Scan", ApiPath.PROJECT_SCAN, (body) => ScanResultSchema.parse(body), {
-    method: "POST",
-    body: { path, branch }
+    body: { branch, path },
+    method: "POST"
   });
 }
 
 export function cloneRepository(url: string, targetPath: string): Promise<Result<ScanResult>> {
   return request("Clone", ApiPath.PROJECT_CLONE, (body) => ScanResultSchema.parse(body), {
+    body: { targetPath, url },
     method: "POST",
-    body: { url, targetPath },
     timeoutMs: CLONE_TIMEOUT_MS
   });
 }
 
 export function createProject(input: ProjectInput): Promise<Result<Project>> {
-  return request("Project", ApiPath.PROJECTS, (body) => ProjectSchema.parse(body), { method: "POST", body: input });
+  return request("Project", ApiPath.PROJECTS, (body) => ProjectSchema.parse(body), { body: input, method: "POST" });
 }
 
 export function updateProject(id: string, input: ProjectInput): Promise<Result<Project>> {
-  return request("Project", projectPath(id), (body) => ProjectSchema.parse(body), { method: "PUT", body: input });
+  return request("Project", projectPath(id), (body) => ProjectSchema.parse(body), { body: input, method: "PUT" });
 }
 
 export function removeProject(id: string): Promise<Result<unknown>> {
@@ -71,6 +71,6 @@ export function saveProfile(profile: Profile): Promise<Result<Array<Profile>>> {
     "Profile",
     `${ApiPath.PROFILES}/${encodeURIComponent(profile.id)}`,
     (body) => ProfileListSchema.parse(body),
-    { method: "PUT", body: profile }
+    { body: profile, method: "PUT" }
   );
 }

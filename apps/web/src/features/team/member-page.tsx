@@ -47,7 +47,7 @@ export function NewMemberPage(data: PageData) {
   async function add(input: MemberInput): Promise<string | null> {
     const [error] = await createMember(data.project.id, input);
     if (error) return error.message;
-    await navigate({ to: "/zespol/$projectId", params: { projectId: data.project.id } });
+    await navigate({ params: { projectId: data.project.id }, to: "/zespol/$projectId" });
     return null;
   }
 
@@ -57,7 +57,7 @@ export function NewMemberPage(data: PageData) {
       <h1 className="text-heading-h1">Nowy członek zespołu</h1>
       <MemberForm
         {...data}
-        initial={{ templateId: null, overrides: {}, scope: { kind: "project" }, enabled: true, isDefault: false }}
+        initial={{ enabled: true, isDefault: false, overrides: {}, scope: { kind: "project" }, templateId: null }}
         onSubmit={add}
         submitLabel="Dodaj członka"
       />
@@ -66,7 +66,7 @@ export function NewMemberPage(data: PageData) {
 }
 
 function toInput({ templateId, overrides, scope, enabled, isDefault }: Member): MemberInput {
-  return { templateId, overrides, scope, enabled, isDefault };
+  return { enabled, isDefault, overrides, scope, templateId };
 }
 
 export function MemberPage({ member, ...data }: PageData & { member: Member }) {
@@ -94,7 +94,7 @@ export function MemberPage({ member, ...data }: PageData & { member: Member }) {
     if (templateError) return templateError.message;
     const created = templates.find((item) => !data.templates.some((known) => known.id === item.id));
     if (!created) return "Nie utworzono wzorca";
-    const [error, saved] = await updateMember(member.id, { ...input, templateId: created.id, overrides: {} });
+    const [error, saved] = await updateMember(member.id, { ...input, overrides: {}, templateId: created.id });
     if (!error) {
       adopt(saved);
       toast.success("Utworzono wzorzec");
@@ -106,7 +106,7 @@ export function MemberPage({ member, ...data }: PageData & { member: Member }) {
   async function remove(): Promise<void> {
     const [error] = await removeMember(member.id);
     if (error) toast.error(error.message);
-    else await navigate({ to: "/zespol/$projectId", params: { projectId: data.project.id } });
+    else await navigate({ params: { projectId: data.project.id }, to: "/zespol/$projectId" });
   }
 
   return (

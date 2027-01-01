@@ -54,7 +54,7 @@ export async function scanRepository(
         return content;
       }
     },
-    { root, mainBranch, profiles }
+    { mainBranch, profiles, root }
   );
   if (scanError) return [scanError, null];
 

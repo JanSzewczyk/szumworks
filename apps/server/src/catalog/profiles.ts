@@ -4,34 +4,34 @@ const NODE_GATE = [["generate:check"], ["type-check", "typecheck"], ["biome:chec
 
 function team(prefix: string, label: string): Profile["team"] {
   return [
-    { role: MemberRole.DEVELOPER, name: `Programista ${label}`, base: `${prefix}-developer` },
-    { role: MemberRole.TESTER, name: `Tester ${label}`, base: `${prefix}-tester` },
-    { role: MemberRole.REVIEWER, name: `Recenzent ${label}`, base: `${prefix}-reviewer` }
+    { base: `${prefix}-developer`, name: `Programista ${label}`, role: MemberRole.DEVELOPER },
+    { base: `${prefix}-tester`, name: `Tester ${label}`, role: MemberRole.TESTER },
+    { base: `${prefix}-reviewer`, name: `Recenzent ${label}`, role: MemberRole.REVIEWER }
   ];
 }
 
 export const ProfileId = {
   NEXTJS: "nextjs",
-  REACT: "react",
-  TYPESCRIPT: "typescript",
+  OTHER: "other",
   PYTHON: "python",
-  OTHER: "other"
+  REACT: "react",
+  TYPESCRIPT: "typescript"
 } as const;
 
 export const DEFAULT_PROFILES: Array<Profile> = [
-  { id: ProfileId.NEXTJS, name: "Next.js", gateScripts: NODE_GATE, team: team("frontend-team:frontend", "Next.js") },
-  { id: ProfileId.REACT, name: "React", gateScripts: NODE_GATE, team: team("frontend-team:frontend", "React") },
+  { gateScripts: NODE_GATE, id: ProfileId.NEXTJS, name: "Next.js", team: team("frontend-team:frontend", "Next.js") },
+  { gateScripts: NODE_GATE, id: ProfileId.REACT, name: "React", team: team("frontend-team:frontend", "React") },
   {
+    gateScripts: NODE_GATE,
     id: ProfileId.TYPESCRIPT,
     name: "TypeScript i Node",
-    gateScripts: NODE_GATE,
     team: team("frontend-team:frontend", "TypeScript")
   },
   {
+    gateScripts: [["check"]],
     id: ProfileId.PYTHON,
     name: "Python",
-    gateScripts: [["check"]],
     team: team("python-team:python", "Python")
   },
-  { id: ProfileId.OTHER, name: "Inne", gateScripts: [["check"], ["lint"], ["test"]], team: [] }
+  { gateScripts: [["check"], ["lint"], ["test"]], id: ProfileId.OTHER, name: "Inne", team: [] }
 ];

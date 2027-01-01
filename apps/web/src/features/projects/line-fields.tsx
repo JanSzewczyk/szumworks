@@ -10,9 +10,11 @@ const LABELS: Record<LineKind, string> = {
   [LineKind.DISCOVERY]: "Odkrywanie"
 };
 
+const ORDER: Array<LineKind> = [LineKind.MAINTENANCE, LineKind.FEATURES, LineKind.DISCOVERY];
+
 const LEVELS = ["Poziom 0: czyta i raportuje", "Poziom 1: przygotowuje zmianę"]
   .slice(0, MAX_AUTONOMY_LEVEL + 1)
-  .map((label, level) => ({ value: String(level), label }));
+  .map((label, level) => ({ label, value: String(level) }));
 
 type LineFieldsProps = {
   lines: ProjectInput["lines"];
@@ -25,7 +27,7 @@ export function LineFields({ lines, onChange }: LineFieldsProps) {
   return (
     <FieldSet>
       <FieldLegend>Linie pracy</FieldLegend>
-      {Object.values(LineKind).map((kind) => (
+      {ORDER.map((kind) => (
         <div className="grid items-end gap-4 md:grid-cols-2" key={kind}>
           <Field orientation="horizontal">
             <Switch

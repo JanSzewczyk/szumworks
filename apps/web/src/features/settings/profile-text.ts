@@ -26,5 +26,5 @@ export function formatTeam(team: Profile["team"]): string {
 
 /** Incomplete rows are kept, so that the schema rejects them instead of losing them. */
 export function parseTeam(text: string): Array<Record<string, string | undefined>> {
-  return rows(text).map(([role, name, base]) => ({ role, name, base }));
+  return rows(text).map(([role, name, base]) => ({ base, name, role }));
 }

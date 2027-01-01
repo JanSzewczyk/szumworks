@@ -20,7 +20,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  rmSync(tmp, { recursive: true, force: true });
+  rmSync(tmp, { force: true, recursive: true });
 });
 
 function backups(root: string): Array<string> {
@@ -41,7 +41,7 @@ test("creates a private data folder with a migrated database and today's backup"
   storage.close();
 
   expect(statSync(root).mode & 0o777).toBe(0o700);
-  expect(status).toMatchObject({ migrationsApplied: MIGRATIONS, lastBackupAt: expect.any(String) });
+  expect(status).toMatchObject({ lastBackupAt: expect.any(String), migrationsApplied: MIGRATIONS });
   expect(backups(root)).toEqual([expect.stringMatching(/^daily-\d{4}-\d{2}-\d{2}\.db$/)]);
 
   const copy = new Database(path.join(root, "backups", backups(root)[0] ?? ""), { readonly: true });
@@ -85,7 +85,7 @@ test("backs up an existing database before applying a new migration", async () =
   cpSync(MIGRATIONS_DIR, migrationsDir, { recursive: true });
   const journalFile = path.join(migrationsDir, "meta", "_journal.json");
   const journal = JSON.parse(readFileSync(journalFile, "utf8"));
-  journal.entries.push({ idx: MIGRATIONS, version: "6", when: Date.now() + 1000, tag: "extra", breakpoints: true });
+  journal.entries.push({ breakpoints: true, idx: MIGRATIONS, tag: "extra", version: "6", when: Date.now() + 1000 });
   writeFileSync(journalFile, JSON.stringify(journal));
   writeFileSync(path.join(migrationsDir, "extra.sql"), "create table extra (id integer);");
 

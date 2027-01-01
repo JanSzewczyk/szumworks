@@ -12,9 +12,8 @@ import {
 import {
   type AgentCatalog,
   BaseKind,
-  MemberModel,
   type MemberOverrides,
-  MemberRole,
+  type MemberRole,
   type MemberSettings,
   Origin,
   type Permission,
@@ -27,7 +26,15 @@ import * as React from "react";
 import { SelectField } from "~/components/select-field.tsx";
 import { NumberField, TextAreaField, TextField } from "~/components/text-fields.tsx";
 
-import { BASE_KIND_LABELS, ORIGIN_LABELS, PERMISSION_LABELS, ROLE_LABELS } from "./labels.ts";
+import {
+  BASE_KIND_LABELS,
+  BASE_KIND_ORDER,
+  MODEL_ORDER,
+  ORIGIN_LABELS,
+  PERMISSION_LABELS,
+  ROLE_LABELS,
+  ROLE_ORDER
+} from "./labels.ts";
 
 type OriginNoteProps = {
   /** `null` when the value is set on this level. */
@@ -111,8 +118,8 @@ export function SettingsFields({ overrides, inherited, catalog, onChange }: Sett
           <SelectField
             label="Rola"
             /** Permissions belong to a role, so the ones removed under the old role are dropped. */
-            onValueChange={(role) => set({ role: role as MemberRole, removedPermissions: [] })}
-            options={Object.values(MemberRole).map((role) => ({ value: role, label: ROLE_LABELS[role] }))}
+            onValueChange={(role) => set({ removedPermissions: [], role: role as MemberRole })}
+            options={ROLE_ORDER.map((role) => ({ label: ROLE_LABELS[role], value: role }))}
             value={values.role}
           />
           {note("role")}
@@ -121,7 +128,7 @@ export function SettingsFields({ overrides, inherited, catalog, onChange }: Sett
           <SelectField
             label="Rodzaj podstawy"
             onValueChange={(kind) => set({ base: { kind: kind as BaseKind, ref: "" } })}
-            options={Object.values(BaseKind).map((kind) => ({ value: kind, label: BASE_KIND_LABELS[kind] }))}
+            options={BASE_KIND_ORDER.map((kind) => ({ label: BASE_KIND_LABELS[kind], value: kind }))}
             value={values.base.kind}
           />
           {note("base")}
@@ -131,7 +138,7 @@ export function SettingsFields({ overrides, inherited, catalog, onChange }: Sett
             <SelectField
               label="Podstawa"
               onValueChange={(ref) => set({ base: { kind: values.base.kind, ref } })}
-              options={(missing ? [values.base.ref, ...names] : names).map((name) => ({ value: name, label: name }))}
+              options={(missing ? [values.base.ref, ...names] : names).map((name) => ({ label: name, value: name }))}
               value={values.base.ref}
             />
             <FieldDescription>
@@ -166,7 +173,7 @@ export function SettingsFields({ overrides, inherited, catalog, onChange }: Sett
           <SelectField
             label="Model"
             onValueChange={(model) => set({ model: model as MemberSettings["model"] })}
-            options={Object.values(MemberModel).map((model) => ({ value: model, label: model }))}
+            options={MODEL_ORDER.map((model) => ({ label: model, value: model }))}
             value={values.model}
           />
           {note("model")}

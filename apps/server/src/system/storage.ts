@@ -49,26 +49,26 @@ export async function openStorage(root: string): Promise<Result<Storage>> {
   return [
     null,
     {
-      database,
-      worktreesDir: dataDir.worktreesDir,
       backupIfDue,
+      close() {
+        clearInterval(timer);
+        sqlite.close();
+      },
+      database,
       status() {
         const [error, lastBackup] = findLastBackupTime(backupsDir);
         if (error) return [error, null];
         return [
           null,
           {
-            dataDir: root,
             databaseFile,
-            migrationsApplied: migration.applied,
-            lastBackupAt: lastBackup?.toISOString() ?? null
+            dataDir: root,
+            lastBackupAt: lastBackup?.toISOString() ?? null,
+            migrationsApplied: migration.applied
           }
         ];
       },
-      close() {
-        clearInterval(timer);
-        sqlite.close();
-      }
+      worktreesDir: dataDir.worktreesDir
     }
   ];
 }

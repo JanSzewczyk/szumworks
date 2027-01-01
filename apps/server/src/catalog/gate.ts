@@ -27,7 +27,7 @@ const STEP_TIMEOUT_MS = 15 * 60_000;
 const SEPARATOR = "__";
 
 function step(command: string, cwd: string, module: string | null): GateStep {
-  return { module, cwd, command, status: StepStatus.PENDING, exitCode: null, durationMs: null, output: "" };
+  return { command, cwd, durationMs: null, exitCode: null, module, output: "", status: StepStatus.PENDING };
 }
 
 /** Preparation first, then the gate of the whole repository, then of each module. */
@@ -55,7 +55,7 @@ export function createGateRunner(options: {
     const [error] = await git(projectPath, ["worktree", "remove", "--force", folder]);
     if (!error) return;
     log.warn("Remove worktree failed", { error, folder });
-    rmSync(folder, { recursive: true, force: true });
+    rmSync(folder, { force: true, recursive: true });
   }
 
   async function runSteps(project: Project, run: GateRun, folder: string, signal: AbortSignal): Promise<void> {
@@ -75,7 +75,7 @@ export function createGateRunner(options: {
         current.output = `Nie ma folderu ${current.cwd} w commicie ${run.commit.slice(0, 7)}.`;
         continue;
       }
-      const result = await runCommand(current.command, { cwd, env, timeoutMs: stepTimeoutMs, signal });
+      const result = await runCommand(current.command, { cwd, env, signal, timeoutMs: stepTimeoutMs });
       current.status = result.exitCode === 0 ? StepStatus.PASSED : StepStatus.FAILED;
       current.exitCode = result.exitCode;
       current.durationMs = result.durationMs;
@@ -86,10 +86,10 @@ export function createGateRunner(options: {
   async function execute(project: Project, run: GateRun, signal: AbortSignal): Promise<void> {
     const folder = path.join(worktreesDir, `${project.id}${SEPARATOR}${run.id}`);
     try {
-      mkdirSync(worktreesDir, { recursive: true, mode: 0o700 });
+      mkdirSync(worktreesDir, { mode: 0o700, recursive: true });
       const [error] = await git(project.path, ["worktree", "add", "--detach", folder, run.commit]);
       if (error) {
-        run.steps = [{ ...step("git worktree add", ".", null), status: StepStatus.FAILED, output: error.message }];
+        run.steps = [{ ...step("git worktree add", ".", null), output: error.message, status: StepStatus.FAILED }];
       } else {
         try {
           await runSteps(project, run, folder, signal);
@@ -116,6 +116,24 @@ export function createGateRunner(options: {
   }
 
   return {
+    /** Marks the runs a crash left behind and removes their worktrees. */
+    async recover(): Promise<void> {
+      for (const run of repository.runningRuns()) {
+        const steps = run.steps.map((item) =>
+          item.status === StepStatus.RUNNING || item.status === StepStatus.PENDING
+            ? { ...item, status: StepStatus.SKIPPED }
+            : item
+        );
+        repository.saveRun({ ...run, finishedAt: new Date().toISOString(), status: GateStatus.INTERRUPTED, steps });
+      }
+      if (!existsSync(worktreesDir)) return;
+      for (const name of readdirSync(worktreesDir)) {
+        const folder = path.join(worktreesDir, name);
+        const [error, project] = repository.find(name.split(SEPARATOR)[0] ?? "");
+        if (error) rmSync(folder, { force: true, recursive: true });
+        else await removeWorktree(project.path, folder);
+      }
+    },
     /** Starts a run in the background and returns it; the caller polls for its progress. */
     async start(project: Project): Promise<Result<GateRun>> {
       if (active.has(project.id)) {
@@ -136,8 +154,8 @@ export function createGateRunner(options: {
         projectId: project.id,
         status: GateStatus.RUNNING,
         ...revision,
-        startedAt: new Date().toISOString(),
         finishedAt: null,
+        startedAt: new Date().toISOString(),
         steps: planSteps(project)
       };
       if (run.steps.length === 0) {
@@ -150,34 +168,15 @@ export function createGateRunner(options: {
       return [null, snapshot];
     },
 
-    /** Resolves when the project's run, if any, has ended. */
-    async wait(projectId: string): Promise<void> {
-      await active.get(projectId)?.finished;
-    },
-
     async stop(): Promise<void> {
       const running = [...active.values()];
       for (const { controller } of running) controller.abort();
       await Promise.all(running.map(({ finished }) => finished));
     },
 
-    /** Marks the runs a crash left behind and removes their worktrees. */
-    async recover(): Promise<void> {
-      for (const run of repository.runningRuns()) {
-        const steps = run.steps.map((item) =>
-          item.status === StepStatus.RUNNING || item.status === StepStatus.PENDING
-            ? { ...item, status: StepStatus.SKIPPED }
-            : item
-        );
-        repository.saveRun({ ...run, steps, status: GateStatus.INTERRUPTED, finishedAt: new Date().toISOString() });
-      }
-      if (!existsSync(worktreesDir)) return;
-      for (const name of readdirSync(worktreesDir)) {
-        const folder = path.join(worktreesDir, name);
-        const [error, project] = repository.find(name.split(SEPARATOR)[0] ?? "");
-        if (error) rmSync(folder, { recursive: true, force: true });
-        else await removeWorktree(project.path, folder);
-      }
+    /** Resolves when the project's run, if any, has ended. */
+    async wait(projectId: string): Promise<void> {
+      await active.get(projectId)?.finished;
     }
   };
 }

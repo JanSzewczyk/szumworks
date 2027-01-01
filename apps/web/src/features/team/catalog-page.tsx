@@ -63,7 +63,7 @@ function Findings({ findings }: FindingsProps) {
                   <Badge variant="error">{KIND_LABELS[finding.kind]}</Badge>
                   <div className="break-all">{finding.name}</div>
                 </TableCell>
-                <TableCell className="whitespace-normal break-all">
+                <TableCell className="break-all whitespace-normal">
                   {finding.suggestions.length > 0 ? finding.suggestions.join(", ") : "Brak podpowiedzi"}
                 </TableCell>
               </TableRow>
@@ -95,7 +95,7 @@ function Users({ entry, members, projects }: UsersProps) {
       {users.map((member) => (
         <li key={member.id}>
           <Button asChild className="h-auto justify-start px-0 text-left whitespace-normal" variant="link">
-            <Link params={{ projectId: member.projectId, memberId: member.id }} to="/zespol/$projectId/$memberId">
+            <Link params={{ memberId: member.id, projectId: member.projectId }} to="/zespol/$projectId/$memberId">
               {member.settings.name} ({projects.find((project) => project.id === member.projectId)?.name})
             </Link>
           </Button>
@@ -136,8 +136,8 @@ export function CatalogPage({ catalog, findings, projects, members }: CatalogPag
             label="Rodzaj"
             onValueChange={setKind}
             options={[
-              { value: CatalogKind.AGENT, label: "Agenci" },
-              { value: CatalogKind.SKILL, label: "Skille" }
+              { label: "Agenci", value: CatalogKind.AGENT },
+              { label: "Skille", value: CatalogKind.SKILL }
             ]}
             value={kind}
           />
@@ -174,7 +174,7 @@ export function CatalogPage({ catalog, findings, projects, members }: CatalogPag
                     </div>
                     <div className="text-mute">{entry.model ?? "model sesji"}</div>
                   </TableCell>
-                  <TableCell className="whitespace-normal break-all">{entry.origin}</TableCell>
+                  <TableCell className="break-all whitespace-normal">{entry.origin}</TableCell>
                   <TableCell className="whitespace-normal">
                     <Users entry={entry} members={members} projects={projects} />
                   </TableCell>

@@ -19,8 +19,8 @@ beforeEach(() => {
   file(
     "claude/plugins/known_marketplaces.json",
     JSON.stringify({
-      local: { source: { source: "directory", path: path.join(tmp, "market") } },
-      remote: { source: { source: "github", repo: "x/y" } }
+      local: { source: { path: path.join(tmp, "market"), source: "directory" } },
+      remote: { source: { repo: "x/y", source: "github" } }
     })
   );
   file("market/.claude-plugin/marketplace.json", JSON.stringify({ plugins: [{ name: "team", source: "./team" }] }));
@@ -31,7 +31,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  rmSync(tmp, { recursive: true, force: true });
+  rmSync(tmp, { force: true, recursive: true });
 });
 
 function read() {
