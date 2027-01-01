@@ -15,9 +15,11 @@ import {
 } from "@szum-tech/design-system";
 import type { BoardStatus } from "@szumworks/shared/board";
 import type { Project } from "@szumworks/shared/project";
+import { isRunOpen, type RunSummary } from "@szumworks/shared/run";
 import { TASK_STATES, type Task } from "@szumworks/shared/task";
 import { taskPrompt } from "@szumworks/shared/task-prompt";
 import type { Member } from "@szumworks/shared/team";
+import { Link } from "@tanstack/react-router";
 import { CircleAlertIcon, CopyIcon, PlusIcon, SearchXIcon } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
@@ -35,11 +37,12 @@ type TaskCardProps = {
   task: Task;
   project: Project;
   members: Array<Member>;
+  run: RunSummary | undefined;
   onOpen(): void;
 };
 
-function TaskCard({ task, project, members, onOpen }: TaskCardProps) {
-  const { t } = useTranslation("tasks");
+function TaskCard({ task, project, members, run, onOpen }: TaskCardProps) {
+  const { t } = useTranslation(["tasks", "runs"]);
 
   return (
     <Card>
@@ -61,6 +64,18 @@ function TaskCard({ task, project, members, onOpen }: TaskCardProps) {
           {task.checkKind ? <Badge variant="secondary">{t("guard")}</Badge> : null}
           {task.localOnly ? <Badge variant="secondary">{t("local")}</Badge> : null}
         </span>
+        {run ? (
+          <Button
+            asChild
+            className="text-primary-text h-auto self-start px-0 whitespace-normal"
+            size="sm"
+            variant="link"
+          >
+            <Link params={{ runId: run.id }} to="/runs/$runId">
+              {t("runState", { state: t(`runs:status.${run.status}`) })}
+            </Link>
+          </Button>
+        ) : null}
         <Button
           className="self-start"
           onClick={() => void copyPrompt(taskPrompt(task, project, members))}
@@ -80,12 +95,13 @@ type TasksPageProps = {
   tasks: Array<Task>;
   projects: Array<Project>;
   members: Array<Member>;
+  runs: Array<RunSummary>;
   /** Id of the task open in the side panel, or "new". */
   openId: string | undefined;
   onOpenChange(id: string | undefined): void;
 };
 
-export function TasksPage({ board, tasks, projects, members, openId, onOpenChange }: TasksPageProps) {
+export function TasksPage({ board, tasks, projects, members, runs, openId, onOpenChange }: TasksPageProps) {
   const { t } = useTranslation(["tasks", "common"]);
   const [filters, setFilters] = React.useState<TaskFilters>(NO_FILTERS);
   /** Kept after the panel closes, to know where focus goes back to. */
@@ -218,6 +234,7 @@ export function TasksPage({ board, tasks, projects, members, openId, onOpenChang
                       members={members.filter((member) => member.projectId === owner.id)}
                       onOpen={() => onOpenChange(task.id)}
                       project={owner}
+                      run={runs.find((run) => run.taskId === task.id && isRunOpen(run.status))}
                       task={task}
                     />
                   ) : null;
@@ -234,6 +251,7 @@ export function TasksPage({ board, tasks, projects, members, openId, onOpenChang
         onClosed={returnFocus}
         projectId={project?.id ?? projects[0]?.id ?? ""}
         projects={projects}
+        run={runs.find((run) => run.taskId === open?.id && isRunOpen(run.status))}
         task={open}
       />
     </>

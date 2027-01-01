@@ -6,6 +6,7 @@ import enCommon from "./locales/en/common.json" with { type: "json" };
 import enDashboard from "./locales/en/dashboard.json" with { type: "json" };
 import enNav from "./locales/en/nav.json" with { type: "json" };
 import enProjects from "./locales/en/projects.json" with { type: "json" };
+import enRuns from "./locales/en/runs.json" with { type: "json" };
 import enSchedule from "./locales/en/schedule.json" with { type: "json" };
 import enSettings from "./locales/en/settings.json" with { type: "json" };
 import enTasks from "./locales/en/tasks.json" with { type: "json" };
@@ -18,6 +19,7 @@ import plCommon from "./locales/pl/common.json" with { type: "json" };
 import plDashboard from "./locales/pl/dashboard.json" with { type: "json" };
 import plNav from "./locales/pl/nav.json" with { type: "json" };
 import plProjects from "./locales/pl/projects.json" with { type: "json" };
+import plRuns from "./locales/pl/runs.json" with { type: "json" };
 import plSchedule from "./locales/pl/schedule.json" with { type: "json" };
 import plSettings from "./locales/pl/settings.json" with { type: "json" };
 import plTasks from "./locales/pl/tasks.json" with { type: "json" };
@@ -34,6 +36,7 @@ export const webResources = {
     dashboard: enDashboard,
     nav: enNav,
     projects: enProjects,
+    runs: enRuns,
     schedule: enSchedule,
     settings: enSettings,
     tasks: enTasks,
@@ -48,6 +51,7 @@ export const webResources = {
     dashboard: plDashboard,
     nav: plNav,
     projects: plProjects,
+    runs: plRuns,
     schedule: plSchedule,
     settings: plSettings,
     tasks: plTasks,

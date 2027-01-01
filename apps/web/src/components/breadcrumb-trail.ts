@@ -14,6 +14,7 @@ export type TrailParams = { projectId?: string; templateId?: string };
 export type TrailNames = {
   member?: string | undefined;
   project?: string | undefined;
+  run?: string | undefined;
   template?: string | undefined;
 };
 
@@ -33,6 +34,10 @@ export function breadcrumbTrail(path: string, params: TrailParams, names: TrailN
       return [{ label: i18next.t("nav:dashboard") }];
     case "/tasks":
       return [{ label: i18next.t("nav:tasks") }];
+    case "/runs":
+      return [{ label: i18next.t("nav:runs") }];
+    case "/runs/$runId":
+      return [{ label: i18next.t("nav:runs"), link: { to: "/runs" } }, ...named(names.run)];
     case "/schedule":
       return [{ label: i18next.t("nav:schedule") }];
     case "/settings":

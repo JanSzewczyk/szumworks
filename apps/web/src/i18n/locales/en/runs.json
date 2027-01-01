@@ -1,0 +1,199 @@
+{
+  "attempt": "Round {{round}}, attempt {{attempt}}",
+  "branch": "Branch",
+  "changes": {
+    "diffOf": "Changes in {{path}}",
+    "failed": "The changes could not be read",
+    "kinds": {
+      "added": "New",
+      "deleted": "Deleted",
+      "modified": "Changed",
+      "renamed": "Moved"
+    },
+    "none": "No changes yet",
+    "noneHint": "They appear once the first step has saved its work.",
+    "noPatch": "A binary file, or one too long to show here."
+  },
+  "cost": "Cost",
+  "criteria": {
+    "met": "Met",
+    "notMet": "Not met",
+    "title": "Task and acceptance criteria",
+    "unjudged": "Not judged"
+  },
+  "decision": {
+    "approve": "Approve and publish",
+    "gateRed": "The gate did not pass on this version, so it cannot be published. Send it back with a note or discard it.",
+    "hint": "Approving pushes the branch and opens a pull request to {{branch}} in {{repository}}.",
+    "localOnly": "This task is local only",
+    "localOnlyHint": "The pull request gets a neutral title and does not show the task's text, but the change itself goes to GitHub.",
+    "noRepository": "The project has no GitHub repository, so there is nowhere to publish the change.",
+    "note": "What needs to change",
+    "noteHint": "The developer gets this note together with the reviewer's.",
+    "sendBack": "Send back",
+    "sendBackNow": "Send back with the note",
+    "title": "The change waits for your decision"
+  },
+  "discard": {
+    "hint": "The branch and the working copy are removed and the task goes back to Ideas. The record of the run stays.",
+    "label": "Discard",
+    "title": "Discard this change?"
+  },
+  "failures": {
+    "agent-blocked": "The agent found that the task cannot be done",
+    "agent-failed": "The agent ended with an error",
+    "baseline-red": "The gate fails even before the change",
+    "cost-limit": "The cost limit was exceeded",
+    "internal": "Szumworks error",
+    "invalid-result": "The agent did not return a valid result",
+    "no-changes": "The agent changed nothing",
+    "plugin-missing": "A plugin is missing",
+    "prepare-failed": "Preparing the project failed",
+    "publish-failed": "Publishing failed",
+    "signed-out": "Claude Code is not signed in",
+    "team-changed": "The team changed during the run",
+    "time-limit": "The time limit was exceeded",
+    "turn-limit": "The turn limit was exceeded",
+    "worktree-failed": "The working copy could not be prepared"
+  },
+  "finished": {
+    "closed": "The pull request was closed on GitHub without merging. The task is back in Ideas.",
+    "discarded": "The change was discarded. The task is back in Ideas.",
+    "merged": "The change is in the main branch."
+  },
+  "halted": {
+    "blocked": "The run cannot go on",
+    "blockedHint": "Remove the cause and retry: the run starts from the step that failed.",
+    "retry": "Retry",
+    "stopped": "The run is stopped",
+    "stoppedHint": "Retrying starts from the interrupted step."
+  },
+  "log": {
+    "earlier": "Earlier lines",
+    "exitCode": "code {{code}}",
+    "later": "Later lines",
+    "none": "This step left nothing in the log.",
+    "output": "Command output",
+    "refused": "Refused: {{tool}}",
+    "running": "The step is running",
+    "title": "Log of the step",
+    "waiting": "Waiting for the first line."
+  },
+  "none": "Nothing has run yet",
+  "noneHint": "Open a task in the Ready state and press “Run”.",
+  "notes": {
+    "earlier": "Notes on earlier versions",
+    "none": "No notes on the current version of the change.",
+    "severity": {
+      "blocking": "Blocking",
+      "minor": "Minor"
+    },
+    "title": "Notes"
+  },
+  "now": "{{step}}: {{member}} is working",
+  "paused": {
+    "github": "GitHub does not answer",
+    "githubHint": "The change is safe on disk. Publishing will be tried again.",
+    "limit": "The Claude subscription limit is used up",
+    "limitHint": "The run goes on when the limit renews.",
+    "now": "Try now",
+    "until": "The run goes on by itself {{time}}."
+  },
+  "project": "Project",
+  "publish": {
+    "ci": {
+      "failed": "CI failed",
+      "none": "No CI",
+      "passed": "CI passed",
+      "pending": "CI running"
+    },
+    "hints": {
+      "failed": "CI found a problem. Send the change back with a note on what to fix.",
+      "none": "The repository has no CI. You can merge the change right away.",
+      "passed": "CI passed. You can merge the change.",
+      "pending": "You can merge the change once CI passes."
+    },
+    "merge": "Merge",
+    "mergeHint": "The change goes to the main branch on GitHub, and the branch and the working copy are removed.",
+    "mergeTitle": "Merge the pull request?",
+    "title": "The pull request is open"
+  },
+  "pullRequest": "Pull request {{number}}",
+  "pullRequestLabel": "Pull request",
+  "question": {
+    "answer": "Answer",
+    "hint": "The same session goes on after your answer.",
+    "send": "Send the answer",
+    "title": "The team has a question"
+  },
+  "reverted": "Changes to files this team member may not change were undone",
+  "startedAt": "Started",
+  "starting": "The run is starting",
+  "state": "State",
+  "status": {
+    "blocked": "Blocked",
+    "closed": "PR closed",
+    "discarded": "Discarded",
+    "merged": "Merged",
+    "published": "PR open",
+    "running": "Running",
+    "stopped": "Stopped",
+    "waiting-answer": "Waiting for an answer",
+    "waiting-decision": "Waiting for a decision",
+    "waiting-github": "Waiting for GitHub",
+    "waiting-limit": "Waiting for the limit"
+  },
+  "step": "Step",
+  "stepStatus": {
+    "failed": "Failed",
+    "interrupted": "Interrupted",
+    "passed": "Done",
+    "pending": "Not yet",
+    "running": "Running",
+    "skipped": "Skipped",
+    "waiting": "Waiting"
+  },
+  "steps": {
+    "baseline": "Gate before the change",
+    "build": "Build",
+    "decision": "Your decision",
+    "fixes": "Fixes",
+    "gate": "Gate",
+    "prepare": "Preparation",
+    "publish": "Publishing",
+    "review": "Review",
+    "tests": "Tests"
+  },
+  "stop": "Stop",
+  "tabs": {
+    "changes": "Changes",
+    "result": "Result",
+    "steps": "Steps"
+  },
+  "talks": {
+    "answer": "Your answer",
+    "decisions": {
+      "approve": "Approved",
+      "discard": "Discarded",
+      "merge": "Merged",
+      "send-back": "Sent back"
+    },
+    "question": "Question from the team",
+    "title": "Questions and decisions"
+  },
+  "task": "Task",
+  "title": "Runs",
+  "toTasks": "Go to tasks",
+  "turns_one": "{{count}} turn",
+  "turns_other": "{{count}} turns",
+  "work": {
+    "member": "Who",
+    "step": "Step",
+    "time": "Time",
+    "title": "Work and cost",
+    "tokensIn": "Input tokens",
+    "tokensOut": "Output tokens",
+    "total": "Total"
+  },
+  "workTime": "Working time"
+}

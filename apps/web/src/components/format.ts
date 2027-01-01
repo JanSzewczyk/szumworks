@@ -1,0 +1,18 @@
+import { getLanguage } from "@szumworks/shared/i18n/language";
+
+export function formatDuration(ms: number): string {
+  if (ms < 1000) return `${Math.round(ms)} ms`;
+  const seconds = Math.round(ms / 1000);
+  return seconds < 60 ? `${seconds} s` : `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
+}
+
+/** Small steps cost fractions of a cent, which two digits would show as nothing. */
+export function formatUsd(value: number): string {
+  const digits = value > 0 && value < 1 ? 3 : 2;
+  return new Intl.NumberFormat(getLanguage(), {
+    currency: "USD",
+    maximumFractionDigits: digits,
+    minimumFractionDigits: digits,
+    style: "currency"
+  }).format(value);
+}

@@ -17,7 +17,14 @@ import {
   useSidebar
 } from "@szum-tech/design-system";
 import { Link, Outlet, useLocation } from "@tanstack/react-router";
-import { CalendarClockIcon, FolderGit2Icon, LayoutDashboardIcon, ListTodoIcon, UsersIcon } from "lucide-react";
+import {
+  CalendarClockIcon,
+  FolderGit2Icon,
+  LayoutDashboardIcon,
+  ListTodoIcon,
+  UsersIcon,
+  WorkflowIcon
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { StaleNotice } from "~/components/load-states";
@@ -31,6 +38,7 @@ import { ProfileButton } from "./profile-button";
 const NAV_ITEMS = [
   { icon: LayoutDashboardIcon, label: "dashboard", to: "/dashboard" },
   { icon: ListTodoIcon, label: "tasks", to: "/tasks" },
+  { icon: WorkflowIcon, label: "runs", to: "/runs" },
   { icon: CalendarClockIcon, label: "schedule", to: "/schedule" },
   { icon: FolderGit2Icon, label: "projects", to: "/projects" },
   { icon: UsersIcon, label: "team", to: "/team" }

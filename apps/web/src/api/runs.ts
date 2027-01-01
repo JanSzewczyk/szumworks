@@ -1,0 +1,110 @@
+import { ApiPath } from "@szumworks/shared/api";
+import {
+  type AnswerInput,
+  type DecisionInput,
+  type FileChange,
+  FileChangeListSchema,
+  type Run,
+  type RunDetails,
+  RunDetailsSchema,
+  type RunEvent,
+  RunEventSchema,
+  RunListSchema,
+  RunSchema,
+  type RunSummary
+} from "@szumworks/shared/run";
+import type { Result } from "@szumworks/shared/service-error";
+
+import { request } from "./request";
+
+/** Asks Claude Code about its plugins and signs of life first, and a merge talks to GitHub. */
+const SLOW_MS = 120_000;
+const RECONNECT_MS = 3000;
+/** A new connection gets the whole log at once; the page draws it once. */
+const BATCH_MS = 100;
+
+function runPath(id: string): string {
+  return `${ApiPath.RUNS}/${encodeURIComponent(id)}`;
+}
+
+function act(path: string, body: unknown = {}): Promise<Result<Run>> {
+  return request("Run", path, (data) => RunSchema.parse(data), { body, method: "POST", timeoutMs: SLOW_MS });
+}
+
+export function listRuns(): Promise<Result<Array<RunSummary>>> {
+  return request("Runs", ApiPath.RUNS, (body) => RunListSchema.parse(body));
+}
+
+export function getRun(id: string): Promise<Result<RunDetails>> {
+  return request("Run", runPath(id), (body) => RunDetailsSchema.parse(body));
+}
+
+export function getRunDiff(id: string): Promise<Result<Array<FileChange>>> {
+  return request("Changes", `${runPath(id)}/diff`, (body) => FileChangeListSchema.parse(body));
+}
+
+export function startRun(taskId: string): Promise<Result<Run>> {
+  return act(ApiPath.RUNS, { taskId });
+}
+
+export function stopRun(id: string): Promise<Result<Run>> {
+  return act(`${runPath(id)}/stop`);
+}
+
+export function retryRun(id: string): Promise<Result<Run>> {
+  return act(`${runPath(id)}/retry`);
+}
+
+export function answerRun(id: string, input: AnswerInput): Promise<Result<Run>> {
+  return act(`${runPath(id)}/answer`, input);
+}
+
+export function decideRun(id: string, input: DecisionInput): Promise<Result<Run>> {
+  return act(`${runPath(id)}/decision`, input);
+}
+
+export function mergeRun(id: string): Promise<Result<Run>> {
+  return act(`${runPath(id)}/merge`);
+}
+
+type RunWatcher = {
+  /** New lines of the log, and lines that replace the ones with the same id. */
+  onLog(events: Array<RunEvent>): void;
+  /** The run itself changed and is to be read again. */
+  onChange(): void;
+};
+
+/** Follows a run until the returned function is called. */
+export function watchRun(id: string, { onLog, onChange }: RunWatcher): () => void {
+  let source: EventSource | null = null;
+  let reconnect: ReturnType<typeof setTimeout> | undefined;
+  let flush: ReturnType<typeof setTimeout> | undefined;
+  let batch: Array<RunEvent> = [];
+
+  function connect(): void {
+    source = new EventSource(`${runPath(id)}/events`);
+    source.addEventListener("log", ({ data }: MessageEvent<string>) => {
+      batch.push(RunEventSchema.parse(JSON.parse(data)));
+      flush ??= setTimeout(() => {
+        flush = undefined;
+        const events = batch;
+        batch = [];
+        onLog(events);
+      }, BATCH_MS);
+    });
+    source.addEventListener("change", onChange);
+    /** The run may have moved on before the connection was there. */
+    source.addEventListener("open", onChange);
+    source.addEventListener("error", () => {
+      /** The browser comes back by itself after a lost connection, but not after a refused one. */
+      if (source?.readyState === EventSource.CLOSED) reconnect = setTimeout(connect, RECONNECT_MS);
+    });
+  }
+
+  connect();
+  return () => {
+    source?.close();
+    clearTimeout(reconnect);
+    clearTimeout(flush);
+  };
+}

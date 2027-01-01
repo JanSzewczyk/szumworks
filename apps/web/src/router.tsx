@@ -1,4 +1,5 @@
 import { GateStatus } from "@szumworks/shared/project";
+import { isRunOpen, type RunSummary } from "@szumworks/shared/run";
 import { ServiceError } from "@szumworks/shared/service-error";
 import type { Task } from "@szumworks/shared/task";
 import { type FetchQueryOptions, type QueryKey, useQueries, useSuspenseQuery } from "@tanstack/react-query";
@@ -12,6 +13,8 @@ import { DashboardPage } from "./features/dashboard/dashboard-page";
 import { NewProjectPage } from "./features/projects/new-project-page";
 import { ProjectPage } from "./features/projects/project-page";
 import { ProjectsPage } from "./features/projects/projects-page";
+import { RunPage } from "./features/runs/run-page";
+import { RunsPage } from "./features/runs/runs-page";
 import { SchedulePage } from "./features/schedule/schedule-page";
 import { parseSettingsGroup, type SettingsGroup } from "./features/settings/settings-group";
 import { SettingsPage } from "./features/settings/settings-page";
@@ -25,6 +28,7 @@ import { TemplatePage } from "./features/team/template-page";
 const REFRESH_MS = 30_000;
 const CHECK_RUNNING_MS = 3000;
 const GATE_RUNNING_MS = 1500;
+const RUN_OPEN_MS = 3000;
 
 /**
  * Loaders always ask the server: forms start from what they get, and a cached copy would show old values and
@@ -42,6 +46,15 @@ async function load<T, K extends QueryKey>(query: FetchQueryOptions<T, Error, T,
   }
 }
 
+/** A list of runs moves on its own while any of them is open. */
+function useRuns(): Array<RunSummary> {
+  return useSuspenseQuery({
+    ...queries.runs(),
+    refetchInterval: (query) => (query.state.data?.some((run) => isRunOpen(run.status)) ? RUN_OPEN_MS : REFRESH_MS),
+    refetchOnWindowFocus: true
+  }).data;
+}
+
 const rootRoute = createRootRoute({ component: AppShell });
 
 const indexRoute = createRoute({
@@ -57,10 +70,11 @@ const dashboardRoute = createRoute({
     const { data: projects } = useSuspenseQuery({ ...queries.projects(), ...live(REFRESH_MS) });
     const { data: tasks } = useSuspenseQuery({ ...queries.tasks(), ...live(REFRESH_MS) });
     const { data: checks } = useSuspenseQuery({ ...queries.checks(), ...live(REFRESH_MS) });
-    return <DashboardPage checks={checks} projects={projects} tasks={tasks} />;
+    return <DashboardPage checks={checks} projects={projects} runs={useRuns()} tasks={tasks} />;
   },
   getParentRoute: () => rootRoute,
-  loader: () => Promise.all([load(queries.projects()), load(queries.tasks()), load(queries.checks())]),
+  loader: () =>
+    Promise.all([load(queries.projects()), load(queries.tasks()), load(queries.checks()), load(queries.runs())]),
   path: "/dashboard"
 });
 
@@ -77,6 +91,7 @@ const tasksRoute = createRoute({
       refetchInterval: (query) => (isOpen(query.state.data) ? false : REFRESH_MS),
       refetchOnWindowFocus: (query) => !isOpen(query.state.data)
     });
+    const runs = useRuns();
     const refreshing = live(isOpen(tasks) ? null : REFRESH_MS);
     const { data: projects } = useSuspenseQuery({ ...queries.projects(), ...refreshing });
     const { data: board } = useSuspenseQuery({ ...queries.board(), ...refreshing });
@@ -91,18 +106,45 @@ const tasksRoute = createRoute({
         onOpenChange={(task) => void navigate({ replace: true, search: task ? { task } : {} })}
         openId={openId}
         projects={projects}
+        runs={runs}
         tasks={tasks}
       />
     );
   },
   getParentRoute: () => rootRoute,
   loader: async () => {
-    const [projects] = await Promise.all([load(queries.projects()), load(queries.tasks()), load(queries.board())]);
+    const [projects] = await Promise.all([
+      load(queries.projects()),
+      load(queries.tasks()),
+      load(queries.board()),
+      load(queries.runs())
+    ]);
     await Promise.all(projects.map((project) => load(queries.team(project.id))));
   },
   path: "/tasks",
   validateSearch: (search: Record<string, unknown>): { task?: string } =>
     typeof search.task === "string" ? { task: search.task } : {}
+});
+
+const runsRoute = createRoute({
+  component: function RunsRoute() {
+    return <RunsPage runs={useRuns()} />;
+  },
+  getParentRoute: () => rootRoute,
+  loader: () => load(queries.runs()),
+  path: "/runs"
+});
+
+const runRoute = createRoute({
+  component: function RunRoute() {
+    const { runId } = runRoute.useParams();
+    /** The page also listens to the run; this covers a connection that does not come back. */
+    const { data: details } = useSuspenseQuery({ ...queries.run(runId), ...live(REFRESH_MS) });
+    return <RunPage details={details} key={runId} />;
+  },
+  getParentRoute: () => rootRoute,
+  loader: ({ params }) => load(queries.run(params.runId)),
+  path: "/runs/$runId"
 });
 
 const scheduleRoute = createRoute({
@@ -324,6 +366,8 @@ export const router = createRouter({
     indexRoute,
     dashboardRoute,
     tasksRoute,
+    runsRoute,
+    runRoute,
     scheduleRoute,
     projectsRoute,
     newProjectRoute,

@@ -1,0 +1,201 @@
+{
+  "attempt": "Runda {{round}}, podejście {{attempt}}",
+  "branch": "Gałąź",
+  "changes": {
+    "diffOf": "Zmiany w pliku {{path}}",
+    "failed": "Nie udało się odczytać zmian",
+    "kinds": {
+      "added": "Nowy",
+      "deleted": "Usunięty",
+      "modified": "Zmieniony",
+      "renamed": "Przeniesiony"
+    },
+    "none": "Nie ma jeszcze żadnych zmian",
+    "noneHint": "Pojawią się, gdy pierwszy krok zapisze swoją pracę.",
+    "noPatch": "Plik binarny albo za duży, żeby pokazać go tutaj."
+  },
+  "cost": "Koszt",
+  "criteria": {
+    "met": "Spełnione",
+    "notMet": "Niespełnione",
+    "title": "Zadanie i kryteria akceptacji",
+    "unjudged": "Bez oceny"
+  },
+  "decision": {
+    "approve": "Zatwierdź i opublikuj",
+    "gateRed": "Bramka nie przeszła na tej wersji, więc nie można jej opublikować. Odeślij ją z uwagą albo odrzuć.",
+    "hint": "Zatwierdzenie wypchnie gałąź i otworzy pull request do {{branch}} w {{repository}}.",
+    "localOnly": "To zadanie jest tylko lokalne",
+    "localOnlyHint": "Pull request dostanie neutralny tytuł i nie pokaże treści zadania, ale sama zmiana trafi na GitHuba.",
+    "noRepository": "Projekt nie ma repozytorium na GitHubie, więc nie ma gdzie opublikować zmiany.",
+    "note": "Co trzeba zmienić",
+    "noteHint": "Programista dostanie tę uwagę razem z uwagami recenzenta.",
+    "sendBack": "Odeślij do poprawki",
+    "sendBackNow": "Odeślij z uwagą",
+    "title": "Zmiana czeka na Twoją decyzję"
+  },
+  "discard": {
+    "hint": "Gałąź i kopia robocza znikną, a zadanie wróci do Pomysłów. Zapis przebiegu zostanie.",
+    "label": "Odrzuć",
+    "title": "Odrzucić tę zmianę?"
+  },
+  "failures": {
+    "agent-blocked": "Agent uznał, że nie da się wykonać zadania",
+    "agent-failed": "Agent zakończył pracę błędem",
+    "baseline-red": "Bramka nie przechodzi jeszcze przed zmianą",
+    "cost-limit": "Przekroczono limit kosztu",
+    "internal": "Błąd Szumworks",
+    "invalid-result": "Agent nie zwrócił poprawnego wyniku",
+    "no-changes": "Agent niczego nie zmienił",
+    "plugin-missing": "Brakuje pluginu",
+    "prepare-failed": "Przygotowanie projektu się nie udało",
+    "publish-failed": "Publikacja się nie udała",
+    "signed-out": "Claude Code nie jest zalogowany",
+    "team-changed": "Zespół zmienił się w trakcie przebiegu",
+    "time-limit": "Przekroczono limit czasu",
+    "turn-limit": "Przekroczono limit tur",
+    "worktree-failed": "Nie udało się przygotować kopii roboczej"
+  },
+  "finished": {
+    "closed": "Pull request zamknięto na GitHubie bez scalenia. Zadanie wróciło do Pomysłów.",
+    "discarded": "Zmiana została odrzucona. Zadanie wróciło do Pomysłów.",
+    "merged": "Zmiana jest w gałęzi głównej."
+  },
+  "halted": {
+    "blocked": "Przebieg nie może iść dalej",
+    "blockedHint": "Usuń przyczynę i ponów: przebieg zacznie od kroku, który się nie udał.",
+    "retry": "Ponów",
+    "stopped": "Przebieg zatrzymany",
+    "stoppedHint": "Ponowienie zacznie od przerwanego kroku."
+  },
+  "log": {
+    "earlier": "Wcześniejsze wpisy",
+    "exitCode": "kod {{code}}",
+    "later": "Późniejsze wpisy",
+    "none": "Ten krok nie zostawił wpisów w dzienniku.",
+    "output": "Wynik polecenia",
+    "refused": "Odmowa: {{tool}}",
+    "running": "Krok trwa",
+    "title": "Dziennik kroku",
+    "waiting": "Czekam na pierwszy wpis."
+  },
+  "none": "Nie było jeszcze żadnego przebiegu",
+  "noneHint": "Otwórz zadanie w stanie Gotowe i naciśnij „Uruchom”.",
+  "notes": {
+    "earlier": "Uwagi do wcześniejszych wersji",
+    "none": "Brak uwag do obecnej wersji zmiany.",
+    "severity": {
+      "blocking": "Blokująca",
+      "minor": "Drobna"
+    },
+    "title": "Uwagi"
+  },
+  "now": "{{step}}: pracuje {{member}}",
+  "paused": {
+    "github": "GitHub nie odpowiada",
+    "githubHint": "Zmiana jest bezpieczna na dysku. Publikacja zostanie ponowiona.",
+    "limit": "Limit subskrypcji Claude się wyczerpał",
+    "limitHint": "Przebieg ruszy dalej, gdy limit się odnowi.",
+    "now": "Spróbuj teraz",
+    "until": "Przebieg ruszy sam {{time}}."
+  },
+  "project": "Projekt",
+  "publish": {
+    "ci": {
+      "failed": "CI czerwone",
+      "none": "Brak CI",
+      "passed": "CI zielone",
+      "pending": "CI trwa"
+    },
+    "hints": {
+      "failed": "CI znalazło błąd. Odeślij zmianę z uwagą, co naprawić.",
+      "none": "Repozytorium nie ma CI. Możesz scalić zmianę od razu.",
+      "passed": "CI przeszło. Możesz scalić zmianę.",
+      "pending": "Scalisz zmianę, gdy CI przejdzie."
+    },
+    "merge": "Scal",
+    "mergeHint": "Zmiana trafi do gałęzi głównej na GitHubie, a gałąź i kopia robocza znikną.",
+    "mergeTitle": "Scalić pull request?",
+    "title": "Pull request jest otwarty"
+  },
+  "pullRequest": "Pull request {{number}}",
+  "pullRequestLabel": "Pull request",
+  "question": {
+    "answer": "Odpowiedź",
+    "hint": "Po odpowiedzi ta sama sesja pracuje dalej.",
+    "send": "Wyślij odpowiedź",
+    "title": "Zespół ma pytanie"
+  },
+  "reverted": "Cofnięto zmiany w plikach, których ten członek zespołu nie może zmieniać",
+  "startedAt": "Start",
+  "starting": "Przebieg się zaczyna",
+  "state": "Stan",
+  "status": {
+    "blocked": "Zablokowany",
+    "closed": "PR zamknięty",
+    "discarded": "Odrzucony",
+    "merged": "Scalony",
+    "published": "PR otwarty",
+    "running": "Trwa",
+    "stopped": "Zatrzymany",
+    "waiting-answer": "Czeka na odpowiedź",
+    "waiting-decision": "Czeka na decyzję",
+    "waiting-github": "Czeka na GitHuba",
+    "waiting-limit": "Czeka na limit"
+  },
+  "step": "Krok",
+  "stepStatus": {
+    "failed": "Nie przeszło",
+    "interrupted": "Przerwane",
+    "passed": "Gotowe",
+    "pending": "Przed nami",
+    "running": "Trwa",
+    "skipped": "Pominięte",
+    "waiting": "Czeka"
+  },
+  "steps": {
+    "baseline": "Bramka przed zmianą",
+    "build": "Budowa",
+    "decision": "Twoja decyzja",
+    "fixes": "Poprawki",
+    "gate": "Bramka",
+    "prepare": "Przygotowanie",
+    "publish": "Publikacja",
+    "review": "Recenzja",
+    "tests": "Testy"
+  },
+  "stop": "Zatrzymaj",
+  "tabs": {
+    "changes": "Zmiany",
+    "result": "Wynik",
+    "steps": "Przebieg"
+  },
+  "talks": {
+    "answer": "Twoja odpowiedź",
+    "decisions": {
+      "approve": "Zatwierdzono",
+      "discard": "Odrzucono",
+      "merge": "Scalono",
+      "send-back": "Odesłano do poprawki"
+    },
+    "question": "Pytanie zespołu",
+    "title": "Pytania i decyzje"
+  },
+  "task": "Zadanie",
+  "title": "Przebiegi",
+  "toTasks": "Przejdź do zadań",
+  "turns_few": "{{count}} tury",
+  "turns_many": "{{count}} tur",
+  "turns_one": "{{count}} tura",
+  "turns_other": "{{count}} tury",
+  "work": {
+    "member": "Kto",
+    "step": "Krok",
+    "time": "Czas",
+    "title": "Praca i koszt",
+    "tokensIn": "Tokeny wejścia",
+    "tokensOut": "Tokeny wyjścia",
+    "total": "Razem"
+  },
+  "workTime": "Czas pracy"
+}

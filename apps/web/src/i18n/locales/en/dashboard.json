@@ -8,7 +8,16 @@
   "noFolder": "The project folder is missing",
   "nothingWaits": "Nothing is waiting for you",
   "review": "In review",
+  "runs": {
+    "blocked": "Run blocked: {{title}}",
+    "ciFailed": "CI failed: {{title}}",
+    "decision": "Change to decide on: {{title}}",
+    "merge": "PR ready to merge: {{title}}",
+    "question": "Question from the team: {{title}}",
+    "stopped": "Run stopped: {{title}}"
+  },
   "title": "Dashboard",
   "unchecked": "Could not check ({{check}}): {{message}}",
-  "urgent": "Urgent"
+  "urgent": "Urgent",
+  "working": "In progress"
 }
