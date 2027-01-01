@@ -99,9 +99,8 @@ function FileDiff({ file }: FileDiffProps) {
           tabIndex={0}
         >
           <code className="text-body-xs block w-max min-w-full py-1 font-mono">
-            {patchLines(file.patch).map((line, index) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: the lines of a patch never change places.
-              <PatchRow key={index} line={line} />
+            {patchLines(file.patch).map((line) => (
+              <PatchRow key={line.id} line={line} />
             ))}
           </code>
         </div>

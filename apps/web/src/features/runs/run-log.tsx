@@ -34,45 +34,79 @@ type LogLineProps = {
   event: RunEvent;
 };
 
-function LogLine({ event }: LogLineProps) {
+function exitCodeOf(event: RunEvent): number {
+  return event.exitCode ?? 0;
+}
+
+/** When it happened, how long it took and, for a command that failed, with what code. */
+function LogTime({ event }: LogLineProps) {
   const { t } = useTranslation("runs");
+  const code = exitCodeOf(event);
+
+  return (
+    <TimelineTime dateTime={event.at}>
+      {formatClockTime(event.at)}
+      {event.durationMs === null ? "" : `, ${formatDuration(event.durationMs)}`}
+      {code === 0 ? "" : `, ${t("log.exitCode", { code })}`}
+    </TimelineTime>
+  );
+}
+
+/** What was run, used or refused. A message is its own title. */
+function LogTitle({ event }: LogLineProps) {
+  const { t } = useTranslation("runs");
+
+  switch (event.kind) {
+    case RunEventKind.MESSAGE:
+      return null;
+    case RunEventKind.COMMAND:
+      return (
+        <TimelineTitle className="wrap-anywhere">
+          <code className="text-code">{event.command}</code>
+        </TimelineTitle>
+      );
+    case RunEventKind.REFUSED:
+      return <TimelineTitle className="wrap-anywhere">{t("log.refused", { tool: event.tool ?? "" })}</TimelineTitle>;
+    default:
+      return <TimelineTitle className="wrap-anywhere">{event.tool}</TimelineTitle>;
+  }
+}
+
+/** The words of the line; the output of a command stays folded. */
+function LogText({ event }: LogLineProps) {
+  const { t } = useTranslation("runs");
+  if (event.text === "") return null;
+
+  return (
+    <TimelineDescription className="wrap-anywhere whitespace-pre-wrap">
+      {event.kind === RunEventKind.COMMAND ? (
+        <details>
+          <summary className="text-small cursor-pointer">{t("log.output")}</summary>
+          <pre className="text-code mt-2 max-h-64 overflow-auto whitespace-pre-wrap">{event.text}</pre>
+        </details>
+      ) : (
+        event.text
+      )}
+    </TimelineDescription>
+  );
+}
+
+function LogLine({ event }: LogLineProps) {
   const Icon = ICONS[event.kind];
-  const code = event.exitCode ?? 0;
-  const failed = code !== 0;
+  const alarms = event.kind === RunEventKind.REFUSED || exitCodeOf(event) !== 0;
 
   return (
     <TimelineItem className="pb-0">
       <TimelineDot>
-        <Icon aria-hidden className={event.kind === RunEventKind.REFUSED || failed ? "text-error size-3" : "size-3"} />
+        <Icon aria-hidden className={alarms ? "text-error size-3" : "size-3"} />
       </TimelineDot>
       <TimelineConnector />
       <TimelineContent className="min-w-0">
         <TimelineHeader>
-          <TimelineTime dateTime={event.at}>
-            {formatClockTime(event.at)}
-            {event.durationMs === null ? "" : `, ${formatDuration(event.durationMs)}`}
-            {failed ? `, ${t("log.exitCode", { code })}` : ""}
-          </TimelineTime>
-          {event.kind === RunEventKind.MESSAGE ? null : (
-            <TimelineTitle className="wrap-anywhere">
-              {event.kind === RunEventKind.REFUSED ? t("log.refused", { tool: event.tool ?? "" }) : null}
-              {event.kind === RunEventKind.COMMAND ? <code className="text-code">{event.command}</code> : null}
-              {event.kind === RunEventKind.TOOL ? event.tool : null}
-            </TimelineTitle>
-          )}
+          <LogTime event={event} />
+          <LogTitle event={event} />
         </TimelineHeader>
-        {event.text === "" ? null : (
-          <TimelineDescription className="wrap-anywhere whitespace-pre-wrap">
-            {event.kind === RunEventKind.COMMAND ? (
-              <details>
-                <summary className="text-small cursor-pointer">{t("log.output")}</summary>
-                <pre className="text-code mt-2 max-h-64 overflow-auto whitespace-pre-wrap">{event.text}</pre>
-              </details>
-            ) : (
-              event.text
-            )}
-          </TimelineDescription>
-        )}
+        <LogText event={event} />
       </TimelineContent>
     </TimelineItem>
   );
