@@ -3,6 +3,7 @@ export const DEV_WEB_PORT = 4311;
 
 export const ApiPath = {
   AGENT_CATALOG: "/api/agent-catalog",
+  BOARD: "/api/board",
   CHECKS: "/api/checks",
   MEMBER_DEFAULTS: "/api/member-defaults",
   MEMBERS: "/api/members",

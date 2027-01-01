@@ -40,9 +40,11 @@ export function createScheduler(options: {
   probes: Probes;
   /** What the name check looks at; it runs again as soon as this changes. */
   catalogFingerprint(): string;
+  /** Whether a task's text is already a public issue. */
+  published?(taskId: string): boolean;
   now?(): Date;
 }) {
-  const { database, repository, tasks, probes, catalogFingerprint, now = () => new Date() } = options;
+  const { database, repository, tasks, probes, catalogFingerprint, published, now = () => new Date() } = options;
   const { orm } = database;
   const running = new Map<string, Promise<void>>();
   /** Gates take minutes, so they wait in their own line and never hold up the quick checks. */
@@ -113,6 +115,9 @@ export function createScheduler(options: {
     if (first) {
       /** Once you have taken the task on, its text is yours. */
       if (first.state !== TaskState.IDEA) return;
+      /** Nor is what a check says now published without you. */
+      if (published?.(first.id)) return;
+      if (first.title === title && first.description === description) return;
       const { checkKind, createdAt, id, updatedAt, ...input } = first;
       const [error] = tasks.update(id, { ...input, description, title });
       if (error) throw error;

@@ -28,7 +28,12 @@ function notFound(): ServiceError {
 
 export type TaskRepository = ReturnType<typeof createTaskRepository>;
 
-export function createTaskRepository({ orm }: AppDatabase, now: () => Date = () => new Date()) {
+export function createTaskRepository(
+  { orm }: AppDatabase,
+  now: () => Date = () => new Date(),
+  /** Told after every change, so the board hears of it at once. */
+  onChange: () => void = () => {}
+) {
   function row(id: string): TaskRow | undefined {
     return orm.select().from(tasks).where(eq(tasks.id, id)).get();
   }
@@ -60,6 +65,7 @@ export function createTaskRepository({ orm }: AppDatabase, now: () => Date = () 
         updatedAt: time
       };
       orm.insert(tasks).values(values).run();
+      onChange();
       return [null, toTask(values)];
     } catch (error) {
       return [categorizeServiceError(error, "Create task"), null];
@@ -96,6 +102,7 @@ export function createTaskRepository({ orm }: AppDatabase, now: () => Date = () 
     remove(id: string): Result<true> {
       try {
         const { changes } = orm.delete(tasks).where(eq(tasks.id, id)).run();
+        if (changes > 0) onChange();
         return changes > 0 ? [null, true] : [notFound(), null];
       } catch (error) {
         return [categorizeServiceError(error, "Remove task"), null];
@@ -113,6 +120,7 @@ export function createTaskRepository({ orm }: AppDatabase, now: () => Date = () 
         }
         const values = { ...input, localOnly: localOnly(input, current.checkKind), updatedAt: now() };
         orm.update(tasks).set(values).where(eq(tasks.id, id)).run();
+        onChange();
         return [null, toTask({ ...current, ...values })];
       } catch (error) {
         return [categorizeServiceError(error, "Update task"), null];

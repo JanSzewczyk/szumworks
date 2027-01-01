@@ -29,6 +29,13 @@
       "when": 1798829231195,
       "tag": "0003_lying_luminals",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1798832245119,
+      "tag": "0004_volatile_gargoyle",
+      "breakpoints": true
     }
   ]
 }
