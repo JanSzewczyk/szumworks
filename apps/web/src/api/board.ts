@@ -40,8 +40,10 @@ export function getTaskCard(taskId: string, signal?: AbortSignal): Promise<Resul
   return request("Card", `${taskPath(taskId)}/card`, (body) => TaskCardSchema.parse(body), { signal });
 }
 
-export function publishTask(taskId: string): Promise<Result<TaskCard>> {
+/** `shown` is the text the person agreed to publish; a different one is refused. */
+export function publishTask(taskId: string, shown: { title: string; body: string }): Promise<Result<TaskCard>> {
   return request("Issue", `${taskPath(taskId)}/issue`, (body) => TaskCardSchema.parse(body), {
+    body: shown,
     method: "POST",
     timeoutMs: GITHUB_TIMEOUT_MS
   });

@@ -16,7 +16,7 @@ import { useRouter } from "@tanstack/react-router";
 import { ExternalLinkIcon } from "lucide-react";
 import * as React from "react";
 
-import { publishTask } from "~/api/board.ts";
+import { getTaskCard, publishTask } from "~/api/board.ts";
 
 type PublishButtonProps = {
   publish: NonNullable<TaskCard["publish"]>;
@@ -55,6 +55,7 @@ function PublishButton({ publish, loading, onConfirm }: PublishButtonProps) {
 type CardSectionProps = {
   taskId: string;
   card: TaskCard;
+  /** The card as it is after publishing, or after a refusal. */
   onPublished(card: TaskCard): void;
 };
 
@@ -63,14 +64,18 @@ export function CardSection({ taskId, card, onPublished }: CardSectionProps) {
   const router = useRouter();
   const [publishing, setPublishing] = React.useState(false);
 
-  async function publish(): Promise<void> {
+  async function publish({ title, body }: NonNullable<TaskCard["publish"]>): Promise<void> {
     setPublishing(true);
-    const [error, next] = await publishTask(taskId);
-    setPublishing(false);
+    const [error, next] = await publishTask(taskId, { body, title });
     if (error) {
       toast.error(error.message);
+      /** The text may have changed: the dialog has to show the current one. */
+      const [readError, current] = await getTaskCard(taskId);
+      if (!readError) onPublished(current);
+      setPublishing(false);
       return;
     }
+    setPublishing(false);
     toast.success("Utworzono issue");
     onPublished(next);
     await router.invalidate();
@@ -91,7 +96,11 @@ export function CardSection({ taskId, card, onPublished }: CardSectionProps) {
         </a>
       ) : null}
       {card.publish ? (
-        <PublishButton loading={publishing} onConfirm={() => void publish()} publish={card.publish} />
+        <PublishButton
+          loading={publishing}
+          onConfirm={() => card.publish && void publish(card.publish)}
+          publish={card.publish}
+        />
       ) : null}
       {card.history.length > 0 ? (
         <>

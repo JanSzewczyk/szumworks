@@ -131,19 +131,19 @@ export function createGithubBoard(graphql: Graphql): BoardClient {
       const [error, data] = await call(
         `mutation($item: ID!, $repository: ID!) {
           convertProjectV2DraftIssueItemToIssue(input: { itemId: $item, repositoryId: $repository }) {
-            item { content { ... on Issue { id url } } }
+            item { id content { ... on Issue { id url } } }
           }
         }`,
         { item: itemId, repository: repositoryId },
         z.object({
           convertProjectV2DraftIssueItemToIssue: z.object({
-            item: z.object({ content: z.object({ id: z.string(), url: z.string() }) })
+            item: z.object({ content: z.object({ id: z.string(), url: z.string() }), id: z.string() })
           })
         })
       );
       if (error) return [error, null];
-      const { id, url } = data.convertProjectV2DraftIssueItemToIssue.item.content;
-      return [null, { contentId: id, url }];
+      const { content, id } = data.convertProjectV2DraftIssueItemToIssue.item;
+      return [null, { contentId: content.id, itemId: id, url: content.url }];
     },
     async create(title) {
       const [viewerError, viewer] = await call(
@@ -278,6 +278,17 @@ export function createGithubBoard(graphql: Graphql): BoardClient {
     },
 
     async read(boardId) {
+      const [fieldsError, current] = await fieldsOf(boardId);
+      if (fieldsError) return [fieldsError, null];
+      function namesOf(field: string): Array<string> {
+        const found = current?.node.fields.nodes.find((item) => item.name === field);
+        return found?.options?.map((option) => option.name) ?? [];
+      }
+      const options = {
+        line: namesOf(FIELD_NAMES.line),
+        priority: namesOf(FIELD_NAMES.priority),
+        state: namesOf(FIELD_NAMES.state)
+      };
       const items: Array<RemoteItem> = [];
       let isPublic = false;
       let after: string | null = null;
@@ -311,7 +322,7 @@ export function createGithubBoard(graphql: Graphql): BoardClient {
         items.push(...data.node.items.nodes.map(toItem).filter((item) => item !== null));
         after = data.node.items.pageInfo.hasNextPage ? data.node.items.pageInfo.endCursor : null;
       } while (after);
-      return [null, { isPublic, items }];
+      return [null, { isPublic, items, options }];
     },
 
     async remove(boardId, itemId) {

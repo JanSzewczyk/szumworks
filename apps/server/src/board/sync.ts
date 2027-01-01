@@ -25,7 +25,7 @@ import type { AppDatabase } from "../db/client.ts";
 import { cards, settings, taskHistory } from "../db/schema.ts";
 import { repositorySlug } from "../scheduler/github.ts";
 import { bodyOf, type CardField, type CardSnapshot, type CardValues, merge, parseBody, valuesOf } from "./card.ts";
-import { type BoardClient, BoardFieldsSchema, type RemoteItem } from "./client.ts";
+import { type BoardClient, BoardFieldsSchema, type CardContent, type RemoteItem } from "./client.ts";
 import type { TaskRepository } from "./repository.ts";
 
 const log = getLogger(["app", "board"]);
@@ -63,6 +63,10 @@ const StateSchema = z.object({
 type State = z.infer<typeof StateSchema>;
 type Ready = State & { fields: NonNullable<State["fields"]> };
 type CardRow = typeof cards.$inferSelect;
+type Refusals = {
+  guard(title: string, work: () => Promise<void>): Promise<void>;
+  list: Array<string>;
+};
 
 /** The one rule of what may leave the machine: a task kept local or about security never does. */
 function publishable(task: Task): boolean {
@@ -84,12 +88,21 @@ const NOTHING: CardSnapshot = {
   title: null
 };
 
+function isClosed(content: CardContent): boolean {
+  return content.kind === "issue" && content.closed;
+}
+
+/** GitHub said no to this one card; the others can still be synchronized. */
+function concernsOneCard(error: unknown): error is ServiceError {
+  return error instanceof ServiceError && error.code === ServiceErrorCode.VALIDATION;
+}
+
 /** What the card says now, in the task's terms. */
-function remoteValues(item: RemoteItem, base: CardSnapshot): CardSnapshot {
+function remoteValues(item: RemoteItem, base: CardSnapshot, wasClosed: boolean): CardSnapshot {
   const { content, fields } = item;
   const body = parseBody(content.body);
-  /** A closed issue is done, once: after that its column decides again. */
-  const closedNow = content.kind === "issue" && content.closed && base.state !== BOARD_STATES.done;
+  /** Closing an issue makes the task done, once: after that its column decides again. */
+  const closedNow = isClosed(content) && !wasClosed;
   return {
     criteria: body.criteria ?? (base.criteria ? null : ""),
     description: body.description,
@@ -236,13 +249,14 @@ export function createBoardSync(options: {
     const project = projects.find((found) => found.id === task.projectId);
     if (!project) return;
     const local = valuesOf(task, project);
-    const remote = remoteValues(item, card.snapshot);
+    const remote = remoteValues(item, card.snapshot, card.closed);
     const { agreed, conflicts, pull } = merge(card.snapshot, local, remote);
     let current = task;
 
     if (Object.keys(pull).length > 0) {
       const { input, refused, taken } = pulled(task, pull, projects);
-      const [error, updated] = tasks.update(task.id, input);
+      /** With nothing to take over, saving would only announce a change that did not happen. */
+      const [error, updated] = taken.length > 0 ? tasks.update(task.id, input) : [null, task];
       if (error) note(task.id, `Odrzucono zmianę z GitHuba: ${error.message}`);
       else {
         current = updated;
@@ -262,7 +276,13 @@ export function createBoardSync(options: {
     const final = valuesOf(current, projects.find((found) => found.id === current.projectId) ?? project);
     /** The base is what the card holds; each write that succeeds moves it to what was sent. */
     const snapshot: CardSnapshot = { ...remote, ...agreed };
-    const row: CardRow = { ...card, issueUrl: item.content.kind === "issue" ? item.content.url : null, snapshot };
+    /** A lost criteria section says nothing: what was agreed stays until it is written back. */
+    if (remote.criteria === null) snapshot.criteria = card.snapshot.criteria;
+    /** A just closed issue counts as done while its column may still say something else. */
+    const written: CardSnapshot = { ...remote, state: item.fields.state };
+    if (remote.state !== written.state) snapshot.state = written.state;
+    const issueUrl = item.content.kind === "issue" ? item.content.url : null;
+    const row: CardRow = { ...card, closed: isClosed(item.content), issueUrl, snapshot };
     saveCard(row);
     if (!publishable(current)) return;
 
@@ -273,9 +293,9 @@ export function createBoardSync(options: {
       saveCard(row);
     }
     for (const field of BOARD_ONLY_FIELDS) {
-      if (final[field] === remote[field]) continue;
+      if (final[field] === written[field]) continue;
       /** A field that was never set and has nothing to say needs no call. */
-      if (!(final[field] === "" && remote[field] === null)) {
+      if (!(final[field] === "" && written[field] === null)) {
         check(await client.setField(board.board.id, item.id, board.fields, field, final[field]));
       }
       snapshot[field] = final[field];
@@ -299,12 +319,30 @@ export function createBoardSync(options: {
     }
   }
 
+  /** What GitHub refused during one synchronization, card by card. */
+  function collectRefusals() {
+    const list: Array<string> = [];
+    return {
+      async guard(title: string, work: () => Promise<void>): Promise<void> {
+        try {
+          await work();
+        } catch (error) {
+          if (!concernsOneCard(error)) throw error;
+          log.warn("GitHub refused a card", { error });
+          list.push(`„${title}”: ${error.message}`);
+        }
+      },
+      list
+    };
+  }
+
   /**
    * Cards the app knows: removed, dropped or brought together with their task. A removed card leaves
    * `items`, so the list read before the removal cannot bring its task back.
    */
-  async function known(board: Ready, items: Map<string, RemoteItem>, projects: Array<Project>): Promise<void> {
+  async function known(board: Ready, items: Map<string, RemoteItem>, projects: Array<Project>, refusals: Refusals) {
     for (const card of orm.select().from(cards).all()) {
+      if (stopped) return;
       const task = check(tasks.list()).find((found) => found.id === card.taskId);
       let item = items.get(card.itemId) ?? null;
       /** Missing from the list is not yet gone: ask for the card by itself. */
@@ -323,13 +361,13 @@ export function createBoardSync(options: {
           note(id, "Karta została usunięta lub zarchiwizowana na GitHubie. Zadanie zostaje tylko lokalnie.");
         }
       } else {
-        await reconcile(board, task, card, item, projects);
+        await refusals.guard(task.title, () => reconcile(board, task, card, item, projects));
       }
     }
   }
 
   /** Cards made on GitHub, and cards whose link was lost. Returns how many name no project. */
-  async function unknown(board: Ready, items: Array<RemoteItem>, projects: Array<Project>): Promise<number> {
+  async function unknown(board: Ready, items: Array<RemoteItem>, projects: Array<Project>, refusals: Refusals) {
     let unassigned = 0;
     const linked = new Set(
       orm
@@ -339,12 +377,14 @@ export function createBoardSync(options: {
         .map((card) => card.itemId)
     );
     for (const item of items.filter((found) => !(found.archived || linked.has(found.id)))) {
+      if (stopped) break;
       const body = parseBody(item.content.body);
       const own = check(tasks.list()).find((task) => task.id === body.taskId);
       if (own) {
         if (cardOfTask(own.id) || !publishable(own)) continue;
-        const card = { contentId: item.content.id, issueUrl: null, itemId: item.id, snapshot: NOTHING, taskId: own.id };
-        await reconcile(board, own, card, item, projects);
+        const ids = { contentId: item.content.id, itemId: item.id, taskId: own.id };
+        const card = { ...ids, closed: false, issueUrl: null, snapshot: NOTHING };
+        await refusals.guard(own.title, () => reconcile(board, own, card, item, projects));
         continue;
       }
       const name = item.fields.project?.trim().toLowerCase();
@@ -353,7 +393,7 @@ export function createBoardSync(options: {
         unassigned += 1;
         continue;
       }
-      const remote = remoteValues(item, NOTHING);
+      const remote = remoteValues(item, NOTHING, false);
       const modules = (item.fields.modules ?? "").split(",").map((module) => module.trim().toLowerCase());
       const input: TaskInput = {
         criteria: (remote.criteria ?? "").split("\n").filter(Boolean),
@@ -370,17 +410,18 @@ export function createBoardSync(options: {
       const task = check(tasks.create(held ? { ...input, state: TaskState.IDEA } : input));
       note(task.id, "Dodane na GitHubie.");
       if (held) note(task.id, "Bez kryteriów akceptacji zadanie wraca do Pomysłów.");
-      const card = { contentId: item.content.id, issueUrl: null, itemId: item.id, snapshot: remote, taskId: task.id };
-      await reconcile(board, task, card, item, projects);
+      const ids = { contentId: item.content.id, itemId: item.id, taskId: task.id };
+      const card = { ...ids, closed: isClosed(item.content), issueUrl: null, snapshot: remote };
+      /** Saved first: a refusal further on must not import the card a second time. */
+      saveCard(card);
+      await refusals.guard(task.title, () => reconcile(board, task, card, item, projects));
     }
     return unassigned;
   }
 
   /** Tasks that have no card yet get a draft. */
-  async function create(board: Ready, projects: Array<Project>): Promise<void> {
-    for (const task of check(tasks.list())) {
-      const project = projects.find((found) => found.id === task.projectId);
-      if (!project || task.state === TaskState.DONE || !publishable(task) || cardOfTask(task.id)) continue;
+  async function create(board: Ready, projects: Array<Project>, refusals: Refusals): Promise<void> {
+    async function draft(task: Task, project: Project): Promise<void> {
       const values = valuesOf(task, project);
       const body = bodyOf(values.description, values.criteria, task.id);
       const { contentId, itemId } = check(await client.createDraft(board.board.id, values.title, body));
@@ -390,11 +431,20 @@ export function createBoardSync(options: {
         description: values.description,
         title: values.title
       };
-      const card = { contentId, issueUrl: null, itemId, snapshot, taskId: task.id };
+      const card = { closed: false, contentId, issueUrl: null, itemId, snapshot, taskId: task.id };
       saveCard(card);
       const fields = { line: null, modules: null, priority: null, project: null, state: null };
       const content = { body, id: contentId, kind: "draft" as const, title: values.title };
       await reconcile(board, task, card, { archived: false, content, fields, id: itemId }, projects);
+    }
+
+    for (const { id } of check(tasks.list())) {
+      if (stopped) return;
+      /** Read again here: earlier uploads take a while, and the task may have been made local since. */
+      const task = check(tasks.list()).find((found) => found.id === id);
+      const project = task && projects.find((found) => found.id === task.projectId);
+      if (!(task && project) || task.state === TaskState.DONE || !publishable(task) || cardOfTask(id)) continue;
+      await refusals.guard(task.title, () => draft(task, project));
     }
   }
 
@@ -410,13 +460,25 @@ export function createBoardSync(options: {
           "Tablica jest publiczna. Ustaw ją na GitHubie jako prywatną, wtedy synchronizacja ruszy."
         );
       }
+      const missing = [
+        ...Object.values(BOARD_STATES).filter((name) => !contents.options.state.includes(name)),
+        ...Object.values(BOARD_PRIORITIES).filter((name) => !contents.options.priority.includes(name)),
+        ...Object.values(BOARD_LINES).filter((name) => !contents.options.line.includes(name))
+      ];
+      if (missing.length > 0) {
+        throw new ServiceError(
+          ServiceErrorCode.VALIDATION,
+          `Na tablicy brakuje: ${missing.join(", ")}. Przywróć te nazwy na GitHubie, wtedy synchronizacja ruszy.`
+        );
+      }
       const projects = check(repository.list());
       await link(board, projects);
       const items = new Map(contents.items.map((item) => [item.id, item]));
-      await known(board, items, projects);
-      board.unassigned = await unknown(board, [...items.values()], projects);
-      await create(board, projects);
-      save({ ...board, error: "", lastSyncAt: now().toISOString() });
+      const refusals = collectRefusals();
+      await known(board, items, projects, refusals);
+      board.unassigned = await unknown(board, [...items.values()], projects, refusals);
+      await create(board, projects, refusals);
+      save({ ...board, error: refusals.list.join(" "), lastSyncAt: now().toISOString() });
     } catch (error) {
       /** What was not sent stays different from its card, so the next synchronization sends it. */
       log.warn("Board synchronization failed", { error });
@@ -518,8 +580,8 @@ export function createBoardSync(options: {
       await line;
     },
 
-    /** Turns a task's draft into an issue of its repository. */
-    publish: (taskId: string): Promise<Result<true>> =>
+    /** Turns a task's draft into an issue of its repository, if it still reads as it was shown. */
+    publish: (taskId: string, shown: { title: string; body: string }): Promise<Result<true>> =>
       serial(async (): Promise<Result<true>> => {
         try {
           /** The draft gets the latest text first. */
@@ -537,9 +599,18 @@ export function createBoardSync(options: {
           if (!slug) {
             return [new ServiceError(ServiceErrorCode.VALIDATION, "Projekt nie ma repozytorium na GitHubie"), null];
           }
+          const values = valuesOf(task, project);
+          const body = bodyOf(values.description, values.criteria, task.id);
+          if (values.title !== shown.title || body !== shown.body) {
+            const message = "Tekst zadania zmienił się w międzyczasie. Sprawdź go jeszcze raz przed publikacją.";
+            return [new ServiceError(ServiceErrorCode.ALREADY_EXISTS, message), null];
+          }
           const repositoryId = check(await client.repositoryId(slug));
-          const { contentId, url } = check(await client.convert(row.itemId, repositoryId));
-          saveCard({ ...row, contentId, issueUrl: url });
+          const { contentId, itemId, url } = check(await client.convert(row.itemId, repositoryId));
+          orm.transaction(() => {
+            forgetCard(row.itemId);
+            saveCard({ ...row, contentId, issueUrl: url, itemId });
+          });
           note(taskId, `Zamieniono na issue: ${url}`);
           return [null, true];
         } catch (error) {

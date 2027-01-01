@@ -163,6 +163,8 @@ export const checks = sqliteTable(
 export const cards = sqliteTable(
   "cards",
   {
+    /** Whether the issue was closed when last looked at, so closing counts once. */
+    closed: integer({ mode: "boolean" }).notNull(),
     /** The draft's or the issue's id, which is what its text is changed by. */
     contentId: text("content_id").notNull(),
     issueUrl: text("issue_url"),

@@ -8,6 +8,20 @@ const MAX_BUFFER = 20 * 1024 * 1024;
 
 export type Graphql = (query: string, variables: Record<string, unknown>) => Promise<Result<unknown>>;
 
+/** Errors that every other request would meet too. */
+const AFFECTS_ALL = new Set(["RATE_LIMITED", "INSUFFICIENT_SCOPES", "FORBIDDEN"]);
+
+const Errors = z.object({ errors: z.array(z.object({ type: z.string().optional() })).min(1) });
+
+/** Whether GitHub answered and said no to this request in particular. */
+function refusedRequest(stdout: string): boolean {
+  try {
+    return !Errors.parse(JSON.parse(stdout)).errors.some((error) => AFFECTS_ALL.has(error.type ?? ""));
+  } catch {
+    return false;
+  }
+}
+
 /** The request goes through standard input: a task's text must never be read by `gh` as a flag or a file. */
 export const ghGraphql: Graphql = (query, variables) =>
   new Promise((resolve) => {
@@ -18,7 +32,8 @@ export const ghGraphql: Graphql = (query, variables) =>
       (error, stdout, stderr) => {
         if (error) {
           const message = stderr.trim() || "GitHub nie odpowiada";
-          resolve([new ServiceError(ServiceErrorCode.UNAVAILABLE, message, { cause: error }), null]);
+          const code = refusedRequest(stdout) ? ServiceErrorCode.VALIDATION : ServiceErrorCode.UNAVAILABLE;
+          resolve([new ServiceError(code, message, { cause: error }), null]);
           return;
         }
         try {
@@ -59,9 +74,14 @@ export type RemoteItem = {
 
 type BoardRef = { id: string; number: number; url: string };
 
-type BoardContents = { isPublic: boolean; items: Array<RemoteItem> };
+type BoardContents = {
+  isPublic: boolean;
+  items: Array<RemoteItem>;
+  /** Names of the columns and options the board has now. */
+  options: BoardOptions;
+};
 
-type BoardOptions = {
+export type BoardOptions = {
   /** Column and option names, in the order they are shown. */
   state: Array<string>;
   priority: Array<string>;
@@ -87,7 +107,7 @@ export type BoardClient = {
   ): Promise<Result<true>>;
   remove(boardId: string, itemId: string): Promise<Result<true>>;
   /** Turns a draft into an issue of the repository, which is public if the repository is. */
-  convert(itemId: string, repositoryId: string): Promise<Result<{ contentId: string; url: string }>>;
+  convert(itemId: string, repositoryId: string): Promise<Result<{ itemId: string; contentId: string; url: string }>>;
   repositoryId(slug: string): Promise<Result<string>>;
   link(boardId: string, repositoryId: string): Promise<Result<true>>;
 };

@@ -33,6 +33,9 @@ export const BoardStatusSchema = z.object({
 
 export type BoardStatus = z.infer<typeof BoardStatusSchema>;
 
+/** The text the person saw when they asked for an issue. */
+export const PublishSchema = z.strictObject({ body: z.string(), title: z.string() });
+
 export const TaskCardSchema = z.object({
   history: z.array(z.object({ at: z.iso.datetime(), text: z.string() })),
   /** Issue's address once the draft became one. */

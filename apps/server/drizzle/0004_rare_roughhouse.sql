@@ -1,4 +1,5 @@
 CREATE TABLE `cards` (
+	`closed` integer NOT NULL,
 	`content_id` text NOT NULL,
 	`issue_url` text,
 	`item_id` text PRIMARY KEY NOT NULL,
