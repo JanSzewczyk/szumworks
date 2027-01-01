@@ -276,8 +276,10 @@ test("removes the card of a removed task and of one made local", async () => {
   ok(tasks.remove(first.id));
   ok(tasks.update(second.id, { ...input, localOnly: true, title: "Drugie" }));
   await board.sync();
+  await board.sync();
 
   expect(github.items.size).toBe(0);
+  expect(only()).toMatchObject({ localOnly: true, title: "Drugie" });
 });
 
 test("keeps a task whose card was removed on GitHub, as a local one", async () => {
