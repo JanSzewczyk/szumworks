@@ -4,7 +4,8 @@
 
 Local app: `apps/web` (React 19, Vite, TanStack Router and Query, React Hook Form, `@szum-tech/design-system`), `apps/server` (Node 26, Hono, SQLite through Drizzle and better-sqlite3), `packages/shared` (Zod schemas, `ServiceError`). npm workspaces, no Nx.
 
-- Gate: `npm run check` (type-check, Biome, knip, ds:check, i18n:check, tests, build).
+- Gate: `npm run check` (type-check, Biome, knip, ds:check, i18n:check, tests, build). The story tests need Chromium: `npx playwright install chromium`.
+- Stories: `<component>.stories.tsx` next to the component, CSF factories, `import preview from "#.storybook/preview"`. They are shown and tested in English.
 - The server and the `shared` package run on Node's native TypeScript: imports with the `.ts` extension, no enums, no build step.
 - Functions that can fail return `[error, data]` (`Result<T>`).
 - The server listens only on `127.0.0.1`. Every new API route must be under `/api/`, because `originGuard` works there.

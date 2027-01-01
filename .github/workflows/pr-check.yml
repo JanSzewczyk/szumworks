@@ -31,6 +31,22 @@ jobs:
       - name: Build Check 🏗️
         run: npm run build
 
+  build-storybook:
+    name: Build Storybook 📖🏗️
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code 📚
+        uses: actions/checkout@v7
+      - name: Set up Node.js 🟢
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+      - name: Install dependencies ⚙️
+        run: npm ci
+      - name: Build Storybook 📖🏗️
+        run: npm run storybook:build
+
   biome:
     name: Biome 🌿
     runs-on: ubuntu-latest
@@ -109,6 +125,51 @@ jobs:
   test-unit:
     name: Test Unit 🧪
     runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code 📚
+        uses: actions/checkout@v7
+      - name: Set up Node.js 🟢
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+      - name: Install dependencies ⚙️
+        run: npm ci
+      - name: Run Unit Tests 🧪
+        run: npm run test:unit
+
+  test-storybook:
+    name: Test Storybook 📖🧪
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code 📚
+        uses: actions/checkout@v7
+      - name: Set up Node.js 🟢
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+      - name: Install dependencies ⚙️
+        run: npm ci
+      - name: Cache Playwright browsers 🗃️
+        uses: actions/cache@v6
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('**/package-lock.json') }}
+      - name: Install Chromium 🌐
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install chromium --with-deps
+      - name: Install Chromium system packages 🌐
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+      - name: Run Storybook Tests 📖🧪
+        run: npm run test:storybook
+
+  # One run of every project: merging reports of separate runs counts the lines of compiled components twice.
+  report-coverage:
+    name: Coverage Report 📊
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       pull-requests: write
@@ -122,7 +183,19 @@ jobs:
           cache: "npm"
       - name: Install dependencies ⚙️
         run: npm ci
-      - name: Run Unit Tests 🧪
+      - name: Cache Playwright browsers 🗃️
+        uses: actions/cache@v6
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('**/package-lock.json') }}
+      - name: Install Chromium 🌐
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install chromium --with-deps
+      - name: Install Chromium system packages 🌐
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+      - name: Run tests with coverage 📊
         run: npm run test:coverage
       - name: Report coverage to PR
         if: ${{ !cancelled() }}

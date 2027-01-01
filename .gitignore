@@ -26,3 +26,8 @@ Thumbs.db
 
 # Claude
 /.claude/*.local.json
+
+# Storybook and test reports
+storybook-static
+coverage-*
+__screenshots__

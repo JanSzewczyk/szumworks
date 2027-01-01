@@ -8,6 +8,7 @@ Node 26.
 
 ```bash
 npm install
+npx playwright install chromium   # once, for the story tests
 npm start
 ```
 
@@ -18,6 +19,14 @@ The app runs at http://127.0.0.1:4310.
 | `npm start`           | builds the interface and starts the server             |
 | `npm run dev`         | server and Vite with reloading, http://127.0.0.1:4311  |
 | `npm run check`       | types, Biome, knip, ds:check, i18n:check, tests and build |
+| `npm run storybook:dev`   | Storybook, http://127.0.0.1:6006                   |
+| `npm run storybook:build` | static Storybook in `apps/web/storybook-static`    |
+| `npm run storybook:serve` | serves the static build, http://127.0.0.1:6006     |
+| `npm test`            | all tests: server, web and stories (in Chromium)       |
+| `npm run test:unit`   | server and web tests in Node, no browser               |
+| `npm run test:storybook` | every story and its `.test()` checks in Chromium    |
+| `npm run test:coverage` | all tests with coverage; `test:unit:coverage` and `test:storybook:coverage` for one part |
+| `npm run test:ui`     | Vitest UI                                              |
 | `npm run i18n:types`  | key types after a change in `locales/**/*.json`        |
 | `npm run db:generate` | migration after a change in `apps/server/src/db/schema.ts` |
 
