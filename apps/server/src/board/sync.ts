@@ -299,7 +299,10 @@ export function createBoardSync(options: {
     }
   }
 
-  /** Cards the app knows: removed, dropped or brought together with their task. */
+  /**
+   * Cards the app knows: removed, dropped or brought together with their task. A removed card leaves
+   * `items`, so the list read before the removal cannot bring its task back.
+   */
   async function known(board: Ready, items: Map<string, RemoteItem>, projects: Array<Project>): Promise<void> {
     for (const card of orm.select().from(cards).all()) {
       const task = check(tasks.list()).find((found) => found.id === card.taskId);
@@ -310,6 +313,7 @@ export function createBoardSync(options: {
       if (!(task && publishable(task))) {
         if (item && !item.archived) check(await client.remove(board.board.id, card.itemId));
         forgetCard(card.itemId);
+        items.delete(card.itemId);
         if (task) note(task.id, "Zadanie jest tylko lokalne, więc karta zniknęła z tablicy.");
       } else if (!item || item.archived) {
         forgetCard(card.itemId);
@@ -408,8 +412,9 @@ export function createBoardSync(options: {
       }
       const projects = check(repository.list());
       await link(board, projects);
-      await known(board, new Map(contents.items.map((item) => [item.id, item])), projects);
-      board.unassigned = await unknown(board, contents.items, projects);
+      const items = new Map(contents.items.map((item) => [item.id, item]));
+      await known(board, items, projects);
+      board.unassigned = await unknown(board, [...items.values()], projects);
       await create(board, projects);
       save({ ...board, error: "", lastSyncAt: now().toISOString() });
     } catch (error) {
