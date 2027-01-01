@@ -17,7 +17,7 @@ Aplikacja działa pod http://127.0.0.1:4310.
 | --------------------- | ----------------------------------------------------- |
 | `npm start`           | buduje interfejs i uruchamia serwer                   |
 | `npm run dev`         | serwer i Vite z przeładowaniem, http://127.0.0.1:4311 |
-| `npm run check`       | typy, lint, testy i build                             |
+| `npm run check`       | typy, Biome, knip, ds:check, testy i build            |
 | `npm run db:generate` | migracja po zmianie `apps/server/src/db/schema.ts`    |
 
 ## Dane
