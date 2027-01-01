@@ -11,6 +11,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
+  SidebarRail,
   SidebarTrigger,
   Toaster,
   useSidebar
@@ -102,6 +103,7 @@ export function AppShell() {
         <SidebarFooter>
           <ProfileButton />
         </SidebarFooter>
+        <SidebarRail aria-label={t("app:menu")} title={t("app:menu")} />
       </Sidebar>
       <SidebarInset className="min-w-0">
         <header className="border-border bg-background/80 sticky top-0 z-10 flex h-12 shrink-0 items-center gap-2 border-b px-4 backdrop-blur">
