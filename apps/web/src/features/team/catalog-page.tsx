@@ -169,7 +169,9 @@ export function CatalogPage({ catalog, findings, projects, members }: CatalogPag
                     <div className="text-mute line-clamp-3">{entry.description}</div>
                   </TableCell>
                   <TableCell className="whitespace-normal">
-                    <div className="line-clamp-3">{entry.tools ?? (entry.kind === CatalogKind.AGENT ? "Wszystkie narzędzia" : "—")}</div>
+                    <div className="line-clamp-3">
+                      {entry.tools ?? (entry.kind === CatalogKind.AGENT ? "Wszystkie narzędzia" : "—")}
+                    </div>
                     <div className="text-mute">{entry.model ?? "model sesji"}</div>
                   </TableCell>
                   <TableCell className="whitespace-normal break-all">{entry.origin}</TableCell>

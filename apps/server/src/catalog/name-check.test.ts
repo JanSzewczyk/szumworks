@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import type { AgentCatalog, CatalogEntry, Project } from "@szumworks/shared";
+import type { AgentCatalog, CatalogEntry, Member, Project } from "@szumworks/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
 import { checkNames } from "./name-check.ts";
@@ -76,4 +76,15 @@ test("flags an enabled plugin its marketplace no longer lists", () => {
   file(".claude/settings.json", JSON.stringify({ enabledPlugins: { "performance@mkt": true, "x@elsewhere": true } }));
 
   expect(check().map((finding) => finding.name)).toEqual(["performance@mkt"]);
+});
+
+test("flags a member whose base is gone", () => {
+  const member = {
+    baseMissing: true,
+    settings: { name: "Zgubiony", base: { kind: "agent", ref: "testing:qa-engineer" } }
+  } as Member;
+
+  expect(checkNames({ id: "p", name: "repo", path: tmp } as Project, [member], CATALOG)).toMatchObject([
+    { place: "Zespół: Zgubiony", suggestions: ["qa-team:qa-engineer"] }
+  ]);
 });
