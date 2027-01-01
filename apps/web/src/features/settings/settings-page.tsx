@@ -1,6 +1,6 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@szum-tech/design-system";
 import { useIsMobile } from "@szum-tech/design-system/hooks";
-import type { AgentCatalog, Limits, Profile, SystemStatus } from "@szumworks/shared";
+import type { AgentCatalog, Language, Limits, Profile, SystemStatus } from "@szumworks/shared";
 import { BotIcon, DatabaseIcon, SlidersHorizontalIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -18,11 +18,13 @@ type SettingsPageProps = {
   profiles: Array<Profile>;
   limits: Limits;
   catalog: AgentCatalog;
+  /** `null` follows the browser. */
+  language: Language | null;
   group: SettingsGroup;
   onGroupChange(group: SettingsGroup): void;
 };
 
-export function SettingsPage({ status, profiles, limits, catalog, group, onGroupChange }: SettingsPageProps) {
+export function SettingsPage({ status, profiles, limits, catalog, language, group, onGroupChange }: SettingsPageProps) {
   const { t } = useTranslation("settings");
   const isMobile = useIsMobile();
   const groups = [
@@ -30,7 +32,7 @@ export function SettingsPage({ status, profiles, limits, catalog, group, onGroup
       content: (
         <SettingsSection title={t("groups.general")}>
           <ThemeRow />
-          <LanguageRow />
+          <LanguageRow choice={language} />
         </SettingsSection>
       ),
       icon: SlidersHorizontalIcon,

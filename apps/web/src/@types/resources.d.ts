@@ -270,6 +270,7 @@ export default interface Resources {
       "team": "Zespół i agenci"
     },
     "language": {
+      "automatic": "Automatycznie (język przeglądarki)",
       "hint": "Język interfejsu, komunikatów i nowych zadań Strażnika. Zapisane wcześniej teksty się nie zmieniają, poza tytułem i opisem pomysłów Strażnika, które odświeża następna kontrola.",
       "label": "Język aplikacji"
     },

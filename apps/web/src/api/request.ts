@@ -1,4 +1,4 @@
-import { categorizeServiceError, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared";
+import { categorizeServiceError, getLanguage, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared";
 import i18next from "i18next";
 
 const TIMEOUT_MS = 30_000;
@@ -34,9 +34,14 @@ export async function request<T>(
   const timeout = AbortSignal.timeout(timeoutMs);
   try {
     const response = await fetch(path, {
+      /** The server cannot see the browser's settings, so it writes its texts in the language named here. */
+      headers: {
+        "accept-language": getLanguage(),
+        ...(body === undefined ? {} : { "content-type": "application/json" })
+      },
       method,
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
-      ...(body === undefined ? {} : { body: JSON.stringify(body), headers: { "content-type": "application/json" } })
+      ...(body === undefined ? {} : { body: JSON.stringify(body) })
     });
     if (!response.ok) return [await refusal(resource, response), null];
     return [null, parse(await response.json())];

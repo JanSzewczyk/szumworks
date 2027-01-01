@@ -3,11 +3,13 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { DEFAULT_LANGUAGE, getLanguage, Language } from "@szumworks/shared";
+import { Hono } from "hono";
 import i18next from "i18next";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
 import { createCatalogRepository } from "../catalog/repository.ts";
-import { createLanguageStore } from "./language.ts";
+import { browserLanguage } from "../http/browser-language.ts";
+import { createLanguageStore, type LanguageStore } from "./language.ts";
 import { languageRoutes } from "./language-routes.ts";
 import { openStorage, type Storage } from "./storage.ts";
 
@@ -34,10 +36,58 @@ function put(body: unknown) {
   });
 }
 
-test("a new database speaks Polish", () => {
+/** One request of the page through the middleware, as the server mounts it. */
+async function visit(language: LanguageStore, acceptLanguage?: string) {
+  const app = new Hono().use("/api/*", browserLanguage(language)).route("/", languageRoutes({ language }));
+  const response = await app.request("/api/language", {
+    headers: acceptLanguage === undefined ? {} : { "accept-language": acceptLanguage }
+  });
+  return response.json();
+}
+
+test("a new database holds no choice and speaks Polish", () => {
   const [, setting] = createLanguageStore(storage.database).load();
 
-  expect(setting).toEqual({ language: Language.PL });
+  expect(setting).toEqual({ language: null });
+  expect(getLanguage()).toBe(Language.PL);
+});
+
+test("without a choice the server follows the browser, also after a restart", async () => {
+  const language = createLanguageStore(storage.database);
+  language.load();
+
+  const answer = await visit(language, "en");
+  const afterVisit = getLanguage();
+  await i18next.changeLanguage(DEFAULT_LANGUAGE);
+  createLanguageStore(storage.database).load();
+
+  expect(answer).toEqual({ language: null });
+  expect(afterVisit).toBe(Language.EN);
+  expect(getLanguage()).toBe(Language.EN);
+});
+
+test.each([undefined, "*", "de-DE,de;q=0.9"])("a request that accepts %s keeps the language", async (header) => {
+  const language = createLanguageStore(storage.database);
+  language.load();
+  await visit(language, "en");
+
+  await visit(language, header);
+
+  expect(getLanguage()).toBe(Language.EN);
+});
+
+test("the choice wins over the browser until it is taken back", async () => {
+  const language = createLanguageStore(storage.database);
+  language.load();
+  await visit(language, "en");
+
+  language.save({ language: Language.PL });
+  await visit(language, "en");
+  const chosen = getLanguage();
+  language.save({ language: null });
+
+  expect(chosen).toBe(Language.PL);
+  expect(getLanguage()).toBe(Language.EN);
 });
 
 test("the chosen language survives a restart", async () => {

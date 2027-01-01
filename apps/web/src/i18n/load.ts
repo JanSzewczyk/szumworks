@@ -1,35 +1,28 @@
-import { LanguageSettingSchema } from "@szumworks/shared";
+import { getLanguage, type Language } from "@szumworks/shared";
 import i18next from "i18next";
 
 import { getLanguageSetting } from "~/api/language.ts";
 
-const STORAGE_KEY = "szumworks.language";
+import { CHOICE_STORAGE_KEY } from "./i18n.ts";
+
 const TIMEOUT_MS = 3000;
 
-/** The last language the server reported, for when it does not answer now. */
-function remembered() {
+function remember(choice: Language | null): void {
   try {
-    return LanguageSettingSchema.safeParse({ language: localStorage.getItem(STORAGE_KEY) }).data;
-  } catch {
-    return undefined;
-  }
-}
-
-function remember(language: string): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, language);
+    if (choice) localStorage.setItem(CHOICE_STORAGE_KEY, choice);
+    else localStorage.removeItem(CHOICE_STORAGE_KEY);
   } catch {
     /** Storage can be blocked; only the offline fallback is lost. */
   }
 }
 
-/** Sets the language before anything renders. */
+/** Sets the language before anything renders: the user's choice or, without one, the browser's. */
 export async function loadLanguage(): Promise<void> {
-  const [error, stored] = await getLanguageSetting(AbortSignal.timeout(TIMEOUT_MS));
-  const setting = error ? remembered() : stored;
-  if (setting) {
-    await i18next.changeLanguage(setting.language);
+  const [error, setting] = await getLanguageSetting(AbortSignal.timeout(TIMEOUT_MS));
+  if (!error) {
     remember(setting.language);
-    document.documentElement.lang = setting.language;
+    /** Without a language i18next detects it again. */
+    await i18next.changeLanguage(setting.language ?? undefined);
   }
+  document.documentElement.lang = getLanguage();
 }

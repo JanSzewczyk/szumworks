@@ -8,12 +8,14 @@ export const Language = {
 
 export type Language = (typeof Language)[keyof typeof Language];
 
+/** Used when the browser asks for no language the app has. */
 export const DEFAULT_LANGUAGE: Language = Language.PL;
 
 /** Each language's name in that language, so it can be found whatever the current one is. */
 export const LANGUAGE_NAMES: Record<Language, string> = { en: "English", pl: "Polski" };
 
-export const LanguageSettingSchema = z.strictObject({ language: z.enum(Language) });
+/** `null`: the user has not chosen, so the browser's language applies. */
+export const LanguageSettingSchema = z.strictObject({ language: z.enum(Language).nullable() });
 
 export type LanguageSetting = z.infer<typeof LanguageSettingSchema>;
 

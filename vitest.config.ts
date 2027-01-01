@@ -25,7 +25,7 @@ export default defineConfig({
           environment: "node",
           include: ["apps/web/src/**/*.{test,spec}.{ts,tsx}"],
           name: "web",
-          setupFiles: ["apps/web/src/i18n/i18n.ts"]
+          setupFiles: ["apps/web/src/i18n/test-setup.ts"]
         }
       }
     ],

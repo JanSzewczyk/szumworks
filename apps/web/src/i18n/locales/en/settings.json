@@ -14,6 +14,7 @@
     "team": "Team and agents"
   },
   "language": {
+    "automatic": "Automatic (browser language)",
     "hint": "Language of the interface, the messages and new Guard tasks. Texts saved earlier stay as they are, except the title and description of the Guard's ideas, which the next check refreshes.",
     "label": "App language"
   },

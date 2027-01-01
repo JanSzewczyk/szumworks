@@ -274,11 +274,13 @@ const settingsRoute = createRoute({
     const { data: profiles } = useSuspenseQuery(queries.profiles());
     const { data: limits } = useSuspenseQuery(queries.memberDefaults());
     const { data: catalog } = useSuspenseQuery(queries.catalog());
+    const { data: language } = useSuspenseQuery(queries.language());
     const navigate = settingsRoute.useNavigate();
     return (
       <SettingsPage
         catalog={catalog}
         group={parseSettingsGroup(settingsRoute.useSearch().group)}
+        language={language.language}
         limits={limits}
         onGroupChange={(group) => void navigate({ replace: true, search: { group } })}
         profiles={profiles}
@@ -292,7 +294,8 @@ const settingsRoute = createRoute({
       load(queries.systemStatus()),
       load(queries.profiles()),
       load(queries.memberDefaults()),
-      load(queries.catalog())
+      load(queries.catalog()),
+      load(queries.language())
     ]),
   path: "/settings",
   validateSearch: (search: Record<string, unknown>): { group?: SettingsGroup } =>
