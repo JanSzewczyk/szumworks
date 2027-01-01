@@ -13,7 +13,7 @@ import {
 import { useMutation } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import * as React from "react";
-import { refresh, unwrap } from "~/api/queries.ts";
+import { queries, queryClient, unwrap } from "~/api/queries.ts";
 import { createMember, createTemplate, removeMember, updateMember } from "~/api/team.ts";
 import { ConfirmButton } from "~/components/confirm-button.tsx";
 import { ui } from "~/i18n/index.ts";
@@ -47,9 +47,11 @@ export function NewMemberPage(data: PageData) {
   const text = ui().team;
 
   const add = useMutation({
-    meta: { keepCache: true },
     mutationFn: (input: MemberInput) => unwrap(createMember(data.project.id, input)),
-    onSuccess: () => navigate({ params: { projectId: data.project.id }, to: "/zespol/$projectId" })
+    onSuccess() {
+      void queryClient.invalidateQueries({ queryKey: queries.team(data.project.id).queryKey, refetchType: "none" });
+      return navigate({ params: { projectId: data.project.id }, to: "/zespol/$projectId" });
+    }
   });
 
   return (
@@ -85,6 +87,7 @@ export function MemberPage({ member, ...data }: PageData & { member: Member }) {
     onSuccess(saved) {
       adopt(saved);
       toast.success(ui().common.savedChanges);
+      return queryClient.invalidateQueries({ queryKey: queries.team(data.project.id).queryKey });
     }
   });
 
@@ -96,8 +99,12 @@ export function MemberPage({ member, ...data }: PageData & { member: Member }) {
       if (!created) throw new Error(text.templateNotCreated);
       return unwrap(updateMember(member.id, { ...input, overrides: {}, templateId: created.id }));
     },
-    /** The template may already exist when updating the member failed. */
-    onError: () => refresh(),
+    /** Also after a failure: the template may already exist when updating the member failed. */
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: queries.templates().queryKey }),
+        queryClient.invalidateQueries({ queryKey: queries.team(data.project.id).queryKey })
+      ]),
     onSuccess(saved) {
       adopt(saved);
       toast.success(text.templateCreated);
@@ -105,10 +112,13 @@ export function MemberPage({ member, ...data }: PageData & { member: Member }) {
   });
 
   const remove = useMutation({
-    meta: { keepCache: true },
     mutationFn: () => unwrap(removeMember(member.id)),
     onError: (error) => toast.error(error.message),
-    onSuccess: () => navigate({ params: { projectId: data.project.id }, to: "/zespol/$projectId" })
+    onSuccess() {
+      /** Only marked: asking again while this page is still up would not find the member. */
+      void queryClient.invalidateQueries({ queryKey: queries.team(data.project.id).queryKey, refetchType: "none" });
+      return navigate({ params: { projectId: data.project.id }, to: "/zespol/$projectId" });
+    }
   });
 
   return (

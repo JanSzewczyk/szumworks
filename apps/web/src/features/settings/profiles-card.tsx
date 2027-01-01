@@ -12,7 +12,7 @@ import type { Profile } from "@szumworks/shared";
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { saveProfile } from "~/api/projects.ts";
-import { unwrap } from "~/api/queries.ts";
+import { queries, queryClient, unwrap } from "~/api/queries.ts";
 import { FormTextAreaField } from "~/components/form-fields.tsx";
 import { ui } from "~/i18n/index.ts";
 
@@ -31,7 +31,10 @@ function ProfileFields({ profile }: ProfileFieldsProps) {
   const save = useMutation({
     mutationFn: (input: Profile) => unwrap(saveProfile(input)),
     onError: (error) => toast.error(error.message),
-    onSuccess: () => toast.success(text.saved(profile.name))
+    onSuccess() {
+      toast.success(text.saved(profile.name));
+      return queryClient.invalidateQueries({ queryKey: queries.profiles().queryKey });
+    }
   });
 
   return (

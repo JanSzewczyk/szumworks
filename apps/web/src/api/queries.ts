@@ -1,5 +1,5 @@
 import type { Result } from "@szumworks/shared";
-import { focusManager, MutationCache, QueryClient, queryOptions } from "@tanstack/react-query";
+import { focusManager, QueryClient, queryOptions } from "@tanstack/react-query";
 
 import { getBoard, getTaskCard } from "./board.ts";
 import { listChecks } from "./checks.ts";
@@ -26,23 +26,8 @@ export const queryClient: QueryClient = new QueryClient({
       refetchOnWindowFocus: false,
       retry: false
     }
-  },
-  mutationCache: new MutationCache({
-    /**
-     * One save changes several views (a template changes members, a project its checks), and asking a local
-     * server again is cheap. Awaited, so the page is up to date when the mutation resolves.
-     */
-    onSuccess: (_data, _variables, _result, mutation) =>
-      mutation.meta?.keepCache ? undefined : queryClient.invalidateQueries()
-  })
-});
-
-declare module "@tanstack/react-query" {
-  interface Register {
-    /** For a mutation that leaves the page: reloading it would ask for what may no longer exist. */
-    mutationMeta: { keepCache?: boolean };
   }
-}
+});
 
 /** The default listens to tab visibility only; a window that gets focus back should refresh too. */
 focusManager.setEventListener((onFocusChange) => {
@@ -56,10 +41,6 @@ focusManager.setEventListener((onFocusChange) => {
     window.removeEventListener("visibilitychange", notify);
   };
 });
-
-export function refresh(): Promise<void> {
-  return queryClient.invalidateQueries();
-}
 
 /** For data that changes while the page is open. `null` pauses it. */
 export function live(intervalMs: number | null) {

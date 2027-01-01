@@ -22,7 +22,7 @@ import * as React from "react";
 import { useForm } from "react-hook-form";
 
 import { cloneRepository, createProject, scanRepository, startGateRun } from "~/api/projects.ts";
-import { unwrap } from "~/api/queries.ts";
+import { queries, queryClient, unwrap } from "~/api/queries.ts";
 import { FormTextField } from "~/components/form-fields.tsx";
 import { SaveError } from "~/components/save-error.tsx";
 
@@ -39,13 +39,13 @@ function SourceForm({ onScanned }: SourceFormProps) {
   const local = useForm({ defaultValues: { path: "" }, resolver: zodResolver(ScanRequestSchema) });
   const github = useForm({ defaultValues: { targetPath: "", url: "" }, resolver: zodResolver(CloneRequestSchema) });
   /** Reading a repository changes nothing on the server. */
+  // react-doctor-disable-next-line react-doctor/query-mutation-missing-invalidation -- reads a folder, changes nothing
   const scan = useMutation({
-    meta: { keepCache: true },
     mutationFn: ({ path }: { path: string }) => unwrap(scanRepository(path)),
     onSuccess: onScanned
   });
+  // react-doctor-disable-next-line react-doctor/query-mutation-missing-invalidation -- writes a folder no query reads
   const clone = useMutation({
-    meta: { keepCache: true },
     mutationFn: ({ url, targetPath }: { url: string; targetPath: string }) => unwrap(cloneRepository(url, targetPath)),
     onSuccess: onScanned
   });
@@ -136,14 +136,16 @@ export function NewProjectPage({ profiles }: NewProjectPageProps) {
 
   /** Saves, then starts the trial run; the project page shows its progress. */
   const add = useMutation({
-    meta: { keepCache: true },
     async mutationFn(input: ProjectInput) {
       const project = await unwrap(createProject(input));
       const [gateError] = await startGateRun(project.id);
       if (gateError) toast.error(gateError.message);
       return project;
     },
-    onSuccess: (project) => navigate({ params: { projectId: project.id }, to: "/projekty/$projectId" })
+    onSuccess(project) {
+      void queryClient.invalidateQueries({ queryKey: queries.projects().queryKey, refetchType: "none" });
+      return navigate({ params: { projectId: project.id }, to: "/projekty/$projectId" });
+    }
   });
 
   return (

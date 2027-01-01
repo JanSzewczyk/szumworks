@@ -15,7 +15,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 
 import { setGuard } from "~/api/checks.ts";
-import { refresh, unwrap } from "~/api/queries.ts";
+import { queries, queryClient, unwrap } from "~/api/queries.ts";
 import { checkState } from "~/features/schedule/labels.ts";
 import { ui } from "~/i18n/index.ts";
 
@@ -32,10 +32,8 @@ export function GuardCard({ projectId, checks }: GuardCardProps) {
 
   const toggle = useMutation({
     mutationFn: (value: boolean) => unwrap(setGuard(projectId, value)),
-    onError(error) {
-      toast.error(error.message);
-      return refresh();
-    }
+    onError: (error) => toast.error(error.message),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: queries.checks().queryKey })
   });
 
   return (

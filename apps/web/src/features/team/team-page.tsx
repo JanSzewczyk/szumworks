@@ -20,7 +20,7 @@ import type { Check, Member, Project, Template } from "@szumworks/shared";
 import { useMutation } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { CircleAlertIcon, PlusIcon } from "lucide-react";
-import { refresh, unwrap } from "~/api/queries.ts";
+import { queries, queryClient, unwrap } from "~/api/queries.ts";
 import { proposeTeam } from "~/api/team.ts";
 import { SelectField } from "~/components/select-field.tsx";
 import { ui } from "~/i18n/index.ts";
@@ -97,10 +97,12 @@ export function TeamPage({ projects, project, members, templates, checks }: Team
 
   const propose = useMutation({
     mutationFn: () => unwrap(proposeTeam(project.id)),
-    onError(error) {
-      toast.error(error.message);
-      return refresh();
-    },
+    onError: (error) => toast.error(error.message),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: queries.team(project.id).queryKey }),
+        queryClient.invalidateQueries({ queryKey: queries.templates().queryKey })
+      ]),
     onSuccess(proposed) {
       if (proposed.length === 0) toast.info(text.noProposal);
     }

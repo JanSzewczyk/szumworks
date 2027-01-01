@@ -11,7 +11,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Controller, useForm, useFormState } from "react-hook-form";
 
-import { unwrap } from "~/api/queries.ts";
+import { queries, queryClient, unwrap } from "~/api/queries.ts";
 import { createTemplate, removeTemplate, updateTemplate } from "~/api/team.ts";
 import { ConfirmButton } from "~/components/confirm-button.tsx";
 import { SaveError } from "~/components/save-error.tsx";
@@ -37,19 +37,21 @@ export function TemplatePage({ template, catalog, limits }: TemplatePageProps) {
   const text = ui().team;
 
   const save = useMutation({
-    meta: { keepCache: true },
     mutationFn: (input: TemplateInput) => unwrap(template ? updateTemplate(template.id, input) : createTemplate(input)),
     onSuccess() {
       toast.success(text.templateSaved);
+      void queryClient.invalidateQueries({ queryKey: queries.templates().queryKey, refetchType: "none" });
       return navigate({ to: "/zespol" });
     }
   });
 
   const remove = useMutation({
-    meta: { keepCache: true },
     mutationFn: (id: string) => unwrap(removeTemplate(id)),
     onError: (error) => setError("root.server", { message: error.message }),
-    onSuccess: () => navigate({ to: "/zespol" })
+    onSuccess() {
+      void queryClient.invalidateQueries({ queryKey: queries.templates().queryKey, refetchType: "none" });
+      return navigate({ to: "/zespol" });
+    }
   });
 
   async function submit(settings: TemplateInput): Promise<void> {

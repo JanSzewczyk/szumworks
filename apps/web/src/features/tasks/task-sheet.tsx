@@ -24,7 +24,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import * as React from "react";
 import { Controller, useForm, useFormState, useWatch } from "react-hook-form";
 
-import { queries, refresh, unwrap } from "~/api/queries.ts";
+import { queries, queryClient, unwrap } from "~/api/queries.ts";
 import { createTask, removeTask, updateTask } from "~/api/tasks.ts";
 import { ConfirmButton } from "~/components/confirm-button.tsx";
 import { FormTextAreaField, FormTextField } from "~/components/form-fields.tsx";
@@ -89,18 +89,18 @@ function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps
     onSuccess() {
       toast.success(text.saved);
       onClose();
+      return queryClient.invalidateQueries({ queryKey: queries.tasks().queryKey });
     }
   });
 
   const remove = useMutation({
-    meta: { keepCache: true },
     mutationFn: (id: string) => unwrap(removeTask(id)),
     onError: (error) => toast.error(error.message),
     onSuccess() {
       toast.success(text.removed);
       /** Closed first: reloading while the panel is open would report the task as missing. */
       onClose();
-      void refresh();
+      return queryClient.invalidateQueries({ queryKey: queries.tasks().queryKey });
     }
   });
 
