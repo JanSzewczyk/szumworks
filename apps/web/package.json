@@ -12,6 +12,8 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource/jetbrains-mono": "^6.0.3",
+    "@fontsource/poppins": "^6.0.0",
     "@hookform/resolvers": "^7.1.2",
     "@szum-tech/design-system": "^5.30.0",
     "@szumworks/shared": "^0.1.0",
