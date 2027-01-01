@@ -1,4 +1,4 @@
-import { Button, Card, CardContent, CardHeader, CardTitle, toast } from "@szum-tech/design-system";
+import { Card, CardContent, CardHeader, CardTitle, toast } from "@szum-tech/design-system";
 import {
   type AgentCatalog,
   formatDateTime,
@@ -11,7 +11,7 @@ import {
   type TemplateInput
 } from "@szumworks/shared";
 import { useMutation } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import * as React from "react";
 import { queries, queryClient, unwrap } from "~/api/queries.ts";
 import { createMember, createTemplate, removeMember, updateMember } from "~/api/team.ts";
@@ -20,20 +20,6 @@ import { ui } from "~/i18n/index.ts";
 
 import { MemberState } from "./member-card.tsx";
 import { MemberForm } from "./member-form.tsx";
-
-type BackLinkProps = {
-  project: Project;
-};
-
-function BackLink({ project }: BackLinkProps) {
-  return (
-    <Button asChild className="self-start px-0" variant="link">
-      <Link params={{ projectId: project.id }} to="/team/$projectId">
-        {ui().team.of(project.name)}
-      </Link>
-    </Button>
-  );
-}
 
 type PageData = {
   project: Project;
@@ -56,7 +42,6 @@ export function NewMemberPage(data: PageData) {
 
   return (
     <>
-      <BackLink project={data.project} />
       <h1 className="text-heading-h1">{text.newMember}</h1>
       <MemberForm
         {...data}
@@ -123,7 +108,6 @@ export function MemberPage({ member, ...data }: PageData & { member: Member }) {
 
   return (
     <>
-      <BackLink project={data.project} />
       <div className="flex flex-col gap-2">
         <h1 className="text-heading-h1">{member.settings.name}</h1>
         <MemberState member={member} />
