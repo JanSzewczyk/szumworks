@@ -285,6 +285,8 @@ const settingsRoute = createRoute({
 
 export const router = createRouter({
   defaultErrorComponent: PageError,
+  /** A kept match would render from the query cache before its loader has asked the server. */
+  defaultGcTime: 0,
   defaultPendingComponent: PagePending,
   /** Data changes outside this page too, so a visit always loads it again. */
   defaultStaleTime: 0,
