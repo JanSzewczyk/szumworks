@@ -8,6 +8,7 @@ export const ApiPath = {
   PROJECT_CLONE: "/api/projects/clone",
   PROFILES: "/api/profiles",
   AGENT_CATALOG: "/api/agent-catalog",
+  NAME_CHECK: "/api/name-check",
   TEMPLATES: "/api/team-templates",
   MEMBERS: "/api/members",
   MEMBER_DEFAULTS: "/api/member-defaults"

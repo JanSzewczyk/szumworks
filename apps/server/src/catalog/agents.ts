@@ -11,6 +11,8 @@ type Root = {
   projectId: string | null;
   /** `plugin:` for a plugin's entries. */
   prefix: string;
+  /** Folder shown as the source: a marketplace for its plugins. */
+  home: string;
 };
 
 export type AgentSources = {
@@ -28,7 +30,7 @@ function readJson(file: string): unknown {
 }
 
 /** The plugins of the marketplaces that are folders on this machine; installed copies would only repeat them. */
-function pluginRoots(claudeDir: string, errors: AgentCatalog["errors"]): Array<Root> {
+function pluginRoots(claudeDir: string, errors: AgentCatalog["errors"], sources: AgentCatalog["sources"]): Array<Root> {
   const registry = path.join(claudeDir, "plugins", "known_marketplaces.json");
   if (!existsSync(registry)) return [];
   let marketplaces: Array<[string, string]>;
@@ -46,6 +48,7 @@ function pluginRoots(claudeDir: string, errors: AgentCatalog["errors"]): Array<R
     const manifest = path.join(folder, ".claude-plugin", "marketplace.json");
     try {
       const { plugins = [] } = readJson(manifest) as { plugins?: Array<{ name: string; source: unknown }> };
+      sources.push({ source: CatalogSource.PLUGIN, origin: marketplace, folder, plugins: plugins.map((p) => p.name) });
       return plugins.flatMap(({ name, source }) =>
         typeof source === "string"
           ? [
@@ -54,7 +57,8 @@ function pluginRoots(claudeDir: string, errors: AgentCatalog["errors"]): Array<R
                 source: CatalogSource.PLUGIN,
                 origin: marketplace,
                 projectId: null,
-                prefix: `${name}:`
+                prefix: `${name}:`,
+                home: folder
               }
             ]
           : []
@@ -103,19 +107,48 @@ function readHeader(file: string): Header {
   }
 }
 
+function unreadPlugins(claudeDir: string, read: Set<string>): Array<string> {
+  const file = path.join(claudeDir, "plugins", "installed_plugins.json");
+  if (!existsSync(file)) return [];
+  try {
+    const { plugins = {} } = readJson(file) as { plugins?: Record<string, unknown> };
+    return Object.keys(plugins).flatMap((key) => {
+      const [name = "", marketplace = ""] = key.split("@");
+      return read.has(marketplace) ? [] : [name];
+    });
+  } catch {
+    /** Without the list nothing is known to be unread; the marketplaces' own errors are already reported. */
+    return [];
+  }
+}
+
 export function readAgentCatalog({ claudeDir, projects }: AgentSources): AgentCatalog {
   const errors: AgentCatalog["errors"] = [];
-  const roots: Array<Root> = [
-    ...pluginRoots(claudeDir, errors),
-    { folder: claudeDir, source: CatalogSource.USER, origin: "~/.claude", projectId: null, prefix: "" },
-    ...projects.map((project) => ({
-      folder: path.join(project.path, ".claude"),
-      source: CatalogSource.PROJECT,
-      origin: project.name,
-      projectId: project.id,
-      prefix: ""
-    }))
-  ];
+  const sources: AgentCatalog["sources"] = [];
+  const plugins = pluginRoots(claudeDir, errors, sources);
+  const local: Array<Root> = [
+    {
+      folder: claudeDir,
+      source: CatalogSource.USER,
+      origin: "~/.claude",
+      projectId: null,
+      prefix: "",
+      home: claudeDir
+    },
+    ...projects.map((project) => {
+      const folder = path.join(project.path, ".claude");
+      return {
+        folder,
+        source: CatalogSource.PROJECT,
+        origin: project.name,
+        projectId: project.id,
+        prefix: "",
+        home: folder
+      };
+    })
+  ].filter((root) => existsSync(root.folder));
+  sources.push(...local.map(({ source, origin, home }) => ({ source, origin, folder: home, plugins: [] })));
+  const roots = [...plugins, ...local];
 
   const entries = roots.flatMap((root) =>
     definitionFiles(root).map(({ kind, file, fallbackName }) => {
@@ -135,5 +168,11 @@ export function readAgentCatalog({ claudeDir, projects }: AgentSources): AgentCa
       };
     })
   );
-  return { entries: entries.sort((a, b) => a.name.localeCompare(b.name)), errors };
+  const marketplaces = new Set(sources.map((source) => source.origin));
+  return {
+    entries: entries.sort((a, b) => a.name.localeCompare(b.name)),
+    sources,
+    unreadPlugins: unreadPlugins(claudeDir, marketplaces),
+    errors
+  };
 }

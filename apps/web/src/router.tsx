@@ -3,13 +3,14 @@ import { createRootRoute, createRoute, createRouter, redirect } from "@tanstack/
 
 import { getProject, listProfiles, listProjects } from "./api/projects.ts";
 import { getSystemStatus } from "./api/system.ts";
-import { getAgentCatalog, getMemberDefaults, getTeam, listTemplates } from "./api/team.ts";
+import { getAgentCatalog, getMemberDefaults, getNameCheck, getTeam, listTemplates } from "./api/team.ts";
 import { AppShell } from "./components/app-shell.tsx";
 import { PageError, PagePending } from "./components/load-states.tsx";
 import { NewProjectPage } from "./features/projects/new-project-page.tsx";
 import { ProjectPage } from "./features/projects/project-page.tsx";
 import { ProjectsPage } from "./features/projects/projects-page.tsx";
 import { SettingsPage } from "./features/settings/settings-page.tsx";
+import { CatalogPage } from "./features/team/catalog-page.tsx";
 import { MemberPage, NewMemberPage } from "./features/team/member-page.tsx";
 import { NoProjects } from "./features/team/no-projects.tsx";
 import { TeamPage } from "./features/team/team-page.tsx";
@@ -133,6 +134,23 @@ const memberRoute = createRoute({
   }
 });
 
+const catalogRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/zespol/katalog",
+  loader: async ({ abortController: { signal } }) => {
+    const [catalog, findings, projects] = await Promise.all([
+      load(getAgentCatalog(signal)),
+      load(getNameCheck(signal)),
+      load(listProjects(signal))
+    ]);
+    const teams = await Promise.all(projects.map((project) => load(getTeam(project.id, signal))));
+    return { catalog, findings, projects, members: teams.flat() };
+  },
+  component: function CatalogRoute() {
+    return <CatalogPage {...catalogRoute.useLoaderData()} />;
+  }
+});
+
 const templateRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/zespol/wzorce/$templateId",
@@ -156,12 +174,13 @@ const settingsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/ustawienia",
   loader: async ({ abortController }) => {
-    const [status, profiles, limits] = await Promise.all([
+    const [status, profiles, limits, catalog] = await Promise.all([
       load(getSystemStatus(abortController.signal)),
       load(listProfiles(abortController.signal)),
-      load(getMemberDefaults(abortController.signal))
+      load(getMemberDefaults(abortController.signal)),
+      load(getAgentCatalog(abortController.signal))
     ]);
-    return { status, profiles, limits };
+    return { status, profiles, limits, catalog };
   },
   component: function SettingsRoute() {
     return <SettingsPage {...settingsRoute.useLoaderData()} />;
@@ -179,6 +198,7 @@ export const router = createRouter({
     newMemberRoute,
     memberRoute,
     templateRoute,
+    catalogRoute,
     settingsRoute
   ]),
   defaultPendingComponent: PagePending,

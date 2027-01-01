@@ -4,12 +4,14 @@ import {
   LimitsSchema,
   type Member,
   MemberInputSchema,
+  type NameFinding,
   type Project,
   type Result,
   TemplateInputSchema
 } from "@szumworks/shared";
 import { Hono } from "hono";
 
+import { checkNames } from "../catalog/name-check.ts";
 import type { CatalogRepository } from "../catalog/repository.ts";
 import { fail, readBody, reply } from "../catalog/routes.ts";
 import type { TeamRepository } from "./repository.ts";
@@ -25,6 +27,21 @@ export function teamRoutes({ repository, team, catalog }: TeamRoutesOptions): Ho
   const teamPath = `${ApiPath.PROJECTS}/:id/team` as const;
 
   app.get(ApiPath.AGENT_CATALOG, (c) => c.json(catalog()));
+
+  app.get(ApiPath.NAME_CHECK, (c) => reply(c, nameCheck()));
+
+  function nameCheck(): Result<Array<NameFinding>> {
+    const [listError, projects] = repository.list();
+    if (listError) return [listError, null];
+    const current = catalog();
+    const findings: Array<NameFinding> = [];
+    for (const project of projects) {
+      const [teamError, members] = team.team(project, current);
+      if (teamError) return [teamError, null];
+      findings.push(...checkNames(project, members, current));
+    }
+    return [null, findings];
+  }
 
   app.get(ApiPath.MEMBER_DEFAULTS, (c) => reply(c, team.limits()));
 

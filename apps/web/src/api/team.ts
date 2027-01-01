@@ -8,6 +8,8 @@ import {
   type MemberInput,
   MemberListSchema,
   MemberSchema,
+  type NameFinding,
+  NameFindingListSchema,
   type Result,
   type Template,
   type TemplateInput,
@@ -30,6 +32,10 @@ function templatePath(id: string): string {
 
 export function getAgentCatalog(signal?: AbortSignal): Promise<Result<AgentCatalog>> {
   return request("Agent catalog", ApiPath.AGENT_CATALOG, (body) => AgentCatalogSchema.parse(body), { signal });
+}
+
+export function getNameCheck(signal?: AbortSignal): Promise<Result<Array<NameFinding>>> {
+  return request("Name check", ApiPath.NAME_CHECK, (body) => NameFindingListSchema.parse(body), { signal });
 }
 
 export function getTeam(projectId: string, signal?: AbortSignal): Promise<Result<Array<Member>>> {

@@ -26,6 +26,8 @@ let team: TeamRepository;
 
 const CATALOG: AgentCatalog = {
   errors: [],
+  sources: [],
+  unreadPlugins: [],
   entries: ["frontend-team:frontend-developer", "frontend-team:frontend-tester", "qa-team:qa-engineer"].map((name) => ({
     kind: "agent",
     name,
@@ -232,7 +234,7 @@ test("sees only the project's own local definitions", () => {
   const owner = addProject("owner", [moduleAt(".", "other")]);
   const other = addProject("other", [moduleAt(".", "other")]);
   const local = { ...CATALOG.entries[0], name: "local-helper", source: "project", projectId: owner.id };
-  const catalog = { errors: [], entries: [local] } as AgentCatalog;
+  const catalog: AgentCatalog = { ...CATALOG, entries: [local as AgentCatalog["entries"][number]] };
   const input: MemberInput = {
     templateId: null,
     overrides: { name: "Pomocnik", role: "developer", base: { kind: "agent", ref: "local-helper" } },

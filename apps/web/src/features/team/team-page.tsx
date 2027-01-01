@@ -113,6 +113,9 @@ export function TeamPage({ projects, project, members, templates }: TeamPageProp
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="text-heading-h1">Zespół</h1>
+        <Button asChild className="mr-auto" variant="link">
+          <Link to="/zespol/katalog">Katalog agentów i skilli</Link>
+        </Button>
         <div className="w-64">
           <SelectField
             label="Projekt"
