@@ -1,17 +1,21 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@szum-tech/design-system";
 import { useIsMobile } from "@szum-tech/design-system/hooks";
-import type { AgentCatalog, Language, Limits, Profile, SystemStatus } from "@szumworks/shared";
+import type { AgentCatalog } from "@szumworks/shared/agent-catalog";
+import type { Language } from "@szumworks/shared/i18n/language";
+import type { Profile } from "@szumworks/shared/profile";
+import type { SystemStatus } from "@szumworks/shared/system-status";
+import type { Limits } from "@szumworks/shared/team";
 import { BotIcon, DatabaseIcon, SlidersHorizontalIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { DataSection } from "./data-section.tsx";
-import { LanguageRow } from "./language-row.tsx";
-import { LimitsSection } from "./limits-section.tsx";
-import { ProfilesSection } from "./profiles-section.tsx";
-import { parseSettingsGroup, SettingsGroup } from "./settings-group.ts";
-import { SettingsSection } from "./settings-section.tsx";
-import { SourcesSection } from "./sources-section.tsx";
-import { ThemeRow } from "./theme-row.tsx";
+import { DataSection } from "./data-section";
+import { LanguageRow } from "./language-row";
+import { LimitsSection } from "./limits-section";
+import { ProfilesSection } from "./profiles-section";
+import { parseSettingsGroup, SettingsGroup } from "./settings-group";
+import { SettingsSection } from "./settings-section";
+import { SourcesSection } from "./sources-section";
+import { ThemeRow } from "./theme-row";
 
 type SettingsPageProps = {
   status: SystemStatus;

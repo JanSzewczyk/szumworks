@@ -11,13 +11,14 @@ import {
   Button,
   toast
 } from "@szum-tech/design-system";
-import { formatDateTime, type TaskCard } from "@szumworks/shared";
+import type { TaskCard } from "@szumworks/shared/board";
+import { formatDateTime } from "@szumworks/shared/i18n/language";
 import { useMutation } from "@tanstack/react-query";
 import { ExternalLinkIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { publishTask } from "~/api/board.ts";
-import { queries, queryClient, unwrap } from "~/api/queries.ts";
+import { publishTask } from "~/api/board";
+import { queries, queryClient, unwrap } from "~/api/queries";
 
 type PublishButtonProps = {
   publish: NonNullable<TaskCard["publish"]>;

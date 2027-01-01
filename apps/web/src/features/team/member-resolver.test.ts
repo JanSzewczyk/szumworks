@@ -1,7 +1,7 @@
-import { DEFAULT_LIMITS, type MemberInput } from "@szumworks/shared";
+import { DEFAULT_LIMITS, type MemberInput } from "@szumworks/shared/team";
 import { expect, test } from "vitest";
 
-import { memberResolver } from "./member-resolver.ts";
+import { memberResolver } from "./member-resolver";
 
 const resolve = memberResolver(DEFAULT_LIMITS, [
   { id: "t1", settings: { description: "writes code", name: "dev", role: "developer" }, usedIn: [] }

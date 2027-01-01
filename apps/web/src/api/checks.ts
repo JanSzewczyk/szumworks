@@ -1,14 +1,9 @@
-import {
-  ApiPath,
-  type Check,
-  type CheckKind,
-  CheckListSchema,
-  CheckSchema,
-  type CheckSettings,
-  type Result
-} from "@szumworks/shared";
+import { ApiPath } from "@szumworks/shared/api";
+import { type Check, CheckListSchema, CheckSchema, type CheckSettings } from "@szumworks/shared/check";
+import type { CheckKind } from "@szumworks/shared/check-kind";
+import type { Result } from "@szumworks/shared/service-error";
 
-import { request } from "./request.ts";
+import { request } from "./request";
 
 function projectPath(projectId: string): string {
   return `${ApiPath.PROJECTS}/${encodeURIComponent(projectId)}`;

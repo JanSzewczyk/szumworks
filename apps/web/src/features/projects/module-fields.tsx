@@ -1,13 +1,14 @@
 import { Button, Card, CardAction, CardContent, CardHeader, CardTitle, FieldGroup } from "@szum-tech/design-system";
-import type { Profile, ProjectInput } from "@szumworks/shared";
+import type { Profile } from "@szumworks/shared/profile";
+import type { ProjectInput } from "@szumworks/shared/project";
 import { Trash2Icon } from "lucide-react";
 import { type Control, Controller, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
-import { FormTextAreaField, FormTextField } from "~/components/form-fields.tsx";
-import { SelectField } from "~/components/select-field.tsx";
+import { FormTextAreaField, FormTextField } from "~/components/form-fields";
+import { SelectField } from "~/components/select-field";
 
-import type { ProjectValues } from "./project-form-values.ts";
+import type { ProjectValues } from "./project-form-values";
 
 type ModuleFieldsProps = {
   control: Control<ProjectValues, unknown, ProjectInput>;

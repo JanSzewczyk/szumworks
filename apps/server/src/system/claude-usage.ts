@@ -1,8 +1,13 @@
 import { getLogger } from "@logtape/logtape";
-import { type ClaudeExtraUsage, type ClaudeLimit, type ClaudeUsage, ClaudeUsageStatus } from "@szumworks/shared";
+import {
+  type ClaudeExtraUsage,
+  type ClaudeLimit,
+  type ClaudeUsage,
+  ClaudeUsageStatus
+} from "@szumworks/shared/claude-usage";
 import { z } from "zod";
 
-import type { ClaudeCli } from "./claude-cli.ts";
+import type { ClaudeCli } from "#system/claude-cli";
 
 const log = getLogger(["app", "claude-usage"]);
 

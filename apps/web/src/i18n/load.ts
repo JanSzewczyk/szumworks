@@ -1,9 +1,9 @@
-import { getLanguage, type Language } from "@szumworks/shared";
+import { getLanguage, type Language } from "@szumworks/shared/i18n/language";
 import i18next from "i18next";
 
-import { getLanguageSetting } from "~/api/language.ts";
+import { getLanguageSetting } from "~/api/language";
 
-import { CHOICE_STORAGE_KEY } from "./i18n.ts";
+import { CHOICE_STORAGE_KEY } from "./i18n";
 
 const TIMEOUT_MS = 3000;
 

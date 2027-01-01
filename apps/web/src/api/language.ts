@@ -1,6 +1,8 @@
-import { ApiPath, type LanguageSetting, LanguageSettingSchema, type Result } from "@szumworks/shared";
+import { ApiPath } from "@szumworks/shared/api";
+import { type LanguageSetting, LanguageSettingSchema } from "@szumworks/shared/i18n/language";
+import type { Result } from "@szumworks/shared/service-error";
 
-import { request } from "./request.ts";
+import { request } from "./request";
 
 function parse(body: unknown): LanguageSetting {
   return LanguageSettingSchema.parse(body);

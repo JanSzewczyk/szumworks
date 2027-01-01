@@ -1,4 +1,5 @@
-import { inScope, type Member, MemberRole, type ModuleInput } from "@szumworks/shared";
+import type { ModuleInput } from "@szumworks/shared/project";
+import { inScope, type Member, MemberRole } from "@szumworks/shared/team";
 import i18next from "i18next";
 
 /** A member who is switched off or whose base is gone cannot take work. */

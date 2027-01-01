@@ -1,8 +1,9 @@
-import { ApiPath, LanguageSettingSchema } from "@szumworks/shared";
+import { ApiPath } from "@szumworks/shared/api";
+import { LanguageSettingSchema } from "@szumworks/shared/i18n/language";
 import { Hono } from "hono";
 
-import { fail, readBody, reply } from "../catalog/routes.ts";
-import type { LanguageStore } from "./language.ts";
+import { fail, readBody, reply } from "#catalog/routes";
+import type { LanguageStore } from "#system/language";
 
 export function languageRoutes({ language }: { language: LanguageStore }): Hono {
   const app = new Hono();

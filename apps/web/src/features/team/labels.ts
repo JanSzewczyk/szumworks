@@ -1,4 +1,4 @@
-import { BaseKind, MemberModel, MemberRole } from "@szumworks/shared";
+import { BaseKind, MemberModel, MemberRole } from "@szumworks/shared/team";
 
 /** Orders of the choices on screen; object keys are kept sorted by Biome and say nothing about it. */
 export const ROLE_ORDER: Array<MemberRole> = [

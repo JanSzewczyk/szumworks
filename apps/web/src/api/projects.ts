@@ -1,21 +1,20 @@
+import { ApiPath } from "@szumworks/shared/api";
+import { type Profile, ProfileListSchema } from "@szumworks/shared/profile";
 import {
-  ApiPath,
   type GateRun,
   GateRunSchema,
-  type Profile,
-  ProfileListSchema,
   type Project,
   type ProjectDetails,
   ProjectDetailsSchema,
   type ProjectInput,
   ProjectListSchema,
   ProjectSchema,
-  type Result,
   type ScanResult,
   ScanResultSchema
-} from "@szumworks/shared";
+} from "@szumworks/shared/project";
+import type { Result } from "@szumworks/shared/service-error";
 
-import { request } from "./request.ts";
+import { request } from "./request";
 
 const CLONE_TIMEOUT_MS = 11 * 60_000;
 

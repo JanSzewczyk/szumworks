@@ -1,10 +1,11 @@
 import { getLogger } from "@logtape/logtape";
-import type { Result, SystemStatus } from "@szumworks/shared";
+import type { Result } from "@szumworks/shared/service-error";
+import type { SystemStatus } from "@szumworks/shared/system-status";
 
-import { ensureDailyBackup, findLastBackupTime } from "../db/backup.ts";
-import { type AppDatabase, openDatabase } from "../db/client.ts";
-import { migrateDatabase } from "../db/migrate.ts";
-import { prepareDataDir } from "./data-dir.ts";
+import { ensureDailyBackup, findLastBackupTime } from "#db/backup";
+import { type AppDatabase, openDatabase } from "#db/client";
+import { migrateDatabase } from "#db/migrate";
+import { prepareDataDir } from "#system/data-dir";
 
 const log = getLogger(["app", "system", "storage"]);
 

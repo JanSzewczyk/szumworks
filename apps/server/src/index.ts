@@ -1,39 +1,39 @@
-import "./i18n.ts";
+import "#i18n";
 
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 import { serve } from "@hono/node-server";
 import { getLogger } from "@logtape/logtape";
-import { DEV_WEB_PORT } from "@szumworks/shared";
+import { DEV_WEB_PORT } from "@szumworks/shared/api";
 import { Hono } from "hono";
 
-import { ghGraphql } from "./board/client.ts";
-import { createGithubBoard } from "./board/github-board.ts";
-import { createTaskRepository } from "./board/repository.ts";
-import { taskRoutes } from "./board/routes.ts";
-import { type BoardSync, createBoardSync } from "./board/sync.ts";
-import { readAgentCatalog } from "./catalog/agents.ts";
-import { createGateRunner } from "./catalog/gate.ts";
-import { createCatalogRepository } from "./catalog/repository.ts";
-import { catalogRoutes } from "./catalog/routes.ts";
-import { env } from "./env.ts";
-import { createApp } from "./http/app.ts";
-import { browserLanguage } from "./http/browser-language.ts";
-import { configureLogging } from "./lib/logging.ts";
-import { gh } from "./scheduler/github.ts";
-import { createProbes } from "./scheduler/probes.ts";
-import { checkRoutes } from "./scheduler/routes.ts";
-import { createScheduler } from "./scheduler/scheduler.ts";
-import { accountRoutes } from "./system/account-routes.ts";
-import { createClaudeCli } from "./system/claude-cli.ts";
-import { createClaudeUsageReader } from "./system/claude-usage.ts";
-import { createIdentityReader } from "./system/identity.ts";
-import { createLanguageStore } from "./system/language.ts";
-import { languageRoutes } from "./system/language-routes.ts";
-import { openStorage } from "./system/storage.ts";
-import { createTeamRepository } from "./team/repository.ts";
-import { teamRoutes } from "./team/routes.ts";
+import { ghGraphql } from "#board/client";
+import { createGithubBoard } from "#board/github-board";
+import { createTaskRepository } from "#board/repository";
+import { taskRoutes } from "#board/routes";
+import { type BoardSync, createBoardSync } from "#board/sync";
+import { readAgentCatalog } from "#catalog/agents";
+import { createGateRunner } from "#catalog/gate";
+import { createCatalogRepository } from "#catalog/repository";
+import { catalogRoutes } from "#catalog/routes";
+import { env } from "#env";
+import { createApp } from "#http/app";
+import { browserLanguage } from "#http/browser-language";
+import { configureLogging } from "#lib/logging";
+import { gh } from "#scheduler/github";
+import { createProbes } from "#scheduler/probes";
+import { checkRoutes } from "#scheduler/routes";
+import { createScheduler } from "#scheduler/scheduler";
+import { accountRoutes } from "#system/account-routes";
+import { createClaudeCli } from "#system/claude-cli";
+import { createClaudeUsageReader } from "#system/claude-usage";
+import { createIdentityReader } from "#system/identity";
+import { createLanguageStore } from "#system/language";
+import { languageRoutes } from "#system/language-routes";
+import { openStorage } from "#system/storage";
+import { createTeamRepository } from "#team/repository";
+import { teamRoutes } from "#team/routes";
 
 /** Loopback only: agents and repository data must not be reachable from the network. */
 const HOSTNAME = "127.0.0.1";

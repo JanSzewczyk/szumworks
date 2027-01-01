@@ -1,16 +1,16 @@
-import "./fonts.ts";
+import "./fonts";
 import "./styles.css";
-import "./i18n/i18n.ts";
+import "./i18n/i18n";
 
 import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
 import * as React from "react";
 import { createRoot } from "react-dom/client";
 
-import { queryClient } from "./api/queries.ts";
-import { loadLanguage } from "./i18n/load.ts";
-import { router } from "./router.tsx";
-import { startTheme } from "./theme.ts";
+import { queryClient } from "./api/queries";
+import { loadLanguage } from "./i18n/load";
+import { router } from "./router";
+import { startTheme } from "./theme";
 
 startTheme();
 

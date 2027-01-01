@@ -1,7 +1,7 @@
-import { sharedResources } from "@szumworks/shared";
+import { sharedResources } from "@szumworks/shared/i18n/resources";
 import { expect, test } from "vitest";
 
-import { webResources } from "./resources.ts";
+import { webResources } from "./resources";
 
 const PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/;
 

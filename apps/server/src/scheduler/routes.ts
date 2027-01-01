@@ -1,17 +1,12 @@
-import {
-  ApiPath,
-  CHECK_KINDS,
-  type CheckKind,
-  CheckSettingsSchema,
-  GuardInputSchema,
-  ServiceError,
-  ServiceErrorCode
-} from "@szumworks/shared";
+import { ApiPath } from "@szumworks/shared/api";
+import { CheckSettingsSchema, GuardInputSchema } from "@szumworks/shared/check";
+import { CHECK_KINDS, type CheckKind } from "@szumworks/shared/check-kind";
+import { ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
 import { type Context, Hono } from "hono";
 import i18next from "i18next";
 
-import { fail, readBody, reply } from "../catalog/routes.ts";
-import type { Scheduler } from "./scheduler.ts";
+import { fail, readBody, reply } from "#catalog/routes";
+import type { Scheduler } from "#scheduler/scheduler";
 
 function unknownKind(c: Context) {
   return fail(c, new ServiceError(ServiceErrorCode.NOT_FOUND, i18next.t("errors:noCheck")));

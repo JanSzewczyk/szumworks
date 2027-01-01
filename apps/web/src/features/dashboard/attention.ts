@@ -1,14 +1,7 @@
-import {
-  type Check,
-  CheckKind,
-  CheckOutcome,
-  FolderState,
-  type Project,
-  ProjectStatus,
-  type Task,
-  TaskPriority,
-  TaskState
-} from "@szumworks/shared";
+import { type Check, CheckOutcome } from "@szumworks/shared/check";
+import { CheckKind } from "@szumworks/shared/check-kind";
+import { FolderState, type Project, ProjectStatus } from "@szumworks/shared/project";
+import { type Task, TaskPriority, TaskState } from "@szumworks/shared/task";
 import i18next from "i18next";
 
 type Reason = { key: string; text: string; urgent: boolean; taskId: string | null };

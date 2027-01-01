@@ -1,7 +1,7 @@
-import { ServiceError, ServiceErrorCode } from "@szumworks/shared";
+import { ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
 import { expect, test } from "vitest";
 
-import { errorView } from "./error-view.ts";
+import { errorView } from "./error-view";
 
 test.each([
   [ServiceErrorCode.UNAVAILABLE, "offline"],

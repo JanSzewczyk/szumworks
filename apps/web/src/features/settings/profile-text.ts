@@ -1,8 +1,8 @@
-import { type Profile, ProfileSchema } from "@szumworks/shared";
+import { type Profile, ProfileSchema } from "@szumworks/shared/profile";
 import i18next from "i18next";
 import type { Resolver } from "react-hook-form";
 
-import { fieldErrors } from "~/components/form-errors.ts";
+import { fieldErrors } from "~/components/form-errors";
 
 function rows(text: string): Array<Array<string>> {
   return text

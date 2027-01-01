@@ -12,9 +12,9 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { SettingsIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { queries } from "~/api/queries.ts";
+import { queries } from "~/api/queries";
 
-import { initials } from "./initials.ts";
+import { initials } from "./initials";
 
 /** Who the user is on GitHub, and the way to the settings. Without an identity it is a plain settings link. */
 export function ProfileButton() {

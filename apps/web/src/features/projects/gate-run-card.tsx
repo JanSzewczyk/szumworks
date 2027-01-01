@@ -11,14 +11,8 @@ import {
   EmptyTitle,
   Spinner
 } from "@szum-tech/design-system";
-import {
-  formatDateTime,
-  type GateRun,
-  GateStatus,
-  type GateStep,
-  type ModuleInput,
-  StepStatus
-} from "@szumworks/shared";
+import { formatDateTime } from "@szumworks/shared/i18n/language";
+import { type GateRun, GateStatus, type GateStep, type ModuleInput, StepStatus } from "@szumworks/shared/project";
 import { useTranslation } from "react-i18next";
 
 const RUN_VARIANTS = {

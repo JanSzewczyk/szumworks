@@ -1,9 +1,9 @@
 import { getLogger } from "@logtape/logtape";
-import { Language } from "@szumworks/shared";
+import { Language } from "@szumworks/shared/i18n/language";
 import type { MiddlewareHandler } from "hono";
 import { accepts } from "hono/accepts";
 
-import type { LanguageStore } from "../system/language.ts";
+import type { LanguageStore } from "#system/language";
 
 const log = getLogger(["app", "http", "language"]);
 

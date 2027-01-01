@@ -1,33 +1,19 @@
 import { getLogger } from "@logtape/logtape";
-import {
-  BOARD_LINES,
-  BOARD_PRIORITIES,
-  BOARD_STATES,
-  type BoardStatus,
-  CheckKind,
-  categorizeServiceError,
-  missingCriteria,
-  type Project,
-  type Result,
-  ServiceError,
-  ServiceErrorCode,
-  TASK_STATES,
-  type Task,
-  type TaskCard,
-  type TaskInput,
-  TaskState
-} from "@szumworks/shared";
+import { BOARD_LINES, BOARD_PRIORITIES, BOARD_STATES, type BoardStatus, type TaskCard } from "@szumworks/shared/board";
+import { CheckKind } from "@szumworks/shared/check-kind";
+import type { Project } from "@szumworks/shared/project";
+import { categorizeServiceError, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
+import { missingCriteria, TASK_STATES, type Task, type TaskInput, TaskState } from "@szumworks/shared/task";
 import { asc, eq } from "drizzle-orm";
 import i18next from "i18next";
 import { z } from "zod";
-
-import type { CatalogRepository } from "../catalog/repository.ts";
-import type { AppDatabase } from "../db/client.ts";
-import { cards, settings, taskHistory } from "../db/schema.ts";
-import { repositorySlug } from "../scheduler/github.ts";
-import { bodyOf, type CardField, type CardSnapshot, type CardValues, merge, parseBody, valuesOf } from "./card.ts";
-import { type BoardClient, BoardFieldsSchema, type CardContent, type RemoteItem } from "./client.ts";
-import type { TaskRepository } from "./repository.ts";
+import { bodyOf, type CardField, type CardSnapshot, type CardValues, merge, parseBody, valuesOf } from "#board/card";
+import { type BoardClient, BoardFieldsSchema, type CardContent, type RemoteItem } from "#board/client";
+import type { TaskRepository } from "#board/repository";
+import type { CatalogRepository } from "#catalog/repository";
+import type { AppDatabase } from "#db/client";
+import { cards, settings, taskHistory } from "#db/schema";
+import { repositorySlug } from "#scheduler/github";
 
 const log = getLogger(["app", "board"]);
 

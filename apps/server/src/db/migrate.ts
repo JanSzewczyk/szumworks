@@ -1,12 +1,12 @@
 import { fileURLToPath } from "node:url";
 
-import { categorizeServiceError, type Result } from "@szumworks/shared";
+import { categorizeServiceError, type Result } from "@szumworks/shared/service-error";
 import type Database from "better-sqlite3";
 import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 
-import { createPreMigrationBackup } from "./backup.ts";
-import type { AppDatabase } from "./client.ts";
+import { createPreMigrationBackup } from "#db/backup";
+import type { AppDatabase } from "#db/client";
 
 export const MIGRATIONS_DIR = fileURLToPath(new URL("../../drizzle", import.meta.url));
 

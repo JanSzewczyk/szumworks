@@ -1,7 +1,7 @@
 import { Field, FieldDescription, FieldError, FieldLabel, Input, Textarea } from "@szum-tech/design-system";
 import * as React from "react";
 
-import { FieldRow } from "./field-row.tsx";
+import { FieldRow } from "./field-row";
 
 type TextFieldProps = {
   label: string;

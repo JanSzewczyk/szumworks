@@ -4,7 +4,7 @@ import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 
-import { sharedConfig } from "./apps/web/vite.shared.ts";
+import { sharedConfig } from "./apps/web/vite.shared";
 
 const web = sharedConfig();
 const storybookDir = fileURLToPath(new URL("./apps/web/.storybook", import.meta.url));

@@ -1,8 +1,8 @@
-import { categorizeServiceError, type Result } from "@szumworks/shared";
+import { categorizeServiceError, type Result } from "@szumworks/shared/service-error";
 import Database from "better-sqlite3";
 import { type BetterSQLite3Database, drizzle } from "drizzle-orm/better-sqlite3";
 
-import * as schema from "./schema.ts";
+import * as schema from "#db/schema";
 
 export type AppDatabase = {
   sqlite: Database.Database;

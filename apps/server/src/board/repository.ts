@@ -1,20 +1,12 @@
 import { randomUUID } from "node:crypto";
-import {
-  CheckKind,
-  categorizeServiceError,
-  missingCriteria,
-  type Result,
-  ServiceError,
-  ServiceErrorCode,
-  type Task,
-  type TaskInput,
-  TaskState
-} from "@szumworks/shared";
+import { CheckKind } from "@szumworks/shared/check-kind";
+import { categorizeServiceError, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
+import { missingCriteria, type Task, type TaskInput, TaskState } from "@szumworks/shared/task";
 import { and, asc, eq, ne } from "drizzle-orm";
 import i18next from "i18next";
 
-import type { AppDatabase } from "../db/client.ts";
-import { projects, tasks } from "../db/schema.ts";
+import type { AppDatabase } from "#db/client";
+import { projects, tasks } from "#db/schema";
 
 type TaskRow = typeof tasks.$inferSelect;
 

@@ -2,7 +2,7 @@ import { Input } from "@szum-tech/design-system";
 import { expect } from "storybook/test";
 import preview from "#.storybook/preview";
 
-import { FieldRow } from "./field-row.tsx";
+import { FieldRow } from "./field-row";
 
 const meta = preview.meta({
   args: {

@@ -19,23 +19,18 @@ import {
   TableRow,
   toast
 } from "@szum-tech/design-system";
-import {
-  CHECK_INTERVALS,
-  type Check,
-  CheckOutcome,
-  type CheckSettings,
-  type Project,
-  type Result
-} from "@szumworks/shared";
+import { CHECK_INTERVALS, type Check, CheckOutcome, type CheckSettings } from "@szumworks/shared/check";
+import type { Project } from "@szumworks/shared/project";
+import type { Result } from "@szumworks/shared/service-error";
 import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { PlayIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { configureCheck, runCheck } from "~/api/checks.ts";
-import { queries, queryClient, unwrap } from "~/api/queries.ts";
+import { configureCheck, runCheck } from "~/api/checks";
+import { queries, queryClient, unwrap } from "~/api/queries";
 
-import { checkState, formatTime } from "./labels.ts";
+import { checkState, formatTime } from "./labels";
 
 type CheckRowProps = {
   check: Check;

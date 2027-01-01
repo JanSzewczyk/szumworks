@@ -1,23 +1,16 @@
 import { getLogger } from "@logtape/logtape";
-import {
-  ApiPath,
-  CloneRequestSchema,
-  ProfileSchema,
-  type Project,
-  ProjectInputSchema,
-  type Result,
-  ScanRequestSchema,
-  ServiceError,
-  ServiceErrorCode
-} from "@szumworks/shared";
+import { ApiPath } from "@szumworks/shared/api";
+import { ProfileSchema } from "@szumworks/shared/profile";
+import { CloneRequestSchema, type Project, ProjectInputSchema, ScanRequestSchema } from "@szumworks/shared/project";
+import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
 import { type Context, Hono } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import type { z } from "zod";
 
-import type { GateRunner } from "./gate.ts";
-import { originUrl } from "./git.ts";
-import type { CatalogRepository } from "./repository.ts";
-import { cloneRepository, locateRepository, scanRepository } from "./source.ts";
+import type { GateRunner } from "#catalog/gate";
+import { originUrl } from "#catalog/git";
+import type { CatalogRepository } from "#catalog/repository";
+import { cloneRepository, locateRepository, scanRepository } from "#catalog/source";
 
 const log = getLogger(["app", "catalog", "api"]);
 

@@ -1,4 +1,5 @@
-import { categorizeServiceError, getLanguage, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared";
+import { getLanguage } from "@szumworks/shared/i18n/language";
+import { categorizeServiceError, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
 import i18next from "i18next";
 
 const TIMEOUT_MS = 30_000;

@@ -1,7 +1,6 @@
+import { CheckKind } from "@szumworks/shared/check-kind";
 import i18next from "i18next";
 import { z } from "zod";
-
-import { CheckKind } from "./check-kind.ts";
 
 export const CheckOutcome = {
   OK: "ok",

@@ -1,18 +1,17 @@
+import { LineKind, type Project } from "@szumworks/shared/project";
 import {
   criteriaFrom,
-  LineKind,
   missingCriteria,
-  type Project,
   type Task,
   type TaskInput,
   TaskInputSchema,
   TaskPriority,
   TaskState
-} from "@szumworks/shared";
+} from "@szumworks/shared/task";
 import i18next from "i18next";
 import type { Resolver } from "react-hook-form";
 
-import { fieldErrors, type Issue } from "~/components/form-errors.ts";
+import { fieldErrors, type Issue } from "~/components/form-errors";
 
 export function newTask(projectId: string): TaskInput {
   return {

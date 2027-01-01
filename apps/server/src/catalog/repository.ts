@@ -1,25 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import {
-  categorizeServiceError,
-  FolderState,
-  type GateRun,
-  type Profile,
-  ProfileListSchema,
-  type Project,
-  type ProjectInput,
-  ProjectStatus,
-  type Result,
-  ServiceError,
-  ServiceErrorCode
-} from "@szumworks/shared";
+import { type Profile, ProfileListSchema } from "@szumworks/shared/profile";
+import { FolderState, type GateRun, type Project, type ProjectInput, ProjectStatus } from "@szumworks/shared/project";
+import { categorizeServiceError, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
 import { asc, desc, eq } from "drizzle-orm";
 import i18next from "i18next";
-
-import type { AppDatabase } from "../db/client.ts";
-import { gateRuns, modules, projects, settings } from "../db/schema.ts";
-import { defaultProfiles } from "./profiles.ts";
+import { defaultProfiles } from "#catalog/profiles";
+import type { AppDatabase } from "#db/client";
+import { gateRuns, modules, projects, settings } from "#db/schema";
 
 const PROFILES_KEY = "technology-profiles";
 

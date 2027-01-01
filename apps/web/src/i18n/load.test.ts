@@ -1,8 +1,8 @@
-import { getLanguage, Language } from "@szumworks/shared";
+import { getLanguage, Language } from "@szumworks/shared/i18n/language";
 import i18next from "i18next";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
-import { loadLanguage } from "./load.ts";
+import { loadLanguage } from "./load";
 
 const page = { documentElement: { lang: "" } };
 

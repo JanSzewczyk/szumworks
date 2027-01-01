@@ -1,7 +1,7 @@
 import type { LogRecord } from "@logtape/logtape";
 import { expect, test } from "vitest";
 
-import { redacted } from "./logging.ts";
+import { redacted } from "#lib/logging";
 
 test("keeps the stack and cause of a logged error and drops secrets", () => {
   const written: Array<LogRecord> = [];

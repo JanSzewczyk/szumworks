@@ -1,16 +1,17 @@
 import { Button, Field, FieldError, FieldGroup, FieldLabel, Switch } from "@szum-tech/design-system";
-import type { Profile, ProjectInput } from "@szumworks/shared";
+import type { Profile } from "@szumworks/shared/profile";
+import type { ProjectInput } from "@szumworks/shared/project";
 import { PlusIcon } from "lucide-react";
 import * as React from "react";
 import { Controller, useFieldArray, useForm, useFormState } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
-import { FormTextAreaField, FormTextField } from "~/components/form-fields.tsx";
-import { SaveError } from "~/components/save-error.tsx";
+import { FormTextAreaField, FormTextField } from "~/components/form-fields";
+import { SaveError } from "~/components/save-error";
 
-import { LineFields } from "./line-fields.tsx";
-import { ModuleFields } from "./module-fields.tsx";
-import { emptyModule, type ProjectValues, projectResolver, toValues } from "./project-form-values.ts";
+import { LineFields } from "./line-fields";
+import { ModuleFields } from "./module-fields";
+import { emptyModule, type ProjectValues, projectResolver, toValues } from "./project-form-values";
 
 type ProjectFormProps = {
   initial: ProjectInput;

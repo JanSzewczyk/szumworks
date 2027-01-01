@@ -1,8 +1,8 @@
-import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared";
+import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
 import i18next from "i18next";
 import { z } from "zod";
 
-import type { BoardClient, BoardFields, CardContent, Graphql, RemoteItem } from "./client.ts";
+import type { BoardClient, BoardFields, CardContent, Graphql, RemoteItem } from "#board/client";
 
 const VIEW_NAME = "Tablica";
 

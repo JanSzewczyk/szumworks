@@ -1,33 +1,29 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
+import { type AgentCatalog, catalogFor } from "@szumworks/shared/agent-catalog";
+import type { Profile } from "@szumworks/shared/profile";
+import type { Project } from "@szumworks/shared/project";
+import { categorizeServiceError, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
 import {
-  type AgentCatalog,
   BaseKind,
-  catalogFor,
-  categorizeServiceError,
   DEFAULT_LIMITS,
   type Limits,
   LimitsSchema,
   type Member,
   type MemberInput,
   MemberRole,
-  type Profile,
-  type Project,
-  type Result,
   resolveMember,
   type Scope,
-  ServiceError,
-  ServiceErrorCode,
   settingsProblems,
   type Template,
   type TemplateInput
-} from "@szumworks/shared";
+} from "@szumworks/shared/team";
 import { asc, desc, eq } from "drizzle-orm";
 import i18next from "i18next";
 
-import type { AppDatabase } from "../db/client.ts";
-import { members, memberTemplates, memberVersions, projects, settings } from "../db/schema.ts";
-import { proposeTeam } from "./proposal.ts";
+import type { AppDatabase } from "#db/client";
+import { members, memberTemplates, memberVersions, projects, settings } from "#db/schema";
+import { proposeTeam } from "#team/proposal";
 
 const LIMITS_KEY = "member-defaults";
 

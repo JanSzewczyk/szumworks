@@ -1,8 +1,8 @@
-import { type ModuleInput, type ProjectInput, ProjectInputSchema } from "@szumworks/shared";
+import { type ModuleInput, type ProjectInput, ProjectInputSchema } from "@szumworks/shared/project";
 import i18next from "i18next";
 import type { Resolver } from "react-hook-form";
 
-import { fieldErrors, type Issue } from "~/components/form-errors.ts";
+import { fieldErrors, type Issue } from "~/components/form-errors";
 
 export type ModuleValues = Omit<ModuleInput, "gateCommands" | "dependsOn"> & {
   gateCommands: string;

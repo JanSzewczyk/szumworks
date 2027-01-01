@@ -1,7 +1,7 @@
-import { DEFAULT_SERVER_PORT, DEV_WEB_PORT } from "@szumworks/shared";
+import { DEFAULT_SERVER_PORT, DEV_WEB_PORT } from "@szumworks/shared/api";
 import { defineConfig } from "vite";
 
-import { sharedConfig } from "./vite.shared.ts";
+import { sharedConfig } from "./vite.shared";
 
 const serverPort = Number(process.env.SZUMWORKS_PORT || DEFAULT_SERVER_PORT);
 

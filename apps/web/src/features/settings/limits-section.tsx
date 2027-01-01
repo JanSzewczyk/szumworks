@@ -1,17 +1,17 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, toast } from "@szum-tech/design-system";
-import { type Limits, LimitsSchema } from "@szumworks/shared";
+import { type Limits, LimitsSchema } from "@szumworks/shared/team";
 import { useMutation } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
-import { queries, queryClient, unwrap } from "~/api/queries.ts";
-import { saveMemberDefaults } from "~/api/team.ts";
-import { FormNumberField } from "~/components/form-fields.tsx";
-import { SelectField } from "~/components/select-field.tsx";
-import { MODEL_ORDER } from "~/features/team/labels.ts";
+import { queries, queryClient, unwrap } from "~/api/queries";
+import { saveMemberDefaults } from "~/api/team";
+import { FormNumberField } from "~/components/form-fields";
+import { SelectField } from "~/components/select-field";
+import { MODEL_ORDER } from "~/features/team/labels";
 
-import { SettingsSection } from "./settings-section.tsx";
+import { SettingsSection } from "./settings-section";
 
 type LimitsSectionProps = {
   limits: Limits;

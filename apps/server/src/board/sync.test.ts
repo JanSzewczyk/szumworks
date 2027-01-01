@@ -2,27 +2,19 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import {
-  DEFAULT_LANGUAGE,
-  DEFAULT_LINES,
-  Language,
-  type Project,
-  type Result,
-  ServiceError,
-  ServiceErrorCode,
-  type Task,
-  type TaskInput
-} from "@szumworks/shared";
+import { DEFAULT_LANGUAGE, Language } from "@szumworks/shared/i18n/language";
+import { DEFAULT_LINES, type Project } from "@szumworks/shared/project";
+import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
+import type { Task, TaskInput } from "@szumworks/shared/task";
 import i18next from "i18next";
 import { afterEach, beforeEach, expect, test } from "vitest";
-
-import { createCatalogRepository } from "../catalog/repository.ts";
-import { openStorage, type Storage } from "../system/storage.ts";
-import { bodyOf, parseBody } from "./card.ts";
-import type { BoardClient, BoardFieldKey, BoardOptions, RemoteItem } from "./client.ts";
-import { createTaskRepository, type TaskRepository } from "./repository.ts";
-import { taskRoutes } from "./routes.ts";
-import { type BoardSync, createBoardSync } from "./sync.ts";
+import { bodyOf, parseBody } from "#board/card";
+import type { BoardClient, BoardFieldKey, BoardOptions, RemoteItem } from "#board/client";
+import { createTaskRepository, type TaskRepository } from "#board/repository";
+import { taskRoutes } from "#board/routes";
+import { type BoardSync, createBoardSync } from "#board/sync";
+import { createCatalogRepository } from "#catalog/repository";
+import { openStorage, type Storage } from "#system/storage";
 
 let tmp: string;
 let storage: Storage;

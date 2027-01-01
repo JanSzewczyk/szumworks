@@ -1,9 +1,9 @@
-import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared";
+import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
 import { expect, test, vi } from "vitest";
 
-import { accountRoutes } from "./account-routes.ts";
-import { createClaudeUsageReader } from "./claude-usage.ts";
-import { createIdentityReader } from "./identity.ts";
+import { accountRoutes } from "#system/account-routes";
+import { createClaudeUsageReader } from "#system/claude-usage";
+import { createIdentityReader } from "#system/identity";
 
 const AVATAR = "https://avatars.githubusercontent.com/u/1";
 

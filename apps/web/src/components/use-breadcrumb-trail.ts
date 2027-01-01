@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMatches } from "@tanstack/react-router";
 
-import { queries } from "~/api/queries.ts";
+import { queries } from "~/api/queries";
 
-import { breadcrumbTrail, type Crumb, type TrailNames } from "./breadcrumb-trail.ts";
+import { breadcrumbTrail, type Crumb, type TrailNames } from "./breadcrumb-trail";
 
 /** Reads what the page's loader has fetched and never asks the server itself. */
 function useTrailNames({ memberId, projectId = "", templateId }: Record<string, string | undefined>): TrailNames {

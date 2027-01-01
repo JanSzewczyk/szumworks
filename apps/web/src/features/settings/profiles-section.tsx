@@ -1,15 +1,15 @@
 import { Button, FieldGroup, toast } from "@szum-tech/design-system";
-import type { Profile } from "@szumworks/shared";
+import type { Profile } from "@szumworks/shared/profile";
 import { useMutation } from "@tanstack/react-query";
 import { ChevronDownIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { saveProfile } from "~/api/projects.ts";
-import { queries, queryClient, unwrap } from "~/api/queries.ts";
-import { FormTextAreaField } from "~/components/form-fields.tsx";
+import { saveProfile } from "~/api/projects";
+import { queries, queryClient, unwrap } from "~/api/queries";
+import { FormTextAreaField } from "~/components/form-fields";
 
-import { formatGate, formatTeam, type ProfileValues, profileResolver } from "./profile-text.ts";
-import { SettingsSection } from "./settings-section.tsx";
+import { formatGate, formatTeam, type ProfileValues, profileResolver } from "./profile-text";
+import { SettingsSection } from "./settings-section";
 
 type ProfileFieldsProps = {
   profile: Profile;

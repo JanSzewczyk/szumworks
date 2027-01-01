@@ -1,6 +1,6 @@
-import "../src/fonts.ts";
+import "../src/fonts";
 import "../src/styles.css";
-import "../src/i18n/i18n.ts";
+import "../src/i18n/i18n";
 
 import addonA11y from "@storybook/addon-a11y";
 import addonDocs from "@storybook/addon-docs";
@@ -10,8 +10,8 @@ import { DARK_MODE_EVENT_NAME } from "@storybook-community/storybook-dark-mode";
 import i18next from "i18next";
 import * as React from "react";
 
-import dark from "./theme/dark.ts";
-import light from "./theme/light.ts";
+import dark from "./theme/dark";
+import light from "./theme/light";
 
 function DarkModeDocsContainer(props: DocsContainerProps) {
   const [isDark, setDark] = React.useState(true);

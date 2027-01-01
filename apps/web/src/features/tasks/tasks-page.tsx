@@ -13,19 +13,23 @@ import {
   EmptyMedia,
   EmptyTitle
 } from "@szum-tech/design-system";
-import { type BoardStatus, type Member, type Project, TASK_STATES, type Task, taskPrompt } from "@szumworks/shared";
+import type { BoardStatus } from "@szumworks/shared/board";
+import type { Project } from "@szumworks/shared/project";
+import { TASK_STATES, type Task } from "@szumworks/shared/task";
+import { taskPrompt } from "@szumworks/shared/task-prompt";
+import type { Member } from "@szumworks/shared/team";
 import { CircleAlertIcon, CopyIcon, PlusIcon, SearchXIcon } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 
-import { FirstProject } from "~/components/first-project.tsx";
-import { SelectField } from "~/components/select-field.tsx";
+import { FirstProject } from "~/components/first-project";
+import { SelectField } from "~/components/select-field";
 
-import { BoardBar } from "./board-bar.tsx";
-import { copyPrompt } from "./copy-prompt.ts";
-import { LINE_ORDER, PRIORITY_ORDER, PRIORITY_VARIANTS } from "./labels.ts";
-import { TaskSheet } from "./task-sheet.tsx";
-import { ALL, matches, NO_FILTERS, type TaskFilters } from "./task-values.ts";
+import { BoardBar } from "./board-bar";
+import { copyPrompt } from "./copy-prompt";
+import { LINE_ORDER, PRIORITY_ORDER, PRIORITY_VARIANTS } from "./labels";
+import { TaskSheet } from "./task-sheet";
+import { ALL, matches, NO_FILTERS, type TaskFilters } from "./task-values";
 
 type TaskCardProps = {
   task: Task;

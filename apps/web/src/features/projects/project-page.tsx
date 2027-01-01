@@ -14,27 +14,27 @@ import {
   Button,
   toast
 } from "@szum-tech/design-system";
+import type { Profile } from "@szumworks/shared/profile";
 import {
   FolderState,
   GateStatus,
-  type Profile,
   type ProjectDetails,
   type ProjectInput,
   ProjectInputSchema
-} from "@szumworks/shared";
+} from "@szumworks/shared/project";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { CircleAlertIcon, PlayIcon, ScanSearchIcon } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 
-import { removeProject, scanRepository, startGateRun, updateProject } from "~/api/projects.ts";
+import { removeProject, scanRepository, startGateRun, updateProject } from "~/api/projects";
 
-import { queries, queryClient, unwrap } from "~/api/queries.ts";
+import { queries, queryClient, unwrap } from "~/api/queries";
 
-import { GateRunCard } from "./gate-run-card.tsx";
-import { ProjectForm } from "./project-form.tsx";
-import { StatusBadges } from "./status-badges.tsx";
+import { GateRunCard } from "./gate-run-card";
+import { ProjectForm } from "./project-form";
+import { StatusBadges } from "./status-badges";
 
 type ProjectPageProps = {
   details: ProjectDetails;

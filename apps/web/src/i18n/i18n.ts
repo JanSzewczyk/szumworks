@@ -1,9 +1,10 @@
-import { I18N_OPTIONS, sharedResources } from "@szumworks/shared";
+import { I18N_OPTIONS } from "@szumworks/shared/i18n/config";
+import { sharedResources } from "@szumworks/shared/i18n/resources";
 import i18next from "i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 import { initReactI18next } from "react-i18next";
 
-import { webResources } from "./resources.ts";
+import { webResources } from "./resources";
 
 /** Holds the user's choice only, for when the server does not answer. */
 export const CHOICE_STORAGE_KEY = "szumworks.language";

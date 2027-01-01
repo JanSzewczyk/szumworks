@@ -15,19 +15,18 @@ import {
   type ClaudeExtraUsage,
   type ClaudeLimit,
   ClaudeUsageStatus,
-  formatClockTime,
-  formatDateTime,
   type ClaudeUsage as Usage
-} from "@szumworks/shared";
+} from "@szumworks/shared/claude-usage";
+import { formatClockTime, formatDateTime } from "@szumworks/shared/i18n/language";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { GaugeIcon, RefreshCwIcon } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 
-import { getClaudeUsage } from "~/api/claude-usage.ts";
-import { live, queries, queryClient, unwrap } from "~/api/queries.ts";
+import { getClaudeUsage } from "~/api/claude-usage";
+import { live, queries, queryClient, unwrap } from "~/api/queries";
 
-import { formatMoney, headlineLimits, limitLabel, shortLimitLabel, timeLeft } from "./usage-text.ts";
+import { formatMoney, headlineLimits, limitLabel, shortLimitLabel, timeLeft } from "./usage-text";
 
 const REFRESH_MS = 5 * 60_000;
 

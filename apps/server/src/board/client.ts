@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared";
+import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
 import i18next from "i18next";
 import { z } from "zod";
 

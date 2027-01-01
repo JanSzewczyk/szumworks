@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { profileResolver } from "./profile-text.ts";
+import { profileResolver } from "./profile-text";
 
 const resolve = profileResolver({ gateScripts: [], id: "react", name: "React", team: [] });
 

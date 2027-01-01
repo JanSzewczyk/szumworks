@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 
-import { defaultProfiles } from "./profiles.ts";
-import { scanTree, type Tree } from "./scan.ts";
+import { defaultProfiles } from "#catalog/profiles";
+import { scanTree, type Tree } from "#catalog/scan";
 
 function tree(files: Record<string, string>): Tree {
   return {

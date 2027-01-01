@@ -1,25 +1,25 @@
 import { Card, CardContent, CardHeader, CardTitle, toast } from "@szum-tech/design-system";
+import type { AgentCatalog } from "@szumworks/shared/agent-catalog";
+import { formatDateTime } from "@szumworks/shared/i18n/language";
+import type { Project } from "@szumworks/shared/project";
 import {
-  type AgentCatalog,
-  formatDateTime,
   type Limits,
   type Member,
   type MemberInput,
   MemberRole,
-  type Project,
   type Template,
   type TemplateInput
-} from "@szumworks/shared";
+} from "@szumworks/shared/team";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { queries, queryClient, unwrap } from "~/api/queries.ts";
-import { createMember, createTemplate, removeMember, updateMember } from "~/api/team.ts";
-import { ConfirmButton } from "~/components/confirm-button.tsx";
+import { queries, queryClient, unwrap } from "~/api/queries";
+import { createMember, createTemplate, removeMember, updateMember } from "~/api/team";
+import { ConfirmButton } from "~/components/confirm-button";
 
-import { MemberState } from "./member-card.tsx";
-import { MemberForm } from "./member-form.tsx";
+import { MemberState } from "./member-card";
+import { MemberForm } from "./member-form";
 
 type PageData = {
   project: Project;

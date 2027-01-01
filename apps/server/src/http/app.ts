@@ -2,11 +2,13 @@ import { randomUUID } from "node:crypto";
 
 import { serveStatic } from "@hono/node-server/serve-static";
 import { getLogger, withContext } from "@logtape/logtape";
-import { ApiPath, type Result, type SystemStatus } from "@szumworks/shared";
+import { ApiPath } from "@szumworks/shared/api";
+import type { Result } from "@szumworks/shared/service-error";
+import type { SystemStatus } from "@szumworks/shared/system-status";
 import { Hono } from "hono";
 import { secureHeaders } from "hono/secure-headers";
 
-import { hostGuard, originGuard } from "./guard.ts";
+import { hostGuard, originGuard } from "#http/guard";
 
 const log = getLogger(["app", "http"]);
 

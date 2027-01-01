@@ -1,20 +1,14 @@
-import {
-  type AgentCatalog,
-  ApiPath,
-  LimitsSchema,
-  type Member,
-  MemberInputSchema,
-  type NameFinding,
-  type Project,
-  type Result,
-  TemplateInputSchema
-} from "@szumworks/shared";
+import type { AgentCatalog, NameFinding } from "@szumworks/shared/agent-catalog";
+import { ApiPath } from "@szumworks/shared/api";
+import type { Project } from "@szumworks/shared/project";
+import type { Result } from "@szumworks/shared/service-error";
+import { LimitsSchema, type Member, MemberInputSchema, TemplateInputSchema } from "@szumworks/shared/team";
 import { Hono } from "hono";
 
-import { checkNames } from "../catalog/name-check.ts";
-import type { CatalogRepository } from "../catalog/repository.ts";
-import { fail, readBody, reply } from "../catalog/routes.ts";
-import type { TeamRepository } from "./repository.ts";
+import { checkNames } from "#catalog/name-check";
+import type { CatalogRepository } from "#catalog/repository";
+import { fail, readBody, reply } from "#catalog/routes";
+import type { TeamRepository } from "#team/repository";
 
 export type TeamRoutesOptions = {
   repository: CatalogRepository;

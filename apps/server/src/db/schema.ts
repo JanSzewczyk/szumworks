@@ -1,21 +1,11 @@
-import type {
-  CheckKind,
-  CheckOutcome,
-  GateRun,
-  LineKind,
-  MemberOverrides,
-  MemberSettings,
-  ModuleInput,
-  Project,
-  ProjectInput,
-  Scope,
-  TaskPriority,
-  TaskState,
-  TemplateInput
-} from "@szumworks/shared";
+import type { CheckOutcome } from "@szumworks/shared/check";
+import type { CheckKind } from "@szumworks/shared/check-kind";
+import type { GateRun, LineKind, ModuleInput, Project, ProjectInput } from "@szumworks/shared/project";
+import type { TaskPriority, TaskState } from "@szumworks/shared/task";
+import type { MemberOverrides, MemberSettings, Scope, TemplateInput } from "@szumworks/shared/team";
 import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
-import type { CardSnapshot } from "../board/card.ts";
+import type { CardSnapshot } from "#board/card";
 
 export const settings = sqliteTable("settings", {
   key: text().primaryKey(),

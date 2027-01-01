@@ -1,8 +1,7 @@
+import { CheckKind } from "@szumworks/shared/check-kind";
+import { LineKind } from "@szumworks/shared/project";
 import i18next from "i18next";
 import { z } from "zod";
-
-import { CheckKind } from "./check-kind.ts";
-import { LineKind } from "./project.ts";
 
 export const TaskState = {
   BLOCKED: "blocked",

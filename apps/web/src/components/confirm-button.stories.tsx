@@ -1,7 +1,7 @@
 import { expect, fn, screen, waitFor } from "storybook/test";
 import preview from "#.storybook/preview";
 
-import { ConfirmButton } from "./confirm-button.tsx";
+import { ConfirmButton } from "./confirm-button";
 
 const meta = preview.meta({
   args: {

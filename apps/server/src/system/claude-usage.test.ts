@@ -1,8 +1,9 @@
-import { ClaudeUsageStatus, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared";
+import { ClaudeUsageStatus } from "@szumworks/shared/claude-usage";
+import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
 import { expect, test, vi } from "vitest";
 
-import { claudeEnv } from "./claude-cli.ts";
-import { createClaudeUsageReader, parseUsage } from "./claude-usage.ts";
+import { claudeEnv } from "#system/claude-cli";
+import { createClaudeUsageReader, parseUsage } from "#system/claude-usage";
 
 const SIGNED_IN = JSON.stringify({ loggedIn: true });
 const SIGNED_OUT = JSON.stringify({ loggedIn: false });

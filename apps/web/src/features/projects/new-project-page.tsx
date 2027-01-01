@@ -9,25 +9,20 @@ import {
   FieldGroup,
   toast
 } from "@szum-tech/design-system";
-import {
-  CloneRequestSchema,
-  type Profile,
-  type ProjectInput,
-  ScanRequestSchema,
-  type ScanResult
-} from "@szumworks/shared";
+import type { Profile } from "@szumworks/shared/profile";
+import { CloneRequestSchema, type ProjectInput, ScanRequestSchema, type ScanResult } from "@szumworks/shared/project";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import * as React from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
-import { cloneRepository, createProject, scanRepository, startGateRun } from "~/api/projects.ts";
-import { queries, queryClient, unwrap } from "~/api/queries.ts";
-import { FormTextField } from "~/components/form-fields.tsx";
-import { SaveError } from "~/components/save-error.tsx";
+import { cloneRepository, createProject, scanRepository, startGateRun } from "~/api/projects";
+import { queries, queryClient, unwrap } from "~/api/queries";
+import { FormTextField } from "~/components/form-fields";
+import { SaveError } from "~/components/save-error";
 
-import { ProjectForm } from "./project-form.tsx";
+import { ProjectForm } from "./project-form";
 
 type SourceFormProps = {
   onScanned(scan: ScanResult): void;

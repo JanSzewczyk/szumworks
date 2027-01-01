@@ -1,6 +1,6 @@
 import { type Control, type FieldPath, type FieldValues, useController } from "react-hook-form";
 
-import { NumberField, TextAreaField, TextField } from "./text-fields.tsx";
+import { NumberField, TextAreaField, TextField } from "./text-fields";
 
 /** The shared fields, bound to a React Hook Form value and showing its error. */
 type FormFieldProps<T extends FieldValues, Output> = {

@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
-import { type AgentCatalog, type CatalogEntry, CatalogKind, CatalogSource } from "@szumworks/shared";
+import { type AgentCatalog, type CatalogEntry, CatalogKind, CatalogSource } from "@szumworks/shared/agent-catalog";
 import i18next from "i18next";
 import { parse as parseYaml } from "yaml";
 

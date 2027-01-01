@@ -1,23 +1,19 @@
-import {
-  type AgentCatalog,
-  CheckKind,
-  CheckOutcome,
-  GateStatus,
-  type Project,
-  type Result,
-  redactSecrets,
-  StepStatus,
-  TaskPriority
-} from "@szumworks/shared";
+import type { AgentCatalog } from "@szumworks/shared/agent-catalog";
+import { CheckOutcome } from "@szumworks/shared/check";
+import { CheckKind } from "@szumworks/shared/check-kind";
+import { GateStatus, type Project, StepStatus } from "@szumworks/shared/project";
+import type { Result } from "@szumworks/shared/service-error";
+import { TaskPriority } from "@szumworks/shared/task";
+import { redactSecrets } from "@szumworks/shared/task-prompt";
 import i18next from "i18next";
 import { z } from "zod";
 
-import type { GateRunner } from "../catalog/gate.ts";
-import { git } from "../catalog/git.ts";
-import { checkNames } from "../catalog/name-check.ts";
-import type { CatalogRepository } from "../catalog/repository.ts";
-import type { TeamRepository } from "../team/repository.ts";
-import { type Gh, repositorySlug } from "./github.ts";
+import type { GateRunner } from "#catalog/gate";
+import { git } from "#catalog/git";
+import { checkNames } from "#catalog/name-check";
+import type { CatalogRepository } from "#catalog/repository";
+import { type Gh, repositorySlug } from "#scheduler/github";
+import type { TeamRepository } from "#team/repository";
 
 type Finding = { title: string; description: string; criteria: Array<string>; priority: TaskPriority };
 

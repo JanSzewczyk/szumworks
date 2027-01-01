@@ -14,21 +14,16 @@ import {
   TableHeader,
   TableRow
 } from "@szum-tech/design-system";
-import {
-  type AgentCatalog,
-  type CatalogEntry,
-  CatalogKind,
-  type Member,
-  type NameFinding,
-  type Project
-} from "@szumworks/shared";
+import { type AgentCatalog, type CatalogEntry, CatalogKind, type NameFinding } from "@szumworks/shared/agent-catalog";
+import type { Project } from "@szumworks/shared/project";
+import type { Member } from "@szumworks/shared/team";
 import { Link } from "@tanstack/react-router";
 import { SearchXIcon } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 
-import { SelectField } from "~/components/select-field.tsx";
-import { TextField } from "~/components/text-fields.tsx";
+import { SelectField } from "~/components/select-field";
+import { TextField } from "~/components/text-fields";
 
 type FindingsProps = {
   findings: Array<NameFinding>;

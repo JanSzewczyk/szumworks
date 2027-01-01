@@ -1,8 +1,8 @@
-import { type Limits, type MemberInput, resolveMember, settingsProblems, type Template } from "@szumworks/shared";
+import { type Limits, type MemberInput, resolveMember, settingsProblems, type Template } from "@szumworks/shared/team";
 import i18next from "i18next";
 import type { Resolver } from "react-hook-form";
 
-import { fieldErrors, type Issue } from "~/components/form-errors.ts";
+import { fieldErrors, type Issue } from "~/components/form-errors";
 
 /** A member is judged by what it resolves to, not only by what is set on it. */
 export function memberResolver(limits: Limits, templates: Array<Template>): Resolver<MemberInput> {

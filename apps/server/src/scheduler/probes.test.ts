@@ -1,8 +1,9 @@
-import { type Project, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared";
+import type { Project } from "@szumworks/shared/project";
+import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
 import { expect, test } from "vitest";
 
-import { repositorySlug } from "./github.ts";
-import { createProbes } from "./probes.ts";
+import { repositorySlug } from "#scheduler/github";
+import { createProbes } from "#scheduler/probes";
 
 const PROJECT = { mainBranch: "main", remoteUrl: "git@github.com:me/app.git" } as Project;
 

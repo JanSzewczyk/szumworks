@@ -16,19 +16,21 @@ import {
   ItemTitle,
   toast
 } from "@szum-tech/design-system";
-import type { Check, Member, Project, Template } from "@szumworks/shared";
+import type { Check } from "@szumworks/shared/check";
+import type { Project } from "@szumworks/shared/project";
+import type { Member, Template } from "@szumworks/shared/team";
 import { useMutation } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import i18next from "i18next";
 import { CircleAlertIcon, PlusIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { queries, queryClient, unwrap } from "~/api/queries.ts";
-import { proposeTeam } from "~/api/team.ts";
-import { SelectField } from "~/components/select-field.tsx";
+import { queries, queryClient, unwrap } from "~/api/queries";
+import { proposeTeam } from "~/api/team";
+import { SelectField } from "~/components/select-field";
 
-import { coverageProblems } from "./coverage.ts";
-import { GuardCard } from "./guard-card.tsx";
-import { MemberCard } from "./member-card.tsx";
+import { coverageProblems } from "./coverage";
+import { GuardCard } from "./guard-card";
+import { MemberCard } from "./member-card";
 
 function scopeLabel(project: Project, member: Member): string {
   if (member.scope.kind === "project") return i18next.t("team:wholeProject");

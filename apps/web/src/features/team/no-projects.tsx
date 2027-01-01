@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-import { FirstProject } from "~/components/first-project.tsx";
+import { FirstProject } from "~/components/first-project";
 
 export function NoProjects() {
   const { t } = useTranslation("team");
