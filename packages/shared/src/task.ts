@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { CheckKind } from "./check-kind.ts";
+import { messages } from "./i18n/messages.ts";
 import { LineKind } from "./project.ts";
 
 export const TaskState = {
@@ -48,7 +49,12 @@ export function criteriaFrom(text: string): Array<string> {
 }
 
 export const TaskInputSchema = z.strictObject({
-  criteria: z.array(z.string().trim().min(1, "Kryterium nie może być puste")),
+  criteria: z.array(
+    z
+      .string()
+      .trim()
+      .min(1, { error: () => messages().validation.emptyCriterion })
+  ),
   description: z.string().trim(),
   line: z.enum(LineKind),
   /** Never sent to GitHub. */
@@ -56,9 +62,12 @@ export const TaskInputSchema = z.strictObject({
   /** Empty means the whole project. */
   modulePaths: z.array(z.string().min(1)),
   priority: z.enum(TaskPriority),
-  projectId: z.string().min(1, "Wybierz projekt"),
+  projectId: z.string().min(1, { error: () => messages().validation.chooseProject }),
   state: z.enum(TaskState),
-  title: z.string().trim().min(1, "Podaj tytuł")
+  title: z
+    .string()
+    .trim()
+    .min(1, { error: () => messages().validation.title })
 });
 
 export type TaskInput = z.infer<typeof TaskInputSchema>;

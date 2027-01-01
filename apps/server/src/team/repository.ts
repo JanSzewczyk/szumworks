@@ -12,6 +12,7 @@ import {
   type Member,
   type MemberInput,
   MemberRole,
+  messages,
   type Profile,
   type Project,
   type Result,
@@ -66,13 +67,13 @@ export function createTeamRepository({ orm }: AppDatabase) {
   function templateSettings(id: string | null): TemplateInput | null {
     if (id === null) return null;
     const row = orm.select().from(memberTemplates).where(eq(memberTemplates.id, id)).get();
-    return row ? row.settings : refuse(ServiceErrorCode.NOT_FOUND, "Nie ma takiego wzorca");
+    return row ? row.settings : refuse(ServiceErrorCode.NOT_FOUND, messages().errors.noTemplate);
   }
 
   function memberRow(id: string): MemberRow {
     return (
       orm.select().from(members).where(eq(members.id, id)).get() ??
-      refuse(ServiceErrorCode.NOT_FOUND, "Nie ma takiego członka zespołu")
+      refuse(ServiceErrorCode.NOT_FOUND, messages().errors.noMember)
     );
   }
 
@@ -169,7 +170,7 @@ export function createTeamRepository({ orm }: AppDatabase) {
     const unknown = input.scope.kind === "modules" ? input.scope.paths.filter((item) => !modulePaths.has(item)) : [];
     invalid([
       ...settingsProblems(values),
-      ...(unknown.length > 0 ? [`Projekt nie ma modułu: ${unknown.join(", ")}`] : [])
+      ...(unknown.length > 0 ? [messages().errors.unknownModules(unknown.join(", "))] : [])
     ]);
     const isDefault = input.isDefault && values.role === MemberRole.DEVELOPER;
     const row = { ...input, createdAt, id, isDefault, projectId: project.id, updatedAt: new Date() };
@@ -209,7 +210,7 @@ export function createTeamRepository({ orm }: AppDatabase) {
     /** Fills an empty team; a team the user already has is never touched. */
     propose(project: Project, profiles: Array<Profile>, catalog: AgentCatalog): Result<Array<Member>> {
       return attempt("Propose team", () => {
-        if (rowsOf(project.id).length > 0) refuse(ServiceErrorCode.ALREADY_EXISTS, "Projekt ma już zespół");
+        if (rowsOf(project.id).length > 0) refuse(ServiceErrorCode.ALREADY_EXISTS, messages().errors.teamExists);
         const agentNames = new Set(
           catalogFor(catalog, project.id)
             .entries.filter((entry) => entry.kind === BaseKind.AGENT)
@@ -240,7 +241,7 @@ export function createTeamRepository({ orm }: AppDatabase) {
       return attempt("Remove template", () => {
         templateSettings(id);
         if (orm.select().from(members).where(eq(members.templateId, id)).get()) {
-          refuse(ServiceErrorCode.ALREADY_EXISTS, "Wzorzec jest używany w zespole, więc nie można go usunąć");
+          refuse(ServiceErrorCode.ALREADY_EXISTS, messages().errors.templateInUse);
         }
         orm.delete(memberTemplates).where(eq(memberTemplates.id, id)).run();
         return listTemplates();

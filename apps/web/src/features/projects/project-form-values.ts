@@ -1,5 +1,7 @@
 import { type ModuleInput, type ProjectInput, ProjectInputSchema } from "@szumworks/shared";
 
+import { ui } from "~/i18n/index.ts";
+
 export type ModuleValues = Omit<ModuleInput, "gateCommands" | "dependsOn"> & {
   /** Identifies the module's fields while its path is being edited. */
   key: string;
@@ -76,7 +78,7 @@ export function toInput(values: ProjectValues): FormResult {
 
   const errors = parsed.error.issues.map((issue) => {
     const [field, index] = issue.path;
-    const where = field === "modules" && typeof index === "number" ? `Moduł ${index + 1}: ` : "";
+    const where = field === "modules" && typeof index === "number" ? ui().projects.form.modulePrefix(index + 1) : "";
     return `${where}${issue.message}`;
   });
   return { errors: [...new Set(errors)], input: null };

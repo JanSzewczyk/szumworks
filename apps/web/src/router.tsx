@@ -21,6 +21,7 @@ import { MemberPage, NewMemberPage } from "./features/team/member-page.tsx";
 import { NoProjects } from "./features/team/no-projects.tsx";
 import { TeamPage } from "./features/team/team-page.tsx";
 import { TemplatePage } from "./features/team/template-page.tsx";
+import { ui } from "./i18n/index.ts";
 
 /** A loader throws to the route's error boundary. */
 async function load<T>(result: Promise<Result<T>>): Promise<T> {
@@ -151,7 +152,7 @@ const projectTeamRoute = createRoute({
       load(listChecks(signal))
     ]);
     const project = projects.find((item) => item.id === projectId);
-    if (!project) throw new Error("Nie ma takiego projektu");
+    if (!project) throw new Error(ui().app.noProject);
     return { checks: checks.filter((check) => check.projectId === projectId), members, project, projects, templates };
   },
   path: "/zespol/$projectId"
@@ -189,7 +190,7 @@ const memberRoute = createRoute({
       load(getTeam(params.projectId, signal))
     ]);
     const member = members.find((item) => item.id === params.memberId);
-    if (!member) throw new Error("Nie ma takiego członka zespołu");
+    if (!member) throw new Error(ui().app.noMember);
     return { ...data, member };
   },
   path: "/zespol/$projectId/$memberId"
@@ -225,7 +226,7 @@ const templateRoute = createRoute({
       load(getMemberDefaults(signal))
     ]);
     const template = templates.find((item) => item.id === params.templateId) ?? null;
-    if (!template && params.templateId !== "nowy") throw new Error("Nie ma takiego wzorca");
+    if (!template && params.templateId !== "nowy") throw new Error(ui().app.noTemplate);
     return { catalog, limits, template };
   },
   path: "/zespol/wzorce/$templateId"

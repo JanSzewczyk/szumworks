@@ -23,14 +23,14 @@ import * as React from "react";
 
 import { proposeTeam } from "~/api/team.ts";
 import { SelectField } from "~/components/select-field.tsx";
+import { ui } from "~/i18n/index.ts";
 
 import { coverageProblems } from "./coverage.ts";
 import { GuardCard } from "./guard-card.tsx";
-import { ROLE_LABELS } from "./labels.ts";
 import { MemberCard } from "./member-card.tsx";
 
 function scopeLabel(project: Project, member: Member): string {
-  if (member.scope.kind === "project") return "Cały projekt";
+  if (member.scope.kind === "project") return ui().team.wholeProject;
   return member.scope.paths
     .map((path) => project.modules.find((module) => module.path === path)?.name ?? path)
     .join(", ");
@@ -41,18 +41,20 @@ type TemplatesProps = {
 };
 
 function Templates({ templates }: TemplatesProps) {
+  const text = ui().team;
+
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 className="text-heading-h2">Wzorce</h2>
+        <h2 className="text-heading-h2">{text.templates}</h2>
         <Button asChild variant="outline">
           <Link params={{ templateId: "nowy" }} to="/zespol/wzorce/$templateId">
-            Dodaj wzorzec
+            {text.addTemplate}
           </Link>
         </Button>
       </div>
       {templates.length === 0 ? (
-        <p className="text-mute">Wzorzec to członek, którego użyjesz w kilku projektach.</p>
+        <p className="text-mute">{text.templatesHint}</p>
       ) : (
         <ItemGroup className="gap-2">
           {templates.map((template) => (
@@ -60,14 +62,14 @@ function Templates({ templates }: TemplatesProps) {
               <ItemContent>
                 <ItemTitle>{template.settings.name}</ItemTitle>
                 <ItemDescription>
-                  {ROLE_LABELS[template.settings.role]}
-                  {template.usedIn.length > 0 ? `, w projektach: ${[...new Set(template.usedIn)].join(", ")}` : ""}
+                  {text.roles[template.settings.role]}
+                  {template.usedIn.length > 0 ? text.usedIn([...new Set(template.usedIn)].join(", ")) : ""}
                 </ItemDescription>
               </ItemContent>
               <ItemActions>
                 <Button asChild size="sm" variant="ghost">
                   <Link params={{ templateId: template.id }} to="/zespol/wzorce/$templateId">
-                    Edytuj
+                    {text.edit}
                   </Link>
                 </Button>
               </ItemActions>
@@ -93,13 +95,14 @@ export function TeamPage({ projects, project, members, templates, checks }: Team
   const navigate = useNavigate();
   const [proposing, setProposing] = React.useState(false);
   const problems = members.length > 0 ? coverageProblems(project.modules, members) : [];
+  const text = ui().team;
 
   async function propose(): Promise<void> {
     setProposing(true);
     const [error, proposed] = await proposeTeam(project.id);
     setProposing(false);
     if (error) toast.error(error.message);
-    else if (proposed.length === 0) toast.info("Profile modułów nie mają domyślnego zespołu");
+    else if (proposed.length === 0) toast.info(text.noProposal);
     await router.invalidate();
   }
 
@@ -107,7 +110,7 @@ export function TeamPage({ projects, project, members, templates, checks }: Team
     <Button asChild variant={members.length === 0 ? "outline" : "default"}>
       <Link params={{ projectId: project.id }} to="/zespol/$projectId/nowy">
         <PlusIcon />
-        Dodaj członka
+        {text.addMember}
       </Link>
     </Button>
   );
@@ -115,13 +118,13 @@ export function TeamPage({ projects, project, members, templates, checks }: Team
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="text-heading-h1">Zespół</h1>
+        <h1 className="text-heading-h1">{text.title}</h1>
         <Button asChild className="mr-auto" variant="link">
-          <Link to="/zespol/katalog">Katalog agentów i skilli</Link>
+          <Link to="/zespol/katalog">{text.catalogLink}</Link>
         </Button>
         <div className="w-64">
           <SelectField
-            label="Projekt"
+            label={ui().common.project}
             onValueChange={(projectId) => void navigate({ params: { projectId }, to: "/zespol/$projectId" })}
             options={projects.map((item) => ({ label: item.name, value: item.id }))}
             value={project.id}
@@ -132,7 +135,7 @@ export function TeamPage({ projects, project, members, templates, checks }: Team
       {problems.length > 0 ? (
         <Alert variant="destructive">
           <CircleAlertIcon />
-          <AlertTitle>Zespół jest niekompletny</AlertTitle>
+          <AlertTitle>{text.incomplete}</AlertTitle>
           <AlertDescription>
             <ul>
               {problems.map((problem) => (
@@ -146,12 +149,12 @@ export function TeamPage({ projects, project, members, templates, checks }: Team
       {members.length === 0 ? (
         <Empty className="border border-dashed">
           <EmptyHeader>
-            <EmptyTitle>Projekt nie ma zespołu</EmptyTitle>
-            <EmptyDescription>Przyjmij propozycję z technologii modułów albo dodawaj po jednym.</EmptyDescription>
+            <EmptyTitle>{text.none}</EmptyTitle>
+            <EmptyDescription>{text.noneHint}</EmptyDescription>
           </EmptyHeader>
           <EmptyContent className="flex-row justify-center">
             <Button loading={proposing} onClick={() => void propose()}>
-              Zaproponuj zespół
+              {text.propose}
             </Button>
             {addMember}
           </EmptyContent>

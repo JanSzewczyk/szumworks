@@ -1,10 +1,12 @@
 import { Badge } from "@szum-tech/design-system";
 import { FolderState, type Project, ProjectStatus } from "@szumworks/shared";
 
-const STATUS = {
-  [ProjectStatus.UNCHECKED]: { label: "Niesprawdzony", variant: "outline" },
-  [ProjectStatus.READY]: { label: "Gotowy", variant: "success" },
-  [ProjectStatus.NEEDS_FIX]: { label: "Do poprawy", variant: "error" }
+import { ui } from "~/i18n/index.ts";
+
+const STATUS_VARIANTS = {
+  [ProjectStatus.UNCHECKED]: "outline",
+  [ProjectStatus.READY]: "success",
+  [ProjectStatus.NEEDS_FIX]: "error"
 } as const;
 
 type StatusBadgesProps = {
@@ -12,14 +14,14 @@ type StatusBadgesProps = {
 };
 
 export function StatusBadges({ project }: StatusBadgesProps) {
-  const status = STATUS[project.status];
+  const text = ui().projects;
 
   return (
     <span className="flex flex-wrap gap-2">
-      <Badge variant={status.variant}>{status.label}</Badge>
-      {project.folderState === FolderState.MISSING ? <Badge variant="warning">Brak folderu</Badge> : null}
-      {project.remoteUrl === null ? <Badge variant="outline">Bez origin</Badge> : null}
-      {project.enabled ? null : <Badge variant="secondary">Wyłączony</Badge>}
+      <Badge variant={STATUS_VARIANTS[project.status]}>{text.status[project.status]}</Badge>
+      {project.folderState === FolderState.MISSING ? <Badge variant="warning">{text.noFolder}</Badge> : null}
+      {project.remoteUrl === null ? <Badge variant="outline">{text.noOrigin}</Badge> : null}
+      {project.enabled ? null : <Badge variant="secondary">{text.off}</Badge>}
     </span>
   );
 }

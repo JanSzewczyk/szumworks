@@ -3,6 +3,8 @@ export * from "./api.ts";
 export * from "./board.ts";
 export * from "./check.ts";
 export * from "./check-kind.ts";
+export * from "./i18n/language.ts";
+export * from "./i18n/messages.ts";
 export * from "./profile.ts";
 export * from "./project.ts";
 export * from "./service-error.ts";

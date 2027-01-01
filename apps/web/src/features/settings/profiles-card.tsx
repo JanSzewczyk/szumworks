@@ -13,6 +13,7 @@ import * as React from "react";
 
 import { saveProfile } from "~/api/projects.ts";
 import { TextAreaField } from "~/components/text-fields.tsx";
+import { ui } from "~/i18n/index.ts";
 
 import { formatGate, formatTeam, parseGate, parseTeam } from "./profile-text.ts";
 
@@ -24,38 +25,29 @@ function ProfileFields({ profile }: ProfileFieldsProps) {
   const [gate, setGate] = React.useState(() => formatGate(profile.gateScripts));
   const [team, setTeam] = React.useState(() => formatTeam(profile.team));
   const [saving, setSaving] = React.useState(false);
+  const text = ui().settings.profiles;
 
   async function save(): Promise<void> {
     const parsed = ProfileSchema.safeParse({ ...profile, gateScripts: parseGate(gate), team: parseTeam(team) });
     if (!parsed.success) {
-      toast.error(`Popraw zespół: rola to np. developer, tester, reviewer albo qa, potem nazwa i podstawa.`);
+      toast.error(text.invalidTeam);
       return;
     }
     setSaving(true);
     const [error] = await saveProfile(parsed.data);
     setSaving(false);
     if (error) toast.error(error.message);
-    else toast.success(`Zapisano profil ${profile.name}`);
+    else toast.success(text.saved(profile.name));
   }
 
   return (
     <details className="border-border rounded border p-3">
       <summary className="cursor-pointer">{profile.name}</summary>
       <FieldGroup className="mt-4">
-        <TextAreaField
-          description="Skrypty do bramki, po jednym w linii. Zamienniki rozdziel znakiem |."
-          label="Skrypty bramki"
-          onValueChange={setGate}
-          value={gate}
-        />
-        <TextAreaField
-          description="Po jednej osobie w linii: rola | nazwa | podstawa."
-          label="Domyślny zespół"
-          onValueChange={setTeam}
-          value={team}
-        />
+        <TextAreaField description={text.gateHint} label={text.gate} onValueChange={setGate} value={gate} />
+        <TextAreaField description={text.teamHint} label={text.team} onValueChange={setTeam} value={team} />
         <Button className="self-start" loading={saving} onClick={() => void save()} variant="outline">
-          Zapisz profil
+          {text.save}
         </Button>
       </FieldGroup>
     </details>
@@ -67,11 +59,13 @@ type ProfilesCardProps = {
 };
 
 export function ProfilesCard({ profiles }: ProfilesCardProps) {
+  const text = ui().settings.profiles;
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Profile technologii</CardTitle>
-        <CardDescription>Z nich skan proponuje bramkę modułu. Zmiana działa przy następnym skanie.</CardDescription>
+        <CardTitle>{text.title}</CardTitle>
+        <CardDescription>{text.hint}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-2">
         {profiles.map((profile) => (

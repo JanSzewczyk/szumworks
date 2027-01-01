@@ -4,6 +4,7 @@ import {
   type CheckKind,
   CheckSettingsSchema,
   GuardInputSchema,
+  messages,
   ServiceError,
   ServiceErrorCode
 } from "@szumworks/shared";
@@ -13,7 +14,7 @@ import { fail, readBody, reply } from "../catalog/routes.ts";
 import type { Scheduler } from "./scheduler.ts";
 
 function unknownKind(c: Context) {
-  return fail(c, new ServiceError(ServiceErrorCode.NOT_FOUND, "Nie ma takiej kontroli"));
+  return fail(c, new ServiceError(ServiceErrorCode.NOT_FOUND, messages().errors.noCheck));
 }
 
 function isKind(value: string): value is CheckKind {

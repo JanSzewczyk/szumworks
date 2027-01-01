@@ -3,6 +3,7 @@ import {
   CheckKind,
   CheckOutcome,
   GateStatus,
+  messages,
   type Project,
   type Result,
   redactSecrets,
@@ -82,7 +83,7 @@ export function createProbes(options: {
     try {
       return [null, schema.parse(JSON.parse(output))];
     } catch (parseError) {
-      return [new Error("GitHub odpowiedział w nieznanym formacie", { cause: parseError }), null];
+      return [new Error(messages().errors.githubUnknownFormat, { cause: parseError }), null];
     }
   }
 
@@ -103,10 +104,10 @@ export function createProbes(options: {
       return accessError ? unknown(accessError.message) : OK;
     }
     return problem({
-      criteria: ["Każdy PR Dependabota z listy jest scalony albo zamknięty z powodem"],
+      criteria: [messages().checks.dependabot.criterion],
       description: pulls.map((pull) => `- #${pull.number} ${pull.title} ${pull.url}`).join("\n"),
       priority: TaskPriority.MEDIUM,
-      title: `Czekające PR-y Dependabota: ${count(pulls.length)}`
+      title: messages().checks.dependabot.title(count(pulls.length))
     });
   }
 
@@ -132,10 +133,10 @@ export function createProbes(options: {
     }
     if (red.length === 0) return OK;
     return problem({
-      criteria: [`Ostatni przebieg każdego z tych workflow na ${branch} jest zielony`],
+      criteria: [messages().checks.ci.criterion(branch)],
       description: red.join("\n"),
       priority: TaskPriority.HIGH,
-      title: `Czerwone CI na ${branch}`
+      title: messages().checks.ci.title(branch)
     });
   }
 
@@ -152,14 +153,16 @@ export function createProbes(options: {
       ...(dependencies ?? []).map(
         ({ html_url, security_advisory: { severity, summary } }) => `- [${severity}] ${summary} ${html_url}`
       ),
-      ...(scanning ?? []).map(({ html_url, rule }) => `- [kod] ${rule.description} ${html_url}`)
+      ...(scanning ?? []).map(
+        ({ html_url, rule }) => `- [${messages().checks.security.code}] ${rule.description} ${html_url}`
+      )
     ];
     if (lines.length > 0) {
       return problem({
-        criteria: ["Każdy alert z listy jest naprawiony albo odrzucony z powodem"],
+        criteria: [messages().checks.security.criterion],
         description: lines.join("\n"),
         priority: TaskPriority.HIGH,
-        title: `Alerty bezpieczeństwa: ${count(lines.length)}`
+        title: messages().checks.security.title(count(lines.length))
       });
     }
     if (dependencyError) return unknown(dependencyError.message);
@@ -178,17 +181,19 @@ export function createProbes(options: {
     const [runError, run] = repository.latestRun(project.id);
     if (runError) return unknown(runError.message);
     if (!run || run.status === GateStatus.INTERRUPTED || run.status === GateStatus.RUNNING) {
-      return unknown("Bramka została przerwana");
+      return unknown(messages().checks.gate.interrupted);
     }
     if (run.status === GateStatus.PASSED) return OK;
     const failed = run.steps.find((step) => step.status === StepStatus.FAILED);
+    const text = messages().checks.gate;
+    const commit = run.commit.slice(0, 7);
     return problem({
-      criteria: [`Bramka przechodzi na gałęzi ${project.mainBranch}`],
+      criteria: [text.criterion(project.mainBranch)],
       description: failed
-        ? `Polecenie \`${failed.command}\` w ${failed.cwd}, commit ${run.commit.slice(0, 7)}:\n\n\`\`\`\n${redactSecrets(failed.output, project.env).slice(-OUTPUT_TAIL)}\n\`\`\``
-        : `Bramka nie przeszła na commicie ${run.commit.slice(0, 7)}.`,
+        ? `${text.failedStep(failed.command, failed.cwd, commit)}\n\n\`\`\`\n${redactSecrets(failed.output, project.env).slice(-OUTPUT_TAIL)}\n\`\`\``
+        : text.failed(commit),
       priority: TaskPriority.HIGH,
-      title: `Bramka nie przechodzi na ${project.mainBranch}`
+      title: text.title(project.mainBranch)
     });
   }
 
@@ -199,15 +204,16 @@ export function createProbes(options: {
     const findings = checkNames(project, members, current);
     if (findings.length === 0) return OK;
     return problem({
-      criteria: ["Sprawdzenie nazw nie zgłasza nic w tym projekcie"],
+      criteria: [messages().checks.names.criterion],
       description: findings
         .map(({ name, place, suggestions }) => {
-          const proposal = suggestions.length > 0 ? `, propozycja: ${suggestions.join(", ")}` : "";
+          const proposal =
+            suggestions.length > 0 ? `, ${messages().checks.names.suggestion(suggestions.join(", "))}` : "";
           return `- ${name} (${place})${proposal}`;
         })
         .join("\n"),
       priority: TaskPriority.LOW,
-      title: `Nieaktualne nazwy agentów: ${findings.length}`
+      title: messages().checks.names.title(findings.length)
     });
   }
 
@@ -215,7 +221,7 @@ export function createProbes(options: {
     if (kind === CheckKind.GATE) return freshGate(project);
     if (kind === CheckKind.NAMES) return names(project);
     const slug = repositorySlug(project.remoteUrl);
-    if (!slug) return unknown("Projekt nie ma repozytorium na GitHubie");
+    if (!slug) return unknown(messages().errors.noGithubRepository);
     if (kind === CheckKind.CI) return ci(slug, project.mainBranch);
     return kind === CheckKind.SECURITY ? security(slug) : dependabot(slug);
   };

@@ -14,6 +14,8 @@ import * as React from "react";
 
 import { TextAreaField, TextField } from "~/components/text-fields.tsx";
 
+import { ui } from "~/i18n/index.ts";
+
 import { LineFields } from "./line-fields.tsx";
 import { ModuleFields } from "./module-fields.tsx";
 import { emptyModule, type ModuleValues, type ProjectValues, toInput, toValues } from "./project-form-values.ts";
@@ -33,6 +35,7 @@ export function ProjectForm({ initial, profiles, submitLabel, submitVariant = "d
   const [errors, setErrors] = React.useState<Array<string>>([]);
   const [saving, setSaving] = React.useState(false);
   const enabledId = React.useId();
+  const text = ui().projects.form;
 
   function change(changes: Partial<ProjectValues>): void {
     setValues((current) => ({ ...current, ...changes }));
@@ -60,37 +63,37 @@ export function ProjectForm({ initial, profiles, submitLabel, submitVariant = "d
     <form className="flex flex-col gap-6" noValidate onSubmit={(event) => void submit(event)}>
       <FieldGroup>
         <div className="grid gap-4 md:grid-cols-2">
-          <TextField label="Nazwa" onValueChange={(name) => change({ name })} value={values.name} />
-          <TextField label="Folder" onValueChange={(path) => change({ path })} value={values.path} />
+          <TextField label={ui().common.name} onValueChange={(name) => change({ name })} value={values.name} />
+          <TextField label={ui().common.folder} onValueChange={(path) => change({ path })} value={values.path} />
           <TextField
-            description="Bramka działa na tej gałęzi: w wersji z origin, a bez niej lokalnej."
-            label="Gałąź główna"
+            description={text.mainBranchHint}
+            label={text.mainBranch}
             onValueChange={(mainBranch) => change({ mainBranch })}
             value={values.mainBranch}
           />
           <TextField
-            description="Uruchamiane raz w korzeniu świeżej kopii, np. instalacja zależności."
-            label="Polecenie przygotowania"
+            description={text.prepareHint}
+            label={text.prepare}
             onValueChange={(prepareCommand) => change({ prepareCommand })}
             value={values.prepareCommand}
           />
         </div>
         <TextAreaField
-          description="Jedno polecenie w linii. Zostaw puste, gdy wystarczą bramki modułów."
-          label="Bramka całego repozytorium"
+          description={text.gateHint}
+          label={text.gate}
           onValueChange={(gateCommands) => change({ gateCommands })}
           value={values.gateCommands}
         />
         <TextAreaField
-          description="NAZWA=wartość, po jednej w linii. Nie wpisuj tu sekretów: trafiają do bazy."
-          label="Zmienne dla poleceń"
+          description={text.envHint}
+          label={text.env}
           onValueChange={(env) => change({ env })}
           value={values.env}
         />
       </FieldGroup>
 
       <section className="flex flex-col gap-4">
-        <h2 className="text-heading-h3">Moduły</h2>
+        <h2 className="text-heading-h3">{ui().common.modules}</h2>
         {values.modules.map((module) => (
           <ModuleFields
             key={module.key}
@@ -112,7 +115,7 @@ export function ProjectForm({ initial, profiles, submitLabel, submitVariant = "d
           startIcon={<PlusIcon />}
           variant="outline"
         >
-          Dodaj moduł
+          {text.addModule}
         </Button>
       </section>
 
@@ -120,13 +123,13 @@ export function ProjectForm({ initial, profiles, submitLabel, submitVariant = "d
 
       <Field orientation="horizontal">
         <Switch checked={values.enabled} id={enabledId} onCheckedChange={(enabled) => change({ enabled })} />
-        <FieldLabel htmlFor={enabledId}>Projekt włączony</FieldLabel>
+        <FieldLabel htmlFor={enabledId}>{text.enabled}</FieldLabel>
       </Field>
 
       {errors.length > 0 ? (
         <Alert variant="destructive">
           <CircleAlertIcon />
-          <AlertTitle>Nie zapisano</AlertTitle>
+          <AlertTitle>{ui().common.notSaved}</AlertTitle>
           <AlertDescription>
             <ul>
               {errors.map((error) => (

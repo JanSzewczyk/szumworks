@@ -1,12 +1,13 @@
-import { MemberRole, type Profile } from "@szumworks/shared";
+import { MemberRole, messages, type Profile } from "@szumworks/shared";
 
 const NODE_GATE = [["generate:check"], ["type-check", "typecheck"], ["biome:check", "lint"], ["test:unit", "test"]];
 
 function team(prefix: string, label: string): Profile["team"] {
+  const { developer, tester, reviewer } = messages().profiles;
   return [
-    { base: `${prefix}-developer`, name: `Programista ${label}`, role: MemberRole.DEVELOPER },
-    { base: `${prefix}-tester`, name: `Tester ${label}`, role: MemberRole.TESTER },
-    { base: `${prefix}-reviewer`, name: `Recenzent ${label}`, role: MemberRole.REVIEWER }
+    { base: `${prefix}-developer`, name: developer(label), role: MemberRole.DEVELOPER },
+    { base: `${prefix}-tester`, name: tester(label), role: MemberRole.TESTER },
+    { base: `${prefix}-reviewer`, name: reviewer(label), role: MemberRole.REVIEWER }
   ];
 }
 
@@ -18,20 +19,24 @@ export const ProfileId = {
   TYPESCRIPT: "typescript"
 } as const;
 
-export const DEFAULT_PROFILES: Array<Profile> = [
-  { gateScripts: NODE_GATE, id: ProfileId.NEXTJS, name: "Next.js", team: team("frontend-team:frontend", "Next.js") },
-  { gateScripts: NODE_GATE, id: ProfileId.REACT, name: "React", team: team("frontend-team:frontend", "React") },
-  {
-    gateScripts: NODE_GATE,
-    id: ProfileId.TYPESCRIPT,
-    name: "TypeScript i Node",
-    team: team("frontend-team:frontend", "TypeScript")
-  },
-  {
-    gateScripts: [["check"]],
-    id: ProfileId.PYTHON,
-    name: "Python",
-    team: team("python-team:python", "Python")
-  },
-  { gateScripts: [["check"], ["lint"], ["test"]], id: ProfileId.OTHER, name: "Inne", team: [] }
-];
+/** Built on every call, because the names follow the current language. */
+export function defaultProfiles(): Array<Profile> {
+  const names = messages().profiles;
+  return [
+    { gateScripts: NODE_GATE, id: ProfileId.NEXTJS, name: "Next.js", team: team("frontend-team:frontend", "Next.js") },
+    { gateScripts: NODE_GATE, id: ProfileId.REACT, name: "React", team: team("frontend-team:frontend", "React") },
+    {
+      gateScripts: NODE_GATE,
+      id: ProfileId.TYPESCRIPT,
+      name: names.typescript,
+      team: team("frontend-team:frontend", "TypeScript")
+    },
+    {
+      gateScripts: [["check"]],
+      id: ProfileId.PYTHON,
+      name: "Python",
+      team: team("python-team:python", "Python")
+    },
+    { gateScripts: [["check"], ["lint"], ["test"]], id: ProfileId.OTHER, name: names.other, team: [] }
+  ];
+}

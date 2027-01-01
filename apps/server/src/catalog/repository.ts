@@ -6,6 +6,7 @@ import {
   categorizeServiceError,
   FolderState,
   type GateRun,
+  messages,
   type Profile,
   ProfileListSchema,
   type Project,
@@ -19,7 +20,7 @@ import { asc, desc, eq } from "drizzle-orm";
 
 import type { AppDatabase } from "../db/client.ts";
 import { gateRuns, modules, projects, settings } from "../db/schema.ts";
-import { DEFAULT_PROFILES } from "./profiles.ts";
+import { defaultProfiles } from "./profiles.ts";
 
 const PROFILES_KEY = "technology-profiles";
 
@@ -35,12 +36,12 @@ function toRun(row: RunRow): GateRun {
 }
 
 function notFound(): ServiceError {
-  return new ServiceError(ServiceErrorCode.NOT_FOUND, "Nie ma takiego projektu");
+  return new ServiceError(ServiceErrorCode.NOT_FOUND, messages().errors.noProject);
 }
 
 function toServiceError(error: unknown, resource: string): ServiceError {
   if ((error as { code?: string }).code === "SQLITE_CONSTRAINT_UNIQUE") {
-    return new ServiceError(ServiceErrorCode.ALREADY_EXISTS, "Projekt z tym folderem już jest dodany", {
+    return new ServiceError(ServiceErrorCode.ALREADY_EXISTS, messages().errors.projectExists, {
       cause: error
     });
   }
@@ -139,7 +140,14 @@ export function createCatalogRepository({ orm }: AppDatabase) {
       try {
         const row = orm.select().from(settings).where(eq(settings.key, PROFILES_KEY)).get();
         const stored = row ? ProfileListSchema.parse(row.value) : [];
-        return [null, DEFAULT_PROFILES.map((profile) => stored.find((item) => item.id === profile.id) ?? profile)];
+        return [
+          null,
+          defaultProfiles().map((profile) => {
+            const saved = stored.find((item) => item.id === profile.id);
+            /** The name belongs to the app, so it follows the language rather than the saved copy. */
+            return saved ? { ...saved, name: profile.name } : profile;
+          })
+        ];
       } catch (error) {
         return [toServiceError(error, "Read profiles"), null];
       }
@@ -159,8 +167,8 @@ export function createCatalogRepository({ orm }: AppDatabase) {
     },
 
     saveProfile(profile: Profile): Result<Array<Profile>> {
-      if (!DEFAULT_PROFILES.some((item) => item.id === profile.id)) {
-        return [new ServiceError(ServiceErrorCode.NOT_FOUND, "Nie ma takiego profilu"), null];
+      if (!defaultProfiles().some((item) => item.id === profile.id)) {
+        return [new ServiceError(ServiceErrorCode.NOT_FOUND, messages().errors.noProfile), null];
       }
       try {
         const row = orm.select().from(settings).where(eq(settings.key, PROFILES_KEY)).get();

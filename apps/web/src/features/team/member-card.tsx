@@ -2,7 +2,9 @@ import { Avatar, AvatarFallback, Badge, Card, CardContent, CardHeader, CardTitle
 import { BaseKind, type Member } from "@szumworks/shared";
 import { Link } from "@tanstack/react-router";
 
-import { BASE_KIND_LABELS, initials, ROLE_LABELS } from "./labels.ts";
+import { ui } from "~/i18n/index.ts";
+
+import { initials } from "./labels.ts";
 
 type MemberStateProps = {
   member: Member;
@@ -10,24 +12,27 @@ type MemberStateProps = {
 
 /** Working and waiting arrive with the runs of stage 3. */
 export function MemberState({ member }: MemberStateProps) {
+  const text = ui().team;
+
   return (
     <span className="flex flex-wrap gap-2">
-      <Badge variant={member.enabled ? "success" : "secondary"}>{member.enabled ? "Wolny" : "Wyłączony"}</Badge>
-      {member.baseMissing ? <Badge variant="error">Brak podstawy</Badge> : null}
-      {member.missingModules.length > 0 ? <Badge variant="warning">Brak modułu</Badge> : null}
-      {member.isDefault ? <Badge variant="outline">Domyślny</Badge> : null}
+      <Badge variant={member.enabled ? "success" : "secondary"}>{member.enabled ? text.idle : text.off}</Badge>
+      {member.baseMissing ? <Badge variant="error">{text.noBase}</Badge> : null}
+      {member.missingModules.length > 0 ? <Badge variant="warning">{text.noModule}</Badge> : null}
+      {member.isDefault ? <Badge variant="outline">{text.default}</Badge> : null}
     </span>
   );
 }
 
 type MemberCardProps = {
   member: Member;
-  /** Module names the scope covers, or "Cały projekt". */
+  /** Module names the scope covers, or that it is the whole project. */
   scope: string;
 };
 
 export function MemberCard({ member, scope }: MemberCardProps) {
   const { name, role, base } = member.settings;
+  const text = ui().team;
 
   return (
     <Link
@@ -42,12 +47,12 @@ export function MemberCard({ member, scope }: MemberCardProps) {
           </Avatar>
           <div className="flex flex-col">
             <CardTitle>{name}</CardTitle>
-            <span className="text-mute">{ROLE_LABELS[role]}</span>
+            <span className="text-mute">{text.roles[role]}</span>
           </div>
         </CardHeader>
         <CardContent className="flex flex-col gap-2">
           <span className="text-small break-all">
-            {base.kind === BaseKind.NONE ? BASE_KIND_LABELS[base.kind] : base.ref}
+            {base.kind === BaseKind.NONE ? text.baseKinds[base.kind] : base.ref}
           </span>
           <span className="text-mute">{scope}</span>
           <MemberState member={member} />

@@ -19,6 +19,8 @@ import * as React from "react";
 import { cloneRepository, createProject, scanRepository, startGateRun } from "~/api/projects.ts";
 import { TextField } from "~/components/text-fields.tsx";
 
+import { ui } from "~/i18n/index.ts";
+
 import { ProjectForm } from "./project-form.tsx";
 
 type SourceFormProps = {
@@ -32,6 +34,7 @@ function SourceForm({ onScanned }: SourceFormProps) {
   const [target, setTarget] = React.useState("");
   const [busy, setBusy] = React.useState<"scan" | "clone" | null>(null);
   const [error, setError] = React.useState<string | null>(null);
+  const text = ui().projects.new;
 
   async function run(kind: "scan" | "clone", action: () => Promise<Result<ScanResult>>): Promise<void> {
     setBusy(kind);
@@ -47,15 +50,15 @@ function SourceForm({ onScanned }: SourceFormProps) {
       {error ? (
         <Alert variant="destructive">
           <CircleAlertIcon />
-          <AlertTitle>Nie udało się odczytać repozytorium</AlertTitle>
+          <AlertTitle>{text.readFailed}</AlertTitle>
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       ) : null}
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Folder na dysku</CardTitle>
-            <CardDescription>Skan tylko czyta gałąź główną repozytorium.</CardDescription>
+            <CardTitle>{text.localTitle}</CardTitle>
+            <CardDescription>{text.localHint}</CardDescription>
           </CardHeader>
           <CardContent>
             <form
@@ -65,17 +68,22 @@ function SourceForm({ onScanned }: SourceFormProps) {
                 void run("scan", () => scanRepository(folder));
               }}
             >
-              <TextField label="Ścieżka" onValueChange={setFolder} placeholder="~/Projekty/nazwa" value={folder} />
+              <TextField
+                label={ui().common.path}
+                onValueChange={setFolder}
+                placeholder={text.pathPlaceholder}
+                value={folder}
+              />
               <Button className="self-start" disabled={busy !== null} loading={busy === "scan"} type="submit">
-                Skanuj
+                {text.scan}
               </Button>
             </form>
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Repozytorium z GitHuba</CardTitle>
-            <CardDescription>Klon powstaje w nowym folderze; istniejący nie zostanie nadpisany.</CardDescription>
+            <CardTitle>{text.githubTitle}</CardTitle>
+            <CardDescription>{text.githubHint}</CardDescription>
           </CardHeader>
           <CardContent>
             <form
@@ -87,15 +95,15 @@ function SourceForm({ onScanned }: SourceFormProps) {
             >
               <FieldGroup>
                 <TextField
-                  label="Adres"
+                  label={text.address}
                   onValueChange={setUrl}
-                  placeholder="https://github.com/wlasciciel/nazwa"
+                  placeholder={text.addressPlaceholder}
                   value={url}
                 />
                 <TextField
-                  label="Folder docelowy"
+                  label={text.target}
                   onValueChange={setTarget}
-                  placeholder="~/Projekty/nazwa"
+                  placeholder={text.pathPlaceholder}
                   value={target}
                 />
               </FieldGroup>
@@ -106,7 +114,7 @@ function SourceForm({ onScanned }: SourceFormProps) {
                 type="submit"
                 variant="outline"
               >
-                Sklonuj i skanuj
+                {text.cloneAndScan}
               </Button>
             </form>
           </CardContent>
@@ -123,6 +131,7 @@ type NewProjectPageProps = {
 export function NewProjectPage({ profiles }: NewProjectPageProps) {
   const [scan, setScan] = React.useState<ScanResult | null>(null);
   const navigate = useNavigate();
+  const text = ui().projects.new;
 
   /** Saves, then starts the trial run; the project page shows its progress. */
   async function add(input: ProjectInput): Promise<string | null> {
@@ -136,22 +145,21 @@ export function NewProjectPage({ profiles }: NewProjectPageProps) {
 
   return (
     <>
-      <h1 className="text-heading-h1">Nowy projekt</h1>
+      <h1 className="text-heading-h1">{text.title}</h1>
       {scan ? (
         <>
           <p className="text-mute">
-            Propozycja z {scan.ref} ({scan.commit.slice(0, 7)}). {scan.remoteUrl ?? "Repozytorium nie ma origin."}{" "}
-            Popraw, co trzeba.
+            {text.proposal(scan.ref, scan.commit.slice(0, 7))} {scan.remoteUrl ?? text.noOrigin} {text.adjust}
           </p>
           <Button className="self-start" onClick={() => setScan(null)} variant="outline">
-            Wybierz inne repozytorium
+            {text.pickAnother}
           </Button>
           <ProjectForm
             initial={scan.input}
             key={`${scan.input.path}:${scan.commit}`}
             onSubmit={add}
             profiles={profiles}
-            submitLabel="Zapisz i uruchom bramkę"
+            submitLabel={text.submit}
           />
         </>
       ) : (

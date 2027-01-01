@@ -5,6 +5,7 @@ import {
   type AgentCatalog,
   catalogFor,
   type Member,
+  messages,
   type NameFinding,
   NameKind,
   type Project,
@@ -85,7 +86,7 @@ export function checkNames(project: Project, members: Array<Member>, catalog: Ag
         ...base,
         kind,
         name: settings.base.ref,
-        place: `Zespół: ${settings.name}`,
+        place: messages().checks.names.teamPlace(settings.name),
         suggestions: suggestNames(settings.base.ref, kind, entries)
       };
     });

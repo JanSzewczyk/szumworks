@@ -1,0 +1,82 @@
+import { afterEach, expect, test } from "vitest";
+
+import { TaskInputSchema } from "../task.ts";
+import { taskPrompt } from "../task-prompt.ts";
+import { DEFAULT_LIMITS, resolveMember, settingsProblems } from "../team.ts";
+import { DEFAULT_LANGUAGE, Language, setLanguage } from "./language.ts";
+
+afterEach(() => setLanguage(DEFAULT_LANGUAGE));
+
+const EMPTY_TASK = {
+  criteria: [],
+  description: "",
+  line: "maintenance",
+  localOnly: false,
+  modulePaths: [],
+  priority: "medium",
+  projectId: "p",
+  state: "idea",
+  title: ""
+};
+
+test("Polish is the default language", () => {
+  expect(TaskInputSchema.safeParse(EMPTY_TASK).error?.issues[0]?.message).toBe("Podaj tytuł");
+});
+
+test("a schema message follows the language set after the schema was built", () => {
+  setLanguage(Language.EN);
+
+  expect(TaskInputSchema.safeParse(EMPTY_TASK).error?.issues[0]?.message).toBe("Enter a title");
+});
+
+test("member problems are written in the current language", () => {
+  setLanguage(Language.EN);
+
+  expect(settingsProblems(resolveMember(DEFAULT_LIMITS, null, {}).settings)).toEqual([
+    "Enter a name",
+    "A member without a base needs a description"
+  ]);
+});
+
+test("the prompt for a task is written in the current language", () => {
+  setLanguage(Language.EN);
+  const now = new Date().toISOString();
+
+  const prompt = taskPrompt(
+    {
+      ...EMPTY_TASK,
+      checkKind: null,
+      createdAt: now,
+      id: "t",
+      line: "maintenance",
+      priority: "medium",
+      state: "idea",
+      title: "T",
+      updatedAt: now
+    },
+    {
+      enabled: true,
+      env: { SECRET_KEY: "abcdef" },
+      folderState: "ok",
+      gateCommands: ["npm test"],
+      id: "p",
+      lines: {
+        discovery: { enabled: false, level: 0 },
+        features: { enabled: false, level: 1 },
+        maintenance: { enabled: false, level: 1 }
+      },
+      mainBranch: "main",
+      modules: [],
+      name: "Demo",
+      path: "/demo",
+      prepareCommand: "",
+      remoteUrl: null,
+      status: "unchecked"
+    },
+    []
+  );
+
+  expect(prompt).toContain("Project: Demo (`/demo`), main branch `main`, line: maintenance.");
+  expect(prompt).toContain("## Gate\n- `npm test` (in the root folder)");
+  expect(prompt).toContain("- SECRET_KEY (set it yourself)");
+});

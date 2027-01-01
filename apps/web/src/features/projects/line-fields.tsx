@@ -3,18 +3,9 @@ import { LineKind, MAX_AUTONOMY_LEVEL, type ProjectInput } from "@szumworks/shar
 import * as React from "react";
 
 import { SelectField } from "~/components/select-field.tsx";
-
-const LABELS: Record<LineKind, string> = {
-  [LineKind.MAINTENANCE]: "Utrzymanie",
-  [LineKind.FEATURES]: "Nowe funkcje",
-  [LineKind.DISCOVERY]: "Odkrywanie"
-};
+import { ui } from "~/i18n/index.ts";
 
 const ORDER: Array<LineKind> = [LineKind.MAINTENANCE, LineKind.FEATURES, LineKind.DISCOVERY];
-
-const LEVELS = ["Poziom 0: czyta i raportuje", "Poziom 1: przygotowuje zmianę"]
-  .slice(0, MAX_AUTONOMY_LEVEL + 1)
-  .map((label, level) => ({ label, value: String(level) }));
 
 type LineFieldsProps = {
   lines: ProjectInput["lines"];
@@ -23,10 +14,13 @@ type LineFieldsProps = {
 
 export function LineFields({ lines, onChange }: LineFieldsProps) {
   const id = React.useId();
+  const labels = ui().tasks.lines;
+  const text = ui().projects.lines;
+  const levels = text.levels.slice(0, MAX_AUTONOMY_LEVEL + 1).map((label, level) => ({ label, value: String(level) }));
 
   return (
     <FieldSet>
-      <FieldLegend>Linie pracy</FieldLegend>
+      <FieldLegend>{text.title}</FieldLegend>
       {ORDER.map((kind) => (
         <div className="grid items-end gap-4 md:grid-cols-2" key={kind}>
           <Field orientation="horizontal">
@@ -35,12 +29,12 @@ export function LineFields({ lines, onChange }: LineFieldsProps) {
               id={`${id}-${kind}`}
               onCheckedChange={(enabled) => onChange({ ...lines, [kind]: { ...lines[kind], enabled } })}
             />
-            <FieldLabel htmlFor={`${id}-${kind}`}>{LABELS[kind]}</FieldLabel>
+            <FieldLabel htmlFor={`${id}-${kind}`}>{labels[kind]}</FieldLabel>
           </Field>
           <SelectField
-            label={`Samodzielność: ${LABELS[kind]}`}
+            label={text.autonomy(labels[kind])}
             onValueChange={(level) => onChange({ ...lines, [kind]: { ...lines[kind], level: Number(level) } })}
-            options={LEVELS}
+            options={levels}
             value={String(lines[kind].level)}
           />
         </div>

@@ -5,6 +5,7 @@ export const ApiPath = {
   AGENT_CATALOG: "/api/agent-catalog",
   BOARD: "/api/board",
   CHECKS: "/api/checks",
+  LANGUAGE: "/api/language",
   MEMBER_DEFAULTS: "/api/member-defaults",
   MEMBERS: "/api/members",
   NAME_CHECK: "/api/name-check",
