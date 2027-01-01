@@ -42,6 +42,7 @@ export default interface Resources {
     "agents": "Agenci",
     "allExist": "Wszystkie nazwy używane w projektach i zespołach istnieją.",
     "allTools": "Wszystkie narzędzia",
+    "clearSearch": "Wyczyść wyszukiwanie",
     "count": "Pozycji: {{total}}",
     "kind": "Rodzaj",
     "kinds": {
@@ -328,6 +329,7 @@ export default interface Resources {
   },
   "tasks": {
     "add": "Dodaj zadanie",
+    "clearFilters": "Wyczyść filtry",
     "copied": "Skopiowano polecenie dla Claude Code",
     "copy": "Kopiuj polecenie",
     "copyRefused": "Przeglądarka nie pozwoliła skopiować",
@@ -348,6 +350,8 @@ export default interface Resources {
     "modulesLegend": "Moduły (bez wyboru: cały projekt)",
     "needsProject": "Zadanie należy do projektu, więc najpierw dodaj projekt.",
     "new": "Nowe zadanie",
+    "noMatch": "Żadne zadanie nie pasuje",
+    "noMatchHint": "Zmień filtry albo je wyczyść.",
     "none": "Brak zadań",
     "noneHint": "Dodaj pierwsze albo włącz Strażnika, który zgłosi je sam.",
     "one": "Zadanie",

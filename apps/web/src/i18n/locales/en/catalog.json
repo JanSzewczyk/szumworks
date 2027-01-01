@@ -2,6 +2,7 @@
   "agents": "Agents",
   "allExist": "Every name used in projects and teams exists.",
   "allTools": "All tools",
+  "clearSearch": "Clear the search",
   "count": "Items: {{total}}",
   "kind": "Kind",
   "kinds": {

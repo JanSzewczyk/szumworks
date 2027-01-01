@@ -1,5 +1,6 @@
 {
   "add": "Add task",
+  "clearFilters": "Clear filters",
   "copied": "Prompt for Claude Code copied",
   "copy": "Copy prompt",
   "copyRefused": "The browser did not allow copying",
@@ -20,6 +21,8 @@
   "modulesLegend": "Modules (none selected: whole project)",
   "needsProject": "A task belongs to a project, so add a project first.",
   "new": "New task",
+  "noMatch": "No task matches",
+  "noMatchHint": "Change the filters or clear them.",
   "none": "No tasks",
   "noneHint": "Add the first one, or switch on the Guard and it will report them itself.",
   "one": "Task",
