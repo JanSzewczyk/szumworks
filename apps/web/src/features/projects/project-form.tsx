@@ -22,11 +22,13 @@ type ProjectFormProps = {
   initial: ProjectInput;
   profiles: Array<Profile>;
   submitLabel: string;
+  /** `outline` where the page already has a primary action. */
+  submitVariant?: "default" | "outline";
   /** Returns the message to show when saving failed. */
   onSubmit(input: ProjectInput): Promise<string | null>;
 };
 
-export function ProjectForm({ initial, profiles, submitLabel, onSubmit }: ProjectFormProps) {
+export function ProjectForm({ initial, profiles, submitLabel, submitVariant = "default", onSubmit }: ProjectFormProps) {
   const [values, setValues] = React.useState(() => toValues(initial));
   const [errors, setErrors] = React.useState<Array<string>>([]);
   const [saving, setSaving] = React.useState(false);
@@ -135,7 +137,7 @@ export function ProjectForm({ initial, profiles, submitLabel, onSubmit }: Projec
         </Alert>
       ) : null}
 
-      <Button className="self-start" loading={saving} type="submit">
+      <Button className="self-start" loading={saving} type="submit" variant={submitVariant}>
         {submitLabel}
       </Button>
     </form>

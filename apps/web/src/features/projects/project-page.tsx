@@ -11,7 +11,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
   AlertTitle,
-  Button
+  Button,
+  toast
 } from "@szum-tech/design-system";
 import {
   FolderState,
@@ -43,7 +44,15 @@ export function ProjectPage({ details, profiles }: ProjectPageProps) {
   const router = useRouter();
   const navigate = useNavigate();
   const [error, setError] = React.useState<string | null>(null);
-  const [scanned, setScanned] = React.useState<{ input: ProjectInput; revision: string } | null>(null);
+  /**
+   * What the form starts from. A new revision remounts it with these values, so that it does not depend on when the
+   * router hands over the reloaded project.
+   */
+  const [form, setForm] = React.useState(() => ({
+    input: ProjectInputSchema.parse(project),
+    revision: 0,
+    scanned: false
+  }));
   const [scanning, setScanning] = React.useState(false);
   const running = latestRun?.status === GateStatus.RUNNING;
 
@@ -60,7 +69,7 @@ export function ProjectPage({ details, profiles }: ProjectPageProps) {
     await router.invalidate();
   }
 
-  /** A fresh proposal replaces the form's modules and commands; lines and the name stay. */
+  /** A fresh proposal replaces the form's modules and commands; the name, lines and variables stay. */
   async function rescan(): Promise<void> {
     setError(null);
     setScanning(true);
@@ -70,14 +79,16 @@ export function ProjectPage({ details, profiles }: ProjectPageProps) {
       setError(scanError.message);
       return;
     }
-    const { name, lines, enabled } = project;
-    setScanned({ input: { ...scan.input, name, lines, enabled }, revision: `${scan.ref}@${scan.commit}` });
+    const { name, lines, enabled, env } = project;
+    const input = { ...scan.input, name, lines, enabled, env: { ...scan.input.env, ...env } };
+    setForm((current) => ({ input, revision: current.revision + 1, scanned: true }));
   }
 
   async function save(input: ProjectInput): Promise<string | null> {
-    const [saveError] = await updateProject(project.id, input);
+    const [saveError, saved] = await updateProject(project.id, input);
     if (saveError) return saveError.message;
-    setScanned(null);
+    setForm((current) => ({ input: ProjectInputSchema.parse(saved), revision: current.revision + 1, scanned: false }));
+    toast.success("Zapisano zmiany");
     await router.invalidate();
     return null;
   }
@@ -137,13 +148,14 @@ export function ProjectPage({ details, profiles }: ProjectPageProps) {
             Skanuj ponownie
           </Button>
         </div>
-        {scanned ? <p className="text-mute">Formularz pokazuje nowy skan. Zapisz, aby go przyjąć.</p> : null}
+        {form.scanned ? <p className="text-mute">Formularz pokazuje nowy skan. Zapisz, aby go przyjąć.</p> : null}
         <ProjectForm
-          initial={scanned?.input ?? ProjectInputSchema.parse(project)}
-          key={`${project.id}:${scanned?.revision ?? ""}`}
+          initial={form.input}
+          key={form.revision}
           onSubmit={save}
           profiles={profiles}
           submitLabel="Zapisz zmiany"
+          submitVariant="outline"
         />
       </section>
 

@@ -242,3 +242,13 @@ test("gives a command a clean environment and stops it at the time limit", async
   expect(result).toMatchObject({ exitCode: null, output: expect.stringContaining("started") });
   expect(result.durationMs).toBeLessThan(5000);
 });
+
+test("a run says nothing about a gate edited while it ran", async () => {
+  const project = await addProject({ gateCommands: ["sleep 1"] });
+  await call("POST", `${ApiPath.PROJECTS}/${project.id}/gate-runs`);
+
+  await call("PUT", `${ApiPath.PROJECTS}/${project.id}`, { ...project, gateCommands: ["exit 1"] });
+  await gate.wait(project.id);
+
+  expect(await status(project)).toBe("unchecked");
+});
