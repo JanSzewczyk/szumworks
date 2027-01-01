@@ -1,0 +1,575 @@
+import { getLogger } from "@logtape/logtape";
+import {
+  BOARD_LINES,
+  BOARD_PRIORITIES,
+  BOARD_STATES,
+  type BoardStatus,
+  CheckKind,
+  categorizeServiceError,
+  missingCriteria,
+  type Project,
+  type Result,
+  ServiceError,
+  ServiceErrorCode,
+  TASK_STATES,
+  type Task,
+  type TaskCard,
+  type TaskInput,
+  TaskState
+} from "@szumworks/shared";
+import { asc, eq } from "drizzle-orm";
+import { z } from "zod";
+
+import type { CatalogRepository } from "../catalog/repository.ts";
+import type { AppDatabase } from "../db/client.ts";
+import { cards, settings, taskHistory } from "../db/schema.ts";
+import { repositorySlug } from "../scheduler/github.ts";
+import { bodyOf, type CardField, type CardSnapshot, type CardValues, merge, parseBody, valuesOf } from "./card.ts";
+import { type BoardClient, BoardFieldsSchema, type RemoteItem } from "./client.ts";
+import type { TaskRepository } from "./repository.ts";
+
+const log = getLogger(["app", "board"]);
+
+const SETTING = "board";
+const SYNC_MS = 60_000;
+/** Changes that come together are sent together. */
+const SOON_MS = 1000;
+
+const LABELS: Record<CardField, string> = {
+  criteria: "kryteria",
+  description: "cel",
+  line: "linia",
+  modules: "moduły",
+  priority: "priorytet",
+  project: "projekt",
+  state: "stan",
+  title: "tytuł"
+};
+
+const TEXT_FIELDS: ReadonlyArray<CardField> = ["title", "description", "criteria"];
+const BOARD_ONLY_FIELDS = ["state", "priority", "line", "project", "modules"] as const;
+
+const StateSchema = z.object({
+  board: z.object({ id: z.string(), number: z.number(), url: z.string() }),
+  error: z.string(),
+  /** `null` until the board has its columns and fields. */
+  fields: BoardFieldsSchema.nullable(),
+  lastSyncAt: z.string().nullable(),
+  /** Repositories already linked to the board. */
+  linked: z.array(z.string()),
+  unassigned: z.number()
+});
+
+type State = z.infer<typeof StateSchema>;
+type Ready = State & { fields: NonNullable<State["fields"]> };
+type CardRow = typeof cards.$inferSelect;
+
+/** The one rule of what may leave the machine: a task kept local or about security never does. */
+function publishable(task: Task): boolean {
+  return !task.localOnly && task.checkKind !== CheckKind.SECURITY;
+}
+
+function keyOf<Key extends string>(names: Record<Key, string>, name: string | undefined): Key | undefined {
+  return (Object.keys(names) as Array<Key>).find((key) => names[key] === name);
+}
+
+const NOTHING: CardSnapshot = {
+  criteria: null,
+  description: null,
+  line: null,
+  modules: null,
+  priority: null,
+  project: null,
+  state: null,
+  title: null
+};
+
+/** What the card says now, in the task's terms. */
+function remoteValues(item: RemoteItem, base: CardSnapshot): CardSnapshot {
+  const { content, fields } = item;
+  const body = parseBody(content.body);
+  /** A closed issue is done, once: after that its column decides again. */
+  const closedNow = content.kind === "issue" && content.closed && base.state !== BOARD_STATES.done;
+  return {
+    criteria: body.criteria ?? (base.criteria ? null : ""),
+    description: body.description,
+    line: fields.line,
+    modules: fields.modules ?? (base.modules === null ? null : ""),
+    priority: fields.priority,
+    project: fields.project ?? (base.project === null ? null : ""),
+    state: closedNow ? BOARD_STATES.done : fields.state,
+    title: content.title || null
+  };
+}
+
+type Pulled = { input: TaskInput; taken: Array<CardField>; refused: Array<{ field: CardField; reason: string }> };
+
+/** Puts the card's changes on a task, by the same rules as a change made in the app. */
+function pulled(task: Task, changes: Partial<CardValues>, projects: Array<Project>): Pulled {
+  const { checkKind, createdAt, id, updatedAt, ...before } = task;
+  const input: TaskInput = { ...before };
+  const refused: Pulled["refused"] = [];
+  function refuse(field: CardField, reason: string): void {
+    refused.push({ field, reason });
+  }
+
+  if (changes.title !== undefined) input.title = changes.title.trim();
+  if (changes.description !== undefined) input.description = changes.description;
+  if (changes.criteria !== undefined) input.criteria = changes.criteria.split("\n").filter(Boolean);
+  if (changes.priority !== undefined) {
+    const priority = keyOf(BOARD_PRIORITIES, changes.priority);
+    if (priority) input.priority = priority;
+    else refuse("priority", "nieznana wartość");
+  }
+  if (changes.line !== undefined) {
+    const line = keyOf(BOARD_LINES, changes.line);
+    if (line) input.line = line;
+    else refuse("line", "nieznana wartość");
+  }
+  if (changes.project !== undefined) {
+    const name = changes.project.trim().toLowerCase();
+    const project = projects.find((item) => item.name.toLowerCase() === name);
+    if (!project) refuse("project", "nie ma takiego projektu");
+    else if (checkKind && project.id !== task.projectId) refuse("project", "zadanie Strażnika zostaje w projekcie");
+    else if (project.id !== task.projectId) {
+      input.projectId = project.id;
+      input.modulePaths = [];
+    }
+  }
+  if (changes.modules !== undefined) {
+    const modules = projects.find((item) => item.id === input.projectId)?.modules ?? [];
+    const names = changes.modules
+      .split(",")
+      .map((name) => name.trim().toLowerCase())
+      .filter(Boolean);
+    const paths = names.map((name) => modules.find((module) => module.name.toLowerCase() === name)?.path);
+    if (paths.every((path) => path !== undefined)) input.modulePaths = paths;
+    else refuse("modules", "nie ma takiego modułu");
+  }
+  if (changes.state !== undefined) {
+    const state = keyOf(BOARD_STATES, changes.state);
+    if (state) input.state = state;
+    else refuse("state", "nieznana kolumna");
+  }
+  if (missingCriteria(input) && input.state !== before.state) {
+    input.state = before.state;
+    refuse("state", "bez kryteriów akceptacji zadanie nie może ruszyć");
+  }
+  if (missingCriteria(input)) {
+    input.criteria = before.criteria;
+    refuse("criteria", "w tym stanie potrzebne jest kryterium");
+  }
+
+  const no = new Set(refused.map((item) => item.field));
+  const taken = (Object.keys(changes) as Array<CardField>).filter((field) => !no.has(field));
+  return { input, refused, taken };
+}
+
+export type BoardSync = ReturnType<typeof createBoardSync>;
+
+export function createBoardSync(options: {
+  database: AppDatabase;
+  client: BoardClient;
+  repository: CatalogRepository;
+  tasks: TaskRepository;
+  title?: string;
+  now?(): Date;
+}) {
+  const { database, client, repository, tasks, title = "Szumworks", now = () => new Date() } = options;
+  const { orm } = database;
+  /** Everything that writes to the board goes through one line, one thing at a time. */
+  let line: Promise<unknown> = Promise.resolve();
+  let timer: NodeJS.Timeout | undefined;
+  let soon: NodeJS.Timeout | undefined;
+  let stopped = false;
+
+  function serial<T>(work: () => Promise<T>): Promise<T> {
+    const done = line.then(work);
+    line = done.catch(() => undefined);
+    return done;
+  }
+
+  function state(): State | null {
+    const row = orm.select().from(settings).where(eq(settings.key, SETTING)).get();
+    return row ? StateSchema.parse(row.value) : null;
+  }
+
+  function save(value: State): void {
+    const row = { key: SETTING, updatedAt: now(), value };
+    orm.insert(settings).values(row).onConflictDoUpdate({ set: row, target: settings.key }).run();
+  }
+
+  function saveCard(row: CardRow): void {
+    orm.insert(cards).values(row).onConflictDoUpdate({ set: row, target: cards.itemId }).run();
+  }
+
+  function forgetCard(itemId: string): void {
+    orm.delete(cards).where(eq(cards.itemId, itemId)).run();
+  }
+
+  function cardOfTask(taskId: string): CardRow | undefined {
+    return orm.select().from(cards).where(eq(cards.taskId, taskId)).get();
+  }
+
+  function note(taskId: string, text: string): void {
+    orm.insert(taskHistory).values({ at: now(), taskId, text }).run();
+  }
+
+  function check<T>([error, data]: Result<T>): T {
+    if (error) throw error;
+    return data;
+  }
+
+  function status(): BoardStatus {
+    const current = state();
+    return {
+      connected: Boolean(current?.fields),
+      error: current?.error ?? "",
+      lastSyncAt: current?.lastSyncAt ?? null,
+      unassigned: current?.unassigned ?? 0,
+      url: current?.board.url ?? null
+    };
+  }
+
+  /** Brings a card and its task together and sends the card what it lacks. */
+  async function reconcile(board: Ready, task: Task, card: CardRow, item: RemoteItem, projects: Array<Project>) {
+    const project = projects.find((found) => found.id === task.projectId);
+    if (!project) return;
+    const local = valuesOf(task, project);
+    const remote = remoteValues(item, card.snapshot);
+    const { agreed, conflicts, pull } = merge(card.snapshot, local, remote);
+    let current = task;
+
+    if (Object.keys(pull).length > 0) {
+      const { input, refused, taken } = pulled(task, pull, projects);
+      const [error, updated] = tasks.update(task.id, input);
+      if (error) note(task.id, `Odrzucono zmianę z GitHuba: ${error.message}`);
+      else {
+        current = updated;
+        for (const field of taken) {
+          if (conflicts.includes(field)) {
+            note(task.id, `Konflikt (${LABELS[field]}): wygrał GitHub. W aplikacji było: „${local[field]}”.`);
+          } else {
+            const text = TEXT_FIELDS.includes(field) ? "" : ` „${local[field]}” → „${pull[field]}”`;
+            note(task.id, `GitHub: ${LABELS[field]}${text}`);
+          }
+        }
+        for (const { field, reason } of refused)
+          note(task.id, `Odrzucono zmianę z GitHuba (${LABELS[field]}): ${reason}`);
+      }
+    }
+
+    const final = valuesOf(current, projects.find((found) => found.id === current.projectId) ?? project);
+    /** The base is what the card holds; each write that succeeds moves it to what was sent. */
+    const snapshot: CardSnapshot = { ...remote, ...agreed };
+    const row: CardRow = { ...card, issueUrl: item.content.kind === "issue" ? item.content.url : null, snapshot };
+    saveCard(row);
+    if (!publishable(current)) return;
+
+    if (TEXT_FIELDS.some((field) => final[field] !== remote[field])) {
+      const body = bodyOf(final.description, final.criteria, current.id);
+      check(await client.setText(item.content, final.title, body));
+      for (const field of TEXT_FIELDS) snapshot[field] = final[field];
+      saveCard(row);
+    }
+    for (const field of BOARD_ONLY_FIELDS) {
+      if (final[field] === remote[field]) continue;
+      /** A field that was never set and has nothing to say needs no call. */
+      if (!(final[field] === "" && remote[field] === null)) {
+        check(await client.setField(board.board.id, item.id, board.fields, field, final[field]));
+      }
+      snapshot[field] = final[field];
+      saveCard(row);
+    }
+  }
+
+  async function link(board: Ready, projects: Array<Project>): Promise<void> {
+    for (const project of projects) {
+      const slug = repositorySlug(project.remoteUrl);
+      if (!slug || board.linked.includes(slug)) continue;
+      const [error, repositoryId] = await client.repositoryId(slug);
+      const [linkError] = error ? [error] : await client.link(board.board.id, repositoryId);
+      if (linkError) {
+        /** Tried again at the next synchronization; the cards do not depend on it. */
+        log.warn("Link repository failed", { error: linkError, slug });
+        continue;
+      }
+      board.linked.push(slug);
+      save(board);
+    }
+  }
+
+  /** Cards the app knows: removed, dropped or brought together with their task. */
+  async function known(board: Ready, items: Map<string, RemoteItem>, projects: Array<Project>): Promise<void> {
+    for (const card of orm.select().from(cards).all()) {
+      const task = check(tasks.list()).find((found) => found.id === card.taskId);
+      let item = items.get(card.itemId) ?? null;
+      /** Missing from the list is not yet gone: ask for the card by itself. */
+      if (!item) item = check(await client.item(card.itemId));
+
+      if (!(task && publishable(task))) {
+        if (item && !item.archived) check(await client.remove(board.board.id, card.itemId));
+        forgetCard(card.itemId);
+        if (task) note(task.id, "Zadanie jest tylko lokalne, więc karta zniknęła z tablicy.");
+      } else if (!item || item.archived) {
+        forgetCard(card.itemId);
+        if (task.state !== TaskState.DONE) {
+          const { checkKind, createdAt, id, updatedAt, ...input } = task;
+          check(tasks.update(id, { ...input, localOnly: true }));
+          note(id, "Karta została usunięta lub zarchiwizowana na GitHubie. Zadanie zostaje tylko lokalnie.");
+        }
+      } else {
+        await reconcile(board, task, card, item, projects);
+      }
+    }
+  }
+
+  /** Cards made on GitHub, and cards whose link was lost. Returns how many name no project. */
+  async function unknown(board: Ready, items: Array<RemoteItem>, projects: Array<Project>): Promise<number> {
+    let unassigned = 0;
+    const linked = new Set(
+      orm
+        .select()
+        .from(cards)
+        .all()
+        .map((card) => card.itemId)
+    );
+    for (const item of items.filter((found) => !(found.archived || linked.has(found.id)))) {
+      const body = parseBody(item.content.body);
+      const own = check(tasks.list()).find((task) => task.id === body.taskId);
+      if (own) {
+        if (cardOfTask(own.id) || !publishable(own)) continue;
+        const card = { contentId: item.content.id, issueUrl: null, itemId: item.id, snapshot: NOTHING, taskId: own.id };
+        await reconcile(board, own, card, item, projects);
+        continue;
+      }
+      const name = item.fields.project?.trim().toLowerCase();
+      const project = projects.find((found) => found.name.toLowerCase() === name);
+      if (!(project && item.content.title.trim())) {
+        unassigned += 1;
+        continue;
+      }
+      const remote = remoteValues(item, NOTHING);
+      const modules = (item.fields.modules ?? "").split(",").map((module) => module.trim().toLowerCase());
+      const input: TaskInput = {
+        criteria: (remote.criteria ?? "").split("\n").filter(Boolean),
+        description: remote.description ?? "",
+        line: keyOf(BOARD_LINES, item.fields.line ?? undefined) ?? "maintenance",
+        localOnly: false,
+        modulePaths: project.modules.filter((m) => modules.includes(m.name.toLowerCase())).map((m) => m.path),
+        priority: keyOf(BOARD_PRIORITIES, item.fields.priority ?? undefined) ?? "medium",
+        projectId: project.id,
+        state: keyOf(BOARD_STATES, remote.state ?? undefined) ?? TASK_STATES[0] ?? TaskState.IDEA,
+        title: item.content.title.trim()
+      };
+      const held = missingCriteria(input);
+      const task = check(tasks.create(held ? { ...input, state: TaskState.IDEA } : input));
+      note(task.id, "Dodane na GitHubie.");
+      if (held) note(task.id, "Bez kryteriów akceptacji zadanie wraca do Pomysłów.");
+      const card = { contentId: item.content.id, issueUrl: null, itemId: item.id, snapshot: remote, taskId: task.id };
+      await reconcile(board, task, card, item, projects);
+    }
+    return unassigned;
+  }
+
+  /** Tasks that have no card yet get a draft. */
+  async function create(board: Ready, projects: Array<Project>): Promise<void> {
+    for (const task of check(tasks.list())) {
+      const project = projects.find((found) => found.id === task.projectId);
+      if (!project || task.state === TaskState.DONE || !publishable(task) || cardOfTask(task.id)) continue;
+      const values = valuesOf(task, project);
+      const body = bodyOf(values.description, values.criteria, task.id);
+      const { contentId, itemId } = check(await client.createDraft(board.board.id, values.title, body));
+      const snapshot = {
+        ...NOTHING,
+        criteria: values.criteria,
+        description: values.description,
+        title: values.title
+      };
+      const card = { contentId, issueUrl: null, itemId, snapshot, taskId: task.id };
+      saveCard(card);
+      const fields = { line: null, modules: null, priority: null, project: null, state: null };
+      const content = { body, id: contentId, kind: "draft" as const, title: values.title };
+      await reconcile(board, task, card, { archived: false, content, fields, id: itemId }, projects);
+    }
+  }
+
+  async function cycle(): Promise<void> {
+    const current = state();
+    if (!current?.fields) return;
+    const board: Ready = { ...current, fields: current.fields };
+    try {
+      const contents = check(await client.read(board.board.id));
+      if (contents.isPublic) {
+        throw new ServiceError(
+          ServiceErrorCode.PERMISSION_DENIED,
+          "Tablica jest publiczna. Ustaw ją na GitHubie jako prywatną, wtedy synchronizacja ruszy."
+        );
+      }
+      const projects = check(repository.list());
+      await link(board, projects);
+      await known(board, new Map(contents.items.map((item) => [item.id, item])), projects);
+      board.unassigned = await unknown(board, contents.items, projects);
+      await create(board, projects);
+      save({ ...board, error: "", lastSyncAt: now().toISOString() });
+    } catch (error) {
+      /** What was not sent stays different from its card, so the next synchronization sends it. */
+      log.warn("Board synchronization failed", { error });
+      save({ ...board, error: categorizeServiceError(error, "Synchronizacja tablicy").message });
+    }
+  }
+
+  function sync(): Promise<BoardStatus> {
+    return serial(async () => {
+      if (!stopped) await cycle();
+      return status();
+    });
+  }
+
+  function background(): void {
+    void sync().catch((error: unknown) => log.error("Board synchronization crashed", { error }));
+  }
+
+  async function newState(): Promise<State> {
+    const board = check(await client.create(title));
+    const created: State = { board, error: "", fields: null, lastSyncAt: null, linked: [], unassigned: 0 };
+    /** Kept at once, so a failure further on never makes a second board. */
+    save(created);
+    return created;
+  }
+
+  return {
+    /** What the panel of a task shows about its card. */
+    card(taskId: string): Result<TaskCard> {
+      try {
+        const task = check(tasks.list()).find((found) => found.id === taskId);
+        if (!task) return [new ServiceError(ServiceErrorCode.NOT_FOUND, "Nie ma takiego zadania"), null];
+        const row = cardOfTask(taskId);
+        const [projectError, project] = repository.find(task.projectId);
+        if (projectError) return [projectError, null];
+        const slug = repositorySlug(project.remoteUrl);
+        const values = valuesOf(task, project);
+        const history = orm
+          .select()
+          .from(taskHistory)
+          .where(eq(taskHistory.taskId, taskId))
+          .orderBy(asc(taskHistory.id))
+          .all()
+          .map(({ at, text }) => ({ at: at.toISOString(), text }));
+        return [
+          null,
+          {
+            history,
+            issueUrl: row?.issueUrl ?? null,
+            kind: row ? (row.issueUrl ? "issue" : "draft") : "none",
+            publish:
+              row && !row.issueUrl && slug && publishable(task)
+                ? {
+                    body: bodyOf(values.description, values.criteria, task.id),
+                    repository: slug,
+                    title: values.title
+                  }
+                : null
+          }
+        ];
+      } catch (error) {
+        return [categorizeServiceError(error, "Card"), null];
+      }
+    },
+
+    /** Creates the private board, or finishes one that was left half-made. */
+    connect: (): Promise<Result<BoardStatus>> =>
+      serial(async (): Promise<Result<BoardStatus>> => {
+        try {
+          const current = state() ?? (await newState());
+          if (!current.fields) {
+            const fields = check(
+              await client.prepare(current.board.id, {
+                line: Object.values(BOARD_LINES),
+                priority: [BOARD_PRIORITIES.high, BOARD_PRIORITIES.medium, BOARD_PRIORITIES.low],
+                state: TASK_STATES.map((item) => BOARD_STATES[item])
+              })
+            );
+            save({ ...current, error: "", fields });
+          }
+          await cycle();
+          return [null, status()];
+        } catch (error) {
+          return [categorizeServiceError(error, "Tworzenie tablicy"), null];
+        }
+      }),
+
+    /** Forgets the board; it stays on GitHub. */
+    disconnect: (): Promise<BoardStatus> =>
+      serial(async () => {
+        orm.transaction(() => {
+          orm.delete(cards).run();
+          orm.delete(settings).where(eq(settings.key, SETTING)).run();
+        });
+        return status();
+      }),
+
+    async idle(): Promise<void> {
+      await line;
+    },
+
+    /** Turns a task's draft into an issue of its repository. */
+    publish: (taskId: string): Promise<Result<true>> =>
+      serial(async (): Promise<Result<true>> => {
+        try {
+          /** The draft gets the latest text first. */
+          await cycle();
+          const current = state();
+          const task = check(tasks.list()).find((found) => found.id === taskId);
+          const row = cardOfTask(taskId);
+          if (!(current?.fields && task && row) || row.issueUrl || !publishable(task)) {
+            return [new ServiceError(ServiceErrorCode.VALIDATION, "Tego zadania nie można zamienić na issue"), null];
+          }
+          if (current.error) return [new ServiceError(ServiceErrorCode.UNAVAILABLE, current.error), null];
+          const [projectError, project] = repository.find(task.projectId);
+          if (projectError) return [projectError, null];
+          const slug = repositorySlug(project.remoteUrl);
+          if (!slug) {
+            return [new ServiceError(ServiceErrorCode.VALIDATION, "Projekt nie ma repozytorium na GitHubie"), null];
+          }
+          const repositoryId = check(await client.repositoryId(slug));
+          const { contentId, url } = check(await client.convert(row.itemId, repositoryId));
+          saveCard({ ...row, contentId, issueUrl: url });
+          note(taskId, `Zamieniono na issue: ${url}`);
+          return [null, true];
+        } catch (error) {
+          return [categorizeServiceError(error, "Zamiana na issue"), null];
+        }
+      }),
+
+    /** Whether the task's text is already public. */
+    published: (taskId: string): boolean => Boolean(cardOfTask(taskId)?.issueUrl),
+
+    /** Synchronizes shortly, after a change made here. */
+    request(): void {
+      if (stopped || soon) return;
+      soon = setTimeout(() => {
+        soon = undefined;
+        background();
+      }, SOON_MS);
+      soon.unref();
+    },
+
+    start(): void {
+      if (stopped) return;
+      background();
+      timer = setInterval(background, SYNC_MS);
+      timer.unref();
+    },
+
+    status,
+
+    stop(): void {
+      stopped = true;
+      clearInterval(timer);
+      clearTimeout(soon);
+    },
+
+    sync
+  };
+}

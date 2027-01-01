@@ -13,6 +13,7 @@ import {
 } from "@szum-tech/design-system";
 import {
   CheckKind,
+  criteriaFrom,
   type Member,
   missingCriteria,
   type Project,
@@ -31,7 +32,7 @@ import { TextAreaField, TextField } from "~/components/text-fields.tsx";
 
 import { copyPrompt } from "./copy-prompt.ts";
 import { LINE_LABELS, LINE_ORDER, PRIORITY_LABELS, PRIORITY_ORDER, STATE_LABELS } from "./labels.ts";
-import { asInput, criteriaFrom, knownModules, newTask } from "./task-values.ts";
+import { asInput, knownModules, newTask } from "./task-values.ts";
 
 type CheckboxRowProps = {
   label: string;

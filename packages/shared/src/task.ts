@@ -39,6 +39,14 @@ export function missingCriteria({ state, criteria }: { state: TaskState; criteri
   return NEEDS_CRITERIA.has(state) && criteria.length === 0;
 }
 
+/** One criterion per line; list markers typed out of habit are not part of it. */
+export function criteriaFrom(text: string): Array<string> {
+  return text
+    .split("\n")
+    .map((line) => line.replace(/^\s*(?:[-*]\s+(?:\[[ x]?\]\s*)?)?/i, "").trim())
+    .filter(Boolean);
+}
+
 export const TaskInputSchema = z.strictObject({
   criteria: z.array(z.string().trim().min(1, "Kryterium nie może być puste")),
   description: z.string().trim(),

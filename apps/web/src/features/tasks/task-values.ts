@@ -1,13 +1,5 @@
 import { LineKind, type Project, type Task, type TaskInput, TaskPriority, TaskState } from "@szumworks/shared";
 
-/** One criterion per line; list markers typed out of habit are not part of it. */
-export function criteriaFrom(text: string): Array<string> {
-  return text
-    .split("\n")
-    .map((line) => line.replace(/^\s*(?:[-*]\s+(?:\[[ x]?\]\s*)?)?/, "").trim())
-    .filter(Boolean);
-}
-
 export function newTask(projectId: string): TaskInput {
   return {
     criteria: [],

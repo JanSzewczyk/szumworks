@@ -10,6 +10,8 @@ export const env = createEnv({
   runtimeEnv: process.env,
   server: {
     LOG_LEVEL: z.enum(["debug", "info", "warning", "error"]).default("info"),
+    /** Title of the board on GitHub when the app creates it; a trial run names its own. */
+    SZUMWORKS_BOARD_TITLE: z.string().default("Szumworks"),
     /** Where Claude Code keeps the user's agents, skills and the list of plugin marketplaces. */
     SZUMWORKS_CLAUDE_DIR: z
       .string()

@@ -13,7 +13,9 @@ import type {
   TaskState,
   TemplateInput
 } from "@szumworks/shared";
-import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+
+import type { CardSnapshot } from "../board/card.ts";
 
 export const settings = sqliteTable("settings", {
   key: text().primaryKey(),
@@ -152,4 +154,35 @@ export const checks = sqliteTable(
       .references(() => projects.id, { onDelete: "cascade" })
   },
   (table) => [primaryKey({ columns: [table.projectId, table.kind] })]
+);
+
+/**
+ * A task's card on the GitHub board. No foreign key: a card outlives its task until the next
+ * synchronization has removed it from the board.
+ */
+export const cards = sqliteTable(
+  "cards",
+  {
+    /** The draft's or the issue's id, which is what its text is changed by. */
+    contentId: text("content_id").notNull(),
+    issueUrl: text("issue_url"),
+    itemId: text("item_id").primaryKey(),
+    /** What the card and the task last agreed on, the base of the next comparison. */
+    snapshot: text({ mode: "json" }).$type<CardSnapshot>().notNull(),
+    taskId: text("task_id").notNull()
+  },
+  (table) => [uniqueIndex("cards_task").on(table.taskId)]
+);
+
+export const taskHistory = sqliteTable(
+  "task_history",
+  {
+    at: integer({ mode: "timestamp_ms" }).notNull(),
+    id: integer().primaryKey({ autoIncrement: true }),
+    taskId: text("task_id")
+      .notNull()
+      .references(() => tasks.id, { onDelete: "cascade" }),
+    text: text().notNull()
+  },
+  (table) => [index("task_history_task").on(table.taskId)]
 );

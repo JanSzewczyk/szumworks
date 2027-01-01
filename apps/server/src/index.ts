@@ -6,8 +6,11 @@ import { getLogger } from "@logtape/logtape";
 import { DEV_WEB_PORT } from "@szumworks/shared";
 import { Hono } from "hono";
 
+import { ghGraphql } from "./board/client.ts";
+import { createGithubBoard } from "./board/github-board.ts";
 import { createTaskRepository } from "./board/repository.ts";
 import { taskRoutes } from "./board/routes.ts";
+import { type BoardSync, createBoardSync } from "./board/sync.ts";
 import { readAgentCatalog } from "./catalog/agents.ts";
 import { createGateRunner } from "./catalog/gate.ts";
 import { createCatalogRepository } from "./catalog/repository.ts";
@@ -53,11 +56,24 @@ function catalogFingerprint(): string {
   return createHash("sha256").update(names.join("\n")).digest("hex");
 }
 
-const tasks = createTaskRepository(storage.database);
+let board: BoardSync | undefined;
+const tasks = createTaskRepository(
+  storage.database,
+  () => new Date(),
+  () => board?.request()
+);
+board = createBoardSync({
+  client: createGithubBoard(ghGraphql),
+  database: storage.database,
+  repository,
+  tasks,
+  title: env.SZUMWORKS_BOARD_TITLE
+});
 const scheduler = createScheduler({
   catalogFingerprint,
   database: storage.database,
   probes: createProbes({ catalog: agentCatalog, gate, gh, repository, team }),
+  published: board.published,
   repository,
   tasks
 });
@@ -72,12 +88,14 @@ const routes = new Hono()
         const [profilesError, profiles] = repository.profiles();
         const [teamError] = profilesError ? [profilesError] : team.propose(project, profiles, agentCatalog());
         if (teamError) log.warn("Propose team failed", { error: teamError, projectId: project.id });
+        /** Links the new repository to the board. */
+        board?.request();
       },
       repository
     })
   )
   .route("/", teamRoutes({ catalog: agentCatalog, repository, team }))
-  .route("/", taskRoutes({ tasks }))
+  .route("/", taskRoutes({ board, tasks }))
   .route("/", checkRoutes({ scheduler }));
 
 const app = createApp({
@@ -94,7 +112,10 @@ const server = serve({ fetch: app.fetch, hostname: HOSTNAME, port: env.SZUMWORKS
     .recover()
     .catch((recoverError: unknown) => log.error("Recover gate runs failed", { error: recoverError }))
     /** After recovery, so a scheduled gate never meets the leftovers of a crash. */
-    .then(() => scheduler.start());
+    .then(() => {
+      scheduler.start();
+      board.start();
+    });
 });
 
 server.on("error", (serverError) => {
@@ -107,8 +128,10 @@ const closeStorage = storage.close;
 
 async function shutdown(): Promise<void> {
   scheduler.stop();
+  board?.stop();
   await gate.stop();
   await scheduler.idle();
+  await board?.idle();
   closeStorage();
   process.exit(0);
 }

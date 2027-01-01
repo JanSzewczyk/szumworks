@@ -1,5 +1,6 @@
 export * from "./agent-catalog.ts";
 export * from "./api.ts";
+export * from "./board.ts";
 export * from "./check.ts";
 export * from "./check-kind.ts";
 export * from "./profile.ts";
