@@ -84,10 +84,17 @@ test.each([
   ["git push origin HEAD", false],
   ["npm test && git -C . push", false],
   ["gh pr create --fill", false],
+  ["git -c core.pager=cat --no-pager push", false],
   ["git diff HEAD", true],
   ["npm run push-data", true]
 ])("the command `%s`", (command, allowed) => {
   expect(accessOf(MemberRole.DEVELOPER)("Bash", { command }).allowed).toBe(allowed);
+});
+
+test("reads a long run of options without backtracking", () => {
+  const command = `git ${"-! ".repeat(5000)}status`;
+
+  expect(accessOf(MemberRole.DEVELOPER)("Bash", { command }).allowed).toBe(true);
 });
 
 test("refuses leaving the sandbox and tools it does not know", () => {

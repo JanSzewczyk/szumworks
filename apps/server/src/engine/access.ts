@@ -103,8 +103,11 @@ function text(value: unknown): string | null {
   return typeof value === "string" ? value : null;
 }
 
-/** Publishing belongs to the server. The session has no credentials either way; this says why at once. */
-const PUBLISHES = /(^|[\s;&|(`])(gh|git\s+(-\S+\s+(\S+\s+)?)*(push|remote|credential))(\s|$)/;
+/**
+ * Publishing belongs to the server. The session has no credentials either way; this says why at once.
+ * An option's value cannot start with a dash, so a command is read in one way only and in linear time.
+ */
+const PUBLISHES = /(^|[\s;&|(`])(gh|git\s+(-\S+\s+([^-\s]\S*\s+)?)*(push|remote|credential))(\s|$)/;
 
 /** Folders a search pattern starts from: everything before its first wildcard. */
 function patternRoot(pattern: string): string {
