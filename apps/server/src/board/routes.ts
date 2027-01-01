@@ -1,4 +1,4 @@
-import { ApiPath, ServiceError, ServiceErrorCode, TaskInputSchema } from "@szumworks/shared";
+import { ApiPath, PublishSchema, ServiceError, ServiceErrorCode, TaskInputSchema } from "@szumworks/shared";
 import { Hono } from "hono";
 
 import { fail, readBody, reply } from "../catalog/routes.ts";
@@ -42,7 +42,9 @@ export function taskRoutes({ tasks, board }: { tasks: TaskRepository; board: Boa
 
   app.post(`${ApiPath.TASKS}/:id/issue`, async (c) => {
     const id = c.req.param("id");
-    const [error] = await board.publish(id);
+    const [bodyError, shown] = await readBody(c, PublishSchema);
+    if (bodyError) return fail(c, bodyError);
+    const [error] = await board.publish(id, shown);
     return error ? fail(c, error) : reply(c, board.card(id));
   });
 

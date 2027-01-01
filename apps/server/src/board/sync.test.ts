@@ -16,8 +16,9 @@ import { afterEach, beforeEach, expect, test } from "vitest";
 import { createCatalogRepository } from "../catalog/repository.ts";
 import { openStorage, type Storage } from "../system/storage.ts";
 import { bodyOf, parseBody } from "./card.ts";
-import type { BoardClient, BoardFieldKey, RemoteItem } from "./client.ts";
+import type { BoardClient, BoardFieldKey, BoardOptions, RemoteItem } from "./client.ts";
 import { createTaskRepository, type TaskRepository } from "./repository.ts";
+import { taskRoutes } from "./routes.ts";
 import { type BoardSync, createBoardSync } from "./sync.ts";
 
 let tmp: string;
@@ -37,11 +38,20 @@ function ok<T>([error, data]: Result<T>): T {
 function fakeBoard() {
   const items = new Map<string, RemoteItem>();
   const written: Array<string> = [];
-  const state: { created: number; down: boolean; isPublic: boolean; next: number } = {
+  const options: BoardOptions = { line: [], priority: [], state: [] };
+  const state: {
+    created: number;
+    down: boolean;
+    isPublic: boolean;
+    next: number;
+    /** A title GitHub will not accept. */
+    refuses: string;
+  } = {
     created: 0,
     down: false,
     isPublic: false,
-    next: 0
+    next: 0,
+    refuses: ""
   };
   function id(prefix: string): string {
     state.next += 1;
@@ -73,8 +83,10 @@ function fakeBoard() {
     convert(itemId) {
       const item = find(itemId);
       const content = { ...item.content, closed: false, id: id("issue"), kind: "issue" as const, url: "https://i/1" };
-      items.set(itemId, { ...item, content });
-      return answer({ contentId: content.id, url: content.url });
+      items.delete(itemId);
+      const converted = { ...item, content, id: id("item") };
+      items.set(converted.id, converted);
+      return answer({ contentId: content.id, itemId: converted.id, url: content.url });
     },
     create() {
       state.created += 1;
@@ -82,25 +94,30 @@ function fakeBoard() {
     },
     createDraft(_, title, body) {
       if (state.down) return answer({ contentId: "", itemId: "" });
+      if (title === state.refuses) {
+        return Promise.resolve([new ServiceError(ServiceErrorCode.VALIDATION, "Title is too long"), null]);
+      }
       written.push(`${title}\n${body}`);
       const item = add(title, body);
       return answer({ contentId: item.content.id, itemId: item.id });
     },
     item: (itemId) => answer(items.get(itemId) ?? null),
     link: () => answer(true as const),
-    prepare: (_, options) => {
+    prepare: (_, wanted) => {
+      Object.assign(options, structuredClone(wanted));
       function field(names: Array<string>) {
         return { id: id("field"), options: Object.fromEntries(names.map((name) => [name, name])) };
       }
       return answer({
-        line: field(options.line),
+        line: field(wanted.line),
         modules: { id: "modules" },
-        priority: field(options.priority),
+        priority: field(wanted.priority),
         project: { id: "project" },
-        state: field(options.state)
+        state: field(wanted.state)
       });
     },
-    read: () => answer({ isPublic: state.isPublic, items: [...items.values()].map((item) => structuredClone(item)) }),
+    read: () =>
+      answer({ isPublic: state.isPublic, items: [...items.values()].map((item) => structuredClone(item)), options }),
     remove(_, itemId) {
       if (!state.down) items.delete(itemId);
       return answer(true as const);
@@ -122,7 +139,7 @@ function fakeBoard() {
       return answer(true as const);
     }
   };
-  return { add, client, items, state, written };
+  return { add, client, items, options, state, written };
 }
 
 function card(): RemoteItem {
@@ -328,7 +345,9 @@ test("turns a draft into an issue and reports its address", async () => {
   const task = ok(tasks.create(input));
   await board.sync();
 
-  ok(await board.publish(task.id));
+  const shown = ok(board.card(task.id)).publish;
+  if (!shown) throw new Error("setup failed");
+  ok(await board.publish(task.id, shown));
   await board.sync();
 
   expect(ok(board.card(task.id))).toMatchObject({ issueUrl: "https://i/1", kind: "issue", publish: null });
@@ -339,4 +358,119 @@ test("makes one board however often it is connected", async () => {
   ok(await board.connect());
 
   expect(github.state.created).toBe(1);
+});
+
+test("does not publish text that changed after it was shown", async () => {
+  const task = ok(tasks.create(input));
+  await board.sync();
+  const shown = ok(board.card(task.id)).publish;
+  if (!shown) throw new Error("setup failed");
+
+  card().content.body = bodyOf("dopisane na telefonie", "działa", task.id);
+  const [error] = await board.publish(task.id, shown);
+
+  expect(error?.code).toBe("already-exists");
+  expect(card().content.kind).toBe("draft");
+});
+
+test("stops when a column was renamed, without touching the task", async () => {
+  ok(tasks.create(input));
+  await board.sync();
+  const before = only().updatedAt;
+
+  github.options.state = github.options.state.map((name) => (name === "Pomysły" ? "Ideas" : name));
+  card().fields.state = "Ideas";
+  const status = await board.sync();
+
+  expect(status.error).toContain("brakuje: Pomysły");
+  expect(only().updatedAt).toBe(before);
+});
+
+test("leaves the task alone when a card sits in a column of the user's own", async () => {
+  ok(tasks.create(input));
+  await board.sync();
+  const before = only().updatedAt;
+
+  card().fields.state = "Kiedyś";
+  await board.sync();
+
+  expect([only().updatedAt, card().fields.state]).toEqual([before, "Pomysły"]);
+});
+
+test("keeps the criteria when their section is deleted and writing it back fails", async () => {
+  ok(tasks.create(input));
+  await board.sync();
+  const write = github.client.setText;
+
+  card().content.body = "cel";
+  github.client.setText = () =>
+    Promise.resolve([new ServiceError(ServiceErrorCode.UNAVAILABLE, "GitHub nie odpowiada"), null]);
+  await board.sync();
+  await board.sync();
+  expect(only().criteria).toEqual(["działa"]);
+
+  github.client.setText = write;
+  await board.sync();
+  expect(parseBody(card().content.body).criteria).toBe("działa");
+});
+
+test("does not send a task made local while earlier ones were being sent", async () => {
+  ok(tasks.create(input));
+  const second = ok(tasks.create({ ...input, title: "Drugie" }));
+  const createDraft = github.client.createDraft;
+  github.client.createDraft = (...args) => {
+    ok(tasks.update(second.id, { ...input, localOnly: true, title: "Drugie" }));
+    return createDraft(...args);
+  };
+
+  await board.sync();
+
+  expect(github.written.join()).not.toContain("Drugie");
+});
+
+test("goes on with the other cards when GitHub refuses one", async () => {
+  ok(tasks.create({ ...input, title: "Za długie" }));
+  ok(tasks.create(input));
+  github.state.refuses = "Za długie";
+
+  const status = await board.sync();
+
+  expect(status.error).toContain("„Za długie”: Title is too long");
+  expect(card().content.title).toBe("Zadanie");
+});
+
+test("lets a task of a closed issue be reopened", async () => {
+  const task = ok(tasks.create(input));
+  await board.sync();
+  const shown = ok(board.card(task.id)).publish;
+  if (!shown) throw new Error("setup failed");
+  ok(await board.publish(task.id, shown));
+
+  const { content } = card();
+  if (content.kind !== "issue") throw new Error("setup failed");
+  content.closed = true;
+  await board.sync();
+  expect(only().state).toBe("done");
+
+  ok(tasks.update(task.id, { ...input, state: "doing" }));
+  await board.sync();
+  await board.sync();
+
+  expect(only().state).toBe("doing");
+});
+
+test("refuses to make a task with a public issue local", async () => {
+  const task = ok(tasks.create(input));
+  await board.sync();
+  const shown = ok(board.card(task.id)).publish;
+  if (!shown) throw new Error("setup failed");
+  ok(await board.publish(task.id, shown));
+
+  const response = await taskRoutes({ board, tasks }).request(`/api/tasks/${task.id}`, {
+    body: JSON.stringify({ ...input, localOnly: true }),
+    headers: { "content-type": "application/json" },
+    method: "PUT"
+  });
+
+  expect(response.status).toBe(422);
 });
