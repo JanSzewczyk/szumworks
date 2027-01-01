@@ -48,7 +48,8 @@ test("the next start stops a command that outlived a killed server", async () =>
 
   if (child.signalCode === null) await once(child, "exit");
   expect(stopped).toBe(1);
-  expect(isAlive(pid)).toBe(false);
+  /** The shell's own child stays in the group until the system has reaped it. */
+  await expect.poll(() => isAlive(pid)).toBe(false);
   expect(storage.database.orm.select().from(processGroups).all()).toEqual([]);
 });
 

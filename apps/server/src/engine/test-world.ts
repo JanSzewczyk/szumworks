@@ -193,6 +193,9 @@ export function startWorld(): void {
     mkdirSync(path.join(world.repo, "app"), { recursive: true });
     sh(world.tmp, "init", "--quiet", "--bare", "-b", "main", world.remote);
     sh(world.repo, "init", "--quiet", "-b", "main");
+    /** Publishing signs with the user's identity, which a CI machine does not have. */
+    sh(world.repo, "config", "user.name", "T");
+    sh(world.repo, "config", "user.email", "t@t");
     writeFileSync(path.join(world.repo, ".gitignore"), "deps\n");
     writeFileSync(path.join(world.repo, "check.sh"), "test -f deps && ! grep -rq BUG app\n");
     writeFileSync(path.join(world.repo, "app/a.txt"), "hello\n");
