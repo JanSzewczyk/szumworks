@@ -32,7 +32,7 @@ export function FieldRow({ label, description, error, errorId, children, control
         {description ? <FieldDescription>{description}</FieldDescription> : null}
         <FieldError className="whitespace-pre-line" errors={[error]} id={errorId} />
       </FieldContent>
-      <div className="flex shrink-0 @md/field-group:w-56! @md/field-group:justify-end">{children}</div>
+      <div className="flex shrink-0 @md/field-group:min-w-56! @md/field-group:justify-end">{children}</div>
     </Field>
   );
 }
