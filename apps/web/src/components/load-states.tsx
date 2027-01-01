@@ -1,7 +1,8 @@
 import { Alert, AlertDescription, AlertTitle, Button, Skeleton } from "@szum-tech/design-system";
 import { type ErrorComponentProps, useRouter } from "@tanstack/react-router";
 import { CircleAlertIcon } from "lucide-react";
-import { useRefresh } from "~/hooks/use-refresh.ts";
+import * as React from "react";
+import { queryClient } from "~/api/queries.ts";
 import { ui } from "~/i18n/index.ts";
 
 const RETRY_MS = 10_000;
@@ -18,7 +19,17 @@ export function PagePending() {
 export function PageError({ error }: ErrorComponentProps) {
   const router = useRouter();
   /** The server may be restarting: the page comes back on its own. */
-  useRefresh(RETRY_MS);
+  React.useEffect(() => {
+    function retry(): void {
+      void router.invalidate();
+    }
+    const timer = setInterval(retry, RETRY_MS);
+    window.addEventListener("focus", retry);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", retry);
+    };
+  }, [router]);
 
   return (
     <>
@@ -32,4 +43,24 @@ export function PageError({ error }: ErrorComponentProps) {
       </Button>
     </>
   );
+}
+
+/** A reload that fails keeps what the page already shows, so say that it may be out of date. */
+export function StaleNotice() {
+  const cache = queryClient.getQueryCache();
+  const error = React.useSyncExternalStore(
+    React.useCallback((onChange) => cache.subscribe(onChange), [cache]),
+    () =>
+      cache
+        .findAll({ type: "active" })
+        .find((query) => query.state.status === "error" && query.state.data !== undefined)?.state.error ?? null
+  );
+
+  return error ? (
+    <Alert variant="destructive">
+      <CircleAlertIcon />
+      <AlertTitle>{ui().app.loadFailed}</AlertTitle>
+      <AlertDescription>{error.message}</AlertDescription>
+    </Alert>
+  ) : null;
 }

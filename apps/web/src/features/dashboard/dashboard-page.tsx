@@ -16,12 +16,9 @@ import {
 import type { Check, Project, Task } from "@szumworks/shared";
 import { Link } from "@tanstack/react-router";
 import { InfoIcon } from "lucide-react";
-import { useRefresh } from "~/hooks/use-refresh.ts";
 import { ui } from "~/i18n/index.ts";
 
 import { attention } from "./attention.ts";
-
-const REFRESH_MS = 30_000;
 
 type DashboardPageProps = {
   projects: Array<Project>;
@@ -30,7 +27,6 @@ type DashboardPageProps = {
 };
 
 export function DashboardPage({ projects, tasks, checks }: DashboardPageProps) {
-  useRefresh(REFRESH_MS);
   const waiting = attention(projects, tasks, checks);
   const guarded = checks.some((check) => check.enabled);
   const text = ui().dashboard;

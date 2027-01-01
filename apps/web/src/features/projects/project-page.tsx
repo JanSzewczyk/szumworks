@@ -22,19 +22,18 @@ import {
   type ProjectInput,
   ProjectInputSchema
 } from "@szumworks/shared";
-import { useNavigate, useRouter } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { CircleAlertIcon, PlayIcon, ScanSearchIcon } from "lucide-react";
 import * as React from "react";
 
 import { removeProject, scanRepository, startGateRun, updateProject } from "~/api/projects.ts";
 
+import { refresh } from "~/api/queries.ts";
 import { ui } from "~/i18n/index.ts";
 
 import { GateRunCard } from "./gate-run-card.tsx";
 import { ProjectForm } from "./project-form.tsx";
 import { StatusBadges } from "./status-badges.tsx";
-
-const POLL_MS = 1500;
 
 type ProjectPageProps = {
   details: ProjectDetails;
@@ -43,7 +42,6 @@ type ProjectPageProps = {
 
 export function ProjectPage({ details, profiles }: ProjectPageProps) {
   const { project, latestRun } = details;
-  const router = useRouter();
   const navigate = useNavigate();
   const [error, setError] = React.useState<string | null>(null);
   /**
@@ -59,17 +57,11 @@ export function ProjectPage({ details, profiles }: ProjectPageProps) {
   const running = latestRun?.status === GateStatus.RUNNING;
   const text = ui().projects.page;
 
-  React.useEffect(() => {
-    if (!running) return;
-    const timer = setInterval(() => void router.invalidate(), POLL_MS);
-    return () => clearInterval(timer);
-  }, [running, router]);
-
   async function runGate(): Promise<void> {
     setError(null);
     const [startError] = await startGateRun(project.id);
     if (startError) setError(startError.message);
-    await router.invalidate();
+    await refresh();
   }
 
   /** A fresh proposal replaces the form's modules and commands; the name, lines and variables stay. */
@@ -92,7 +84,7 @@ export function ProjectPage({ details, profiles }: ProjectPageProps) {
     if (saveError) return saveError.message;
     setForm((current) => ({ input: ProjectInputSchema.parse(saved), revision: current.revision + 1, scanned: false }));
     toast.success(ui().common.savedChanges);
-    await router.invalidate();
+    await refresh();
     return null;
   }
 

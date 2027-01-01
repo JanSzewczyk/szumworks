@@ -1,12 +1,8 @@
-import type { Result } from "@szumworks/shared";
+import { GateStatus, type Task } from "@szumworks/shared";
+import { type FetchQueryOptions, type QueryKey, useQueries, useSuspenseQuery } from "@tanstack/react-query";
 import { createRootRoute, createRoute, createRouter, redirect } from "@tanstack/react-router";
 
-import { getBoard } from "./api/board.ts";
-import { listChecks } from "./api/checks.ts";
-import { getProject, listProfiles, listProjects } from "./api/projects.ts";
-import { getSystemStatus } from "./api/system.ts";
-import { listTasks } from "./api/tasks.ts";
-import { getAgentCatalog, getMemberDefaults, getNameCheck, getTeam, listTemplates } from "./api/team.ts";
+import { live, queries, queryClient } from "./api/queries.ts";
 import { AppShell } from "./components/app-shell.tsx";
 import { PageError, PagePending } from "./components/load-states.tsx";
 import { DashboardPage } from "./features/dashboard/dashboard-page.tsx";
@@ -23,11 +19,16 @@ import { TeamPage } from "./features/team/team-page.tsx";
 import { TemplatePage } from "./features/team/template-page.tsx";
 import { ui } from "./i18n/index.ts";
 
-/** A loader throws to the route's error boundary. */
-async function load<T>(result: Promise<Result<T>>): Promise<T> {
-  const [error, data] = await result;
-  if (error) throw error;
-  return data;
+const REFRESH_MS = 30_000;
+const CHECK_RUNNING_MS = 3000;
+const GATE_RUNNING_MS = 1500;
+
+/**
+ * Loaders always ask the server: forms start from what they get, and a cached copy would show old values and
+ * the next save would write them back.
+ */
+function load<T, K extends QueryKey>(query: FetchQueryOptions<T, Error, T, K>): Promise<T> {
+  return queryClient.fetchQuery({ ...query, staleTime: 0 });
 }
 
 const rootRoute = createRootRoute({ component: AppShell });
@@ -42,40 +43,51 @@ const indexRoute = createRoute({
 
 const dashboardRoute = createRoute({
   component: function DashboardRoute() {
-    return <DashboardPage {...dashboardRoute.useLoaderData()} />;
+    const { data: projects } = useSuspenseQuery({ ...queries.projects(), ...live(REFRESH_MS) });
+    const { data: tasks } = useSuspenseQuery({ ...queries.tasks(), ...live(REFRESH_MS) });
+    const { data: checks } = useSuspenseQuery({ ...queries.checks(), ...live(REFRESH_MS) });
+    return <DashboardPage checks={checks} projects={projects} tasks={tasks} />;
   },
   getParentRoute: () => rootRoute,
-  loader: async ({ abortController: { signal } }) => {
-    const [projects, tasks, checks] = await Promise.all([
-      load(listProjects(signal)),
-      load(listTasks(signal)),
-      load(listChecks(signal))
-    ]);
-    return { checks, projects, tasks };
-  },
+  loader: () => Promise.all([load(queries.projects()), load(queries.tasks()), load(queries.checks())]),
   path: "/pulpit"
 });
 
 const tasksRoute = createRoute({
   component: function TasksRoute() {
     const navigate = tasksRoute.useNavigate();
+    const openId = tasksRoute.useSearch().task;
+    /** Paused while the panel is open: a task removed elsewhere would close it and drop the unsaved text. */
+    function isOpen(list: Array<Task> = []): boolean {
+      return openId === "new" || list.some((task) => task.id === openId);
+    }
+    const { data: tasks } = useSuspenseQuery({
+      ...queries.tasks(),
+      refetchInterval: (query) => (isOpen(query.state.data) ? false : REFRESH_MS),
+      refetchOnWindowFocus: (query) => !isOpen(query.state.data)
+    });
+    const refreshing = live(isOpen(tasks) ? null : REFRESH_MS);
+    const { data: projects } = useSuspenseQuery({ ...queries.projects(), ...refreshing });
+    const { data: board } = useSuspenseQuery({ ...queries.board(), ...refreshing });
+    const members = useQueries({
+      combine: (results) => results.flatMap((result) => result.data ?? []),
+      queries: projects.map((project) => ({ ...queries.team(project.id), ...refreshing }))
+    });
     return (
       <TasksPage
-        {...tasksRoute.useLoaderData()}
+        board={board}
+        members={members}
         onOpenChange={(task) => void navigate({ replace: true, search: task ? { task } : {} })}
-        openId={tasksRoute.useSearch().task}
+        openId={openId}
+        projects={projects}
+        tasks={tasks}
       />
     );
   },
   getParentRoute: () => rootRoute,
-  loader: async ({ abortController: { signal } }) => {
-    const [projects, tasks, board] = await Promise.all([
-      load(listProjects(signal)),
-      load(listTasks(signal)),
-      load(getBoard(signal))
-    ]);
-    const teams = await Promise.all(projects.map((project) => load(getTeam(project.id, signal))));
-    return { board, members: teams.flat(), projects, tasks };
+  loader: async () => {
+    const [projects] = await Promise.all([load(queries.projects()), load(queries.tasks()), load(queries.board())]);
+    await Promise.all(projects.map((project) => load(queries.team(project.id))));
   },
   path: "/zadania",
   validateSearch: (search: Record<string, unknown>): { task?: string } =>
@@ -84,55 +96,59 @@ const tasksRoute = createRoute({
 
 const scheduleRoute = createRoute({
   component: function ScheduleRoute() {
-    return <SchedulePage {...scheduleRoute.useLoaderData()} />;
+    const { data: checks } = useSuspenseQuery({
+      ...queries.checks(),
+      refetchInterval: (query) => (query.state.data?.some((check) => check.running) ? CHECK_RUNNING_MS : REFRESH_MS),
+      refetchOnWindowFocus: true
+    });
+    const { data: projects } = useSuspenseQuery({ ...queries.projects(), ...live(REFRESH_MS) });
+    return <SchedulePage checks={checks} projects={projects} />;
   },
   getParentRoute: () => rootRoute,
-  loader: async ({ abortController: { signal } }) => {
-    const [projects, checks] = await Promise.all([load(listProjects(signal)), load(listChecks(signal))]);
-    return { checks, projects };
-  },
+  loader: () => Promise.all([load(queries.projects()), load(queries.checks())]),
   path: "/harmonogram"
 });
 
 const projectsRoute = createRoute({
   component: function ProjectsRoute() {
-    return <ProjectsPage projects={projectsRoute.useLoaderData()} />;
+    return <ProjectsPage projects={useSuspenseQuery(queries.projects()).data} />;
   },
   getParentRoute: () => rootRoute,
-  loader: ({ abortController }) => load(listProjects(abortController.signal)),
+  loader: () => load(queries.projects()),
   path: "/projekty"
 });
 
 const newProjectRoute = createRoute({
   component: function NewProjectRoute() {
-    return <NewProjectPage profiles={newProjectRoute.useLoaderData()} />;
+    return <NewProjectPage profiles={useSuspenseQuery(queries.profiles()).data} />;
   },
   getParentRoute: () => rootRoute,
-  loader: ({ abortController }) => load(listProfiles(abortController.signal)),
+  loader: () => load(queries.profiles()),
   path: "/projekty/nowy"
 });
 
 const projectRoute = createRoute({
   component: function ProjectRoute() {
-    const { details, profiles } = projectRoute.useLoaderData();
+    const { projectId } = projectRoute.useParams();
+    const { data: details } = useSuspenseQuery({
+      ...queries.project(projectId),
+      refetchInterval: (query) =>
+        query.state.data?.latestRun?.status === GateStatus.RUNNING ? GATE_RUNNING_MS : false,
+      refetchOnWindowFocus: true
+    });
+    const { data: profiles } = useSuspenseQuery(queries.profiles());
     return <ProjectPage details={details} key={details.project.id} profiles={profiles} />;
   },
   getParentRoute: () => rootRoute,
-  loader: async ({ abortController, params }) => {
-    const [details, profiles] = await Promise.all([
-      load(getProject(params.projectId, abortController.signal)),
-      load(listProfiles(abortController.signal))
-    ]);
-    return { details, profiles };
-  },
+  loader: ({ params }) => Promise.all([load(queries.project(params.projectId)), load(queries.profiles())]),
   path: "/projekty/$projectId"
 });
 
 const teamRoute = createRoute({
   component: NoProjects,
   getParentRoute: () => rootRoute,
-  loader: async ({ abortController }) => {
-    const [first] = await load(listProjects(abortController.signal));
+  loader: async () => {
+    const [first] = await load(queries.projects());
     if (first) throw redirect({ params: { projectId: first.id }, to: "/zespol/$projectId" });
   },
   path: "/zespol"
@@ -140,122 +156,135 @@ const teamRoute = createRoute({
 
 const projectTeamRoute = createRoute({
   component: function ProjectTeamRoute() {
-    const data = projectTeamRoute.useLoaderData();
-    return <TeamPage key={data.project.id} {...data} />;
-  },
-  getParentRoute: () => rootRoute,
-  loader: async ({ abortController: { signal }, params: { projectId } }) => {
-    const [projects, members, templates, checks] = await Promise.all([
-      load(listProjects(signal)),
-      load(getTeam(projectId, signal)),
-      load(listTemplates(signal)),
-      load(listChecks(signal))
-    ]);
+    const { projectId } = projectTeamRoute.useParams();
+    const { data: projects } = useSuspenseQuery(queries.projects());
+    const { data: members } = useSuspenseQuery(queries.team(projectId));
+    const { data: templates } = useSuspenseQuery(queries.templates());
+    const { data: checks } = useSuspenseQuery(queries.checks());
     const project = projects.find((item) => item.id === projectId);
     if (!project) throw new Error(ui().app.noProject);
-    return { checks: checks.filter((check) => check.projectId === projectId), members, project, projects, templates };
+    return (
+      <TeamPage
+        checks={checks.filter((check) => check.projectId === projectId)}
+        key={project.id}
+        members={members}
+        project={project}
+        projects={projects}
+        templates={templates}
+      />
+    );
   },
+  getParentRoute: () => rootRoute,
+  loader: ({ params }) =>
+    Promise.all([
+      load(queries.projects()),
+      load(queries.team(params.projectId)),
+      load(queries.templates()),
+      load(queries.checks())
+    ]),
   path: "/zespol/$projectId"
 });
 
 /** What a member form needs besides the member. */
-async function loadMemberData(projectId: string, signal: AbortSignal) {
-  const [{ project }, templates, catalog, limits] = await Promise.all([
-    load(getProject(projectId, signal)),
-    load(listTemplates(signal)),
-    load(getAgentCatalog(signal)),
-    load(getMemberDefaults(signal))
+function useMemberData(projectId: string) {
+  return {
+    catalog: useSuspenseQuery(queries.catalog()).data,
+    limits: useSuspenseQuery(queries.memberDefaults()).data,
+    project: useSuspenseQuery(queries.project(projectId)).data.project,
+    templates: useSuspenseQuery(queries.templates()).data
+  };
+}
+
+function loadMemberData(projectId: string) {
+  return Promise.all([
+    load(queries.project(projectId)),
+    load(queries.templates()),
+    load(queries.catalog()),
+    load(queries.memberDefaults())
   ]);
-  return { catalog, limits, project, templates };
 }
 
 const newMemberRoute = createRoute({
   component: function NewMemberRoute() {
-    return <NewMemberPage {...newMemberRoute.useLoaderData()} />;
+    return <NewMemberPage {...useMemberData(newMemberRoute.useParams().projectId)} />;
   },
   getParentRoute: () => rootRoute,
-  loader: ({ abortController, params }) => loadMemberData(params.projectId, abortController.signal),
+  loader: ({ params }) => loadMemberData(params.projectId),
   path: "/zespol/$projectId/nowy"
 });
 
 const memberRoute = createRoute({
   component: function MemberRoute() {
-    const data = memberRoute.useLoaderData();
-    return <MemberPage key={data.member.id} {...data} />;
+    const { projectId, memberId } = memberRoute.useParams();
+    const data = useMemberData(projectId);
+    const member = useSuspenseQuery(queries.team(projectId)).data.find((item) => item.id === memberId);
+    if (!member) throw new Error(ui().app.noMember);
+    return <MemberPage key={member.id} member={member} {...data} />;
   },
   getParentRoute: () => rootRoute,
-  loader: async ({ abortController: { signal }, params }) => {
-    const [data, members] = await Promise.all([
-      loadMemberData(params.projectId, signal),
-      load(getTeam(params.projectId, signal))
-    ]);
-    const member = members.find((item) => item.id === params.memberId);
-    if (!member) throw new Error(ui().app.noMember);
-    return { ...data, member };
-  },
+  loader: ({ params }) => Promise.all([loadMemberData(params.projectId), load(queries.team(params.projectId))]),
   path: "/zespol/$projectId/$memberId"
 });
 
 const catalogRoute = createRoute({
   component: function CatalogRoute() {
-    return <CatalogPage {...catalogRoute.useLoaderData()} />;
+    const { data: catalog } = useSuspenseQuery(queries.catalog());
+    const { data: findings } = useSuspenseQuery(queries.nameCheck());
+    const { data: projects } = useSuspenseQuery(queries.projects());
+    const members = useQueries({
+      combine: (results) => results.flatMap((result) => result.data ?? []),
+      queries: projects.map((project) => queries.team(project.id))
+    });
+    return <CatalogPage catalog={catalog} findings={findings} members={members} projects={projects} />;
   },
   getParentRoute: () => rootRoute,
-  loader: async ({ abortController: { signal } }) => {
-    const [catalog, findings, projects] = await Promise.all([
-      load(getAgentCatalog(signal)),
-      load(getNameCheck(signal)),
-      load(listProjects(signal))
+  loader: async () => {
+    const [, , projects] = await Promise.all([
+      load(queries.catalog()),
+      load(queries.nameCheck()),
+      load(queries.projects())
     ]);
-    const teams = await Promise.all(projects.map((project) => load(getTeam(project.id, signal))));
-    return { catalog, findings, members: teams.flat(), projects };
+    await Promise.all(projects.map((project) => load(queries.team(project.id))));
   },
   path: "/zespol/katalog"
 });
 
 const templateRoute = createRoute({
   component: function TemplateRoute() {
-    const data = templateRoute.useLoaderData();
-    return <TemplatePage key={data.template?.id ?? "nowy"} {...data} />;
+    const { templateId } = templateRoute.useParams();
+    const { data: templates } = useSuspenseQuery(queries.templates());
+    const { data: catalog } = useSuspenseQuery(queries.catalog());
+    const { data: limits } = useSuspenseQuery(queries.memberDefaults());
+    const template = templates.find((item) => item.id === templateId) ?? null;
+    if (!template && templateId !== "nowy") throw new Error(ui().app.noTemplate);
+    return <TemplatePage catalog={catalog} key={template?.id ?? "nowy"} limits={limits} template={template} />;
   },
   getParentRoute: () => rootRoute,
-  loader: async ({ abortController: { signal }, params }) => {
-    const [templates, catalog, limits] = await Promise.all([
-      load(listTemplates(signal)),
-      load(getAgentCatalog(signal)),
-      load(getMemberDefaults(signal))
-    ]);
-    const template = templates.find((item) => item.id === params.templateId) ?? null;
-    if (!template && params.templateId !== "nowy") throw new Error(ui().app.noTemplate);
-    return { catalog, limits, template };
-  },
+  loader: () => Promise.all([load(queries.templates()), load(queries.catalog()), load(queries.memberDefaults())]),
   path: "/zespol/wzorce/$templateId"
 });
 
 const settingsRoute = createRoute({
   component: function SettingsRoute() {
-    return <SettingsPage {...settingsRoute.useLoaderData()} />;
+    const { data: status } = useSuspenseQuery(queries.systemStatus());
+    const { data: profiles } = useSuspenseQuery(queries.profiles());
+    const { data: limits } = useSuspenseQuery(queries.memberDefaults());
+    const { data: catalog } = useSuspenseQuery(queries.catalog());
+    return <SettingsPage catalog={catalog} limits={limits} profiles={profiles} status={status} />;
   },
   getParentRoute: () => rootRoute,
-  loader: async ({ abortController }) => {
-    const [status, profiles, limits, catalog] = await Promise.all([
-      load(getSystemStatus(abortController.signal)),
-      load(listProfiles(abortController.signal)),
-      load(getMemberDefaults(abortController.signal)),
-      load(getAgentCatalog(abortController.signal))
-    ]);
-    return { catalog, limits, profiles, status };
-  },
+  loader: () =>
+    Promise.all([
+      load(queries.systemStatus()),
+      load(queries.profiles()),
+      load(queries.memberDefaults()),
+      load(queries.catalog())
+    ]),
   path: "/ustawienia"
 });
 
 export const router = createRouter({
   defaultErrorComponent: PageError,
-  /**
-   * Forms copy loader data into their own state, so a revisit has to wait for fresh data: a cached copy
-   * would show old values and the next save would write them back.
-   */
-  defaultGcTime: 0,
   defaultPendingComponent: PagePending,
   /** Data changes outside this page too, so a visit always loads it again. */
   defaultStaleTime: 0,

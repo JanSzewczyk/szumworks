@@ -20,17 +20,14 @@ import {
   toast
 } from "@szum-tech/design-system";
 import { CHECK_INTERVALS, type Check, CheckOutcome, type CheckSettings, type Project } from "@szumworks/shared";
-import { Link, useRouter } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { PlayIcon } from "lucide-react";
 
 import { configureCheck, runCheck } from "~/api/checks.ts";
-import { useRefresh } from "~/hooks/use-refresh.ts";
+import { refresh } from "~/api/queries.ts";
 import { ui } from "~/i18n/index.ts";
 
 import { checkState, formatTime } from "./labels.ts";
-
-const REFRESH_MS = 30_000;
-const RUNNING_REFRESH_MS = 3000;
 
 type CheckRowProps = {
   check: Check;
@@ -38,7 +35,6 @@ type CheckRowProps = {
 };
 
 function CheckRow({ check, projectName }: CheckRowProps) {
-  const router = useRouter();
   const text = ui().schedule;
   const label = `${text.checks[check.kind]}, ${projectName}`;
   const state = checkState(check);
@@ -46,7 +42,7 @@ function CheckRow({ check, projectName }: CheckRowProps) {
   async function apply(request: Promise<[Error, null] | [null, unknown]>): Promise<void> {
     const [error] = await request;
     if (error) toast.error(error.message);
-    await router.invalidate();
+    await refresh();
   }
 
   function configure(patch: Partial<CheckSettings>): void {
@@ -124,7 +120,6 @@ type SchedulePageProps = {
 };
 
 export function SchedulePage({ projects, checks }: SchedulePageProps) {
-  useRefresh(checks.some((check) => check.running) ? RUNNING_REFRESH_MS : REFRESH_MS);
   const text = ui().schedule;
 
   return (

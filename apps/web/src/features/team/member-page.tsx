@@ -10,9 +10,9 @@ import {
   type Template,
   type TemplateInput
 } from "@szumworks/shared";
-import { Link, useNavigate, useRouter } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import * as React from "react";
-
+import { refresh } from "~/api/queries.ts";
 import { createMember, createTemplate, removeMember, updateMember } from "~/api/team.ts";
 import { ConfirmButton } from "~/components/confirm-button.tsx";
 import { ui } from "~/i18n/index.ts";
@@ -71,7 +71,6 @@ function toInput({ templateId, overrides, scope, enabled, isDefault }: Member): 
 }
 
 export function MemberPage({ member, ...data }: PageData & { member: Member }) {
-  const router = useRouter();
   const navigate = useNavigate();
   /** A new revision remounts the form with what was saved. */
   const [form, setForm] = React.useState(() => ({ input: toInput(member), revision: 0 }));
@@ -86,7 +85,7 @@ export function MemberPage({ member, ...data }: PageData & { member: Member }) {
     if (error) return error.message;
     adopt(saved);
     toast.success(ui().common.savedChanges);
-    await router.invalidate();
+    await refresh();
     return null;
   }
 
@@ -101,7 +100,7 @@ export function MemberPage({ member, ...data }: PageData & { member: Member }) {
       adopt(saved);
       toast.success(text.templateCreated);
     }
-    await router.invalidate();
+    await refresh();
     return error ? error.message : null;
   }
 

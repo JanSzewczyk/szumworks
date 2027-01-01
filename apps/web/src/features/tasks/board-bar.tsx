@@ -1,15 +1,14 @@
 import { Alert, AlertDescription, AlertTitle, Button, toast } from "@szum-tech/design-system";
 import { type BoardStatus, formatClockTime, type Result } from "@szumworks/shared";
-import { useRouter } from "@tanstack/react-router";
 import { CircleAlertIcon, ExternalLinkIcon, RefreshCwIcon } from "lucide-react";
 import * as React from "react";
 
 import { connectBoard, syncBoard } from "~/api/board.ts";
+import { refresh } from "~/api/queries.ts";
 import { ui } from "~/i18n/index.ts";
 
 /** The state of the GitHub board above the tasks, with what can be done about it. */
 export function BoardBar({ board }: { board: BoardStatus }) {
-  const router = useRouter();
   const [busy, setBusy] = React.useState(false);
   const text = ui().board;
 
@@ -18,7 +17,7 @@ export function BoardBar({ board }: { board: BoardStatus }) {
     const [error] = await action();
     setBusy(false);
     if (error) toast.error(error.message);
-    await router.invalidate();
+    await refresh();
   }
 
   if (!board.connected) {

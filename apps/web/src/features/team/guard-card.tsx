@@ -11,9 +11,10 @@ import {
   toast
 } from "@szum-tech/design-system";
 import type { Check } from "@szumworks/shared";
-import { Link, useRouter } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 
 import { setGuard } from "~/api/checks.ts";
+import { refresh } from "~/api/queries.ts";
 import { checkState } from "~/features/schedule/labels.ts";
 import { ui } from "~/i18n/index.ts";
 
@@ -24,7 +25,6 @@ type GuardCardProps = {
 
 /** The first built-in member: a fixed set of checks, no model. */
 export function GuardCard({ projectId, checks }: GuardCardProps) {
-  const router = useRouter();
   const enabled = checks.some((check) => check.enabled);
   const text = ui().team.guard;
   const schedule = ui().schedule;
@@ -32,7 +32,7 @@ export function GuardCard({ projectId, checks }: GuardCardProps) {
   async function toggle(value: boolean): Promise<void> {
     const [error] = await setGuard(projectId, value);
     if (error) toast.error(error.message);
-    await router.invalidate();
+    await refresh();
   }
 
   return (

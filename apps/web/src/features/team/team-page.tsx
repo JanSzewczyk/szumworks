@@ -17,10 +17,10 @@ import {
   toast
 } from "@szum-tech/design-system";
 import type { Check, Member, Project, Template } from "@szumworks/shared";
-import { Link, useNavigate, useRouter } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { CircleAlertIcon, PlusIcon } from "lucide-react";
 import * as React from "react";
-
+import { refresh } from "~/api/queries.ts";
 import { proposeTeam } from "~/api/team.ts";
 import { SelectField } from "~/components/select-field.tsx";
 import { ui } from "~/i18n/index.ts";
@@ -91,7 +91,6 @@ type TeamPageProps = {
 };
 
 export function TeamPage({ projects, project, members, templates, checks }: TeamPageProps) {
-  const router = useRouter();
   const navigate = useNavigate();
   const [proposing, setProposing] = React.useState(false);
   const problems = members.length > 0 ? coverageProblems(project.modules, members) : [];
@@ -103,7 +102,7 @@ export function TeamPage({ projects, project, members, templates, checks }: Team
     setProposing(false);
     if (error) toast.error(error.message);
     else if (proposed.length === 0) toast.info(text.noProposal);
-    await router.invalidate();
+    await refresh();
   }
 
   const addMember = (
