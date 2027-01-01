@@ -19,7 +19,7 @@ export type RequestOptions = {
 async function refusal(resource: string, response: Response): Promise<ServiceError> {
   const body = (await response.json().catch(() => null)) as { message?: string } | null;
   const code = CODE_BY_STATUS[response.status] ?? ServiceErrorCode.INTERNAL;
-  return new ServiceError(code, body?.message ?? `${resource} failed with status ${response.status}`);
+  return new ServiceError(code, body?.message ?? `Serwer odpowiedział błędem ${response.status}`);
 }
 
 /** The one way to call the local server. */
@@ -40,6 +40,11 @@ export async function request<T>(
     if (!response.ok) return [await refusal(resource, response), null];
     return [null, parse(await response.json())];
   } catch (error) {
+    /** `fetch` throws a `TypeError` when nothing answers. */
+    if (!signal?.aborted && (error instanceof TypeError || timeout.aborted)) {
+      const message = "Brak połączenia z aplikacją. Sprawdź, czy serwer działa.";
+      return [new ServiceError(ServiceErrorCode.UNAVAILABLE, message, { cause: error }), null];
+    }
     return [categorizeServiceError(error, resource), null];
   }
 }

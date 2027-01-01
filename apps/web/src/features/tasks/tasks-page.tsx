@@ -1,4 +1,6 @@
 import {
+  Alert,
+  AlertTitle,
   Badge,
   Button,
   Card,
@@ -12,7 +14,7 @@ import {
 } from "@szum-tech/design-system";
 import { type Member, type Project, TASK_STATES, type Task, taskPrompt } from "@szumworks/shared";
 import { Link } from "@tanstack/react-router";
-import { CopyIcon, PlusIcon } from "lucide-react";
+import { CircleAlertIcon, CopyIcon, PlusIcon } from "lucide-react";
 import * as React from "react";
 
 import { SelectField } from "~/components/select-field.tsx";
@@ -37,7 +39,8 @@ function TaskCard({ task, project, members, onOpen }: TaskCardProps) {
     <Card>
       <CardHeader>
         <Button
-          className="text-primary-text h-auto justify-start px-0 text-left whitespace-normal"
+          className="text-primary-text h-auto min-w-0 justify-start px-0 text-left wrap-anywhere whitespace-normal"
+          data-task={task.id}
           onClick={onOpen}
           variant="link"
         >
@@ -77,11 +80,26 @@ type TasksPageProps = {
 
 export function TasksPage({ tasks, projects, members, openId, onOpenChange }: TasksPageProps) {
   const [filters, setFilters] = React.useState<TaskFilters>(NO_FILTERS);
-  useRefresh(REFRESH_MS, openId !== undefined);
+  /** Kept after the panel closes, to know where focus goes back to. */
+  const opener = React.useRef("new");
 
   const project = projects.find((item) => item.id === filters.projectId);
   const shown = tasks.filter((task) => matches(task, filters));
   const open = openId === "new" ? null : tasks.find((task) => task.id === openId);
+  const missing = openId !== undefined && open === undefined;
+  useRefresh(REFRESH_MS, open !== undefined);
+
+  React.useEffect(() => {
+    if (openId) opener.current = openId;
+  }, [openId]);
+
+  /** The card is looked up by id: a saved task may have moved to another column. */
+  function returnFocus(): void {
+    function find(id: string): HTMLElement | null {
+      return document.querySelector<HTMLElement>(`[data-task="${CSS.escape(id)}"]`);
+    }
+    (find(opener.current) ?? find("new"))?.focus();
+  }
 
   function filter(patch: Partial<TaskFilters>): void {
     setFilters((current) => ({ ...current, ...patch }));
@@ -110,11 +128,18 @@ export function TasksPage({ tasks, projects, members, openId, onOpenChange }: Ta
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-heading-h1">Zadania</h1>
-        <Button onClick={() => onOpenChange("new")}>
+        <Button data-task="new" onClick={() => onOpenChange("new")}>
           <PlusIcon />
           Dodaj zadanie
         </Button>
       </div>
+
+      {missing ? (
+        <Alert variant="destructive">
+          <CircleAlertIcon />
+          <AlertTitle>Nie ma takiego zadania. Mogło zostać usunięte.</AlertTitle>
+        </Alert>
+      ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <SelectField
@@ -192,6 +217,7 @@ export function TasksPage({ tasks, projects, members, openId, onOpenChange }: Ta
       <TaskSheet
         members={members}
         onClose={() => onOpenChange(undefined)}
+        onClosed={returnFocus}
         projectId={project?.id ?? projects[0]?.id ?? ""}
         projects={projects}
         task={open}

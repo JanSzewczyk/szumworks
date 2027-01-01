@@ -1,6 +1,10 @@
-import { Alert, AlertDescription, AlertTitle, Skeleton } from "@szum-tech/design-system";
-import type { ErrorComponentProps } from "@tanstack/react-router";
+import { Alert, AlertDescription, AlertTitle, Button, Skeleton } from "@szum-tech/design-system";
+import { type ErrorComponentProps, useRouter } from "@tanstack/react-router";
 import { CircleAlertIcon } from "lucide-react";
+
+import { useRefresh } from "~/hooks/use-refresh.ts";
+
+const RETRY_MS = 10_000;
 
 export function PagePending() {
   return (
@@ -12,11 +16,20 @@ export function PagePending() {
 }
 
 export function PageError({ error }: ErrorComponentProps) {
+  const router = useRouter();
+  /** The server may be restarting: the page comes back on its own. */
+  useRefresh(RETRY_MS);
+
   return (
-    <Alert variant="destructive">
-      <CircleAlertIcon />
-      <AlertTitle>Nie udało się wczytać strony</AlertTitle>
-      <AlertDescription>{error instanceof Error ? error.message : String(error)}</AlertDescription>
-    </Alert>
+    <>
+      <Alert variant="destructive">
+        <CircleAlertIcon />
+        <AlertTitle>Nie udało się wczytać strony</AlertTitle>
+        <AlertDescription>{error instanceof Error ? error.message : String(error)}</AlertDescription>
+      </Alert>
+      <Button className="self-start" onClick={() => void router.invalidate()} variant="outline">
+        Spróbuj ponownie
+      </Button>
+    </>
   );
 }

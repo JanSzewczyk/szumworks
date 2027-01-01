@@ -130,7 +130,7 @@ function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps
           value={values.description}
         />
         <TextAreaField
-          description="Jedno w wierszu. Bez nich zadanie nie przejdzie dalej niż Pomysły."
+          description="Jedno w wierszu. Bez nich zadanie nie trafi do Gotowe, W toku ani Do przeglądu."
           label="Kryteria akceptacji"
           onValueChange={setCriteria}
           value={criteria}
@@ -210,12 +210,20 @@ type TaskSheetProps = Omit<TaskFormProps, "task" | "onClose"> & {
   /** `undefined` is closed, `null` a new task. */
   task: Task | null | undefined;
   onClose(): void;
+  /** Puts focus back on what stands for the task on the page. */
+  onClosed(): void;
 };
 
-export function TaskSheet({ task, onClose, ...props }: TaskSheetProps) {
+export function TaskSheet({ task, onClose, onClosed, ...props }: TaskSheetProps) {
   return (
     <Sheet onOpenChange={(open) => (open ? undefined : onClose())} open={task !== undefined}>
-      <SheetContent className="data-[side=right]:sm:max-w-xl">
+      <SheetContent
+        className="data-[side=right]:sm:max-w-xl"
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          onClosed();
+        }}
+      >
         <SheetHeader>
           <SheetTitle>{task ? "Zadanie" : "Nowe zadanie"}</SheetTitle>
           <SheetDescription>Cel i kryteria trafią do polecenia dla Claude Code.</SheetDescription>

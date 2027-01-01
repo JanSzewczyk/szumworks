@@ -10,7 +10,8 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
-  Toaster
+  Toaster,
+  useSidebar
 } from "@szum-tech/design-system";
 import { Link, Outlet, useLocation } from "@tanstack/react-router";
 import {
@@ -31,9 +32,27 @@ const NAV_ITEMS = [
   { icon: SettingsIcon, label: "Ustawienia", to: "/ustawienia" }
 ] as const;
 
-export function AppShell() {
+function NavMenu() {
   const { pathname } = useLocation();
+  const { setOpenMobile } = useSidebar();
 
+  return (
+    <SidebarMenu>
+      {NAV_ITEMS.map((item) => (
+        <SidebarMenuItem key={item.to}>
+          <SidebarMenuButton asChild isActive={pathname.startsWith(item.to)}>
+            <Link onClick={() => setOpenMobile(false)} to={item.to}>
+              <item.icon />
+              <span>{item.label}</span>
+            </Link>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      ))}
+    </SidebarMenu>
+  );
+}
+
+export function AppShell() {
   return (
     <SidebarProvider>
       <Sidebar>
@@ -43,18 +62,7 @@ export function AppShell() {
         <SidebarContent>
           <SidebarGroup>
             <SidebarGroupContent>
-              <SidebarMenu>
-                {NAV_ITEMS.map((item) => (
-                  <SidebarMenuItem key={item.to}>
-                    <SidebarMenuButton asChild isActive={pathname.startsWith(item.to)}>
-                      <Link to={item.to}>
-                        <item.icon />
-                        <span>{item.label}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
+              <NavMenu />
             </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>
