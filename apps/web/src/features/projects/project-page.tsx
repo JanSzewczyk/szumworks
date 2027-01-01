@@ -80,7 +80,7 @@ export function ProjectPage({ details, profiles }: ProjectPageProps) {
       return;
     }
     const { name, lines, enabled, env } = project;
-    const input = { ...scan.input, name, lines, enabled, env: { ...scan.input.env, ...env } };
+    const input = { ...scan.input, enabled, env: { ...scan.input.env, ...env }, lines, name };
     setForm((current) => ({ input, revision: current.revision + 1, scanned: true }));
   }
 

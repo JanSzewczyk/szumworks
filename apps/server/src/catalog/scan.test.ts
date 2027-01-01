@@ -12,7 +12,7 @@ function tree(files: Record<string, string>): Tree {
   };
 }
 
-const OPTIONS = { root: "/repos/demo", mainBranch: "main", profiles: DEFAULT_PROFILES };
+const OPTIONS = { mainBranch: "main", profiles: DEFAULT_PROFILES, root: "/repos/demo" };
 
 async function scan(files: Record<string, string>) {
   const [error, proposal] = await scanTree(tree(files), OPTIONS);
@@ -24,20 +24,20 @@ const json = JSON.stringify;
 
 test("a plain repository is one module with its gate scripts", async () => {
   const proposal = await scan({
+    "package-lock.json": "{}",
     "package.json": json({
+      dependencies: { "@t3-oss/env-nextjs": "1", next: "16" },
       name: "app",
-      scripts: { "type-check": "tsc", "biome:check": "biome check", "test:unit": "vitest", test: "vitest" },
-      dependencies: { next: "16", "@t3-oss/env-nextjs": "1" }
-    }),
-    "package-lock.json": "{}"
+      scripts: { "biome:check": "biome check", test: "vitest", "test:unit": "vitest", "type-check": "tsc" }
+    })
   });
 
   expect(proposal.modules).toMatchObject([
     {
-      path: ".",
+      gateCommands: ["npm run type-check", "npm run biome:check", "npm run test:unit"],
       name: "app",
-      technology: "Next.js",
-      gateCommands: ["npm run type-check", "npm run biome:check", "npm run test:unit"]
+      path: ".",
+      technology: "Next.js"
     }
   ]);
   expect(proposal.prepareCommand).toBe("npm ci");
@@ -47,44 +47,44 @@ test("a plain repository is one module with its gate scripts", async () => {
 
 test("npm workspaces and a Python folder make one module each", async () => {
   const proposal = await scan({
-    "package.json": json({ workspaces: ["apps/studio", "packages/*"], scripts: { check: "nx run-many" } }),
-    "package-lock.json": "{}",
+    "apps/api/Makefile": "SHELL := bash\ncheck:\n\tuv run pytest\n",
     "apps/api/pyproject.toml": '[project]\nname = "api"\ndependencies = ["fastapi>=1"]\n',
     "apps/api/uv.lock": "",
-    "apps/api/Makefile": "SHELL := bash\ncheck:\n\tuv run pytest\n",
     "apps/studio/package.json": json({
+      dependencies: { "@demo/client": "*", next: "16" },
       name: "@demo/studio",
-      scripts: { "type-check": "tsc" },
-      dependencies: { next: "16", "@demo/client": "*" }
+      scripts: { "type-check": "tsc" }
     }),
+    "package-lock.json": "{}",
+    "package.json": json({ scripts: { check: "nx run-many" }, workspaces: ["apps/studio", "packages/*"] }),
     "packages/client/package.json": json({
+      devDependencies: { typescript: "7" },
       name: "@demo/client",
-      scripts: { test: "vitest", "generate:check": "node check.mjs", "type-check": "tsc" },
-      devDependencies: { typescript: "7" }
+      scripts: { "generate:check": "node check.mjs", test: "vitest", "type-check": "tsc" }
     }),
-    "tests/fixtures/sample/pyproject.toml": '[project]\nname = "fixture"\n',
     "specs/capabilities.yml": [
       "projects:",
       "  - { name: api, path: apps/api }",
       "implementation:",
       "  projects:",
       "    api: skill:python-team:run-python-task"
-    ].join("\n")
+    ].join("\n"),
+    "tests/fixtures/sample/pyproject.toml": '[project]\nname = "fixture"\n'
   });
 
   expect(proposal.modules).toMatchObject([
     {
-      path: "apps/api",
-      name: "api",
-      technology: "Python, FastAPI",
       gateCommands: ["make check"],
-      implementer: "skill:python-team:run-python-task"
+      implementer: "skill:python-team:run-python-task",
+      name: "api",
+      path: "apps/api",
+      technology: "Python, FastAPI"
     },
-    { path: "apps/studio", dependsOn: ["packages/client"] },
+    { dependsOn: ["packages/client"], path: "apps/studio" },
     {
+      gateCommands: ["npm run generate:check", "npm run type-check", "npm run test"],
       path: "packages/client",
-      technology: "TypeScript",
-      gateCommands: ["npm run generate:check", "npm run type-check", "npm run test"]
+      technology: "TypeScript"
     }
   ]);
   expect(proposal.modules).toHaveLength(3);
@@ -95,13 +95,13 @@ test("npm workspaces and a Python folder make one module each", async () => {
 test("pnpm workspaces are read with their exclusions, and scripts run through pnpm", async () => {
   const proposal = await scan({
     "package.json": json({ name: "root" }),
-    "pnpm-workspace.yaml": "packages:\n  - 'packages/*'\n  - '!packages/skip'\n",
-    "pnpm-lock.yaml": "",
     "packages/a/package.json": json({ name: "a", scripts: { lint: "eslint" } }),
-    "packages/skip/package.json": json({ name: "skip" })
+    "packages/skip/package.json": json({ name: "skip" }),
+    "pnpm-lock.yaml": "",
+    "pnpm-workspace.yaml": "packages:\n  - 'packages/*'\n  - '!packages/skip'\n"
   });
 
-  expect(proposal.modules).toMatchObject([{ path: "packages/a", gateCommands: ["pnpm run lint"] }]);
+  expect(proposal.modules).toMatchObject([{ gateCommands: ["pnpm run lint"], path: "packages/a" }]);
   expect(proposal.prepareCommand).toBe("pnpm install --frozen-lockfile");
 });
 
@@ -110,13 +110,13 @@ test("a repository without a manifest is one module without a gate", async () =>
 
   expect(proposal.modules).toEqual([
     {
-      path: ".",
-      name: "demo",
-      technology: "Nieznana",
-      profileId: "other",
-      gateCommands: [],
       dependsOn: [],
-      implementer: null
+      gateCommands: [],
+      implementer: null,
+      name: "demo",
+      path: ".",
+      profileId: "other",
+      technology: "Nieznana"
     }
   ]);
   expect(proposal.prepareCommand).toBe("");

@@ -60,9 +60,9 @@ export function checkNames(project: Project, members: Array<Member>, catalog: Ag
     .filter(({ kind, name }) => !known.has(`${kind}:${name}`) && checkable(name, catalog))
     .map(({ key, kind, name }) => ({
       ...base,
-      place: `${CAPABILITIES}: ${key}`,
       kind,
       name,
+      place: `${CAPABILITIES}: ${key}`,
       suggestions: suggestNames(name, kind, entries)
     }));
 
@@ -72,7 +72,7 @@ export function checkNames(project: Project, members: Array<Member>, catalog: Ag
       const [plugin = "", marketplace = ""] = name.split("@");
       const source = catalog.sources.find((item) => item.origin === marketplace);
       return enabled === true && source && !source.plugins.includes(plugin)
-        ? [{ ...base, place: file, kind: NameKind.PLUGIN, name, suggestions: [] }]
+        ? [{ ...base, kind: NameKind.PLUGIN, name, place: file, suggestions: [] }]
         : [];
     });
   });
@@ -83,9 +83,9 @@ export function checkNames(project: Project, members: Array<Member>, catalog: Ag
       const kind = settings.base.kind === "skill" ? NameKind.SKILL : NameKind.AGENT;
       return {
         ...base,
-        place: `Zespół: ${settings.name}`,
         kind,
         name: settings.base.ref,
+        place: `Zespół: ${settings.name}`,
         suggestions: suggestNames(settings.base.ref, kind, entries)
       };
     });

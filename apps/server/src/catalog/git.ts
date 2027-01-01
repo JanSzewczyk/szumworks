@@ -68,7 +68,7 @@ export type Revision = { ref: string; commit: string };
 export async function resolveBranch(root: string, branch: string): Promise<Result<Revision>> {
   for (const ref of [`refs/remotes/origin/${branch}`, `refs/heads/${branch}`]) {
     const [error, commit] = await git(root, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]);
-    if (!error) return [null, { ref: ref.replace(/^refs\/(remotes|heads)\//, ""), commit }];
+    if (!error) return [null, { commit, ref: ref.replace(/^refs\/(remotes|heads)\//, "") }];
   }
   return [new ServiceError(ServiceErrorCode.VALIDATION, `Nie ma gałęzi ${branch} z commitem`), null];
 }

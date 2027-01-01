@@ -29,8 +29,8 @@ type RunRow = typeof gateRuns.$inferSelect;
 function toRun(row: RunRow): GateRun {
   return {
     ...row,
-    startedAt: row.startedAt.toISOString(),
-    finishedAt: row.finishedAt?.toISOString() ?? null
+    finishedAt: row.finishedAt?.toISOString() ?? null,
+    startedAt: row.startedAt.toISOString()
   };
 }
 
@@ -67,7 +67,7 @@ export function createCatalogRepository({ orm }: AppDatabase) {
       .all()
       .map(({ projectId, position, ...module }) => module);
     const present = existsSync(path.join(row.path, ".git"));
-    return { ...project, modules: projectModules, folderState: present ? FolderState.OK : FolderState.MISSING };
+    return { ...project, folderState: present ? FolderState.OK : FolderState.MISSING, modules: projectModules };
   }
 
   function find(id: string): Result<Project> {
@@ -85,7 +85,7 @@ export function createCatalogRepository({ orm }: AppDatabase) {
     orm.transaction((tx) => {
       if (isNew) {
         tx.insert(projects)
-          .values({ ...fields, id, remoteUrl, status, createdAt: now, updatedAt: now })
+          .values({ ...fields, createdAt: now, id, remoteUrl, status, updatedAt: now })
           .run();
       } else {
         tx.update(projects)
@@ -95,22 +95,12 @@ export function createCatalogRepository({ orm }: AppDatabase) {
         tx.delete(modules).where(eq(modules.projectId, id)).run();
       }
       tx.insert(modules)
-        .values(projectModules.map((module, position) => ({ ...module, projectId: id, position })))
+        .values(projectModules.map((module, position) => ({ ...module, position, projectId: id })))
         .run();
     });
   }
 
   return {
-    find,
-
-    list(): Result<Array<Project>> {
-      try {
-        return [null, orm.select().from(projects).orderBy(asc(projects.name)).all().map(toProject)];
-      } catch (error) {
-        return [toServiceError(error, "List projects"), null];
-      }
-    },
-
     create(input: ProjectInput, remoteUrl: string | null): Result<Project> {
       const id = randomUUID();
       try {
@@ -120,34 +110,7 @@ export function createCatalogRepository({ orm }: AppDatabase) {
       }
       return find(id);
     },
-
-    update(id: string, input: ProjectInput, remoteUrl: string | null): Result<Project> {
-      const [error, current] = find(id);
-      if (error) return [error, null];
-      const stale = gateDefinition(current) !== gateDefinition(input);
-      try {
-        write(id, input, remoteUrl, stale ? ProjectStatus.UNCHECKED : current.status, false);
-      } catch (updateError) {
-        return [toServiceError(updateError, "Update project"), null];
-      }
-      return find(id);
-    },
-
-    remove(id: string): Result<true> {
-      try {
-        const { changes } = orm.delete(projects).where(eq(projects.id, id)).run();
-        return changes > 0 ? [null, true] : [notFound(), null];
-      } catch (error) {
-        return [toServiceError(error, "Remove project"), null];
-      }
-    },
-
-    /** Keeps the status when the gate was edited while it ran: the result is about the old one. */
-    setGateStatus(ran: Project, status: Project["status"]): void {
-      const [error, current] = find(ran.id);
-      if (error || gateDefinition(current) !== gateDefinition(ran)) return;
-      orm.update(projects).set({ status }).where(eq(projects.id, ran.id)).run();
-    },
+    find,
 
     latestRun(projectId: string): Result<GateRun | null> {
       try {
@@ -164,20 +127,12 @@ export function createCatalogRepository({ orm }: AppDatabase) {
       }
     },
 
-    runningRuns(): Array<GateRun> {
-      return orm.select().from(gateRuns).where(eq(gateRuns.status, "running")).all().map(toRun);
-    },
-
-    /** Does nothing for a run whose project was removed while it ran. */
-    saveRun(run: GateRun): void {
-      const values = {
-        ...run,
-        startedAt: new Date(run.startedAt),
-        finishedAt: run.finishedAt ? new Date(run.finishedAt) : null
-      };
-      const exists = orm.select({ id: projects.id }).from(projects).where(eq(projects.id, run.projectId)).get();
-      if (!exists) return;
-      orm.insert(gateRuns).values(values).onConflictDoUpdate({ target: gateRuns.id, set: values }).run();
+    list(): Result<Array<Project>> {
+      try {
+        return [null, orm.select().from(projects).orderBy(asc(projects.name)).all().map(toProject)];
+      } catch (error) {
+        return [toServiceError(error, "List projects"), null];
+      }
     },
 
     profiles(): Result<Array<Profile>> {
@@ -188,6 +143,19 @@ export function createCatalogRepository({ orm }: AppDatabase) {
       } catch (error) {
         return [toServiceError(error, "Read profiles"), null];
       }
+    },
+
+    remove(id: string): Result<true> {
+      try {
+        const { changes } = orm.delete(projects).where(eq(projects.id, id)).run();
+        return changes > 0 ? [null, true] : [notFound(), null];
+      } catch (error) {
+        return [toServiceError(error, "Remove project"), null];
+      }
+    },
+
+    runningRuns(): Array<GateRun> {
+      return orm.select().from(gateRuns).where(eq(gateRuns.status, "running")).all().map(toRun);
     },
 
     saveProfile(profile: Profile): Result<Array<Profile>> {
@@ -201,13 +169,44 @@ export function createCatalogRepository({ orm }: AppDatabase) {
         const updatedAt = new Date();
         orm
           .insert(settings)
-          .values({ key: PROFILES_KEY, value, updatedAt })
-          .onConflictDoUpdate({ target: settings.key, set: { value, updatedAt } })
+          .values({ key: PROFILES_KEY, updatedAt, value })
+          .onConflictDoUpdate({ set: { updatedAt, value }, target: settings.key })
           .run();
       } catch (error) {
         return [toServiceError(error, "Save profile"), null];
       }
       return this.profiles();
+    },
+
+    /** Does nothing for a run whose project was removed while it ran. */
+    saveRun(run: GateRun): void {
+      const values = {
+        ...run,
+        finishedAt: run.finishedAt ? new Date(run.finishedAt) : null,
+        startedAt: new Date(run.startedAt)
+      };
+      const exists = orm.select({ id: projects.id }).from(projects).where(eq(projects.id, run.projectId)).get();
+      if (!exists) return;
+      orm.insert(gateRuns).values(values).onConflictDoUpdate({ set: values, target: gateRuns.id }).run();
+    },
+
+    /** Keeps the status when the gate was edited while it ran: the result is about the old one. */
+    setGateStatus(ran: Project, status: Project["status"]): void {
+      const [error, current] = find(ran.id);
+      if (error || gateDefinition(current) !== gateDefinition(ran)) return;
+      orm.update(projects).set({ status }).where(eq(projects.id, ran.id)).run();
+    },
+
+    update(id: string, input: ProjectInput, remoteUrl: string | null): Result<Project> {
+      const [error, current] = find(id);
+      if (error) return [error, null];
+      const stale = gateDefinition(current) !== gateDefinition(input);
+      try {
+        write(id, input, remoteUrl, stale ? ProjectStatus.UNCHECKED : current.status, false);
+      } catch (updateError) {
+        return [toServiceError(updateError, "Update project"), null];
+      }
+      return find(id);
     }
   };
 }

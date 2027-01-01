@@ -18,7 +18,7 @@ export function commandEnv(
 ): Record<string, string | undefined> {
   const env = Object.fromEntries(Object.entries(base).filter(([name]) => !OWN_VARIABLES.test(name)));
   const pathEntries = (env.PATH ?? "").split(":").filter((entry) => !/node_modules|node-gyp-bin/.test(entry));
-  return { ...env, PATH: pathEntries.join(":"), CI: "true", ...project };
+  return { ...env, CI: "true", PATH: pathEntries.join(":"), ...project };
 }
 
 export type CommandResult = { exitCode: number | null; output: string; durationMs: number };
@@ -38,9 +38,9 @@ export function runCommand(command: string, options: CommandOptions): Promise<Co
     let note = "";
     const child = spawn(command, {
       cwd: options.cwd,
+      detached: true,
       env: options.env,
       shell: "/bin/sh",
-      detached: true,
       stdio: ["ignore", "pipe", "pipe"]
     });
 
@@ -79,7 +79,7 @@ export function runCommand(command: string, options: CommandOptions): Promise<Co
       options.signal.removeEventListener("abort", onAbort);
       child.stdout.destroy();
       child.stderr.destroy();
-      resolve({ exitCode: note ? null : exitCode, output: output + note, durationMs: Date.now() - startedAt });
+      resolve({ durationMs: Date.now() - startedAt, exitCode: note ? null : exitCode, output: output + note });
     }
 
     child.stdout.setEncoding("utf8").on("data", append);

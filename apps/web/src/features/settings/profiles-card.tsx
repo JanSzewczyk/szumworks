@@ -39,7 +39,7 @@ function ProfileFields({ profile }: ProfileFieldsProps) {
   }
 
   return (
-    <details className="rounded border border-border p-3">
+    <details className="border-border rounded border p-3">
       <summary className="cursor-pointer">{profile.name}</summary>
       <FieldGroup className="mt-4">
         <TextAreaField

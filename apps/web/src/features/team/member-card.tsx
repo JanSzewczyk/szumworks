@@ -32,7 +32,7 @@ export function MemberCard({ member, scope }: MemberCardProps) {
   return (
     <Link
       className="rounded focus-visible:outline-2"
-      params={{ projectId: member.projectId, memberId: member.id }}
+      params={{ memberId: member.id, projectId: member.projectId }}
       to="/zespol/$projectId/$memberId"
     >
       <Card className="h-full">

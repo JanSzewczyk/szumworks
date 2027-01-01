@@ -27,7 +27,7 @@ export function createApp({ ports, webDir, status, routes }: AppOptions): Hono {
     await withContext({ requestId: randomUUID() }, next);
   });
   /** No page may frame the UI: clicks inside a frame would pass the origin checks. */
-  app.use(secureHeaders({ xFrameOptions: "DENY", contentSecurityPolicy: { frameAncestors: ["'none'"] } }));
+  app.use(secureHeaders({ contentSecurityPolicy: { frameAncestors: ["'none'"] }, xFrameOptions: "DENY" }));
   app.use(hostGuard(ports));
   app.use("/api/*", originGuard(ports));
 
@@ -44,7 +44,7 @@ export function createApp({ ports, webDir, status, routes }: AppOptions): Hono {
 
   app.use(serveStatic({ root: webDir }));
   /** Client-side routes such as /projekty load the same page. */
-  app.get("*", serveStatic({ root: webDir, path: "index.html" }));
+  app.get("*", serveStatic({ path: "index.html", root: webDir }));
 
   return app;
 }

@@ -1,10 +1,11 @@
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, toast } from "@szum-tech/design-system";
-import { type Limits, LimitsSchema, MemberModel } from "@szumworks/shared";
+import { type Limits, LimitsSchema } from "@szumworks/shared";
 import * as React from "react";
 
 import { saveMemberDefaults } from "~/api/team.ts";
 import { SelectField } from "~/components/select-field.tsx";
 import { NumberField } from "~/components/text-fields.tsx";
+import { MODEL_ORDER } from "~/features/team/labels.ts";
 
 type LimitsCardProps = {
   limits: Limits;
@@ -19,10 +20,10 @@ export function LimitsCard({ limits }: LimitsCardProps) {
 
   async function save(): Promise<void> {
     const parsed = LimitsSchema.safeParse({
-      model,
+      maxCostUsd: cost,
       maxTurns,
-      timeoutMinutes: timeout,
-      maxCostUsd: cost
+      model,
+      timeoutMinutes: timeout
     });
     if (!parsed.success) {
       toast.error("Limity muszą być dodatnimi liczbami, a tury i minuty całkowitymi.");
@@ -46,7 +47,7 @@ export function LimitsCard({ limits }: LimitsCardProps) {
           <SelectField
             label="Model"
             onValueChange={setModel}
-            options={Object.values(MemberModel).map((value) => ({ value, label: value }))}
+            options={MODEL_ORDER.map((value) => ({ label: value, value }))}
             value={model}
           />
           <NumberField label="Limit tur" onValueChange={setMaxTurns} value={maxTurns} />

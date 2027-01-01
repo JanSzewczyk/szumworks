@@ -3,15 +3,15 @@ import { expect, test } from "vitest";
 
 import { coverageProblems } from "./coverage.ts";
 
-const MODULE = { path: "apps/api", name: "api" } as ModuleInput;
+const MODULE = { name: "api", path: "apps/api" } as ModuleInput;
 
 function member(role: "developer" | "reviewer", changes: Partial<Member> = {}): Member {
   return {
-    settings: { role },
-    scope: { kind: "project" },
-    enabled: true,
     baseMissing: false,
+    enabled: true,
     isDefault: false,
+    scope: { kind: "project" },
+    settings: { role },
     ...changes
   } as Member;
 }

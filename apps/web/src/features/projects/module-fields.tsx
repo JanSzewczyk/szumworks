@@ -44,7 +44,7 @@ export function ModuleFields({ module, profiles, onChange, onRemove }: ModuleFie
             <SelectField
               label="Profil"
               onValueChange={(profileId) => onChange({ ...module, profileId })}
-              options={profiles.map((profile) => ({ value: profile.id, label: profile.name }))}
+              options={profiles.map((profile) => ({ label: profile.name, value: profile.id }))}
               value={module.profileId}
             />
           </div>

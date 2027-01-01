@@ -49,11 +49,11 @@ export function proposeTeam(projectId: string): Promise<Result<Array<Member>>> {
 }
 
 export function createMember(projectId: string, input: MemberInput): Promise<Result<Member>> {
-  return request("Member", teamPath(projectId), (body) => MemberSchema.parse(body), { method: "POST", body: input });
+  return request("Member", teamPath(projectId), (body) => MemberSchema.parse(body), { body: input, method: "POST" });
 }
 
 export function updateMember(id: string, input: MemberInput): Promise<Result<Member>> {
-  return request("Member", memberPath(id), (body) => MemberSchema.parse(body), { method: "PUT", body: input });
+  return request("Member", memberPath(id), (body) => MemberSchema.parse(body), { body: input, method: "PUT" });
 }
 
 export function removeMember(id: string): Promise<Result<unknown>> {
@@ -66,15 +66,15 @@ export function listTemplates(signal?: AbortSignal): Promise<Result<Array<Templa
 
 export function createTemplate(input: TemplateInput): Promise<Result<Array<Template>>> {
   return request("Template", ApiPath.TEMPLATES, (body) => TemplateListSchema.parse(body), {
-    method: "POST",
-    body: input
+    body: input,
+    method: "POST"
   });
 }
 
 export function updateTemplate(id: string, input: TemplateInput): Promise<Result<Array<Template>>> {
   return request("Template", templatePath(id), (body) => TemplateListSchema.parse(body), {
-    method: "PUT",
-    body: input
+    body: input,
+    method: "PUT"
   });
 }
 
@@ -88,7 +88,7 @@ export function getMemberDefaults(signal?: AbortSignal): Promise<Result<Limits>>
 
 export function saveMemberDefaults(limits: Limits): Promise<Result<Limits>> {
   return request("Member defaults", ApiPath.MEMBER_DEFAULTS, (body) => LimitsSchema.parse(body), {
-    method: "PUT",
-    body: limits
+    body: limits,
+    method: "PUT"
   });
 }

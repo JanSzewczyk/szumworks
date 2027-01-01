@@ -96,8 +96,8 @@ export function MemberForm({
         label="Wzorzec"
         onValueChange={(value) => change({ templateId: value === NO_TEMPLATE ? null : value })}
         options={[
-          { value: NO_TEMPLATE, label: "Bez wzorca" },
-          ...templates.map((item) => ({ value: item.id, label: item.settings.name }))
+          { label: "Bez wzorca", value: NO_TEMPLATE },
+          ...templates.map((item) => ({ label: item.settings.name, value: item.id }))
         ]}
         value={input.templateId ?? NO_TEMPLATE}
       />
@@ -124,7 +124,7 @@ export function MemberForm({
               ...project.modules,
               ...paths
                 .filter((path) => !project.modules.some((module) => module.path === path))
-                .map((path) => ({ path, name: `${path} (nie ma go już w projekcie)` }))
+                .map((path) => ({ name: `${path} (nie ma go już w projekcie)`, path }))
             ].map((module) => (
               <Field key={module.path} orientation="horizontal">
                 <Checkbox

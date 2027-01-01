@@ -1,11 +1,11 @@
 export const ServiceErrorCode = {
-  NOT_FOUND: "not-found",
   ALREADY_EXISTS: "already-exists",
+  INTERNAL: "internal",
+  NOT_FOUND: "not-found",
   PERMISSION_DENIED: "permission-denied",
-  VALIDATION: "validation",
   TIMEOUT: "timeout",
   UNAVAILABLE: "unavailable",
-  INTERNAL: "internal"
+  VALIDATION: "validation"
 } as const;
 
 export type ServiceErrorCode = (typeof ServiceErrorCode)[keyof typeof ServiceErrorCode];

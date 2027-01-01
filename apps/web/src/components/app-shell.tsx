@@ -16,9 +16,9 @@ import { Link, Outlet, useLocation } from "@tanstack/react-router";
 import { FolderGit2Icon, SettingsIcon, UsersIcon } from "lucide-react";
 
 const NAV_ITEMS = [
-  { to: "/projekty", label: "Projekty", icon: FolderGit2Icon },
-  { to: "/zespol", label: "Zespół", icon: UsersIcon },
-  { to: "/ustawienia", label: "Ustawienia", icon: SettingsIcon }
+  { icon: FolderGit2Icon, label: "Projekty", to: "/projekty" },
+  { icon: UsersIcon, label: "Zespół", to: "/zespol" },
+  { icon: SettingsIcon, label: "Ustawienia", to: "/ustawienia" }
 ] as const;
 
 export function AppShell() {
@@ -50,7 +50,7 @@ export function AppShell() {
         </SidebarContent>
       </Sidebar>
       <SidebarInset>
-        <header className="flex h-12 items-center border-b border-border px-4">
+        <header className="border-border flex h-12 items-center border-b px-4">
           <SidebarTrigger aria-label="Pokaż lub ukryj menu" />
         </header>
         <div className="flex flex-col gap-6 p-6">

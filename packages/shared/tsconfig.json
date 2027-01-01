@@ -1,8 +1,8 @@
 {
-  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "module": "nodenext",
-    "lib": ["es2023", "dom"]
+    "lib": ["es2023", "dom"],
+    "module": "nodenext"
   },
+  "extends": "../../tsconfig.base.json",
   "include": ["src"]
 }

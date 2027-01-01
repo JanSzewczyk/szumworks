@@ -130,7 +130,7 @@ export function NewProjectPage({ profiles }: NewProjectPageProps) {
     if (error) return error.message;
     const [gateError] = await startGateRun(project.id);
     if (gateError) toast.error(gateError.message);
-    await navigate({ to: "/projekty/$projectId", params: { projectId: project.id } });
+    await navigate({ params: { projectId: project.id }, to: "/projekty/$projectId" });
     return null;
   }
 

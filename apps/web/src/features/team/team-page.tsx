@@ -119,8 +119,8 @@ export function TeamPage({ projects, project, members, templates }: TeamPageProp
         <div className="w-64">
           <SelectField
             label="Projekt"
-            onValueChange={(projectId) => void navigate({ to: "/zespol/$projectId", params: { projectId } })}
-            options={projects.map((item) => ({ value: item.id, label: item.name }))}
+            onValueChange={(projectId) => void navigate({ params: { projectId }, to: "/zespol/$projectId" })}
+            options={projects.map((item) => ({ label: item.name, value: item.id }))}
             value={project.id}
           />
         </div>

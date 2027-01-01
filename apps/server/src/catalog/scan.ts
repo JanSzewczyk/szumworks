@@ -64,9 +64,9 @@ async function readManifests(tree: Tree, files: Set<string>, dir: string): Promi
   ]);
   return {
     dir,
+    makeTargets: [...(makefile ?? "").matchAll(/^([A-Za-z][\w-]*)\s*:(?!=)/gm)].map((match) => match[1] ?? ""),
     packageJson: packageJson ? (JSON.parse(packageJson) as PackageJson) : null,
-    pyproject: pyproject ? (parseToml(pyproject) as Pyproject) : null,
-    makeTargets: [...(makefile ?? "").matchAll(/^([A-Za-z][\w-]*)\s*:(?!=)/gm)].map((match) => match[1] ?? "")
+    pyproject: pyproject ? (parseToml(pyproject) as Pyproject) : null
   };
 }
 
@@ -118,17 +118,17 @@ function nodeDependencies(packageJson: PackageJson | null): Record<string, strin
 function detectTechnology(manifests: Manifests, files: Set<string>): { technology: string; profileId: string } {
   if (manifests.pyproject) {
     const fastapi = pythonDependencies(manifests.pyproject).includes("fastapi");
-    return { technology: fastapi ? "Python, FastAPI" : "Python", profileId: ProfileId.PYTHON };
+    return { profileId: ProfileId.PYTHON, technology: fastapi ? "Python, FastAPI" : "Python" };
   }
-  if (!manifests.packageJson) return { technology: "Nieznana", profileId: ProfileId.OTHER };
+  if (!manifests.packageJson) return { profileId: ProfileId.OTHER, technology: "Nieznana" };
 
   const dependencies = nodeDependencies(manifests.packageJson);
-  if (dependencies.next) return { technology: "Next.js", profileId: ProfileId.NEXTJS };
-  if (dependencies.react) return { technology: "React", profileId: ProfileId.REACT };
+  if (dependencies.next) return { profileId: ProfileId.NEXTJS, technology: "Next.js" };
+  if (dependencies.react) return { profileId: ProfileId.REACT, technology: "React" };
   const typescript = dependencies.typescript || files.has(join(manifests.dir, "tsconfig.json"));
   const server = ["hono", "express", "fastify", "@nestjs/core"].some((name) => dependencies[name]);
-  if (server) return { technology: "Node.js", profileId: ProfileId.TYPESCRIPT };
-  return { technology: typescript ? "TypeScript" : "JavaScript", profileId: ProfileId.TYPESCRIPT };
+  if (server) return { profileId: ProfileId.TYPESCRIPT, technology: "Node.js" };
+  return { profileId: ProfileId.TYPESCRIPT, technology: typescript ? "TypeScript" : "JavaScript" };
 }
 
 function gateCommands(manifests: Manifests, profile: Profile | undefined, runScript: string): Array<string> {
@@ -204,13 +204,13 @@ export async function scanTree(tree: Tree, options: ScanOptions): Promise<Result
       const profile = options.profiles.find((candidate) => candidate.id === profileId);
       const dependencies = Object.keys(nodeDependencies(module.packageJson));
       return {
-        path: module.dir,
-        name: names[index] ?? module.dir,
-        technology,
-        profileId,
-        gateCommands: gateCommands(module, profile, runScript),
         dependsOn: dirs.filter((_dir, other) => other !== index && dependencies.includes(names[other] ?? "")),
-        implementer: implementers.get(module.dir) ?? null
+        gateCommands: gateCommands(module, profile, runScript),
+        implementer: implementers.get(module.dir) ?? null,
+        name: names[index] ?? module.dir,
+        path: module.dir,
+        profileId,
+        technology
       };
     });
 
@@ -221,15 +221,15 @@ export async function scanTree(tree: Tree, options: ScanOptions): Promise<Result
     return [
       null,
       {
+        enabled: true,
+        env: validatesEnv ? { SKIP_ENV_VALIDATION: "true" } : {},
+        gateCommands: !dirs.includes(".") && root.packageJson?.scripts?.check ? [`${runScript} check`] : [],
+        lines: DEFAULT_LINES,
+        mainBranch: options.mainBranch,
+        modules,
         name: repositoryName,
         path: options.root,
-        mainBranch: options.mainBranch,
-        prepareCommand: prepareCommand(files, dirs),
-        gateCommands: !dirs.includes(".") && root.packageJson?.scripts?.check ? [`${runScript} check`] : [],
-        env: validatesEnv ? { SKIP_ENV_VALIDATION: "true" } : {},
-        lines: DEFAULT_LINES,
-        enabled: true,
-        modules
+        prepareCommand: prepareCommand(files, dirs)
       }
     ];
   } catch (error) {

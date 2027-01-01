@@ -11,15 +11,15 @@ let tmp: string;
 
 function entry(name: string, description = ""): CatalogEntry {
   return {
-    kind: "agent",
-    name,
     description,
-    tools: null,
+    file: name,
+    kind: "agent",
     model: null,
-    source: "plugin",
+    name,
     origin: "mkt",
     projectId: null,
-    file: name
+    source: "plugin",
+    tools: null
   };
 }
 
@@ -29,9 +29,9 @@ const CATALOG: AgentCatalog = {
     entry("python-team:python-reviewer", "Reviews Python"),
     entry("qa-team:qa-engineer")
   ],
-  sources: [{ source: "plugin", origin: "mkt", folder: "/mkt", plugins: ["frontend-team"] }],
-  unreadPlugins: ["impeccable"],
-  errors: []
+  errors: [],
+  sources: [{ folder: "/mkt", origin: "mkt", plugins: ["frontend-team"], source: "plugin" }],
+  unreadPlugins: ["impeccable"]
 };
 
 function file(relative: string, content: string): void {
@@ -45,7 +45,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  rmSync(tmp, { recursive: true, force: true });
+  rmSync(tmp, { force: true, recursive: true });
 });
 
 function check() {
@@ -81,7 +81,7 @@ test("flags an enabled plugin its marketplace no longer lists", () => {
 test("flags a member whose base is gone", () => {
   const member = {
     baseMissing: true,
-    settings: { name: "Zgubiony", base: { kind: "agent", ref: "testing:qa-engineer" } }
+    settings: { base: { kind: "agent", ref: "testing:qa-engineer" }, name: "Zgubiony" }
   } as Member;
 
   expect(checkNames({ id: "p", name: "repo", path: tmp } as Project, [member], CATALOG)).toMatchObject([

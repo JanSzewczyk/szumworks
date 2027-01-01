@@ -24,7 +24,7 @@ const log = getLogger(["app", "server"]);
 
 const [error, storage] = await openStorage(env.SZUMWORKS_HOME);
 if (error) {
-  log.fatal("Open storage failed", { error, dataDir: env.SZUMWORKS_HOME });
+  log.fatal("Open storage failed", { dataDir: env.SZUMWORKS_HOME, error });
   process.exit(1);
 }
 
@@ -43,27 +43,27 @@ const routes = new Hono()
   .route(
     "/",
     catalogRoutes({
-      repository,
       gate,
       /** The project is saved either way; the team page offers the proposal again. */
       onProjectCreated(project) {
         const [profilesError, profiles] = repository.profiles();
         const [teamError] = profilesError ? [profilesError] : team.propose(project, profiles, agentCatalog());
         if (teamError) log.warn("Propose team failed", { error: teamError, projectId: project.id });
-      }
+      },
+      repository
     })
   )
-  .route("/", teamRoutes({ repository, team, catalog: agentCatalog }));
+  .route("/", teamRoutes({ catalog: agentCatalog, repository, team }));
 
 const app = createApp({
-  routes,
   ports: env.SZUMWORKS_DEV ? [env.SZUMWORKS_PORT, DEV_WEB_PORT] : [env.SZUMWORKS_PORT],
-  webDir: fileURLToPath(new URL("../../web/dist", import.meta.url)),
-  status: () => storage.status()
+  routes,
+  status: () => storage.status(),
+  webDir: fileURLToPath(new URL("../../web/dist", import.meta.url))
 });
 
 const server = serve({ fetch: app.fetch, hostname: HOSTNAME, port: env.SZUMWORKS_PORT }, ({ port }) => {
-  log.info("Server listening", { url: `http://${HOSTNAME}:${port}`, dataDir: env.SZUMWORKS_HOME });
+  log.info("Server listening", { dataDir: env.SZUMWORKS_HOME, url: `http://${HOSTNAME}:${port}` });
   /** After listening, so a second instance that cannot start never touches the first one's runs. */
   void gate.recover().catch((recoverError: unknown) => log.error("Recover gate runs failed", { error: recoverError }));
 });

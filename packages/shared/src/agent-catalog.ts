@@ -9,45 +9,45 @@ export type CatalogKind = (typeof CatalogKind)[keyof typeof CatalogKind];
 
 export const CatalogSource = {
   PLUGIN: "plugin",
-  USER: "user",
-  PROJECT: "project"
+  PROJECT: "project",
+  USER: "user"
 } as const;
 
 export type CatalogSource = (typeof CatalogSource)[keyof typeof CatalogSource];
 
 export const CatalogEntrySchema = z.object({
+  description: z.string(),
+  file: z.string(),
   kind: z.enum(CatalogKind),
+  model: z.string().nullable(),
   /** `plugin:name` for a plugin's entry, otherwise the bare name. */
   name: z.string(),
-  description: z.string(),
-  tools: z.string().nullable(),
-  model: z.string().nullable(),
-  source: z.enum(CatalogSource),
   /** Marketplace or project the entry comes from. */
   origin: z.string(),
   /** Set for a project's own definitions, which only that project can use. */
   projectId: z.string().nullable(),
-  file: z.string()
+  source: z.enum(CatalogSource),
+  tools: z.string().nullable()
 });
 
 export type CatalogEntry = z.infer<typeof CatalogEntrySchema>;
 
 export const CatalogSourceInfoSchema = z.object({
-  source: z.enum(CatalogSource),
-  origin: z.string(),
   folder: z.string(),
+  origin: z.string(),
   /** Names of the plugins a marketplace lists. */
-  plugins: z.array(z.string())
+  plugins: z.array(z.string()),
+  source: z.enum(CatalogSource)
 });
 
 export type CatalogSourceInfo = z.infer<typeof CatalogSourceInfoSchema>;
 
 export const AgentCatalogSchema = z.object({
   entries: z.array(CatalogEntrySchema),
+  errors: z.array(z.object({ file: z.string(), message: z.string() })),
   sources: z.array(CatalogSourceInfoSchema),
   /** Plugins installed from elsewhere, whose names therefore cannot be checked. */
-  unreadPlugins: z.array(z.string()),
-  errors: z.array(z.object({ file: z.string(), message: z.string() }))
+  unreadPlugins: z.array(z.string())
 });
 
 export type AgentCatalog = z.infer<typeof AgentCatalogSchema>;
@@ -92,17 +92,17 @@ export function suggestNames(name: string, kind: CatalogEntry["kind"], entries: 
 
 export const NameKind = {
   AGENT: "agent",
-  SKILL: "skill",
-  PLUGIN: "plugin"
+  PLUGIN: "plugin",
+  SKILL: "skill"
 } as const;
 
 export const NameFindingSchema = z.object({
-  projectId: z.string(),
-  projectName: z.string(),
-  /** Where the name is written: a file and key, or a team member. */
-  place: z.string(),
   kind: z.enum(NameKind),
   name: z.string(),
+  /** Where the name is written: a file and key, or a team member. */
+  place: z.string(),
+  projectId: z.string(),
+  projectName: z.string(),
   suggestions: z.array(z.string())
 });
 

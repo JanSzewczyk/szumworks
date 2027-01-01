@@ -4,29 +4,29 @@ import { expect, test } from "vitest";
 import { toInput, toValues } from "./project-form-values.ts";
 
 const INPUT: ProjectInput = {
-  name: "demo",
-  path: "/repos/demo",
-  mainBranch: "main",
-  prepareCommand: "npm ci",
-  gateCommands: ["npm run check"],
-  env: { SKIP_ENV_VALIDATION: "true", URL: "http://x/?a=b" },
-  lines: DEFAULT_LINES,
   enabled: true,
+  env: { SKIP_ENV_VALIDATION: "true", URL: "http://x/?a=b" },
+  gateCommands: ["npm run check"],
+  lines: DEFAULT_LINES,
+  mainBranch: "main",
   modules: [
     {
-      path: "apps/web",
-      name: "web",
-      technology: "React",
-      profileId: "react",
-      gateCommands: ["npm run lint", "npm run test"],
       dependsOn: ["packages/shared", "packages/ui"],
-      implementer: null
+      gateCommands: ["npm run lint", "npm run test"],
+      implementer: null,
+      name: "web",
+      path: "apps/web",
+      profileId: "react",
+      technology: "React"
     }
-  ]
+  ],
+  name: "demo",
+  path: "/repos/demo",
+  prepareCommand: "npm ci"
 };
 
 test("the form gives back the project it was filled with", () => {
-  expect(toInput(toValues(INPUT))).toEqual({ input: INPUT, errors: null });
+  expect(toInput(toValues(INPUT))).toEqual({ errors: null, input: INPUT });
 });
 
 test("blank command lines are dropped", () => {

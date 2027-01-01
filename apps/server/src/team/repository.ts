@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 
 import {
   type AgentCatalog,
@@ -90,12 +91,12 @@ export function createTeamRepository({ orm }: AppDatabase) {
 
   /** Called after anything a member inherits from has changed; adds a version only when the result differs. */
   function recordVersion(row: MemberRow): void {
-    const snapshot = { settings: resolved(row).settings, scope: row.scope };
+    const snapshot = { scope: row.scope, settings: resolved(row).settings };
     const [latest] = versionsOf(row.id);
-    if (latest && JSON.stringify(latest.snapshot) === JSON.stringify(snapshot)) return;
+    if (latest && isDeepStrictEqual(latest.snapshot, snapshot)) return;
     orm
       .insert(memberVersions)
-      .values({ memberId: row.id, version: (latest?.version ?? 0) + 1, snapshot, createdAt: new Date() })
+      .values({ createdAt: new Date(), memberId: row.id, snapshot, version: (latest?.version ?? 0) + 1 })
       .run();
   }
 
@@ -119,14 +120,14 @@ export function createTeamRepository({ orm }: AppDatabase) {
     const modulePaths = new Set(project.modules.map((module) => module.path));
     return {
       ...stored,
-      settings: values,
-      origins,
       baseMissing:
         checked && !catalogFor(catalog, project.id).entries.some((entry) => entry.kind === kind && entry.name === ref),
       missingModules: row.scope.kind === "modules" ? row.scope.paths.filter((item) => !modulePaths.has(item)) : [],
+      origins,
+      settings: values,
       versions: versionsOf(row.id).map((item) => ({
-        version: item.version,
-        createdAt: item.createdAt.toISOString()
+        createdAt: item.createdAt.toISOString(),
+        version: item.version
       }))
     };
   }
@@ -137,7 +138,7 @@ export function createTeamRepository({ orm }: AppDatabase) {
 
   function listTemplates(): Array<Template> {
     const uses = orm
-      .select({ templateId: members.templateId, project: projects.name })
+      .select({ project: projects.name, templateId: members.templateId })
       .from(members)
       .innerJoin(projects, eq(members.projectId, projects.id))
       .all();
@@ -157,7 +158,7 @@ export function createTeamRepository({ orm }: AppDatabase) {
     invalid(settingsProblems(resolveMember(readLimits(), input, {}).settings));
     const id = randomUUID();
     const now = new Date();
-    orm.insert(memberTemplates).values({ id, settings: input, createdAt: now, updatedAt: now }).run();
+    orm.insert(memberTemplates).values({ createdAt: now, id, settings: input, updatedAt: now }).run();
     return id;
   }
 
@@ -171,8 +172,8 @@ export function createTeamRepository({ orm }: AppDatabase) {
       ...(unknown.length > 0 ? [`Projekt nie ma modułu: ${unknown.join(", ")}`] : [])
     ]);
     const isDefault = input.isDefault && values.role === MemberRole.DEVELOPER;
-    const row = { ...input, isDefault, id, projectId: project.id, createdAt, updatedAt: new Date() };
-    orm.insert(members).values(row).onConflictDoUpdate({ target: members.id, set: row }).run();
+    const row = { ...input, createdAt, id, isDefault, projectId: project.id, updatedAt: new Date() };
+    orm.insert(members).values(row).onConflictDoUpdate({ set: row, target: members.id }).run();
     if (isDefault) {
       for (const other of rowsOf(project.id)) {
         if (other.id === id || !other.isDefault || !overlaps(other.scope, input.scope)) continue;
@@ -184,25 +185,10 @@ export function createTeamRepository({ orm }: AppDatabase) {
   }
 
   return {
-    limits(): Result<Limits> {
-      return attempt("Read member defaults", readLimits);
-    },
-
-    saveLimits(limits: Limits): Result<Limits> {
-      return attempt("Save member defaults", () => {
-        const updatedAt = new Date();
-        orm
-          .insert(settings)
-          .values({ key: LIMITS_KEY, value: limits, updatedAt })
-          .onConflictDoUpdate({ target: settings.key, set: { value: limits, updatedAt } })
-          .run();
-        refresh(orm.select().from(members).all());
-        return limits;
-      });
-    },
-
-    templates(): Result<Array<Template>> {
-      return attempt("List templates", listTemplates);
+    createMember(project: Project, input: MemberInput, catalog: AgentCatalog): Result<Member> {
+      return attempt("Create member", () =>
+        toMember(write(randomUUID(), project, input, new Date()), project, catalog)
+      );
     },
 
     createTemplate(input: TemplateInput): Result<Array<Template>> {
@@ -211,59 +197,13 @@ export function createTeamRepository({ orm }: AppDatabase) {
         return listTemplates();
       });
     },
-
-    updateTemplate(id: string, input: TemplateInput): Result<Array<Template>> {
-      return attempt("Update template", () => {
-        templateSettings(id);
-        invalid(settingsProblems(resolveMember(readLimits(), input, {}).settings));
-        orm
-          .update(memberTemplates)
-          .set({ settings: input, updatedAt: new Date() })
-          .where(eq(memberTemplates.id, id))
-          .run();
-        refresh(orm.select().from(members).where(eq(members.templateId, id)).all());
-        return listTemplates();
-      });
-    },
-
-    removeTemplate(id: string): Result<Array<Template>> {
-      return attempt("Remove template", () => {
-        templateSettings(id);
-        if (orm.select().from(members).where(eq(members.templateId, id)).get()) {
-          refuse(ServiceErrorCode.ALREADY_EXISTS, "Wzorzec jest używany w zespole, więc nie można go usunąć");
-        }
-        orm.delete(memberTemplates).where(eq(memberTemplates.id, id)).run();
-        return listTemplates();
-      });
-    },
-
-    team(project: Project, catalog: AgentCatalog): Result<Array<Member>> {
-      return attempt("Read team", () => rowsOf(project.id).map((row) => toMember(row, project, catalog)));
-    },
-
-    createMember(project: Project, input: MemberInput, catalog: AgentCatalog): Result<Member> {
-      return attempt("Create member", () =>
-        toMember(write(randomUUID(), project, input, new Date()), project, catalog)
-      );
+    limits(): Result<Limits> {
+      return attempt("Read member defaults", readLimits);
     },
 
     /** The member's project, which the caller needs to check the scope against. */
     projectOf(memberId: string): Result<string> {
       return attempt("Read member", () => memberRow(memberId).projectId);
-    },
-
-    updateMember(id: string, project: Project, input: MemberInput, catalog: AgentCatalog): Result<Member> {
-      return attempt("Update member", () =>
-        toMember(write(id, project, input, memberRow(id).createdAt), project, catalog)
-      );
-    },
-
-    removeMember(id: string): Result<true> {
-      return attempt("Remove member", () => {
-        memberRow(id);
-        orm.delete(members).where(eq(members.id, id)).run();
-        return true as const;
-      });
     },
 
     /** Fills an empty team; a team the user already has is never touched. */
@@ -280,11 +220,71 @@ export function createTeamRepository({ orm }: AppDatabase) {
           const templateId =
             "id" in proposed.template ? proposed.template.id : insertTemplate(proposed.template.settings);
           const { scope, isDefault } = proposed;
-          const input = { templateId, overrides: {}, scope, enabled: true, isDefault };
+          const input = { enabled: true, isDefault, overrides: {}, scope, templateId };
           /** Distinct times keep the proposal's order. */
           write(randomUUID(), project, input, new Date(now + index));
         }
         return rowsOf(project.id).map((row) => toMember(row, project, catalog));
+      });
+    },
+
+    removeMember(id: string): Result<true> {
+      return attempt("Remove member", () => {
+        memberRow(id);
+        orm.delete(members).where(eq(members.id, id)).run();
+        return true as const;
+      });
+    },
+
+    removeTemplate(id: string): Result<Array<Template>> {
+      return attempt("Remove template", () => {
+        templateSettings(id);
+        if (orm.select().from(members).where(eq(members.templateId, id)).get()) {
+          refuse(ServiceErrorCode.ALREADY_EXISTS, "Wzorzec jest używany w zespole, więc nie można go usunąć");
+        }
+        orm.delete(memberTemplates).where(eq(memberTemplates.id, id)).run();
+        return listTemplates();
+      });
+    },
+
+    saveLimits(limits: Limits): Result<Limits> {
+      return attempt("Save member defaults", () => {
+        const updatedAt = new Date();
+        orm
+          .insert(settings)
+          .values({ key: LIMITS_KEY, updatedAt, value: limits })
+          .onConflictDoUpdate({ set: { updatedAt, value: limits }, target: settings.key })
+          .run();
+        refresh(orm.select().from(members).all());
+        return limits;
+      });
+    },
+
+    team(project: Project, catalog: AgentCatalog): Result<Array<Member>> {
+      return attempt("Read team", () => rowsOf(project.id).map((row) => toMember(row, project, catalog)));
+    },
+
+    templates(): Result<Array<Template>> {
+      return attempt("List templates", listTemplates);
+    },
+
+    updateMember(id: string, project: Project, input: MemberInput, catalog: AgentCatalog): Result<Member> {
+      return attempt("Update member", () =>
+        toMember(write(id, project, input, memberRow(id).createdAt), project, catalog)
+      );
+    },
+
+    updateTemplate(id: string, input: TemplateInput): Result<Array<Template>> {
+      return attempt("Update template", () => {
+        templateSettings(id);
+        invalid(settingsProblems(resolveMember(readLimits(), input, {}).settings));
+        orm
+          .update(memberTemplates)
+          .set({ settings: input, updatedAt: new Date() })
+          .where(eq(memberTemplates.id, id))
+          .run();
+        refresh(orm.select().from(members).where(eq(members.templateId, id)).all());
+        return listTemplates();
       });
     }
   };

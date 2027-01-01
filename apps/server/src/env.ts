@@ -6,21 +6,21 @@ import { createEnv } from "@t3-oss/env-core";
 import { z } from "zod";
 
 export const env = createEnv({
+  emptyStringAsUndefined: true,
+  runtimeEnv: process.env,
   server: {
-    SZUMWORKS_HOME: z
-      .string()
-      .default(path.join(homedir(), ".szumworks"))
-      .transform((value) => path.resolve(value)),
+    LOG_LEVEL: z.enum(["debug", "info", "warning", "error"]).default("info"),
     /** Where Claude Code keeps the user's agents, skills and the list of plugin marketplaces. */
     SZUMWORKS_CLAUDE_DIR: z
       .string()
       .default(path.join(homedir(), ".claude"))
       .transform((value) => path.resolve(value)),
-    SZUMWORKS_PORT: z.coerce.number().int().min(1).max(65_535).default(DEFAULT_SERVER_PORT),
     SZUMWORKS_DEV: z.stringbool().default(false),
-    LOG_LEVEL: z.enum(["debug", "info", "warning", "error"]).default("info")
+    SZUMWORKS_HOME: z
+      .string()
+      .default(path.join(homedir(), ".szumworks"))
+      .transform((value) => path.resolve(value)),
+    SZUMWORKS_PORT: z.coerce.number().int().min(1).max(65_535).default(DEFAULT_SERVER_PORT)
   },
-  runtimeEnv: process.env,
-  emptyStringAsUndefined: true,
   skipValidation: !!process.env.SKIP_ENV_VALIDATION
 });

@@ -45,7 +45,7 @@ function StepRow({ step, place }: StepRowProps) {
   const status = STEP[step.status];
 
   return (
-    <li className="flex flex-col gap-2 rounded border border-border p-3">
+    <li className="border-border flex flex-col gap-2 rounded border p-3">
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant={status.variant}>{status.label}</Badge>
         {step.status === StepStatus.RUNNING ? <Spinner /> : null}

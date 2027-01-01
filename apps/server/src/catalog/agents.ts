@@ -48,17 +48,17 @@ function pluginRoots(claudeDir: string, errors: AgentCatalog["errors"], sources:
     const manifest = path.join(folder, ".claude-plugin", "marketplace.json");
     try {
       const { plugins = [] } = readJson(manifest) as { plugins?: Array<{ name: string; source: unknown }> };
-      sources.push({ source: CatalogSource.PLUGIN, origin: marketplace, folder, plugins: plugins.map((p) => p.name) });
+      sources.push({ folder, origin: marketplace, plugins: plugins.map((p) => p.name), source: CatalogSource.PLUGIN });
       return plugins.flatMap(({ name, source }) =>
         typeof source === "string"
           ? [
               {
                 folder: path.resolve(folder, source),
-                source: CatalogSource.PLUGIN,
+                home: folder,
                 origin: marketplace,
-                projectId: null,
                 prefix: `${name}:`,
-                home: folder
+                projectId: null,
+                source: CatalogSource.PLUGIN
               }
             ]
           : []
@@ -77,9 +77,9 @@ function definitionFiles(root: Root): Array<{ kind: CatalogEntry["kind"]; file: 
   return [
     ...(existsSync(agents) ? readdirSync(agents) : [])
       .filter((name) => name.endsWith(".md"))
-      .map((name) => ({ kind: CatalogKind.AGENT, file: path.join(agents, name), fallbackName: name.slice(0, -3) })),
+      .map((name) => ({ fallbackName: name.slice(0, -3), file: path.join(agents, name), kind: CatalogKind.AGENT })),
     ...(existsSync(skills) ? readdirSync(skills) : [])
-      .map((name) => ({ kind: CatalogKind.SKILL, file: path.join(skills, name, "SKILL.md"), fallbackName: name }))
+      .map((name) => ({ fallbackName: name, file: path.join(skills, name, "SKILL.md"), kind: CatalogKind.SKILL }))
       .filter(({ file }) => existsSync(file) && statSync(file).isFile())
   ];
 }
@@ -98,12 +98,12 @@ function plainLines(header: string): Record<string, string> {
 
 function readHeader(file: string): Header {
   const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(readFileSync(file, "utf8"));
-  if (!match?.[1]) return { values: {}, problem: "Brak nagłówka frontmatter" };
+  if (!match?.[1]) return { problem: "Brak nagłówka frontmatter", values: {} };
   try {
-    return { values: (parseYaml(match[1]) ?? {}) as Record<string, unknown>, problem: null };
+    return { problem: null, values: (parseYaml(match[1]) ?? {}) as Record<string, unknown> };
   } catch (error) {
     const [first = ""] = error instanceof Error ? error.message.split("\n") : [String(error)];
-    return { values: plainLines(match[1]), problem: `Niepoprawny YAML: ${first}` };
+    return { problem: `Niepoprawny YAML: ${first}`, values: plainLines(match[1]) };
   }
 }
 
@@ -129,25 +129,25 @@ export function readAgentCatalog({ claudeDir, projects }: AgentSources): AgentCa
   const local: Array<Root> = [
     {
       folder: claudeDir,
-      source: CatalogSource.USER,
+      home: claudeDir,
       origin: "~/.claude",
-      projectId: null,
       prefix: "",
-      home: claudeDir
+      projectId: null,
+      source: CatalogSource.USER
     },
     ...projects.map((project) => {
       const folder = path.join(project.path, ".claude");
       return {
         folder,
-        source: CatalogSource.PROJECT,
+        home: folder,
         origin: project.name,
-        projectId: project.id,
         prefix: "",
-        home: folder
+        projectId: project.id,
+        source: CatalogSource.PROJECT
       };
     })
   ].filter((root) => existsSync(root.folder));
-  sources.push(...local.map(({ source, origin, home }) => ({ source, origin, folder: home, plugins: [] })));
+  sources.push(...local.map(({ source, origin, home }) => ({ folder: home, origin, plugins: [], source })));
   const roots = [...plugins, ...local];
 
   const entries = roots.flatMap((root) =>
@@ -156,23 +156,23 @@ export function readAgentCatalog({ claudeDir, projects }: AgentSources): AgentCa
       /** The file still names an agent, so it stays listed and its problem is shown. */
       if (problem) errors.push({ file, message: problem });
       return {
-        kind,
-        name: `${root.prefix}${text(header.name) ?? fallbackName}`,
         description: text(header.description) ?? "",
-        tools: text(header.tools ?? header["allowed-tools"]),
+        file,
+        kind,
         model: text(header.model),
-        source: root.source,
+        name: `${root.prefix}${text(header.name) ?? fallbackName}`,
         origin: root.origin,
         projectId: root.projectId,
-        file
+        source: root.source,
+        tools: text(header.tools ?? header["allowed-tools"])
       };
     })
   );
   const marketplaces = new Set(sources.map((source) => source.origin));
   return {
     entries: entries.sort((a, b) => a.name.localeCompare(b.name)),
+    errors,
     sources,
-    unreadPlugins: unreadPlugins(claudeDir, marketplaces),
-    errors
+    unreadPlugins: unreadPlugins(claudeDir, marketplaces)
   };
 }

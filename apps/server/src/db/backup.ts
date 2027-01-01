@@ -49,10 +49,10 @@ export async function ensureDailyBackup(
 ): Promise<Result<{ file: string; created: boolean }>> {
   try {
     const file = path.join(backupsDir, `${BackupKind.DAILY}-${localDay(now)}.db`);
-    if (existsSync(file)) return [null, { file, created: false }];
+    if (existsSync(file)) return [null, { created: false, file }];
     await writeBackup(sqlite, file);
     prune(backupsDir, BackupKind.DAILY);
-    return [null, { file, created: true }];
+    return [null, { created: true, file }];
   } catch (error) {
     return [categorizeServiceError(error, "Daily backup"), null];
   }
