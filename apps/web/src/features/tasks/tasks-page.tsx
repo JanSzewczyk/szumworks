@@ -18,7 +18,6 @@ import { CircleAlertIcon, CopyIcon, PlusIcon } from "lucide-react";
 import * as React from "react";
 
 import { SelectField } from "~/components/select-field.tsx";
-import { useRefresh } from "~/hooks/use-refresh.ts";
 import { ui } from "~/i18n/index.ts";
 
 import { BoardBar } from "./board-bar.tsx";
@@ -26,8 +25,6 @@ import { copyPrompt } from "./copy-prompt.ts";
 import { LINE_ORDER, PRIORITY_ORDER, PRIORITY_VARIANTS } from "./labels.ts";
 import { TaskSheet } from "./task-sheet.tsx";
 import { ALL, matches, NO_FILTERS, type TaskFilters } from "./task-values.ts";
-
-const REFRESH_MS = 30_000;
 
 type TaskCardProps = {
   task: Task;
@@ -92,7 +89,6 @@ export function TasksPage({ board, tasks, projects, members, openId, onOpenChang
   const shown = tasks.filter((task) => matches(task, filters));
   const open = openId === "new" ? null : tasks.find((task) => task.id === openId);
   const missing = openId !== undefined && open === undefined;
-  useRefresh(REFRESH_MS, open !== undefined);
 
   React.useEffect(() => {
     if (openId) opener.current = openId;

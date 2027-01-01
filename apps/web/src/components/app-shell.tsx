@@ -23,6 +23,7 @@ import {
   UsersIcon
 } from "lucide-react";
 
+import { StaleNotice } from "~/components/load-states.tsx";
 import { ui } from "~/i18n/index.ts";
 
 const NAV_ITEMS = [
@@ -74,6 +75,7 @@ export function AppShell() {
           <SidebarTrigger aria-label={ui().app.menu} />
         </header>
         <div className="flex flex-col gap-6 p-6">
+          <StaleNotice />
           <Outlet />
         </div>
       </SidebarInset>

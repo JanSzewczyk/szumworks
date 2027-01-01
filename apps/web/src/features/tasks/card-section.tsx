@@ -12,11 +12,11 @@ import {
   toast
 } from "@szum-tech/design-system";
 import { formatDateTime, type TaskCard } from "@szumworks/shared";
-import { useRouter } from "@tanstack/react-router";
 import { ExternalLinkIcon } from "lucide-react";
 import * as React from "react";
 
-import { getTaskCard, publishTask } from "~/api/board.ts";
+import { publishTask } from "~/api/board.ts";
+import { queries, queryClient, refresh } from "~/api/queries.ts";
 import { ui } from "~/i18n/index.ts";
 
 type PublishButtonProps = {
@@ -56,13 +56,10 @@ function PublishButton({ publish, loading, onConfirm }: PublishButtonProps) {
 type CardSectionProps = {
   taskId: string;
   card: TaskCard;
-  /** The card as it is after publishing, or after a refusal. */
-  onPublished(card: TaskCard): void;
 };
 
 /** What a task's card on GitHub is, and what has happened to the task. */
-export function CardSection({ taskId, card, onPublished }: CardSectionProps) {
-  const router = useRouter();
+export function CardSection({ taskId, card }: CardSectionProps) {
   const [publishing, setPublishing] = React.useState(false);
   const text = ui().board;
 
@@ -72,15 +69,14 @@ export function CardSection({ taskId, card, onPublished }: CardSectionProps) {
     if (error) {
       toast.error(error.message);
       /** The text may have changed: the dialog has to show the current one. */
-      const [readError, current] = await getTaskCard(taskId);
-      if (!readError) onPublished(current);
+      await queryClient.invalidateQueries({ queryKey: queries.taskCard(taskId).queryKey });
       setPublishing(false);
       return;
     }
     setPublishing(false);
     toast.success(text.issueCreated);
-    onPublished(next);
-    await router.invalidate();
+    queryClient.setQueryData(queries.taskCard(taskId).queryKey, next);
+    await refresh();
   }
 
   return (

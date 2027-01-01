@@ -19,14 +19,13 @@ import {
   type Project,
   TASK_STATES,
   type Task,
-  type TaskCard,
   type TaskInput,
   taskPrompt
 } from "@szumworks/shared";
-import { useRouter } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import * as React from "react";
 
-import { getTaskCard } from "~/api/board.ts";
+import { queries, refresh } from "~/api/queries.ts";
 import { createTask, removeTask, updateTask } from "~/api/tasks.ts";
 import { ConfirmButton } from "~/components/confirm-button.tsx";
 import { SelectField } from "~/components/select-field.tsx";
@@ -66,26 +65,13 @@ type TaskFormProps = {
 };
 
 function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps) {
-  const router = useRouter();
   const [values, setValues] = React.useState<TaskInput>(() => (task ? asInput(task) : newTask(projectId)));
   const [criteria, setCriteria] = React.useState(() => values.criteria.join("\n"));
   const [saving, setSaving] = React.useState(false);
   /** The version the form was filled from. */
   const [seen] = React.useState(task?.updatedAt ?? "");
-  const [card, setCard] = React.useState<TaskCard | null>(null);
-  const taskId = task?.id;
-
-  React.useEffect(() => {
-    if (!taskId) return;
-    const controller = new AbortController();
-    async function load(id: string): Promise<void> {
-      const [error, data] = await getTaskCard(id, controller.signal);
-      /** The panel works without it, so a failure only leaves the section out. */
-      if (!error) setCard(data);
-    }
-    void load(taskId);
-    return () => controller.abort();
-  }, [taskId]);
+  /** The panel works without it, so a failure only leaves the section out. */
+  const { data: card } = useQuery({ ...queries.taskCard(task?.id ?? ""), enabled: Boolean(task) });
 
   const text = ui().tasks;
   const project = projects.find((item) => item.id === values.projectId);
@@ -108,7 +94,7 @@ function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps
       return;
     }
     toast.success(message);
-    await router.invalidate();
+    await refresh();
     onClose();
   }
 
@@ -121,7 +107,14 @@ function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps
 
   async function remove(id: string): Promise<void> {
     const [error] = await removeTask(id);
-    await finish(error, text.removed);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success(text.removed);
+    /** Closed first: reloading while the panel is open would report the task as missing. */
+    onClose();
+    await refresh();
   }
 
   function copy(): void {
@@ -203,7 +196,7 @@ function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps
           onCheckedChange={(localOnly) => change({ localOnly })}
         />
         {missingCriteria(input) ? <p className="text-body-sm text-error">{text.criteriaMissing}</p> : null}
-        {task && card ? <CardSection card={card} onPublished={setCard} taskId={task.id} /> : null}
+        {task && card ? <CardSection card={card} taskId={task.id} /> : null}
         {task ? (
           <ConfirmButton
             description={text.removeHint}
