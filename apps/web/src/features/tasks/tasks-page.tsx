@@ -12,7 +12,7 @@ import {
   EmptyHeader,
   EmptyTitle
 } from "@szum-tech/design-system";
-import { type Member, type Project, TASK_STATES, type Task, taskPrompt } from "@szumworks/shared";
+import { type BoardStatus, type Member, type Project, TASK_STATES, type Task, taskPrompt } from "@szumworks/shared";
 import { Link } from "@tanstack/react-router";
 import { CircleAlertIcon, CopyIcon, PlusIcon } from "lucide-react";
 import * as React from "react";
@@ -20,6 +20,7 @@ import * as React from "react";
 import { SelectField } from "~/components/select-field.tsx";
 import { useRefresh } from "~/hooks/use-refresh.ts";
 
+import { BoardBar } from "./board-bar.tsx";
 import { copyPrompt } from "./copy-prompt.ts";
 import { LINE_LABELS, LINE_ORDER, PRIORITY_LABELS, PRIORITY_ORDER, PRIORITY_VARIANTS, STATE_LABELS } from "./labels.ts";
 import { TaskSheet } from "./task-sheet.tsx";
@@ -70,6 +71,7 @@ function TaskCard({ task, project, members, onOpen }: TaskCardProps) {
 }
 
 type TasksPageProps = {
+  board: BoardStatus;
   tasks: Array<Task>;
   projects: Array<Project>;
   members: Array<Member>;
@@ -78,7 +80,7 @@ type TasksPageProps = {
   onOpenChange(id: string | undefined): void;
 };
 
-export function TasksPage({ tasks, projects, members, openId, onOpenChange }: TasksPageProps) {
+export function TasksPage({ board, tasks, projects, members, openId, onOpenChange }: TasksPageProps) {
   const [filters, setFilters] = React.useState<TaskFilters>(NO_FILTERS);
   /** Kept after the panel closes, to know where focus goes back to. */
   const opener = React.useRef("new");
@@ -133,6 +135,8 @@ export function TasksPage({ tasks, projects, members, openId, onOpenChange }: Ta
           Dodaj zadanie
         </Button>
       </div>
+
+      <BoardBar board={board} />
 
       {missing ? (
         <Alert variant="destructive">

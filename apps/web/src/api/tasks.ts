@@ -14,8 +14,10 @@ export function createTask(input: TaskInput): Promise<Result<Task>> {
   return request("Task", ApiPath.TASKS, (body) => TaskSchema.parse(body), { body: input, method: "POST" });
 }
 
-export function updateTask(id: string, input: TaskInput): Promise<Result<Task>> {
-  return request("Task", taskPath(id), (body) => TaskSchema.parse(body), { body: input, method: "PUT" });
+/** `seen` is when the edited version was last changed; a newer one is not overwritten. */
+export function updateTask(id: string, input: TaskInput, seen: string): Promise<Result<Task>> {
+  const path = `${taskPath(id)}?seen=${encodeURIComponent(seen)}`;
+  return request("Task", path, (body) => TaskSchema.parse(body), { body: input, method: "PUT" });
 }
 
 export function removeTask(id: string): Promise<Result<unknown>> {

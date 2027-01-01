@@ -1,6 +1,7 @@
 import type { Result } from "@szumworks/shared";
 import { createRootRoute, createRoute, createRouter, redirect } from "@tanstack/react-router";
 
+import { getBoard } from "./api/board.ts";
 import { listChecks } from "./api/checks.ts";
 import { getProject, listProfiles, listProjects } from "./api/projects.ts";
 import { getSystemStatus } from "./api/system.ts";
@@ -67,9 +68,13 @@ const tasksRoute = createRoute({
   },
   getParentRoute: () => rootRoute,
   loader: async ({ abortController: { signal } }) => {
-    const [projects, tasks] = await Promise.all([load(listProjects(signal)), load(listTasks(signal))]);
+    const [projects, tasks, board] = await Promise.all([
+      load(listProjects(signal)),
+      load(listTasks(signal)),
+      load(getBoard(signal))
+    ]);
     const teams = await Promise.all(projects.map((project) => load(getTeam(project.id, signal))));
-    return { members: teams.flat(), projects, tasks };
+    return { board, members: teams.flat(), projects, tasks };
   },
   path: "/zadania",
   validateSearch: (search: Record<string, unknown>): { task?: string } =>
