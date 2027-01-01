@@ -33,6 +33,8 @@ export function folderPaths(nodes: Array<TreeNode>): Array<string> {
 }
 
 export type PatchLine = {
+  /** Place in the patch, which tells equal lines apart. */
+  id: number;
   kind: "added" | "context" | "hunk" | "removed";
   /** Number of the line before and after the change. */
   before: number | null;
@@ -47,17 +49,17 @@ export function patchLines(patch: string): Array<PatchLine> {
   return patch
     .replace(/\n$/, "")
     .split("\n")
-    .map((text): PatchLine => {
+    .map((text, id): PatchLine => {
       const hunk = /^@@ -(\d+)(?:,\d+)? \+(\d+)/.exec(text);
       if (hunk) {
         before = Number(hunk[1]);
         after = Number(hunk[2]);
-        return { after: null, before: null, kind: "hunk", text };
+        return { after: null, before: null, id, kind: "hunk", text };
       }
-      if (text.startsWith("+")) return { after: after++, before: null, kind: "added", text };
-      if (text.startsWith("-")) return { after: null, before: before++, kind: "removed", text };
+      if (text.startsWith("+")) return { after: after++, before: null, id, kind: "added", text };
+      if (text.startsWith("-")) return { after: null, before: before++, id, kind: "removed", text };
       /** "\ No newline at end of file" is not a line of either version. */
-      if (text.startsWith("\\")) return { after: null, before: null, kind: "hunk", text };
-      return { after: after++, before: before++, kind: "context", text };
+      if (text.startsWith("\\")) return { after: null, before: null, id, kind: "hunk", text };
+      return { after: after++, before: before++, id, kind: "context", text };
     });
 }

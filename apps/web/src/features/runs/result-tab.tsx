@@ -134,6 +134,7 @@ type WorkTableProps = {
 /** Who worked, for how long and for how much. */
 function WorkTable({ steps, total }: WorkTableProps) {
   const { t } = useTranslation("runs");
+  // react-doctor-disable-next-line react-doctor/js-hoist-intl -- one for the whole table, in the language of this render
   const number = new Intl.NumberFormat(getLanguage());
 
   return (

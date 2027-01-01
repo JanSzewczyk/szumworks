@@ -9,6 +9,7 @@ export function formatDuration(ms: number): string {
 /** Small steps cost fractions of a cent, which two digits would show as nothing. */
 export function formatUsd(value: number): string {
   const digits = value > 0 && value < 1 ? 3 : 2;
+  // react-doctor-disable-next-line react-doctor/js-hoist-intl -- the language and the digits are known only at the call
   return new Intl.NumberFormat(getLanguage(), {
     currency: "USD",
     maximumFractionDigits: digits,
