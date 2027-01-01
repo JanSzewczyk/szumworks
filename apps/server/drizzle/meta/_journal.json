@@ -36,6 +36,13 @@
       "when": 1798832737178,
       "tag": "0004_rare_roughhouse",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1798841273771,
+      "tag": "0005_open_the_order",
+      "breakpoints": true
     }
   ]
 }

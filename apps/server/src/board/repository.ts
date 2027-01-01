@@ -6,7 +6,7 @@ import { and, asc, eq, ne } from "drizzle-orm";
 import i18next from "i18next";
 
 import type { AppDatabase } from "#db/client";
-import { projects, tasks } from "#db/schema";
+import { modules, projects, tasks } from "#db/schema";
 
 type TaskRow = typeof tasks.$inferSelect;
 
@@ -30,12 +30,30 @@ export function createTaskRepository(
     return orm.select().from(tasks).where(eq(tasks.id, id)).get();
   }
 
-  function refusal(input: TaskInput): ServiceError | null {
+  /** A module the project has since lost may stay on the task, so the task can still be edited. */
+  function moduleRefusal(input: TaskInput, current?: TaskRow): ServiceError | null {
+    const { modulePaths, projectId } = input;
+    if (new Set(modulePaths).size !== modulePaths.length) {
+      return new ServiceError(ServiceErrorCode.VALIDATION, i18next.t("errors:repeatedModules"));
+    }
+    const known = orm.select({ path: modules.path }).from(modules).where(eq(modules.projectId, projectId)).all();
+    const allowed = new Set([
+      ...known.map((module) => module.path),
+      ...(current?.projectId === projectId ? current.modulePaths : [])
+    ]);
+    const unknown = modulePaths.filter((item) => !allowed.has(item));
+    if (unknown.length === 0) return null;
+    const message = i18next.t("errors:unknownModules", { paths: unknown.join(", ") });
+    return new ServiceError(ServiceErrorCode.VALIDATION, message);
+  }
+
+  function refusal(input: TaskInput, current?: TaskRow): ServiceError | null {
     if (missingCriteria(input)) {
       return new ServiceError(ServiceErrorCode.VALIDATION, i18next.t("errors:criteriaRequired"));
     }
     const project = orm.select({ id: projects.id }).from(projects).where(eq(projects.id, input.projectId)).get();
-    return project ? null : new ServiceError(ServiceErrorCode.NOT_FOUND, i18next.t("errors:noProject"));
+    if (!project) return new ServiceError(ServiceErrorCode.NOT_FOUND, i18next.t("errors:noProject"));
+    return moduleRefusal(input, current);
   }
 
   /** A security finding is never public, whatever the request says. */
@@ -105,7 +123,7 @@ export function createTaskRepository(
       try {
         const current = row(id);
         if (!current) return [notFound(), null];
-        const refused = refusal(input);
+        const refused = refusal(input, current);
         if (refused) return [refused, null];
         if (current.checkKind && input.projectId !== current.projectId) {
           return [new ServiceError(ServiceErrorCode.VALIDATION, i18next.t("errors:guardTaskProject")), null];

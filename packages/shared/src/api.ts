@@ -15,6 +15,7 @@ export const ApiPath = {
   PROJECT_CLONE: "/api/projects/clone",
   PROJECT_SCAN: "/api/projects/scan",
   PROJECTS: "/api/projects",
+  RUNS: "/api/runs",
   SYSTEM_STATUS: "/api/system/status",
   TASKS: "/api/tasks",
   TEMPLATES: "/api/team-templates"

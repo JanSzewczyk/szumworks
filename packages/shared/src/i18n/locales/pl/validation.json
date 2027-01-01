@@ -1,4 +1,5 @@
 {
+  "answer": "Wpisz odpowiedź",
   "checkInterval": "Częstotliwość to co najmniej 15 minut",
   "chooseModule": "Wybierz moduł",
   "chooseProject": "Wybierz projekt",
@@ -15,6 +16,7 @@
   "name": "Podaj nazwę",
   "pathInRepository": "Ścieżka musi leżeć w repozytorium",
   "projectName": "Podaj nazwę projektu",
+  "sendBackNote": "Napisz, co trzeba zmienić",
   "targetFolder": "Podaj folder docelowy",
   "timePositive": "Limit czasu musi być dodatnią liczbą całkowitą",
   "title": "Podaj tytuł",

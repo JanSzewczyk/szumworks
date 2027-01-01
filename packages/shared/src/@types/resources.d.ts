@@ -68,6 +68,8 @@ export default interface Resources {
     "alreadyPublic": "To zadanie jest już publicznym issue",
     "appClosing": "Aplikacja się zamyka",
     "cannotPublish": "Tego zadania nie można zamienić na issue",
+    "commandStopped": "Przerwano.",
+    "commandTimedOut": "Przerwano po {{seconds}} s.",
     "criteriaRequired": "Bez kryteriów akceptacji zadanie nie może ruszyć",
     "fullPathRequired": "Podaj pełną ścieżkę, np. ~/Projekty/nazwa",
     "gateRunning": "Bramka tego projektu już działa",
@@ -93,6 +95,7 @@ export default interface Resources {
     "noTemplate": "Nie ma takiego wzorca",
     "notGitRepository": "To nie jest repozytorium Gita",
     "projectExists": "Projekt z tym folderem już jest dodany",
+    "repeatedModules": "Ten sam moduł podano więcej niż raz",
     "targetExists": "Folder docelowy już istnieje",
     "taskChanged": "Zadanie zmieniło się w tym czasie. Zamknij panel i otwórz je ponownie.",
     "taskTextChanged": "Tekst zadania zmienił się w międzyczasie. Sprawdź go jeszcze raz przed publikacją.",
@@ -138,6 +141,7 @@ export default interface Resources {
     "skillHint": "Użyj skilla `{{ref}}`."
   },
   "validation": {
+    "answer": "Wpisz odpowiedź",
     "checkInterval": "Częstotliwość to co najmniej 15 minut",
     "chooseModule": "Wybierz moduł",
     "chooseProject": "Wybierz projekt",
@@ -154,6 +158,7 @@ export default interface Resources {
     "name": "Podaj nazwę",
     "pathInRepository": "Ścieżka musi leżeć w repozytorium",
     "projectName": "Podaj nazwę projektu",
+    "sendBackNote": "Napisz, co trzeba zmienić",
     "targetFolder": "Podaj folder docelowy",
     "timePositive": "Limit czasu musi być dodatnią liczbą całkowitą",
     "title": "Podaj tytuł",

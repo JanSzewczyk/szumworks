@@ -8,6 +8,7 @@ import { getLogger } from "@logtape/logtape";
 import { DEV_WEB_PORT } from "@szumworks/shared/api";
 import { Hono } from "hono";
 
+import { createProcessRegistry } from "#adapters/processes";
 import { ghGraphql } from "#board/client";
 import { createGithubBoard } from "#board/github-board";
 import { createTaskRepository } from "#board/repository";
@@ -53,7 +54,8 @@ const [languageError] = language.load();
 if (languageError) log.warn("Read language failed", { error: languageError });
 
 const repository = createCatalogRepository(storage.database);
-const gate = createGateRunner({ repository, worktreesDir: storage.worktreesDir });
+const processes = createProcessRegistry(storage.database, { dataDir: env.SZUMWORKS_HOME });
+const gate = createGateRunner({ processes, repository, worktreesDir: storage.worktreesDir });
 
 const team = createTeamRepository(storage.database);
 
@@ -131,8 +133,10 @@ const app = createApp({
 const server = serve({ fetch: app.fetch, hostname: HOSTNAME, port: env.SZUMWORKS_PORT }, ({ port }) => {
   log.info("Server listening", { dataDir: env.SZUMWORKS_HOME, url: `http://${HOSTNAME}:${port}` });
   /** After listening, so a second instance that cannot start never touches the first one's runs. */
-  void gate
-    .recover()
+  void processes
+    .reap()
+    .catch((reapError: unknown) => log.error("Stop leftover processes failed", { error: reapError }))
+    .then(() => gate.recover())
     .catch((recoverError: unknown) => log.error("Recover gate runs failed", { error: recoverError }))
     /** After recovery, so a scheduled gate never meets the leftovers of a crash. */
     .then(() => {
