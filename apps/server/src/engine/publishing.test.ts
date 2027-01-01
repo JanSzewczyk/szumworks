@@ -78,6 +78,7 @@ test("a change sent back after publishing becomes a second commit on the same br
   world.script.developer = [writes("app/a.txt", "good evening\n")];
   await decide(id, "send-back", "Say good evening");
   expect(world.requests.findLast(({ role }) => role === "developer")?.request.prompt).toContain("Say good evening");
+  expect(walked(id).slice(-4)).toEqual(["fixes1:passed", "gate1:passed", "review1:passed", "decision1:waiting"]);
 
   await decide(id, "approve");
   const { baseCommit, branch, status } = details(id).run;
