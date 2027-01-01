@@ -3,13 +3,17 @@ import { createRootRoute, createRoute, createRouter, redirect } from "@tanstack/
 
 import { getProject, listProfiles, listProjects } from "./api/projects.ts";
 import { getSystemStatus } from "./api/system.ts";
+import { getAgentCatalog, getMemberDefaults, getTeam, listTemplates } from "./api/team.ts";
 import { AppShell } from "./components/app-shell.tsx";
 import { PageError, PagePending } from "./components/load-states.tsx";
 import { NewProjectPage } from "./features/projects/new-project-page.tsx";
 import { ProjectPage } from "./features/projects/project-page.tsx";
 import { ProjectsPage } from "./features/projects/projects-page.tsx";
 import { SettingsPage } from "./features/settings/settings-page.tsx";
+import { MemberPage, NewMemberPage } from "./features/team/member-page.tsx";
+import { NoProjects } from "./features/team/no-projects.tsx";
 import { TeamPage } from "./features/team/team-page.tsx";
+import { TemplatePage } from "./features/team/template-page.tsx";
 
 /** A loader throws to the route's error boundary. */
 async function load<T>(result: Promise<Result<T>>): Promise<T> {
@@ -62,21 +66,105 @@ const projectRoute = createRoute({
   }
 });
 
-const teamRoute = createRoute({ getParentRoute: () => rootRoute, path: "/zespol", component: TeamPage });
+const teamRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/zespol",
+  loader: async ({ abortController }) => {
+    const [first] = await load(listProjects(abortController.signal));
+    if (first) throw redirect({ to: "/zespol/$projectId", params: { projectId: first.id } });
+  },
+  component: NoProjects
+});
+
+const projectTeamRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/zespol/$projectId",
+  loader: async ({ abortController: { signal }, params: { projectId } }) => {
+    const [projects, members, templates] = await Promise.all([
+      load(listProjects(signal)),
+      load(getTeam(projectId, signal)),
+      load(listTemplates(signal))
+    ]);
+    const project = projects.find((item) => item.id === projectId);
+    if (!project) throw new Error("Nie ma takiego projektu");
+    return { projects, project, members, templates };
+  },
+  component: function ProjectTeamRoute() {
+    const data = projectTeamRoute.useLoaderData();
+    return <TeamPage key={data.project.id} {...data} />;
+  }
+});
+
+/** What a member form needs besides the member. */
+async function loadMemberData(projectId: string, signal: AbortSignal) {
+  const [{ project }, templates, catalog, limits] = await Promise.all([
+    load(getProject(projectId, signal)),
+    load(listTemplates(signal)),
+    load(getAgentCatalog(signal)),
+    load(getMemberDefaults(signal))
+  ]);
+  return { project, templates, catalog, limits };
+}
+
+const newMemberRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/zespol/$projectId/nowy",
+  loader: ({ abortController, params }) => loadMemberData(params.projectId, abortController.signal),
+  component: function NewMemberRoute() {
+    return <NewMemberPage {...newMemberRoute.useLoaderData()} />;
+  }
+});
+
+const memberRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/zespol/$projectId/$memberId",
+  loader: async ({ abortController: { signal }, params }) => {
+    const [data, members] = await Promise.all([
+      loadMemberData(params.projectId, signal),
+      load(getTeam(params.projectId, signal))
+    ]);
+    const member = members.find((item) => item.id === params.memberId);
+    if (!member) throw new Error("Nie ma takiego członka zespołu");
+    return { ...data, member };
+  },
+  component: function MemberRoute() {
+    const data = memberRoute.useLoaderData();
+    return <MemberPage key={data.member.id} {...data} />;
+  }
+});
+
+const templateRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/zespol/wzorce/$templateId",
+  loader: async ({ abortController: { signal }, params }) => {
+    const [templates, catalog, limits] = await Promise.all([
+      load(listTemplates(signal)),
+      load(getAgentCatalog(signal)),
+      load(getMemberDefaults(signal))
+    ]);
+    const template = templates.find((item) => item.id === params.templateId) ?? null;
+    if (!template && params.templateId !== "nowy") throw new Error("Nie ma takiego wzorca");
+    return { template, catalog, limits };
+  },
+  component: function TemplateRoute() {
+    const data = templateRoute.useLoaderData();
+    return <TemplatePage key={data.template?.id ?? "nowy"} {...data} />;
+  }
+});
 
 const settingsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/ustawienia",
   loader: async ({ abortController }) => {
-    const [status, profiles] = await Promise.all([
+    const [status, profiles, limits] = await Promise.all([
       load(getSystemStatus(abortController.signal)),
-      load(listProfiles(abortController.signal))
+      load(listProfiles(abortController.signal)),
+      load(getMemberDefaults(abortController.signal))
     ]);
-    return { status, profiles };
+    return { status, profiles, limits };
   },
   component: function SettingsRoute() {
-    const { status, profiles } = settingsRoute.useLoaderData();
-    return <SettingsPage profiles={profiles} status={status} />;
+    return <SettingsPage {...settingsRoute.useLoaderData()} />;
   }
 });
 
@@ -87,6 +175,10 @@ export const router = createRouter({
     newProjectRoute,
     projectRoute,
     teamRoute,
+    projectTeamRoute,
+    newMemberRoute,
+    memberRoute,
+    templateRoute,
     settingsRoute
   ]),
   defaultPendingComponent: PagePending,

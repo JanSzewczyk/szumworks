@@ -1,11 +1,9 @@
 import { Button, Card, CardAction, CardContent, CardHeader, CardTitle, FieldGroup } from "@szum-tech/design-system";
 import type { Profile } from "@szumworks/shared";
 import { Trash2Icon } from "lucide-react";
-
+import { SelectField } from "~/components/select-field.tsx";
 import { TextAreaField, TextField } from "~/components/text-fields.tsx";
-
 import type { ModuleValues } from "./project-form-values.ts";
-import { SelectField } from "./select-field.tsx";
 
 type ModuleFieldsProps = {
   module: ModuleValues;

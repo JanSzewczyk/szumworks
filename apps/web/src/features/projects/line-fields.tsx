@@ -2,7 +2,7 @@ import { Field, FieldLabel, FieldLegend, FieldSet, Switch } from "@szum-tech/des
 import { LineKind, MAX_AUTONOMY_LEVEL, type ProjectInput } from "@szumworks/shared";
 import * as React from "react";
 
-import { SelectField } from "./select-field.tsx";
+import { SelectField } from "~/components/select-field.tsx";
 
 const LABELS: Record<LineKind, string> = {
   [LineKind.MAINTENANCE]: "Utrzymanie",

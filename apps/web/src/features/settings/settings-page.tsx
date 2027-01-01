@@ -1,5 +1,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@szum-tech/design-system";
-import type { Profile, SystemStatus } from "@szumworks/shared";
+import type { Limits, Profile, SystemStatus } from "@szumworks/shared";
+import { LimitsCard } from "./limits-card.tsx";
 import { ProfilesCard } from "./profiles-card.tsx";
 
 const dateTime = new Intl.DateTimeFormat("pl-PL", { dateStyle: "medium", timeStyle: "short" });
@@ -7,9 +8,10 @@ const dateTime = new Intl.DateTimeFormat("pl-PL", { dateStyle: "medium", timeSty
 type SettingsPageProps = {
   status: SystemStatus;
   profiles: Array<Profile>;
+  limits: Limits;
 };
 
-export function SettingsPage({ status, profiles }: SettingsPageProps) {
+export function SettingsPage({ status, profiles, limits }: SettingsPageProps) {
   const rows = [
     { label: "Folder z danymi", value: status.dataDir },
     { label: "Baza", value: status.databaseFile },
@@ -37,6 +39,7 @@ export function SettingsPage({ status, profiles }: SettingsPageProps) {
         </CardContent>
       </Card>
       <ProfilesCard profiles={profiles} />
+      <LimitsCard limits={limits} />
     </>
   );
 }
