@@ -1,21 +1,43 @@
 import { categorizeServiceError, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared";
 
-const TIMEOUT_MS = 5000;
+const TIMEOUT_MS = 30_000;
+
+const CODE_BY_STATUS: Partial<Record<number, ServiceErrorCode>> = {
+  403: ServiceErrorCode.PERMISSION_DENIED,
+  404: ServiceErrorCode.NOT_FOUND,
+  409: ServiceErrorCode.ALREADY_EXISTS,
+  422: ServiceErrorCode.VALIDATION
+};
+
+export type RequestOptions = {
+  method?: "GET" | "POST" | "PUT" | "DELETE";
+  body?: unknown;
+  signal?: AbortSignal | undefined;
+  timeoutMs?: number;
+};
+
+async function refusal(resource: string, response: Response): Promise<ServiceError> {
+  const body = (await response.json().catch(() => null)) as { message?: string } | null;
+  const code = CODE_BY_STATUS[response.status] ?? ServiceErrorCode.INTERNAL;
+  return new ServiceError(code, body?.message ?? `${resource} failed with status ${response.status}`);
+}
 
 /** The one way to call the local server. */
 export async function request<T>(
   resource: string,
   path: string,
   parse: (body: unknown) => T,
-  signal?: AbortSignal
+  options: RequestOptions = {}
 ): Promise<Result<T>> {
-  const timeout = AbortSignal.timeout(TIMEOUT_MS);
+  const { method = "GET", body, signal, timeoutMs = TIMEOUT_MS } = options;
+  const timeout = AbortSignal.timeout(timeoutMs);
   try {
-    const response = await fetch(path, { signal: signal ? AbortSignal.any([signal, timeout]) : timeout });
-    if (!response.ok) {
-      const code = response.status === 403 ? ServiceErrorCode.PERMISSION_DENIED : ServiceErrorCode.INTERNAL;
-      return [new ServiceError(code, `${resource} failed with status ${response.status}`), null];
-    }
+    const response = await fetch(path, {
+      method,
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+      ...(body === undefined ? {} : { body: JSON.stringify(body), headers: { "content-type": "application/json" } })
+    });
+    if (!response.ok) return [await refusal(resource, response), null];
     return [null, parse(await response.json())];
   } catch (error) {
     return [categorizeServiceError(error, resource), null];

@@ -9,7 +9,8 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
-  SidebarTrigger
+  SidebarTrigger,
+  Toaster
 } from "@szum-tech/design-system";
 import { Link, Outlet, useLocation } from "@tanstack/react-router";
 import { FolderGit2Icon, SettingsIcon, UsersIcon } from "lucide-react";
@@ -35,7 +36,7 @@ export function AppShell() {
               <SidebarMenu>
                 {NAV_ITEMS.map((item) => (
                   <SidebarMenuItem key={item.to}>
-                    <SidebarMenuButton asChild isActive={pathname === item.to}>
+                    <SidebarMenuButton asChild isActive={pathname.startsWith(item.to)}>
                       <Link to={item.to}>
                         <item.icon />
                         <span>{item.label}</span>
@@ -56,6 +57,7 @@ export function AppShell() {
           <Outlet />
         </div>
       </SidebarInset>
+      <Toaster />
     </SidebarProvider>
   );
 }
