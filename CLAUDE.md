@@ -1,11 +1,11 @@
 # Szumworks
 
-Lokalna aplikacja: `apps/web` (React 19, Vite, TanStack Router, `@szum-tech/design-system`), `apps/server` (Node 26, Hono, SQLite przez Drizzle i better-sqlite3), `packages/shared` (schematy Zod, `ServiceError`). npm workspaces, bez Nx.
+Local app: `apps/web` (React 19, Vite, TanStack Router, `@szum-tech/design-system`), `apps/server` (Node 26, Hono, SQLite through Drizzle and better-sqlite3), `packages/shared` (Zod schemas, `ServiceError`). npm workspaces, no Nx.
 
-- Bramka: `npm run check` (type-check, Biome, knip, ds:check, testy, build).
-- Serwer i pakiet `shared` działają na natywnym TypeScripcie Node: importy z rozszerzeniem `.ts`, bez enumów, bez kroku budowania.
-- Funkcje, które mogą zawieść, zwracają `[error, data]` (`Result<T>`).
-- Serwer słucha tylko na `127.0.0.1`. Każda nowa trasa API musi być pod `/api/`, bo tam działa `originGuard`.
-- W testach i próbach ustawiaj `SZUMWORKS_HOME`, nie dotykaj `~/.szumworks`.
-- Zmiana schematu: `npm run db:generate` i commit migracji.
-- Interfejs po polsku, kod po angielsku.
+- Gate: `npm run check` (type-check, Biome, knip, ds:check, tests, build).
+- The server and the `shared` package run on Node's native TypeScript: imports with the `.ts` extension, no enums, no build step.
+- Functions that can fail return `[error, data]` (`Result<T>`).
+- The server listens only on `127.0.0.1`. Every new API route must be under `/api/`, because `originGuard` works there.
+- In tests and trial runs set `SZUMWORKS_HOME`; do not touch `~/.szumworks`.
+- Schema change: `npm run db:generate` and commit the migration.
+- Interface in Polish; code and documentation in English.
