@@ -37,7 +37,7 @@ afterEach(() => {
 function read() {
   return readAgentCatalog({
     claudeDir: path.join(tmp, "claude"),
-    projects: [{ name: "repo", path: path.join(tmp, "repo") }]
+    projects: [{ id: "repo-id", name: "repo", path: path.join(tmp, "repo") }]
   });
 }
 
@@ -45,11 +45,11 @@ test("reads plugin, user and project definitions, prefixing plugin names", () =>
   const { entries, errors } = read();
 
   expect(errors).toEqual([]);
-  expect(entries.map((entry) => [entry.kind, entry.name, entry.source])).toEqual([
-    ["agent", "local", "project"],
-    ["skill", "mine", "user"],
-    ["agent", "team:developer", "plugin"],
-    ["skill", "team:run", "plugin"]
+  expect(entries.map((entry) => [entry.kind, entry.name, entry.source, entry.projectId])).toEqual([
+    ["agent", "local", "project", "repo-id"],
+    ["skill", "mine", "user", null],
+    ["agent", "team:developer", "plugin", null],
+    ["skill", "team:run", "plugin", null]
   ]);
 });
 

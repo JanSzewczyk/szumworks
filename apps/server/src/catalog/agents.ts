@@ -8,13 +8,14 @@ type Root = {
   folder: string;
   source: CatalogEntry["source"];
   origin: string;
+  projectId: string | null;
   /** `plugin:` for a plugin's entries. */
   prefix: string;
 };
 
 export type AgentSources = {
   claudeDir: string;
-  projects: Array<{ name: string; path: string }>;
+  projects: Array<{ id: string; name: string; path: string }>;
 };
 
 function text(value: unknown): string | null {
@@ -52,6 +53,7 @@ function pluginRoots(claudeDir: string, errors: AgentCatalog["errors"]): Array<R
                 folder: path.resolve(folder, source),
                 source: CatalogSource.PLUGIN,
                 origin: marketplace,
+                projectId: null,
                 prefix: `${name}:`
               }
             ]
@@ -105,11 +107,12 @@ export function readAgentCatalog({ claudeDir, projects }: AgentSources): AgentCa
   const errors: AgentCatalog["errors"] = [];
   const roots: Array<Root> = [
     ...pluginRoots(claudeDir, errors),
-    { folder: claudeDir, source: CatalogSource.USER, origin: "~/.claude", prefix: "" },
+    { folder: claudeDir, source: CatalogSource.USER, origin: "~/.claude", projectId: null, prefix: "" },
     ...projects.map((project) => ({
       folder: path.join(project.path, ".claude"),
       source: CatalogSource.PROJECT,
       origin: project.name,
+      projectId: project.id,
       prefix: ""
     }))
   ];
@@ -127,6 +130,7 @@ export function readAgentCatalog({ claudeDir, projects }: AgentSources): AgentCa
         model: text(header.model),
         source: root.source,
         origin: root.origin,
+        projectId: root.projectId,
         file
       };
     })
