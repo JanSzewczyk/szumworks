@@ -1,5 +1,6 @@
 {
   "add": "Dodaj zadanie",
+  "clearFilters": "Wyczyść filtry",
   "copied": "Skopiowano polecenie dla Claude Code",
   "copy": "Kopiuj polecenie",
   "copyRefused": "Przeglądarka nie pozwoliła skopiować",
@@ -20,6 +21,8 @@
   "modulesLegend": "Moduły (bez wyboru: cały projekt)",
   "needsProject": "Zadanie należy do projektu, więc najpierw dodaj projekt.",
   "new": "Nowe zadanie",
+  "noMatch": "Żadne zadanie nie pasuje",
+  "noMatchHint": "Zmień filtry albo je wyczyść.",
   "none": "Brak zadań",
   "noneHint": "Dodaj pierwsze albo włącz Strażnika, który zgłosi je sam.",
   "one": "Zadanie",

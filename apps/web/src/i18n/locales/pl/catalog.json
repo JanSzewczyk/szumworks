@@ -2,6 +2,7 @@
   "agents": "Agenci",
   "allExist": "Wszystkie nazwy używane w projektach i zespołach istnieją.",
   "allTools": "Wszystkie narzędzia",
+  "clearSearch": "Wyczyść wyszukiwanie",
   "count": "Pozycji: {{total}}",
   "kind": "Rodzaj",
   "kinds": {

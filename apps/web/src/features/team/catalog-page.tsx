@@ -2,8 +2,10 @@ import {
   Badge,
   Button,
   Empty,
+  EmptyContent,
   EmptyDescription,
   EmptyHeader,
+  EmptyMedia,
   EmptyTitle,
   Table,
   TableBody,
@@ -21,6 +23,7 @@ import {
   type Project
 } from "@szumworks/shared";
 import { Link } from "@tanstack/react-router";
+import { SearchXIcon } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 
@@ -142,9 +145,19 @@ export function CatalogPage({ catalog, findings, projects, members }: CatalogPag
         {shown.length === 0 ? (
           <Empty className="border border-dashed">
             <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <SearchXIcon />
+              </EmptyMedia>
               <EmptyTitle>{t("noMatch")}</EmptyTitle>
               <EmptyDescription>{t("noMatchHint")}</EmptyDescription>
             </EmptyHeader>
+            {needle ? (
+              <EmptyContent>
+                <Button onClick={() => setSearch("")} variant="outline">
+                  {t("clearSearch")}
+                </Button>
+              </EmptyContent>
+            ) : null}
           </Empty>
         ) : (
           <Table className="table-fixed">

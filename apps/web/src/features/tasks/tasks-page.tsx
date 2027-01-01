@@ -7,12 +7,14 @@ import {
   CardContent,
   CardHeader,
   Empty,
+  EmptyContent,
   EmptyDescription,
   EmptyHeader,
+  EmptyMedia,
   EmptyTitle
 } from "@szum-tech/design-system";
 import { type BoardStatus, type Member, type Project, TASK_STATES, type Task, taskPrompt } from "@szumworks/shared";
-import { CircleAlertIcon, CopyIcon, PlusIcon } from "lucide-react";
+import { CircleAlertIcon, CopyIcon, PlusIcon, SearchXIcon } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 
@@ -179,6 +181,21 @@ export function TasksPage({ board, tasks, projects, members, openId, onOpenChang
             <EmptyTitle>{t("none")}</EmptyTitle>
             <EmptyDescription>{t("noneHint")}</EmptyDescription>
           </EmptyHeader>
+        </Empty>
+      ) : shown.length === 0 ? (
+        <Empty className="border border-dashed">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <SearchXIcon />
+            </EmptyMedia>
+            <EmptyTitle>{t("noMatch")}</EmptyTitle>
+            <EmptyDescription>{t("noMatchHint")}</EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button onClick={() => setFilters(NO_FILTERS)} variant="outline">
+              {t("clearFilters")}
+            </Button>
+          </EmptyContent>
         </Empty>
       ) : (
         <div className="flex gap-4 overflow-x-auto pb-4">
