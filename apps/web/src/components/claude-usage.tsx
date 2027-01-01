@@ -11,13 +11,9 @@ import {
   toast
 } from "@szum-tech/design-system";
 import { cn } from "@szum-tech/design-system/utils";
-import {
-  type ClaudeExtraUsage,
-  type ClaudeLimit,
-  ClaudeUsageStatus,
-  type ClaudeUsage as Usage
-} from "@szumworks/shared/claude-usage";
 import { formatClockTime, formatDateTime } from "@szumworks/shared/i18n/language";
+import type { ClaudeExtraUsage, ClaudeLimit, ClaudeUsage as Usage } from "@szumworks/shared/schemas/claude-usage";
+import { ClaudeUsageStatus } from "@szumworks/shared/types/claude-usage";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { GaugeIcon, RefreshCwIcon } from "lucide-react";
 import * as React from "react";

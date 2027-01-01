@@ -1,9 +1,10 @@
-import { CaseSet, CaseState, EvaluationStatus } from "@szumworks/shared/evaluation";
-import { GateStatus } from "@szumworks/shared/project";
-import { isRunOpen, type RunSummary } from "@szumworks/shared/run";
-import { ServiceError } from "@szumworks/shared/service-error";
-import { type StatisticsFilter, StatisticsFilterSchema } from "@szumworks/shared/statistics";
-import type { Task } from "@szumworks/shared/task";
+import { ServiceError } from "@szumworks/shared/lib/service-error";
+import type { RunSummary } from "@szumworks/shared/schemas/run";
+import { type StatisticsFilter, StatisticsFilterSchema } from "@szumworks/shared/schemas/statistics";
+import type { Task } from "@szumworks/shared/schemas/task";
+import { CaseSet, CaseState, EvaluationStatus } from "@szumworks/shared/types/evaluation";
+import { GateStatus } from "@szumworks/shared/types/project";
+import { isRunOpen } from "@szumworks/shared/utils/run-status";
 import { type FetchQueryOptions, type QueryKey, useQueries, useSuspenseQuery } from "@tanstack/react-query";
 import { createRootRoute, createRoute, createRouter, notFound, redirect } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";

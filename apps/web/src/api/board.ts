@@ -1,6 +1,6 @@
-import { ApiPath } from "@szumworks/shared/api";
-import { type BoardStatus, BoardStatusSchema, type TaskCard, TaskCardSchema } from "@szumworks/shared/board";
-import type { Result } from "@szumworks/shared/service-error";
+import { ApiPath } from "@szumworks/shared/constants/api";
+import type { Result } from "@szumworks/shared/lib/service-error";
+import { type BoardStatus, BoardStatusSchema, type TaskCard, TaskCardSchema } from "@szumworks/shared/schemas/board";
 
 import { request } from "./request";
 

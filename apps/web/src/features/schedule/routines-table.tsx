@@ -9,15 +9,11 @@ import {
   TableCell,
   TableRow
 } from "@szum-tech/design-system";
-import type { Project } from "@szumworks/shared/project";
-import {
-  ROUTINE_INTERVALS,
-  ROUTINE_ROLES,
-  type Routine,
-  RoutineKind,
-  type RoutineSettings
-} from "@szumworks/shared/routine";
-import type { Member } from "@szumworks/shared/team";
+import { ROUTINE_INTERVALS, ROUTINE_ROLES } from "@szumworks/shared/constants/routine";
+import type { Project } from "@szumworks/shared/schemas/project";
+import type { Routine, RoutineSettings } from "@szumworks/shared/schemas/routine";
+import type { Member } from "@szumworks/shared/schemas/team";
+import { RoutineKind } from "@szumworks/shared/types/routine";
 import { Link } from "@tanstack/react-router";
 import { PlayIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";

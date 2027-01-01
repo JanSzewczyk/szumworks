@@ -1,5 +1,6 @@
 import { Avatar, AvatarFallback, Badge, Card, CardContent, CardHeader, CardTitle } from "@szum-tech/design-system";
-import { BaseKind, type Member } from "@szumworks/shared/team";
+import type { Member } from "@szumworks/shared/schemas/team";
+import { BaseKind } from "@szumworks/shared/types/team";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 

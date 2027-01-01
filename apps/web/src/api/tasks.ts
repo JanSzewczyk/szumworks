@@ -1,6 +1,6 @@
-import { ApiPath } from "@szumworks/shared/api";
-import type { Result } from "@szumworks/shared/service-error";
-import { type Task, type TaskInput, TaskListSchema, TaskSchema } from "@szumworks/shared/task";
+import { ApiPath } from "@szumworks/shared/constants/api";
+import type { Result } from "@szumworks/shared/lib/service-error";
+import { type Task, type TaskInput, TaskListSchema, TaskSchema } from "@szumworks/shared/schemas/task";
 
 import { request } from "./request";
 

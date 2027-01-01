@@ -1,14 +1,14 @@
 import { randomUUID } from "node:crypto";
-import { CheckKind } from "@szumworks/shared/check-kind";
-import { categorizeServiceError, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
 import {
-  missingCriteria,
-  type SlicePart,
-  type Task,
-  type TaskInput,
-  TaskKind,
-  TaskState
-} from "@szumworks/shared/task";
+  categorizeServiceError,
+  type Result,
+  ServiceError,
+  ServiceErrorCode
+} from "@szumworks/shared/lib/service-error";
+import type { SlicePart, Task, TaskInput } from "@szumworks/shared/schemas/task";
+import { CheckKind } from "@szumworks/shared/types/check";
+import { TaskKind, TaskState } from "@szumworks/shared/types/task";
+import { missingCriteria } from "@szumworks/shared/utils/task-criteria";
 import { and, asc, eq, ne } from "drizzle-orm";
 import i18next from "i18next";
 

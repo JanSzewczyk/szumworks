@@ -1,5 +1,6 @@
 import { Badge } from "@szum-tech/design-system";
-import { FindingSeverity, type ReviewNote } from "@szumworks/shared/run";
+import type { ReviewNote } from "@szumworks/shared/schemas/run";
+import { FindingSeverity } from "@szumworks/shared/types/run";
 import { useTranslation } from "react-i18next";
 
 type NotesProps = {

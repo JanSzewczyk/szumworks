@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@szum-tech/design-system";
-import { ChoiceKind, type EvaluationDetails } from "@szumworks/shared/evaluation";
 import { formatDateTime } from "@szumworks/shared/i18n/language";
+import type { EvaluationDetails } from "@szumworks/shared/schemas/evaluation";
+import { ChoiceKind } from "@szumworks/shared/types/evaluation";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 

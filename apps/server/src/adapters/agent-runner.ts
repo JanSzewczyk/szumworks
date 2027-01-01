@@ -1,4 +1,4 @@
-import type { Tokens } from "@szumworks/shared/run";
+import type { Tokens } from "@szumworks/shared/schemas/run";
 import type { z } from "zod";
 import type { Verdict } from "#engine/access";
 

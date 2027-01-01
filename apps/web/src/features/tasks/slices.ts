@@ -1,4 +1,5 @@
-import { type Task, TaskState } from "@szumworks/shared/task";
+import type { Task } from "@szumworks/shared/schemas/task";
+import { TaskState } from "@szumworks/shared/types/task";
 
 /** Parts of a feature in the order of its plan. */
 export function slicesOf(featureId: string, tasks: Array<Task>): Array<Task> {

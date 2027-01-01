@@ -1,4 +1,4 @@
-import type { AgentResult } from "@szumworks/shared/run";
+import type { AgentResult } from "@szumworks/shared/schemas/run";
 import { expect, test } from "vitest";
 import { criterionNumbers, withPositions } from "#engine/criteria";
 

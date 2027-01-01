@@ -1,17 +1,23 @@
 import { getLogger } from "@logtape/logtape";
-import { type FactoryState, HoldReason, type Service, type WaitingTask } from "@szumworks/shared/factory";
-import { makesChange, RunFlow } from "@szumworks/shared/flow";
-import { type LineKind, type Project, ProjectStatus } from "@szumworks/shared/project";
+import { ROUTINE_ROLES } from "@szumworks/shared/constants/routine";
 import {
-  lineOfRoutine,
-  ROUTINE_ROLES,
-  type Routine,
-  type RoutineKind,
-  type RoutineSettings
-} from "@szumworks/shared/routine";
-import type { Run } from "@szumworks/shared/run";
-import { categorizeServiceError, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
-import { type Task, TaskKind, TaskPriority, TaskState } from "@szumworks/shared/task";
+  categorizeServiceError,
+  type Result,
+  ServiceError,
+  ServiceErrorCode
+} from "@szumworks/shared/lib/service-error";
+import type { FactoryState, Service, WaitingTask } from "@szumworks/shared/schemas/factory";
+import type { Project } from "@szumworks/shared/schemas/project";
+import type { Routine, RoutineSettings } from "@szumworks/shared/schemas/routine";
+import type { Run } from "@szumworks/shared/schemas/run";
+import type { Task } from "@szumworks/shared/schemas/task";
+import { HoldReason } from "@szumworks/shared/types/factory";
+import { RunFlow } from "@szumworks/shared/types/flow";
+import { type LineKind, ProjectStatus } from "@szumworks/shared/types/project";
+import type { RoutineKind } from "@szumworks/shared/types/routine";
+import { TaskKind, TaskPriority, TaskState } from "@szumworks/shared/types/task";
+import { makesChange } from "@szumworks/shared/utils/flow";
+import { lineOfRoutine } from "@szumworks/shared/utils/routine";
 import i18next from "i18next";
 import type { TaskRepository } from "#board/repository";
 import type { CatalogRepository } from "#catalog/repository";

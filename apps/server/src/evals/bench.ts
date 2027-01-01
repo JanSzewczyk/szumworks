@@ -1,8 +1,9 @@
 import { rmSync } from "node:fs";
 import path from "node:path";
-import { type GateStep, type Project, StepStatus } from "@szumworks/shared/project";
-import type { Result } from "@szumworks/shared/service-error";
-import { redactSecrets } from "@szumworks/shared/task-prompt";
+import type { Result } from "@szumworks/shared/lib/service-error";
+import type { GateStep, Project } from "@szumworks/shared/schemas/project";
+import { StepStatus } from "@szumworks/shared/types/project";
+import { redactSecrets } from "@szumworks/shared/utils/task-prompt";
 import { sandboxWrapper } from "#adapters/command-sandbox";
 import type { ProcessRegistry } from "#adapters/processes";
 import { gateSteps, prepareSteps, runSteps } from "#catalog/gate";

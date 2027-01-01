@@ -7,8 +7,8 @@ import {
   FileTreeFile,
   FileTreeFolder
 } from "@szum-tech/design-system";
-import { RunStepKind } from "@szumworks/shared/flow";
-import type { RunDetails, RunDocument } from "@szumworks/shared/run";
+import type { RunDetails, RunDocument } from "@szumworks/shared/schemas/run";
+import { RunStepKind } from "@szumworks/shared/types/flow";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 

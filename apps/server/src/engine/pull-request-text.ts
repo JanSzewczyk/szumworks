@@ -1,6 +1,7 @@
-import type { GateStep } from "@szumworks/shared/project";
-import { type AgentResult, EvidenceKind, FindingSeverity, type RunEvidence, type RunTask } from "@szumworks/shared/run";
-import { redactSecrets } from "@szumworks/shared/task-prompt";
+import type { GateStep } from "@szumworks/shared/schemas/project";
+import type { AgentResult, RunEvidence, RunTask } from "@szumworks/shared/schemas/run";
+import { EvidenceKind, FindingSeverity } from "@szumworks/shared/types/run";
+import { redactSecrets } from "@szumworks/shared/utils/task-prompt";
 import i18next from "i18next";
 
 /** GitHub takes 65536 characters. */

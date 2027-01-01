@@ -1,6 +1,9 @@
-import type { AgentCatalog } from "@szumworks/shared/agent-catalog";
-import { EVALUATED_FLOWS, type VariantInput, VariantKind } from "@szumworks/shared/evaluation";
-import { BaseKind, type MemberBase, type MemberModel } from "@szumworks/shared/team";
+import { EVALUATED_FLOWS } from "@szumworks/shared/constants/evaluation";
+import type { AgentCatalog } from "@szumworks/shared/schemas/agent-catalog";
+import type { VariantInput } from "@szumworks/shared/schemas/evaluation";
+import type { MemberBase } from "@szumworks/shared/schemas/team";
+import { VariantKind } from "@szumworks/shared/types/evaluation";
+import { BaseKind, type MemberModel } from "@szumworks/shared/types/team";
 
 /** A variant as the form holds it: empty means unchanged. */
 export type VariantValues = {

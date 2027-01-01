@@ -1,6 +1,7 @@
-import { BOARD_LINES, BOARD_PRIORITIES, BOARD_STATES } from "@szumworks/shared/board";
-import type { Project } from "@szumworks/shared/project";
-import { criteriaFrom, type Task } from "@szumworks/shared/task";
+import { BOARD_LINES, BOARD_PRIORITIES, BOARD_STATES } from "@szumworks/shared/constants/board";
+import type { Project } from "@szumworks/shared/schemas/project";
+import type { Task } from "@szumworks/shared/schemas/task";
+import { criteriaFrom } from "@szumworks/shared/utils/task-criteria";
 
 /** What a card and a task have in common, written the way the board shows it. */
 export type CardValues = {

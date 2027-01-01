@@ -1,5 +1,6 @@
 import { Badge } from "@szum-tech/design-system";
-import { EvidenceKind, type RunEvidence } from "@szumworks/shared/run";
+import type { RunEvidence } from "@szumworks/shared/schemas/run";
+import { EvidenceKind } from "@szumworks/shared/types/run";
 import { useTranslation } from "react-i18next";
 
 import { screenUrl } from "~/api/runs";

@@ -1,7 +1,7 @@
-import { ApiPath } from "@szumworks/shared/api";
-import { PublishSchema } from "@szumworks/shared/board";
-import { ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
-import { TaskInputSchema } from "@szumworks/shared/task";
+import { ApiPath } from "@szumworks/shared/constants/api";
+import { ServiceError, ServiceErrorCode } from "@szumworks/shared/lib/service-error";
+import { PublishSchema } from "@szumworks/shared/schemas/board";
+import { TaskInputSchema } from "@szumworks/shared/schemas/task";
 import { Hono } from "hono";
 import i18next from "i18next";
 import type { TaskRepository } from "#board/repository";

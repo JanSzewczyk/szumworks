@@ -1,5 +1,5 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { EvidenceSource } from "@szumworks/shared/improvement";
+import { EvidenceSource } from "@szumworks/shared/types/improvement";
 import axe from "axe-core";
 import i18next from "i18next";
 import type { Page } from "playwright-core";

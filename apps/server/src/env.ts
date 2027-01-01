@@ -1,7 +1,7 @@
 import { homedir } from "node:os";
 import path from "node:path";
 
-import { DEFAULT_SERVER_PORT } from "@szumworks/shared/api";
+import { DEFAULT_SERVER_PORT } from "@szumworks/shared/constants/api";
 import { createEnv } from "@t3-oss/env-core";
 import { z } from "zod";
 

@@ -1,5 +1,5 @@
-import { CiState } from "@szumworks/shared/run";
-import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
+import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/lib/service-error";
+import { CiState } from "@szumworks/shared/types/run";
 import i18next from "i18next";
 import { z } from "zod";
 import { git } from "#catalog/git";

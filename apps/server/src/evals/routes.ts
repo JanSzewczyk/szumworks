@@ -1,4 +1,4 @@
-import { ApiPath } from "@szumworks/shared/api";
+import { ApiPath } from "@szumworks/shared/constants/api";
 import {
   CaseInputSchema,
   CaseSetInputSchema,
@@ -6,7 +6,7 @@ import {
   EvaluationInputSchema,
   ResumeInputSchema,
   VerdictInputSchema
-} from "@szumworks/shared/evaluation";
+} from "@szumworks/shared/schemas/evaluation";
 import { Hono } from "hono";
 import { fail, readBody, reply } from "#catalog/routes";
 import { runReadRoutes } from "#engine/routes";

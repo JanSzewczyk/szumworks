@@ -1,7 +1,8 @@
-import { ApiPath } from "@szumworks/shared/api";
-import { CheckSettingsSchema, GuardInputSchema } from "@szumworks/shared/check";
-import { CHECK_KINDS, type CheckKind } from "@szumworks/shared/check-kind";
-import { ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
+import { ApiPath } from "@szumworks/shared/constants/api";
+import { CHECK_KINDS } from "@szumworks/shared/constants/check";
+import { ServiceError, ServiceErrorCode } from "@szumworks/shared/lib/service-error";
+import { CheckSettingsSchema, GuardInputSchema } from "@szumworks/shared/schemas/check";
+import type { CheckKind } from "@szumworks/shared/types/check";
 import { type Context, Hono } from "hono";
 import i18next from "i18next";
 

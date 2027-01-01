@@ -2,8 +2,8 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { ApiPath } from "@szumworks/shared/api";
-import { type SystemStatus, SystemStatusSchema } from "@szumworks/shared/system-status";
+import { ApiPath } from "@szumworks/shared/constants/api";
+import { type SystemStatus, SystemStatusSchema } from "@szumworks/shared/schemas/system-status";
 import { afterAll, describe, expect, test } from "vitest";
 
 import { createApp } from "#http/app";

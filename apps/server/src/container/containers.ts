@@ -3,14 +3,14 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { getLogger } from "@logtape/logtape";
+import { DEFAULT_CONTAINER_SETTINGS } from "@szumworks/shared/constants/container";
+import { categorizeServiceError, type Result } from "@szumworks/shared/lib/service-error";
 import {
   type ContainerSettings,
   ContainerSettingsSchema,
-  type ContainerState,
-  DEFAULT_CONTAINER_SETTINGS,
-  isUnattended
-} from "@szumworks/shared/container";
-import { categorizeServiceError, type Result } from "@szumworks/shared/service-error";
+  type ContainerState
+} from "@szumworks/shared/schemas/container";
+import { isUnattended } from "@szumworks/shared/utils/container";
 import i18next from "i18next";
 import { type CommandOptions, type CommandResult, runCommand } from "#catalog/command";
 import { type Docker, openDocker } from "#container/docker";

@@ -1,7 +1,8 @@
-import type { ConfigChange } from "@szumworks/shared/config-change";
-import type { Choice, VariantInput } from "@szumworks/shared/evaluation";
-import type { FlowContent, FlowPlan, RunFlow } from "@szumworks/shared/flow";
-import type { Member, MemberInput } from "@szumworks/shared/team";
+import type { ConfigChange } from "@szumworks/shared/schemas/config-change";
+import type { Choice, VariantInput } from "@szumworks/shared/schemas/evaluation";
+import type { FlowContent, FlowPlan } from "@szumworks/shared/schemas/flow";
+import type { Member, MemberInput } from "@szumworks/shared/schemas/team";
+import type { RunFlow } from "@szumworks/shared/types/flow";
 
 /** What only the database keeps about a case or an evaluation. */
 

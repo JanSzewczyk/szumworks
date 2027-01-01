@@ -1,6 +1,8 @@
 import { Button, toast } from "@szum-tech/design-system";
-import { type AgentCatalog, catalogFor } from "@szumworks/shared/agent-catalog";
-import { type Limits, resolveMember, type Template, type TemplateInput } from "@szumworks/shared/team";
+import type { AgentCatalog } from "@szumworks/shared/schemas/agent-catalog";
+import type { Limits, Template, TemplateInput } from "@szumworks/shared/schemas/team";
+import { catalogFor } from "@szumworks/shared/utils/agent-catalog";
+import { resolveMember } from "@szumworks/shared/utils/member";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Controller, useForm, useFormState } from "react-hook-form";

@@ -1,4 +1,5 @@
-import { isRunOpen, RunStatus } from "@szumworks/shared/run";
+import { RunStatus } from "@szumworks/shared/types/run";
+import { isRunOpen } from "@szumworks/shared/utils/run-status";
 import { and, inArray, type SQL } from "drizzle-orm";
 import type { AppDatabase } from "#db/client";
 import { runs } from "#db/schema";

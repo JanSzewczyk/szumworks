@@ -1,10 +1,6 @@
 import { getLogger } from "@logtape/logtape";
-import {
-  type ClaudeExtraUsage,
-  type ClaudeLimit,
-  type ClaudeUsage,
-  ClaudeUsageStatus
-} from "@szumworks/shared/claude-usage";
+import type { ClaudeExtraUsage, ClaudeLimit, ClaudeUsage } from "@szumworks/shared/schemas/claude-usage";
+import { ClaudeUsageStatus } from "@szumworks/shared/types/claude-usage";
 import { z } from "zod";
 
 import type { ClaudeCli } from "#system/claude-cli";

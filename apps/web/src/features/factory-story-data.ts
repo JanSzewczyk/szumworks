@@ -1,4 +1,5 @@
-import { DEFAULT_FACTORY_LIMITS, type FactoryState } from "@szumworks/shared/factory";
+import { DEFAULT_FACTORY_LIMITS } from "@szumworks/shared/constants/factory";
+import type { FactoryState } from "@szumworks/shared/schemas/factory";
 
 export function factoryState(values: Partial<FactoryState> = {}): FactoryState {
   return {

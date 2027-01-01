@@ -1,8 +1,10 @@
-import { isVerdictStep, RunStepKind } from "@szumworks/shared/flow";
-import { StepStatus } from "@szumworks/shared/project";
-import { DecisionKind, FindingSeverity, type RunEvidence, RunStepStatus } from "@szumworks/shared/run";
-import type { Result } from "@szumworks/shared/service-error";
-import { TaskState } from "@szumworks/shared/task";
+import type { Result } from "@szumworks/shared/lib/service-error";
+import type { RunEvidence } from "@szumworks/shared/schemas/run";
+import { RunStepKind } from "@szumworks/shared/types/flow";
+import { StepStatus } from "@szumworks/shared/types/project";
+import { DecisionKind, FindingSeverity, RunStepStatus } from "@szumworks/shared/types/run";
+import { TaskState } from "@szumworks/shared/types/task";
+import { isVerdictStep } from "@szumworks/shared/utils/flow";
 import type { TaskRepository } from "#board/repository";
 import type { RunRepository, RunRow, StepRow } from "#engine/repository";
 import { commitFiles, type Worktree } from "#engine/worktree";

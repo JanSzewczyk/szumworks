@@ -1,8 +1,13 @@
 import { getLogger } from "@logtape/logtape";
-import { ApiPath } from "@szumworks/shared/api";
-import { ProfileSchema } from "@szumworks/shared/profile";
-import { CloneRequestSchema, type Project, ProjectInputSchema, ScanRequestSchema } from "@szumworks/shared/project";
-import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
+import { ApiPath } from "@szumworks/shared/constants/api";
+import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/lib/service-error";
+import { ProfileSchema } from "@szumworks/shared/schemas/profile";
+import {
+  CloneRequestSchema,
+  type Project,
+  ProjectInputSchema,
+  ScanRequestSchema
+} from "@szumworks/shared/schemas/project";
 import { type Context, Hono } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import type { z } from "zod";

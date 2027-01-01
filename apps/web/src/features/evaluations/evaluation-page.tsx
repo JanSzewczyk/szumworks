@@ -1,5 +1,6 @@
 import { Alert, AlertDescription, AlertTitle, Badge, Button, Input, Label, Progress } from "@szum-tech/design-system";
-import { type EvaluationDetails, EvaluationStatus } from "@szumworks/shared/evaluation";
+import type { EvaluationDetails } from "@szumworks/shared/schemas/evaluation";
+import { EvaluationStatus } from "@szumworks/shared/types/evaluation";
 import { useNavigate } from "@tanstack/react-router";
 import * as React from "react";
 import { useTranslation } from "react-i18next";

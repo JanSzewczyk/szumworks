@@ -1,24 +1,23 @@
 import { createHash, randomUUID } from "node:crypto";
-import type { FlowPlan, RunFlow, RunStepKind } from "@szumworks/shared/flow";
-import {
-  type AgentResult,
-  type ConfigVersion,
-  type DecisionKind,
-  type Finding,
-  isRunOpen,
-  type Outcome,
-  type ReviewNote,
-  type Run,
-  type RunDecision,
-  type RunEvent,
-  RunEventKind,
-  type RunQuestion,
-  type RunStep,
-  RunStepStatus,
-  type RunSummary,
-  type RunTask
-} from "@szumworks/shared/run";
-import { MemberRole } from "@szumworks/shared/team";
+import type { FlowPlan } from "@szumworks/shared/schemas/flow";
+import type {
+  AgentResult,
+  ConfigVersion,
+  Finding,
+  Outcome,
+  ReviewNote,
+  Run,
+  RunDecision,
+  RunEvent,
+  RunQuestion,
+  RunStep,
+  RunSummary,
+  RunTask
+} from "@szumworks/shared/schemas/run";
+import type { RunFlow, RunStepKind } from "@szumworks/shared/types/flow";
+import { type DecisionKind, RunEventKind, RunStepStatus } from "@szumworks/shared/types/run";
+import { MemberRole } from "@szumworks/shared/types/team";
+import { isRunOpen } from "@szumworks/shared/utils/run-status";
 import { and, asc, desc, eq, gte, inArray, isNull, sql, sum } from "drizzle-orm";
 import type { AppDatabase } from "#db/client";
 import { OPEN_STATUSES } from "#db/open-runs";

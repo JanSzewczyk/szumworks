@@ -1,4 +1,4 @@
-import { DEFAULT_CONTAINER_SETTINGS } from "@szumworks/shared/container";
+import { DEFAULT_CONTAINER_SETTINGS } from "@szumworks/shared/constants/container";
 import { expect, test } from "vitest";
 
 import { ContainerFormSchema, toContainerFields } from "./container-values";

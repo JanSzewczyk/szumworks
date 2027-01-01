@@ -8,7 +8,8 @@ import {
   DialogTrigger
 } from "@szum-tech/design-system";
 import { formatDateTime } from "@szumworks/shared/i18n/language";
-import { type Mean, rateOf, type Share } from "@szumworks/shared/statistics";
+import type { Mean, Share } from "@szumworks/shared/schemas/statistics";
+import { rateOf } from "@szumworks/shared/utils/statistics";
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
 import { useTranslation } from "react-i18next";

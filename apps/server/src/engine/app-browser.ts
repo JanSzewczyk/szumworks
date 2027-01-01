@@ -2,7 +2,7 @@ import { mkdirSync } from "node:fs";
 import { createServer } from "node:net";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import type { Project } from "@szumworks/shared/project";
+import type { Project } from "@szumworks/shared/schemas/project";
 import i18next from "i18next";
 import { type Browser, chromium, type Page } from "playwright-core";
 import { z } from "zod";

@@ -1,10 +1,10 @@
-import type { AgentCatalog } from "@szumworks/shared/agent-catalog";
-import { CheckOutcome } from "@szumworks/shared/check";
-import { CheckKind } from "@szumworks/shared/check-kind";
-import { GateStatus, type Project, StepStatus } from "@szumworks/shared/project";
-import type { Result } from "@szumworks/shared/service-error";
-import { TaskPriority } from "@szumworks/shared/task";
-import { redactSecrets } from "@szumworks/shared/task-prompt";
+import type { Result } from "@szumworks/shared/lib/service-error";
+import type { AgentCatalog } from "@szumworks/shared/schemas/agent-catalog";
+import type { Project } from "@szumworks/shared/schemas/project";
+import { CheckKind, CheckOutcome } from "@szumworks/shared/types/check";
+import { GateStatus, StepStatus } from "@szumworks/shared/types/project";
+import { TaskPriority } from "@szumworks/shared/types/task";
+import { redactSecrets } from "@szumworks/shared/utils/task-prompt";
 import i18next from "i18next";
 import { z } from "zod";
 

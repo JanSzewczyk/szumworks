@@ -1,4 +1,4 @@
-import { type ContainerSettings, ContainerSettingsSchema } from "@szumworks/shared/container";
+import { type ContainerSettings, ContainerSettingsSchema } from "@szumworks/shared/schemas/container";
 import { z } from "zod";
 
 const HostsSchema = ContainerSettingsSchema.shape.hosts;

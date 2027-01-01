@@ -1,7 +1,9 @@
-import { ApiPath } from "@szumworks/shared/api";
-import { FactoryLimitsSchema, FactorySwitchSchema, ServiceSchema } from "@szumworks/shared/factory";
-import { ROUTINE_KINDS, type RoutineKind, RoutineSettingsSchema } from "@szumworks/shared/routine";
-import { ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
+import { ApiPath } from "@szumworks/shared/constants/api";
+import { ROUTINE_KINDS } from "@szumworks/shared/constants/routine";
+import { ServiceError, ServiceErrorCode } from "@szumworks/shared/lib/service-error";
+import { FactoryLimitsSchema, FactorySwitchSchema, ServiceSchema } from "@szumworks/shared/schemas/factory";
+import { RoutineSettingsSchema } from "@szumworks/shared/schemas/routine";
+import type { RoutineKind } from "@szumworks/shared/types/routine";
 import { type Context, Hono } from "hono";
 import i18next from "i18next";
 import { fail, readBody, reply } from "#catalog/routes";

@@ -2,24 +2,26 @@ import { existsSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import type { AgentCatalog } from "@szumworks/shared/agent-catalog";
-import { type FlowPlan, flowStep, RunFlow, RunStepKind, StepEach, StepGate } from "@szumworks/shared/flow";
-import { type GateStep, type Project, StepStatus } from "@szumworks/shared/project";
-import { DISCOVERY_SKILLS, ROUTINE_ROLES, ROUTINE_SKILLS, RoutineKind } from "@szumworks/shared/routine";
+import { DISCOVERY_SKILLS, ROUTINE_ROLES, ROUTINE_SKILLS } from "@szumworks/shared/constants/routine";
+import type { Result, ServiceError } from "@szumworks/shared/lib/service-error";
+import type { AgentCatalog } from "@szumworks/shared/schemas/agent-catalog";
+import type { FlowPlan } from "@szumworks/shared/schemas/flow";
+import type { GateStep, Project } from "@szumworks/shared/schemas/project";
+import { type AgentResult, AgentResultSchema, type Failure } from "@szumworks/shared/schemas/run";
+import { RunFlow, RunStepKind, StepEach, StepGate } from "@szumworks/shared/types/flow";
+import { StepStatus } from "@szumworks/shared/types/project";
+import { RoutineKind } from "@szumworks/shared/types/routine";
 import {
-  type AgentResult,
-  AgentResultSchema,
   AgentStatus,
-  type Failure,
   FailureCode,
   FindingSeverity,
   RunEventKind,
   RunStatus,
   RunStepStatus
-} from "@szumworks/shared/run";
-import type { Result, ServiceError } from "@szumworks/shared/service-error";
-import { redactSecrets, shareableEnv } from "@szumworks/shared/task-prompt";
-import { Permission } from "@szumworks/shared/team";
+} from "@szumworks/shared/types/run";
+import { Permission } from "@szumworks/shared/types/team";
+import { flowStep } from "@szumworks/shared/utils/flow";
+import { redactSecrets, shareableEnv } from "@szumworks/shared/utils/task-prompt";
 import i18next from "i18next";
 import { z } from "zod";
 import {

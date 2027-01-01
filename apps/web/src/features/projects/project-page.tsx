@@ -14,14 +14,9 @@ import {
   Button,
   toast
 } from "@szum-tech/design-system";
-import type { Profile } from "@szumworks/shared/profile";
-import {
-  FolderState,
-  GateStatus,
-  type ProjectDetails,
-  type ProjectInput,
-  ProjectInputSchema
-} from "@szumworks/shared/project";
+import type { Profile } from "@szumworks/shared/schemas/profile";
+import { type ProjectDetails, type ProjectInput, ProjectInputSchema } from "@szumworks/shared/schemas/project";
+import { FolderState, GateStatus } from "@szumworks/shared/types/project";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { CircleAlertIcon, PlayIcon, ScanSearchIcon } from "lucide-react";

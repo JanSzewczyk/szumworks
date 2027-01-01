@@ -1,4 +1,4 @@
-import type { RunDetails, RunStep } from "@szumworks/shared/run";
+import type { RunDetails, RunStep } from "@szumworks/shared/schemas/run";
 import { expect, test } from "vitest";
 
 import { criterionViews, splitNotes, stepViews } from "./run-view";

@@ -12,8 +12,8 @@ import {
   TableHeader,
   TableRow
 } from "@szum-tech/design-system";
-import type { Evaluation } from "@szumworks/shared/evaluation";
 import { formatDateTime } from "@szumworks/shared/i18n/language";
+import type { Evaluation } from "@szumworks/shared/schemas/evaluation";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 

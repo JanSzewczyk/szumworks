@@ -1,4 +1,4 @@
-import { EMPTY_OUTCOME } from "@szumworks/shared/run";
+import { EMPTY_OUTCOME } from "@szumworks/shared/constants/run";
 import { expect, fn } from "storybook/test";
 import preview from "#.storybook/preview";
 

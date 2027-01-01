@@ -1,5 +1,5 @@
-import type { GateStep } from "@szumworks/shared/project";
-import type { Run, RunDetails, RunEvent, RunEvidence, RunStep } from "@szumworks/shared/run";
+import type { GateStep } from "@szumworks/shared/schemas/project";
+import type { Run, RunDetails, RunEvent, RunEvidence, RunStep } from "@szumworks/shared/schemas/run";
 
 const AT = "2026-03-02T10:00:00.000Z";
 

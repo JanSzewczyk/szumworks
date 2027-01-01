@@ -1,5 +1,5 @@
-import { ApiPath } from "@szumworks/shared/api";
-import { AnswerSchema, DecisionInputSchema, RunStartSchema } from "@szumworks/shared/run";
+import { ApiPath } from "@szumworks/shared/constants/api";
+import { AnswerSchema, DecisionInputSchema, RunStartSchema } from "@szumworks/shared/schemas/run";
 import { Hono } from "hono";
 import { streamSSE } from "hono/streaming";
 import { fail, readBody, reply } from "#catalog/routes";

@@ -1,11 +1,7 @@
 import { getLogger } from "@logtape/logtape";
-import {
-  DEFAULT_FACTORY_LIMITS,
-  type FactoryLimits,
-  FactoryLimitsSchema,
-  FactorySwitchSchema
-} from "@szumworks/shared/factory";
-import { categorizeServiceError, type Result } from "@szumworks/shared/service-error";
+import { DEFAULT_FACTORY_LIMITS } from "@szumworks/shared/constants/factory";
+import { categorizeServiceError, type Result } from "@szumworks/shared/lib/service-error";
+import { type FactoryLimits, FactoryLimitsSchema, FactorySwitchSchema } from "@szumworks/shared/schemas/factory";
 import type { AppDatabase } from "#db/client";
 import { createSettingsStore } from "#system/settings-store";
 

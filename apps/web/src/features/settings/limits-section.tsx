@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, toast } from "@szum-tech/design-system";
-import { type Limits, LimitsSchema } from "@szumworks/shared/team";
+import { type Limits, LimitsSchema } from "@szumworks/shared/schemas/team";
 import { useMutation } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";

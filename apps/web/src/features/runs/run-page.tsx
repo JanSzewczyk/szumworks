@@ -1,6 +1,8 @@
 import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from "@szum-tech/design-system";
-import { RunFlow } from "@szumworks/shared/flow";
-import { EMPTY_OUTCOME, type RunDetails, RunStatus } from "@szumworks/shared/run";
+import { EMPTY_OUTCOME } from "@szumworks/shared/constants/run";
+import type { RunDetails } from "@szumworks/shared/schemas/run";
+import { RunFlow } from "@szumworks/shared/types/flow";
+import { RunStatus } from "@szumworks/shared/types/run";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 

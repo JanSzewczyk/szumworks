@@ -1,6 +1,6 @@
 import { Button, Card, CardAction, CardContent, CardHeader, CardTitle, FieldGroup } from "@szum-tech/design-system";
-import type { Profile } from "@szumworks/shared/profile";
-import type { ProjectInput } from "@szumworks/shared/project";
+import type { Profile } from "@szumworks/shared/schemas/profile";
+import type { ProjectInput } from "@szumworks/shared/schemas/project";
 import { Trash2Icon } from "lucide-react";
 import { type Control, Controller, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";

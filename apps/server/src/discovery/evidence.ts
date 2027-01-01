@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
-import { EvidenceSource, type ImprovementEvidence } from "@szumworks/shared/improvement";
+import type { ImprovementEvidence } from "@szumworks/shared/schemas/improvement";
+import { EvidenceSource } from "@szumworks/shared/types/improvement";
 import i18next from "i18next";
 import type { Worktree } from "#engine/worktree";
 

@@ -1,7 +1,9 @@
-import { flowStep, makesChange, RunFlow, RunStepKind } from "@szumworks/shared/flow";
-import { LineKind } from "@szumworks/shared/project";
-import { type ConfigVersion, DecisionKind, RunStatus, RunStepStatus } from "@szumworks/shared/run";
-import { ChangeClass } from "@szumworks/shared/statistics";
+import type { ConfigVersion } from "@szumworks/shared/schemas/run";
+import { RunFlow, RunStepKind } from "@szumworks/shared/types/flow";
+import { LineKind } from "@szumworks/shared/types/project";
+import { DecisionKind, RunStatus, RunStepStatus } from "@szumworks/shared/types/run";
+import { ChangeClass } from "@szumworks/shared/types/statistics";
+import { flowStep, makesChange } from "@szumworks/shared/utils/flow";
 import { asc } from "drizzle-orm";
 import type { AppDatabase } from "#db/client";
 import { configVersions, reviewNotes, runDecisions, runOutcomes, runSteps, runs } from "#db/schema";

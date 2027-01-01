@@ -1,6 +1,6 @@
-import { ApiPath } from "@szumworks/shared/api";
-import { type Identity, IdentitySchema } from "@szumworks/shared/identity";
-import type { Result } from "@szumworks/shared/service-error";
+import { ApiPath } from "@szumworks/shared/constants/api";
+import type { Result } from "@szumworks/shared/lib/service-error";
+import { type Identity, IdentitySchema } from "@szumworks/shared/schemas/identity";
 
 import { request } from "./request";
 

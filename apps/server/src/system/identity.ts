@@ -1,5 +1,5 @@
 import { getLogger } from "@logtape/logtape";
-import { type Identity, IdentitySchema } from "@szumworks/shared/identity";
+import { type Identity, IdentitySchema } from "@szumworks/shared/schemas/identity";
 import { z } from "zod";
 
 import type { Gh } from "#scheduler/github";

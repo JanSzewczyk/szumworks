@@ -1,7 +1,10 @@
-import { type FactoryLimits, HoldReason } from "@szumworks/shared/factory";
-import { makesChange, RunFlow, RunStepKind } from "@szumworks/shared/flow";
-import { isRunOpen, RunStatus, RunStepStatus } from "@szumworks/shared/run";
-import { ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
+import { ServiceError, ServiceErrorCode } from "@szumworks/shared/lib/service-error";
+import type { FactoryLimits } from "@szumworks/shared/schemas/factory";
+import { HoldReason } from "@szumworks/shared/types/factory";
+import { RunFlow, RunStepKind } from "@szumworks/shared/types/flow";
+import { RunStatus, RunStepStatus } from "@szumworks/shared/types/run";
+import { makesChange } from "@szumworks/shared/utils/flow";
+import { isRunOpen } from "@szumworks/shared/utils/run-status";
 import i18next from "i18next";
 
 /** An open run as the limits see it. */

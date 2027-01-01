@@ -1,4 +1,4 @@
-import { DEFAULT_CONTAINER_SETTINGS } from "@szumworks/shared/container";
+import { DEFAULT_CONTAINER_SETTINGS } from "@szumworks/shared/constants/container";
 import { expect, fn } from "storybook/test";
 import preview from "#.storybook/preview";
 

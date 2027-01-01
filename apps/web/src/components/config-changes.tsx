@@ -1,4 +1,5 @@
-import { type ConfigChange, ConfigPart } from "@szumworks/shared/config-change";
+import type { ConfigChange } from "@szumworks/shared/schemas/config-change";
+import { ConfigPart } from "@szumworks/shared/types/config-change";
 import { useTranslation } from "react-i18next";
 
 import { flowName, isRunFlow } from "./flow-name";

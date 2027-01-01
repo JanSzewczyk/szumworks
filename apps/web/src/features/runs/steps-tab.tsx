@@ -16,7 +16,8 @@ import {
 } from "@szum-tech/design-system";
 import { cn } from "@szum-tech/design-system/utils";
 import { formatDateTime } from "@szumworks/shared/i18n/language";
-import { type Run, type RunEvent, type RunStep, RunStepStatus } from "@szumworks/shared/run";
+import type { Run, RunEvent, RunStep } from "@szumworks/shared/schemas/run";
+import { RunStepStatus } from "@szumworks/shared/types/run";
 import i18next from "i18next";
 import { CheckIcon, CircleAlertIcon, ClockIcon, MinusIcon, PauseIcon, XIcon } from "lucide-react";
 import * as React from "react";

@@ -1,4 +1,4 @@
-import { RunStatus } from "@szumworks/shared/run";
+import { RunStatus } from "@szumworks/shared/types/run";
 import { expect, test } from "vitest";
 import {
   addFeature,

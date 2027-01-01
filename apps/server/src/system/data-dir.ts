@@ -1,7 +1,7 @@
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 
-import { categorizeServiceError, type Result } from "@szumworks/shared/service-error";
+import { categorizeServiceError, type Result } from "@szumworks/shared/lib/service-error";
 
 export type DataDir = {
   root: string;

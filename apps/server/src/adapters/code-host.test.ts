@@ -1,4 +1,4 @@
-import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
+import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/lib/service-error";
 import { beforeEach, expect, test } from "vitest";
 import { ciOf, createCodeHost } from "#adapters/code-host";
 

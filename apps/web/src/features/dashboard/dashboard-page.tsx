@@ -20,11 +20,11 @@ import {
   ItemTitle,
   toast
 } from "@szum-tech/design-system";
-import type { Check } from "@szumworks/shared/check";
-import type { FactoryState } from "@szumworks/shared/factory";
-import type { Project } from "@szumworks/shared/project";
-import type { RunSummary } from "@szumworks/shared/run";
-import type { Task } from "@szumworks/shared/task";
+import type { Check } from "@szumworks/shared/schemas/check";
+import type { FactoryState } from "@szumworks/shared/schemas/factory";
+import type { Project } from "@szumworks/shared/schemas/project";
+import type { RunSummary } from "@szumworks/shared/schemas/run";
+import type { Task } from "@szumworks/shared/schemas/task";
 import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { InfoIcon } from "lucide-react";

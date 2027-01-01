@@ -9,17 +9,12 @@ import {
   FieldSet,
   Switch
 } from "@szum-tech/design-system";
-import { type AgentCatalog, suggestNames } from "@szumworks/shared/agent-catalog";
-import {
-  BaseKind,
-  type MemberOverrides,
-  type MemberRole,
-  type MemberSettings,
-  Origin,
-  type Permission,
-  type ResolvedMember,
-  ROLE_PERMISSIONS
-} from "@szumworks/shared/team";
+import { ROLE_PERMISSIONS } from "@szumworks/shared/constants/team";
+import type { AgentCatalog } from "@szumworks/shared/schemas/agent-catalog";
+import type { MemberOverrides, MemberSettings } from "@szumworks/shared/schemas/team";
+import { BaseKind, type MemberRole, Origin, type Permission } from "@szumworks/shared/types/team";
+import { suggestNames } from "@szumworks/shared/utils/agent-catalog";
+import type { ResolvedMember } from "@szumworks/shared/utils/member";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 

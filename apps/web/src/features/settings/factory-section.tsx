@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, toast } from "@szum-tech/design-system";
-import type { FactoryLimits, FactoryState } from "@szumworks/shared/factory";
+import type { FactoryLimits, FactoryState } from "@szumworks/shared/schemas/factory";
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";

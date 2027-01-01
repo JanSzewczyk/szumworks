@@ -1,11 +1,11 @@
+import { ApiPath } from "@szumworks/shared/constants/api";
+import type { Result } from "@szumworks/shared/lib/service-error";
 import {
   type AgentCatalog,
   AgentCatalogSchema,
   type NameFinding,
   NameFindingListSchema
-} from "@szumworks/shared/agent-catalog";
-import { ApiPath } from "@szumworks/shared/api";
-import type { Result } from "@szumworks/shared/service-error";
+} from "@szumworks/shared/schemas/agent-catalog";
 import {
   type Limits,
   LimitsSchema,
@@ -16,7 +16,7 @@ import {
   type Template,
   type TemplateInput,
   TemplateListSchema
-} from "@szumworks/shared/team";
+} from "@szumworks/shared/schemas/team";
 
 import { request } from "./request";
 

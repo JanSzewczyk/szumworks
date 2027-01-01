@@ -1,5 +1,5 @@
-import { ApiPath } from "@szumworks/shared/api";
-import { AutonomySwitchSchema, ProjectAutonomyInputSchema } from "@szumworks/shared/autonomy";
+import { ApiPath } from "@szumworks/shared/constants/api";
+import { AutonomySwitchSchema, ProjectAutonomyInputSchema } from "@szumworks/shared/schemas/autonomy";
 import { Hono } from "hono";
 import type { AutonomyService } from "#autonomy/autonomy";
 import { fail, readBody, reply } from "#catalog/routes";

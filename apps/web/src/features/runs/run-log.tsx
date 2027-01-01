@@ -12,7 +12,8 @@ import {
   TimelineTitle
 } from "@szum-tech/design-system";
 import { formatClockTime } from "@szumworks/shared/i18n/language";
-import { type RunEvent, RunEventKind } from "@szumworks/shared/run";
+import type { RunEvent } from "@szumworks/shared/schemas/run";
+import { RunEventKind } from "@szumworks/shared/types/run";
 import { MessageSquareIcon, ShieldAlertIcon, SquareTerminalIcon, WrenchIcon } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";

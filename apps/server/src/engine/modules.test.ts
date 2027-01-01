@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import type { Proof } from "@szumworks/shared/run";
-import { MemberRole } from "@szumworks/shared/team";
+import type { Proof } from "@szumworks/shared/schemas/run";
+import { MemberRole } from "@szumworks/shared/types/team";
 import { expect, test } from "vitest";
 import { appTool } from "#adapters/agent-runner";
 import {

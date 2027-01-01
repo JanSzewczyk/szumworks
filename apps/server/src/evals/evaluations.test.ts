@@ -1,10 +1,10 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { AgentCatalog } from "@szumworks/shared/agent-catalog";
-import type { EvalCase, EvaluationDetails, EvaluationInput, VariantInput } from "@szumworks/shared/evaluation";
-import { builtInContent } from "@szumworks/shared/flow";
-import type { Member } from "@szumworks/shared/team";
+import type { AgentCatalog } from "@szumworks/shared/schemas/agent-catalog";
+import type { EvalCase, EvaluationDetails, EvaluationInput, VariantInput } from "@szumworks/shared/schemas/evaluation";
+import type { Member } from "@szumworks/shared/schemas/team";
+import { builtInContent } from "@szumworks/shared/utils/flow";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { sandboxWrapper } from "#adapters/command-sandbox";
 import { mergeRun, prepare, start, useMonorepo } from "#engine/feature-world";

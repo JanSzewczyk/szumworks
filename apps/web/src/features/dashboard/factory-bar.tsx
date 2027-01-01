@@ -1,5 +1,5 @@
 import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemTitle, Switch } from "@szum-tech/design-system";
-import type { FactoryState } from "@szumworks/shared/factory";
+import type { FactoryState } from "@szumworks/shared/schemas/factory";
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
 import { useTranslation } from "react-i18next";

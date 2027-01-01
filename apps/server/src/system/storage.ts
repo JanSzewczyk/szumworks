@@ -1,6 +1,6 @@
 import { getLogger } from "@logtape/logtape";
-import type { Result } from "@szumworks/shared/service-error";
-import type { SystemStatus } from "@szumworks/shared/system-status";
+import type { Result } from "@szumworks/shared/lib/service-error";
+import type { SystemStatus } from "@szumworks/shared/schemas/system-status";
 
 import { ensureDailyBackup, findLastBackupTime } from "#db/backup";
 import { type AppDatabase, openDatabase } from "#db/client";

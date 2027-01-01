@@ -1,4 +1,5 @@
-import { ApiPath } from "@szumworks/shared/api";
+import { ApiPath } from "@szumworks/shared/constants/api";
+import type { Result } from "@szumworks/shared/lib/service-error";
 import {
   type AnswerInput,
   type DecisionInput,
@@ -12,8 +13,7 @@ import {
   RunListSchema,
   RunSchema,
   type RunSummary
-} from "@szumworks/shared/run";
-import type { Result } from "@szumworks/shared/service-error";
+} from "@szumworks/shared/schemas/run";
 
 import { request } from "./request";
 

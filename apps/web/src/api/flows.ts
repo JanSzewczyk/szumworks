@@ -1,6 +1,7 @@
-import { ApiPath } from "@szumworks/shared/api";
-import { type EditedFlow, EditedFlowSchema, type FlowInput, type RunFlow } from "@szumworks/shared/flow";
-import type { Result } from "@szumworks/shared/service-error";
+import { ApiPath } from "@szumworks/shared/constants/api";
+import type { Result } from "@szumworks/shared/lib/service-error";
+import { type EditedFlow, EditedFlowSchema, type FlowInput } from "@szumworks/shared/schemas/flow";
+import type { RunFlow } from "@szumworks/shared/types/flow";
 import { z } from "zod";
 
 import { request } from "./request";

@@ -1,6 +1,7 @@
-import { DEFAULT_FACTORY_LIMITS, type FactoryLimits } from "@szumworks/shared/factory";
-import { RunStatus } from "@szumworks/shared/run";
-import { inputOf } from "@szumworks/shared/task";
+import { DEFAULT_FACTORY_LIMITS } from "@szumworks/shared/constants/factory";
+import type { FactoryLimits } from "@szumworks/shared/schemas/factory";
+import { RunStatus } from "@szumworks/shared/types/run";
+import { inputOf } from "@szumworks/shared/utils/task";
 import { expect, test } from "vitest";
 import { runCosts } from "#db/schema";
 import {

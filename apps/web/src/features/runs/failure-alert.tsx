@@ -1,5 +1,5 @@
 import { Alert, AlertDescription, AlertTitle } from "@szum-tech/design-system";
-import type { Failure } from "@szumworks/shared/run";
+import type { Failure } from "@szumworks/shared/schemas/run";
 import { CircleAlertIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 

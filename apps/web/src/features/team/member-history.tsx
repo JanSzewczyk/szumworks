@@ -14,8 +14,9 @@ import {
   toast
 } from "@szum-tech/design-system";
 import { formatDateTime } from "@szumworks/shared/i18n/language";
-import { type MemberStatistics, rateOf } from "@szumworks/shared/statistics";
-import type { Member } from "@szumworks/shared/team";
+import type { MemberStatistics } from "@szumworks/shared/schemas/statistics";
+import type { Member } from "@szumworks/shared/schemas/team";
+import { rateOf } from "@szumworks/shared/utils/statistics";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 

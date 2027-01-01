@@ -1,5 +1,5 @@
 import { Status, StatusIndicator, StatusLabel } from "@szum-tech/design-system";
-import type { RunStatus as Value } from "@szumworks/shared/run";
+import type { RunStatus as Value } from "@szumworks/shared/types/run";
 import { useTranslation } from "react-i18next";
 
 import { RUN_VARIANTS } from "./labels";

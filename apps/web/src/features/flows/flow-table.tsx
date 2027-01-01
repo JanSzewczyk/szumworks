@@ -1,5 +1,6 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@szum-tech/design-system";
-import { type FlowOfRun, type FlowStep, isVerdictStep, StepActor, StepEach, stepsOf } from "@szumworks/shared/flow";
+import { type FlowOfRun, type FlowStep, StepActor, StepEach } from "@szumworks/shared/types/flow";
+import { isVerdictStep, stepsOf } from "@szumworks/shared/utils/flow";
 import i18next from "i18next";
 import type * as React from "react";
 import { useTranslation } from "react-i18next";

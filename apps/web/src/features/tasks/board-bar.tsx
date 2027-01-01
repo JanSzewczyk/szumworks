@@ -1,7 +1,7 @@
 import { Alert, AlertDescription, AlertTitle, Button, toast } from "@szum-tech/design-system";
-import type { BoardStatus } from "@szumworks/shared/board";
 import { formatClockTime } from "@szumworks/shared/i18n/language";
-import type { Result } from "@szumworks/shared/service-error";
+import type { Result } from "@szumworks/shared/lib/service-error";
+import type { BoardStatus } from "@szumworks/shared/schemas/board";
 import { useMutation } from "@tanstack/react-query";
 import { CircleAlertIcon, ExternalLinkIcon, RefreshCwIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";

@@ -1,5 +1,5 @@
 import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from "@szum-tech/design-system";
-import type { Evaluations } from "@szumworks/shared/evaluation";
+import type { Evaluations } from "@szumworks/shared/schemas/evaluation";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 

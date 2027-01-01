@@ -1,4 +1,4 @@
-import { ApiPath } from "@szumworks/shared/api";
+import { ApiPath } from "@szumworks/shared/constants/api";
 import { Hono } from "hono";
 
 import type { ClaudeUsageReader } from "#system/claude-usage";

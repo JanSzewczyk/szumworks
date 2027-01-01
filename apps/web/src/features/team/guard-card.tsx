@@ -10,7 +10,7 @@ import {
   Switch,
   toast
 } from "@szum-tech/design-system";
-import type { Check } from "@szumworks/shared/check";
+import type { Check } from "@szumworks/shared/schemas/check";
 import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";

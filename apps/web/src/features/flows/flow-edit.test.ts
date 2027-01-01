@@ -1,4 +1,6 @@
-import { builtInContent, FLOWS, flowProblem, RunFlow, RunStepKind } from "@szumworks/shared/flow";
+import { FLOWS } from "@szumworks/shared/constants/flow";
+import { RunFlow, RunStepKind } from "@szumworks/shared/types/flow";
+import { builtInContent, flowProblem } from "@szumworks/shared/utils/flow";
 import { expect, test } from "vitest";
 
 import { addStep, missingSteps, moveStep, removeStep } from "./flow-edit";

@@ -6,7 +6,7 @@ import {
   type MemberSettings,
   MemberSettingsSchema,
   type Scope
-} from "@szumworks/shared/team";
+} from "@szumworks/shared/schemas/team";
 
 export type Snapshot = { settings: MemberSettings; scope: Scope };
 

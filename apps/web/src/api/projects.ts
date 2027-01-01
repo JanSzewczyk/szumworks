@@ -1,5 +1,6 @@
-import { ApiPath } from "@szumworks/shared/api";
-import { type Profile, ProfileListSchema } from "@szumworks/shared/profile";
+import { ApiPath } from "@szumworks/shared/constants/api";
+import type { Result } from "@szumworks/shared/lib/service-error";
+import { type Profile, ProfileListSchema } from "@szumworks/shared/schemas/profile";
 import {
   type GateRun,
   GateRunSchema,
@@ -11,8 +12,7 @@ import {
   ProjectSchema,
   type ScanResult,
   ScanResultSchema
-} from "@szumworks/shared/project";
-import type { Result } from "@szumworks/shared/service-error";
+} from "@szumworks/shared/schemas/project";
 
 import { request } from "./request";
 

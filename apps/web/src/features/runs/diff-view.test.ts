@@ -1,4 +1,4 @@
-import type { FileChange } from "@szumworks/shared/run";
+import type { FileChange } from "@szumworks/shared/schemas/run";
 import { expect, test } from "vitest";
 
 import { fileTree, folderPaths, patchLines, type TreeNode } from "./diff-view";

@@ -1,9 +1,9 @@
 import path from "node:path";
-import { type Judgement, JudgementResultSchema } from "@szumworks/shared/evaluation";
-import type { Project } from "@szumworks/shared/project";
-import type { RunTask } from "@szumworks/shared/run";
-import { redactSecrets } from "@szumworks/shared/task-prompt";
-import { type MemberModel, Permission } from "@szumworks/shared/team";
+import { type Judgement, JudgementResultSchema } from "@szumworks/shared/schemas/evaluation";
+import type { Project } from "@szumworks/shared/schemas/project";
+import type { RunTask } from "@szumworks/shared/schemas/run";
+import { type MemberModel, Permission } from "@szumworks/shared/types/team";
+import { redactSecrets } from "@szumworks/shared/utils/task-prompt";
 import i18next from "i18next";
 import { z } from "zod";
 import type { AgentEnd, AgentRunner } from "#adapters/agent-runner";

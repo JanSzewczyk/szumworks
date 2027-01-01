@@ -1,5 +1,6 @@
-import { type Check, CheckOutcome } from "@szumworks/shared/check";
 import { formatDateTime } from "@szumworks/shared/i18n/language";
+import type { Check } from "@szumworks/shared/schemas/check";
+import { CheckOutcome } from "@szumworks/shared/types/check";
 import i18next from "i18next";
 
 const OUTCOME_VARIANTS = {

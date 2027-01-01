@@ -1,9 +1,13 @@
-import { type Check, CheckOutcome } from "@szumworks/shared/check";
-import { CheckKind } from "@szumworks/shared/check-kind";
-import { RunStepKind } from "@szumworks/shared/flow";
-import { FolderState, type Project, ProjectStatus } from "@szumworks/shared/project";
-import { CiState, isRunOpen, RunStatus, type RunSummary } from "@szumworks/shared/run";
-import { type Task, TaskPriority, TaskState } from "@szumworks/shared/task";
+import type { Check } from "@szumworks/shared/schemas/check";
+import type { Project } from "@szumworks/shared/schemas/project";
+import type { RunSummary } from "@szumworks/shared/schemas/run";
+import type { Task } from "@szumworks/shared/schemas/task";
+import { CheckKind, CheckOutcome } from "@szumworks/shared/types/check";
+import { RunStepKind } from "@szumworks/shared/types/flow";
+import { FolderState, ProjectStatus } from "@szumworks/shared/types/project";
+import { CiState, RunStatus } from "@szumworks/shared/types/run";
+import { TaskPriority, TaskState } from "@szumworks/shared/types/task";
+import { isRunOpen } from "@szumworks/shared/utils/run-status";
 import i18next from "i18next";
 
 /** At most one of the ids is set: where the reason leads. */

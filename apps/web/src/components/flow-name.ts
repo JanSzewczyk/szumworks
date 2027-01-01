@@ -1,4 +1,4 @@
-import { RunFlow } from "@szumworks/shared/flow";
+import { RunFlow } from "@szumworks/shared/types/flow";
 import i18next from "i18next";
 
 /** What a flow is called everywhere. A routine's flow has the routine's name. */

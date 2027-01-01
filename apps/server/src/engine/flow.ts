@@ -1,5 +1,6 @@
-import { type FlowStep, RunStepKind, StepActor, StepEach, StepGate } from "@szumworks/shared/flow";
-import { type Failure, RunStepStatus } from "@szumworks/shared/run";
+import type { Failure } from "@szumworks/shared/schemas/run";
+import { type FlowStep, RunStepKind, StepActor, StepEach, StepGate } from "@szumworks/shared/types/flow";
+import { RunStepStatus } from "@szumworks/shared/types/run";
 
 /** A saved step as the flow sees it. */
 export type PastStep = {

@@ -18,7 +18,8 @@ import {
   Skeleton,
   toast
 } from "@szum-tech/design-system";
-import { type CaseDraft, type CaseInput, CaseSet } from "@szumworks/shared/evaluation";
+import type { CaseDraft, CaseInput } from "@szumworks/shared/schemas/evaluation";
+import { CaseSet } from "@szumworks/shared/types/evaluation";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import * as React from "react";

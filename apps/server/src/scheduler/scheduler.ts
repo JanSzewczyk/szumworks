@@ -1,9 +1,16 @@
 import { getLogger } from "@logtape/logtape";
-import { type Check, CheckOutcome, type CheckSettings, DEFAULT_INTERVALS } from "@szumworks/shared/check";
-import { CHECK_KINDS, CheckKind } from "@szumworks/shared/check-kind";
-import { FolderState, LineKind } from "@szumworks/shared/project";
-import { categorizeServiceError, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
-import { inputOf, TaskKind, TaskState } from "@szumworks/shared/task";
+import { CHECK_KINDS, DEFAULT_INTERVALS } from "@szumworks/shared/constants/check";
+import {
+  categorizeServiceError,
+  type Result,
+  ServiceError,
+  ServiceErrorCode
+} from "@szumworks/shared/lib/service-error";
+import type { Check, CheckSettings } from "@szumworks/shared/schemas/check";
+import { CheckKind, CheckOutcome } from "@szumworks/shared/types/check";
+import { FolderState, LineKind } from "@szumworks/shared/types/project";
+import { TaskKind, TaskState } from "@szumworks/shared/types/task";
+import { inputOf } from "@szumworks/shared/utils/task";
 import { and, eq } from "drizzle-orm";
 import i18next from "i18next";
 

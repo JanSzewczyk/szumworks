@@ -1,4 +1,4 @@
-import type { Task } from "@szumworks/shared/task";
+import type { Task } from "@szumworks/shared/schemas/task";
 import { expect, test } from "vitest";
 
 import { doneCount, slicesBefore, slicesOf } from "./slices";

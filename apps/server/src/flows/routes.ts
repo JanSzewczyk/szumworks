@@ -1,6 +1,7 @@
-import { ApiPath } from "@szumworks/shared/api";
-import { FlowInputSchema, RunFlow } from "@szumworks/shared/flow";
-import { ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
+import { ApiPath } from "@szumworks/shared/constants/api";
+import { ServiceError, ServiceErrorCode } from "@szumworks/shared/lib/service-error";
+import { FlowInputSchema } from "@szumworks/shared/schemas/flow";
+import { RunFlow } from "@szumworks/shared/types/flow";
 import { type Context, Hono } from "hono";
 import i18next from "i18next";
 import { z } from "zod";

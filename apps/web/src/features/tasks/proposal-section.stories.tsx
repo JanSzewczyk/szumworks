@@ -1,4 +1,4 @@
-import type { Improvement } from "@szumworks/shared/improvement";
+import type { Improvement } from "@szumworks/shared/schemas/improvement";
 import { expect, screen } from "storybook/test";
 import preview from "#.storybook/preview";
 import { withQuery } from "#.storybook/with-query";

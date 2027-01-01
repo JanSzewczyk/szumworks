@@ -1,19 +1,17 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { type AgentCatalog, CatalogSource, catalogFor } from "@szumworks/shared/agent-catalog";
-import {
-  builtInContent,
-  type FlowContent,
-  type FlowOfRun,
-  flowStep,
-  isSameContent,
-  RunFlow,
-  RunStepKind
-} from "@szumworks/shared/flow";
-import type { Project } from "@szumworks/shared/project";
-import type { ConfigVersion } from "@szumworks/shared/run";
-import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
-import { BaseKind, effectivePermissions, inScope, type Member, MemberRole, Permission } from "@szumworks/shared/team";
+import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/lib/service-error";
+import type { AgentCatalog } from "@szumworks/shared/schemas/agent-catalog";
+import type { FlowContent } from "@szumworks/shared/schemas/flow";
+import type { Project } from "@szumworks/shared/schemas/project";
+import type { ConfigVersion } from "@szumworks/shared/schemas/run";
+import type { Member } from "@szumworks/shared/schemas/team";
+import { CatalogSource } from "@szumworks/shared/types/agent-catalog";
+import { type FlowOfRun, RunFlow, RunStepKind } from "@szumworks/shared/types/flow";
+import { BaseKind, MemberRole, Permission } from "@szumworks/shared/types/team";
+import { catalogFor } from "@szumworks/shared/utils/agent-catalog";
+import { builtInContent, flowStep, isSameContent } from "@szumworks/shared/utils/flow";
+import { effectivePermissions, inScope } from "@szumworks/shared/utils/member";
 import i18next from "i18next";
 import { readHeader } from "#catalog/agents";
 import { type Plugin, resolvePlugins } from "#catalog/plugins";

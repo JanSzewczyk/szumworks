@@ -11,8 +11,9 @@ import {
   FieldLabel,
   Switch
 } from "@szum-tech/design-system";
-import type { FactoryState, Service } from "@szumworks/shared/factory";
-import { LineKind, type Project } from "@szumworks/shared/project";
+import type { FactoryState, Service } from "@szumworks/shared/schemas/factory";
+import type { Project } from "@szumworks/shared/schemas/project";
+import { LineKind } from "@szumworks/shared/types/project";
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
 import { useTranslation } from "react-i18next";

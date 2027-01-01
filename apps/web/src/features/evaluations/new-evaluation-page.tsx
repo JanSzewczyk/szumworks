@@ -1,17 +1,13 @@
 import { Button, Checkbox, Field, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@szum-tech/design-system";
-import type { AgentCatalog } from "@szumworks/shared/agent-catalog";
-import {
-  CaseSet,
-  CaseState,
-  type EvalCase,
-  type Evaluation,
-  EvaluationInputSchema,
-  estimateUsd,
-  MAX_VARIANTS
-} from "@szumworks/shared/evaluation";
-import type { EditedFlow } from "@szumworks/shared/flow";
-import type { Project } from "@szumworks/shared/project";
-import { type Member, MemberModel } from "@szumworks/shared/team";
+import { MAX_VARIANTS } from "@szumworks/shared/constants/evaluation";
+import type { AgentCatalog } from "@szumworks/shared/schemas/agent-catalog";
+import { type EvalCase, type Evaluation, EvaluationInputSchema } from "@szumworks/shared/schemas/evaluation";
+import type { EditedFlow } from "@szumworks/shared/schemas/flow";
+import type { Project } from "@szumworks/shared/schemas/project";
+import type { Member } from "@szumworks/shared/schemas/team";
+import { CaseSet, CaseState } from "@szumworks/shared/types/evaluation";
+import { MemberModel } from "@szumworks/shared/types/team";
+import { estimateUsd } from "@szumworks/shared/utils/evaluation";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import * as React from "react";

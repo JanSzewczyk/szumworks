@@ -1,4 +1,4 @@
-import type { Autonomy, ConditionState, ProjectAutonomy } from "@szumworks/shared/autonomy";
+import type { Autonomy, ConditionState, ProjectAutonomy } from "@szumworks/shared/schemas/autonomy";
 import { expect, fn } from "storybook/test";
 import preview from "#.storybook/preview";
 import { withRouter } from "#.storybook/with-router";

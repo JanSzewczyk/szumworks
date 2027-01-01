@@ -1,15 +1,12 @@
 import {
-  builtInContent,
-  type EditedFlow,
-  type FlowContent,
-  type FlowInput,
-  type FlowPlan,
-  type FlowVersion,
-  flowProblem,
-  isSameContent,
-  RunFlow
-} from "@szumworks/shared/flow";
-import { categorizeServiceError, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
+  categorizeServiceError,
+  type Result,
+  ServiceError,
+  ServiceErrorCode
+} from "@szumworks/shared/lib/service-error";
+import type { EditedFlow, FlowContent, FlowInput, FlowPlan, FlowVersion } from "@szumworks/shared/schemas/flow";
+import { RunFlow } from "@szumworks/shared/types/flow";
+import { builtInContent, flowProblem, isSameContent } from "@szumworks/shared/utils/flow";
 import { desc, eq } from "drizzle-orm";
 import i18next from "i18next";
 import type { AppDatabase } from "#db/client";

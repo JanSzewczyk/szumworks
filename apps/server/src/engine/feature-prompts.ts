@@ -1,4 +1,4 @@
-import type { AgentResult, RunQuestion } from "@szumworks/shared/run";
+import type { AgentResult, RunQuestion } from "@szumworks/shared/schemas/run";
 import type { Module } from "#specs/plan-check";
 
 /** What the steps that prepare a feature know about it. */

@@ -1,4 +1,4 @@
-import { CaseState, EvaluationStatus, TrialOutcome } from "@szumworks/shared/evaluation";
+import { CaseState, EvaluationStatus, TrialOutcome } from "@szumworks/shared/types/evaluation";
 
 export const CASE_VARIANTS = {
   [CaseState.BLIND]: "warning",

@@ -1,4 +1,4 @@
-import type { FileChange } from "@szumworks/shared/run";
+import type { FileChange } from "@szumworks/shared/schemas/run";
 
 export type TreeNode = { name: string; path: string } & (
   | { change: FileChange; children?: never }

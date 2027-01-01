@@ -1,4 +1,5 @@
-import { DEFAULT_LIMITS, type MemberInput } from "@szumworks/shared/team";
+import { DEFAULT_LIMITS } from "@szumworks/shared/constants/team";
+import type { MemberInput } from "@szumworks/shared/schemas/team";
 import { expect, test } from "vitest";
 
 import { memberResolver } from "./member-resolver";

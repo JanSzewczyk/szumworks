@@ -1,7 +1,8 @@
 import { mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { RoutineKind } from "@szumworks/shared/routine";
-import { inputOf, type Task } from "@szumworks/shared/task";
+import type { Task } from "@szumworks/shared/schemas/task";
+import { RoutineKind } from "@szumworks/shared/types/routine";
+import { inputOf } from "@szumworks/shared/utils/task";
 import i18next from "i18next";
 import { beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { discoveryRoutes } from "#discovery/routes";

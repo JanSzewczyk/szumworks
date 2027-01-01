@@ -1,4 +1,4 @@
-import { DEFAULT_SERVER_PORT, DEV_WEB_PORT } from "@szumworks/shared/api";
+import { DEFAULT_SERVER_PORT, DEV_WEB_PORT } from "@szumworks/shared/constants/api";
 import { defineConfig } from "vite";
 
 import { sharedConfig } from "./vite.shared";

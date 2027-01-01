@@ -9,9 +9,10 @@ import {
   TabsList,
   TabsTrigger
 } from "@szum-tech/design-system";
-import { RunFlow } from "@szumworks/shared/flow";
-import { LineKind } from "@szumworks/shared/project";
-import { STATISTICS_PERIODS, type Statistics, type StatisticsFilter } from "@szumworks/shared/statistics";
+import { STATISTICS_PERIODS } from "@szumworks/shared/constants/statistics";
+import type { Statistics, StatisticsFilter } from "@szumworks/shared/schemas/statistics";
+import { RunFlow } from "@szumworks/shared/types/flow";
+import { LineKind } from "@szumworks/shared/types/project";
 import { useTranslation } from "react-i18next";
 
 import { flowName } from "~/components/flow-name";

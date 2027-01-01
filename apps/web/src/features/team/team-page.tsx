@@ -16,12 +16,13 @@ import {
   ItemTitle,
   toast
 } from "@szum-tech/design-system";
-import type { Check } from "@szumworks/shared/check";
-import type { FactoryState, Service } from "@szumworks/shared/factory";
-import type { Project } from "@szumworks/shared/project";
-import type { RunSummary } from "@szumworks/shared/run";
-import type { Result } from "@szumworks/shared/service-error";
-import { type Member, MemberRole, type Template } from "@szumworks/shared/team";
+import type { Result } from "@szumworks/shared/lib/service-error";
+import type { Check } from "@szumworks/shared/schemas/check";
+import type { FactoryState, Service } from "@szumworks/shared/schemas/factory";
+import type { Project } from "@szumworks/shared/schemas/project";
+import type { RunSummary } from "@szumworks/shared/schemas/run";
+import type { Member, Template } from "@szumworks/shared/schemas/team";
+import { MemberRole } from "@szumworks/shared/types/team";
 import { useMutation } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import i18next from "i18next";

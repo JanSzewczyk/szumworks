@@ -1,6 +1,6 @@
 import { toast } from "@szum-tech/design-system";
-import type { Run, RunEvent } from "@szumworks/shared/run";
-import type { Result } from "@szumworks/shared/service-error";
+import type { Result } from "@szumworks/shared/lib/service-error";
+import type { Run, RunEvent } from "@szumworks/shared/schemas/run";
 import { useMutation } from "@tanstack/react-query";
 import * as React from "react";
 

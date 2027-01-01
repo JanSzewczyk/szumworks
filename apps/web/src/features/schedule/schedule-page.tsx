@@ -17,11 +17,13 @@ import {
   TableRow,
   toast
 } from "@szum-tech/design-system";
-import { CHECK_INTERVALS, type Check, CheckOutcome, type CheckSettings } from "@szumworks/shared/check";
-import type { Project } from "@szumworks/shared/project";
-import type { Routine, RoutineSettings } from "@szumworks/shared/routine";
-import type { Result } from "@szumworks/shared/service-error";
-import type { Member } from "@szumworks/shared/team";
+import { CHECK_INTERVALS } from "@szumworks/shared/constants/check";
+import type { Result } from "@szumworks/shared/lib/service-error";
+import type { Check, CheckSettings } from "@szumworks/shared/schemas/check";
+import type { Project } from "@szumworks/shared/schemas/project";
+import type { Routine, RoutineSettings } from "@szumworks/shared/schemas/routine";
+import type { Member } from "@szumworks/shared/schemas/team";
+import { CheckOutcome } from "@szumworks/shared/types/check";
 import { useMutation } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { PlayIcon } from "lucide-react";

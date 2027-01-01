@@ -1,4 +1,4 @@
-import { DEFAULT_FACTORY_LIMITS } from "@szumworks/shared/factory";
+import { DEFAULT_FACTORY_LIMITS } from "@szumworks/shared/constants/factory";
 import { expect, test } from "vitest";
 
 import { FactoryFormSchema, toFactoryFields } from "./factory-values";

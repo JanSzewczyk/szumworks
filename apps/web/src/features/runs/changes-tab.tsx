@@ -14,7 +14,8 @@ import {
   Skeleton
 } from "@szum-tech/design-system";
 import { cn } from "@szum-tech/design-system/utils";
-import { ChangeKind, type FileChange, type Run } from "@szumworks/shared/run";
+import type { FileChange, Run } from "@szumworks/shared/schemas/run";
+import { ChangeKind } from "@szumworks/shared/types/run";
 import { useQuery } from "@tanstack/react-query";
 import { CircleAlertIcon } from "lucide-react";
 import * as React from "react";

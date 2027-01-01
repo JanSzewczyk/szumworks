@@ -1,6 +1,6 @@
-import type { Run } from "@szumworks/shared/run";
-import type { Result } from "@szumworks/shared/service-error";
-import type { StatisticsFilter } from "@szumworks/shared/statistics";
+import type { Result } from "@szumworks/shared/lib/service-error";
+import type { Run } from "@szumworks/shared/schemas/run";
+import type { StatisticsFilter } from "@szumworks/shared/schemas/statistics";
 import { focusManager, QueryClient, queryOptions } from "@tanstack/react-query";
 
 import { getAutonomy, getContainer, listDiscovery, listImprovements } from "./autonomy";

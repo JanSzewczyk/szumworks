@@ -1,4 +1,5 @@
-import { BaseKind, type Member, MemberModel, MemberRole, type TemplateInput } from "@szumworks/shared/team";
+import type { Member, TemplateInput } from "@szumworks/shared/schemas/team";
+import { BaseKind, MemberModel, MemberRole } from "@szumworks/shared/types/team";
 import i18next from "i18next";
 
 const PLUGIN = "sdd";

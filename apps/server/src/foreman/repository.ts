@@ -1,12 +1,9 @@
-import {
-  DEFAULT_ROUTINE_DAYS,
-  ROUTINE_KINDS,
-  type Routine,
-  type RoutineKind,
-  type RoutineSettings
-} from "@szumworks/shared/routine";
-import type { RunCard } from "@szumworks/shared/run";
-import { type Task, type TaskInput, TaskState } from "@szumworks/shared/task";
+import { DEFAULT_ROUTINE_DAYS, ROUTINE_KINDS } from "@szumworks/shared/constants/routine";
+import type { Routine, RoutineSettings } from "@szumworks/shared/schemas/routine";
+import type { RunCard } from "@szumworks/shared/schemas/run";
+import type { Task, TaskInput } from "@szumworks/shared/schemas/task";
+import type { RoutineKind } from "@szumworks/shared/types/routine";
+import { TaskState } from "@szumworks/shared/types/task";
 import { and, asc, desc, eq, lte, sql } from "drizzle-orm";
 import type { TaskRepository } from "#board/repository";
 import type { AppDatabase } from "#db/client";

@@ -11,7 +11,7 @@ import {
   FieldLabel,
   toast
 } from "@szum-tech/design-system";
-import type { Outcome, OutcomeInput } from "@szumworks/shared/run";
+import type { Outcome, OutcomeInput } from "@szumworks/shared/schemas/run";
 import { useMutation } from "@tanstack/react-query";
 import * as React from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
