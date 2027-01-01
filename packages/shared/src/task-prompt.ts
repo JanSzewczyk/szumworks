@@ -12,7 +12,7 @@ const SECRET_NAME = /key|token|secret|pass|pwd|auth|private|salt|pem|cookie|cred
 const HARMLESS_VALUE =
   /^(true|false|on|off|yes|no|utc|[a-z]+\/[a-z_]+|test|development|production|staging|local|debug|info|warn|error)$/i;
 /** A number may be a PIN or a code, so only one whose name says what it counts is shown. */
-const COUNTED_NAME = /port|timeout|limit|workers|retries|concurrency|size|count|_ms$/i;
+const COUNTED_NAME = /(^|_)(port|timeout|limit|workers|retries|concurrency|size|count|ms)(_|$)/i;
 
 /** Shorter values would blank out ordinary words of a command's output. */
 const SHORTEST_REDACTED = 4;

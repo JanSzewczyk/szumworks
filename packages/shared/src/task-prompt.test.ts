@@ -101,7 +101,9 @@ test.each([
   ["REDIS_URL", "redis://:fakeval-redis-904@localhost:6379"],
   ["PRIVATE_PEM", "fakeval-pem-905"],
   ["SESSION_SALT", "fakeval-salt-906"],
-  ["LOGIN_PIN", "48213"]
+  ["LOGIN_PIN", "48213"],
+  ["ACCOUNT_PIN", "48214"],
+  ["SUPPORT_CODE", "48215"]
 ])("keeps the value of %s on the machine", (name, value) => {
   const prompt = taskPrompt(TASK, { ...PROJECT, env: { [name]: value } }, []);
 
