@@ -5,5 +5,5 @@
     "types": ["node"]
   },
   "extends": "../../tsconfig.base.json",
-  "include": ["src", "drizzle.config.ts"]
+  "include": ["../../types/reset.d.ts", "src", "drizzle.config.ts"]
 }

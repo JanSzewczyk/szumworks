@@ -6,6 +6,7 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite",
+    "ds:check": "szum-ds check src",
     "type-check": "tsc --noEmit"
   },
   "dependencies": {

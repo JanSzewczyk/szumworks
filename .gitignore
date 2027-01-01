@@ -1,8 +1,28 @@
-node_modules/
-dist/
-coverage/
+# Dependencies and build output
+node_modules
+dist
+coverage
 *.tsbuildinfo
+.vitest-reports
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Environment variables
 .env
 .env.local
+.env.*.local
+
+# OS and editors
 .DS_Store
+Thumbs.db
 .idea/
+.vscode/
+
+# Dev-server log files
+/tmp
+
+# Claude
+/.claude/*.local.json

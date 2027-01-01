@@ -84,7 +84,7 @@ test("backs up an existing database before applying a new migration", async () =
   const migrationsDir = path.join(tmp, "migrations");
   cpSync(MIGRATIONS_DIR, migrationsDir, { recursive: true });
   const journalFile = path.join(migrationsDir, "meta", "_journal.json");
-  const journal = JSON.parse(readFileSync(journalFile, "utf8"));
+  const journal = JSON.parse(readFileSync(journalFile, "utf8")) as { entries: Array<unknown> };
   journal.entries.push({ breakpoints: true, idx: MIGRATIONS, tag: "extra", version: "6", when: Date.now() + 1000 });
   writeFileSync(journalFile, JSON.stringify(journal));
   writeFileSync(path.join(migrationsDir, "extra.sql"), "create table extra (id integer);");
