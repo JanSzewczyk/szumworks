@@ -21,6 +21,11 @@ function isShareable(name: string, value: string): boolean {
   return harmless && !SECRET_NAME.test(name);
 }
 
+/** The project's variables whose values may be shown to a model. */
+export function shareableEnv(env: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(Object.entries(env).filter(([name, value]) => isShareable(name, value)));
+}
+
 /** The password of an address, as written and as a program reads it. */
 function passwordsIn(value: string): Array<string> {
   if (!URL.canParse(value)) return [];

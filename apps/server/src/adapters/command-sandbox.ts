@@ -1,0 +1,79 @@
+import { homedir } from "node:os";
+import path from "node:path";
+
+export type SandboxPaths = {
+  /** Checkout the command works in. */
+  worktree: string;
+  /** The user's repository the checkout belongs to. */
+  project: string;
+  dataDir: string;
+};
+
+/** Package managers keep their caches here; the rest of the home folder is not written by a build. */
+const WRITABLE_IN_HOME = [
+  ".bun",
+  ".cache",
+  ".cargo",
+  ".gradle",
+  ".local/share",
+  ".m2",
+  ".node-gyp",
+  ".npm",
+  ".pnpm-store",
+  ".yarn",
+  "Library/Caches",
+  "Library/pnpm"
+];
+
+const SECRET_IN_HOME = [
+  ".aws",
+  ".azure",
+  ".claude",
+  ".claude.json",
+  ".config/gcloud",
+  ".config/gh",
+  ".docker",
+  ".git-credentials",
+  ".gnupg",
+  ".kube",
+  ".netrc",
+  ".ssh",
+  "Library/Keychains"
+];
+
+export function secretFolders(home = homedir()): Array<string> {
+  return SECRET_IN_HOME.map((name) => path.join(home, name));
+}
+
+function subpaths(folders: ReadonlyArray<string>): string {
+  return folders.map((folder) => `(subpath ${JSON.stringify(folder)})`).join(" ");
+}
+
+/**
+ * The gate runs code an agent has just written, so on macOS its commands run in the system's sandbox: no writing
+ * outside the checkout, no reading of credentials or of the app's data, no calls to the app itself. Elsewhere the
+ * commands run as they are; unattended work there belongs in a container. The last matching rule wins.
+ */
+export function sandboxWrapper(
+  { worktree, project, dataDir }: SandboxPaths,
+  { port, platform = process.platform, home = homedir() }: { port: number; platform?: string; home?: string }
+): Array<string> {
+  if (platform !== "darwin") return [];
+  const profile = [
+    "(version 1)",
+    "(allow default)",
+    `(deny file-write* ${subpaths([home, project, dataDir])})`,
+    `(allow file-write* ${subpaths(WRITABLE_IN_HOME.map((name) => path.join(home, name)))})`,
+    /** The user's checkout holds files git does not know, such as `.env`; its history is enough for a build. */
+    `(deny file-read-data ${subpaths([project, dataDir, ...secretFolders(home)])})`,
+    `(allow file-read-data ${subpaths([path.join(project, ".git")])})`,
+    /** Listing the folders above the checkout is how a shell finds out where it is. */
+    `(allow file-read-data (literal ${JSON.stringify(dataDir)}) (literal ${JSON.stringify(path.dirname(worktree))}))`,
+    `(allow file-read* file-read-data file-write* ${subpaths([worktree])})`,
+    /** Points at the repository; another target would make the server's git read a configuration of the agent. */
+    `(deny file-write* (literal ${JSON.stringify(path.join(worktree, ".git"))}))`,
+    `(deny network-outbound (remote ip "localhost:${port}"))`,
+    '(deny mach-lookup (global-name "com.apple.SecurityServer") (global-name "com.apple.securityd.xpc"))'
+  ].join("\n");
+  return ["/usr/bin/sandbox-exec", "-p", profile];
+}
