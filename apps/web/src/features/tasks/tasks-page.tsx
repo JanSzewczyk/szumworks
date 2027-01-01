@@ -119,7 +119,7 @@ export function TasksPage({ board, tasks, projects, members, openId, onOpenChang
           </EmptyHeader>
           <EmptyContent>
             <Button asChild>
-              <Link to="/projekty/nowy">{ui().common.addProject}</Link>
+              <Link to="/projects/new">{ui().common.addProject}</Link>
             </Button>
           </EmptyContent>
         </Empty>

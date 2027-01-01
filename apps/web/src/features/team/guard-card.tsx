@@ -60,7 +60,7 @@ export function GuardCard({ projectId, checks }: GuardCardProps) {
           ))}
         </ul>
         <Button asChild className="text-primary-text self-start px-0" variant="link">
-          <Link to="/harmonogram">{schedule.title}</Link>
+          <Link to="/schedule">{schedule.title}</Link>
         </Button>
       </CardContent>
     </Card>

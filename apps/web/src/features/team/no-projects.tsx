@@ -16,7 +16,7 @@ export function NoProjects() {
         </EmptyHeader>
         <EmptyContent>
           <Button asChild>
-            <Link to="/projekty/nowy">{ui().common.addProject}</Link>
+            <Link to="/projects/new">{ui().common.addProject}</Link>
           </Button>
         </EmptyContent>
       </Empty>

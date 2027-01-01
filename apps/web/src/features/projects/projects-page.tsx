@@ -24,7 +24,7 @@ import { StatusBadges } from "./status-badges.tsx";
 function AddProjectButton() {
   return (
     <Button asChild>
-      <Link to="/projekty/nowy">
+      <Link to="/projects/new">
         <PlusIcon />
         {ui().common.addProject}
       </Link>
@@ -70,7 +70,7 @@ export function ProjectsPage({ projects }: ProjectsPageProps) {
               <TableRow key={project.id}>
                 <TableCell>
                   <Button asChild className="px-0" variant="link">
-                    <Link params={{ projectId: project.id }} to="/projekty/$projectId">
+                    <Link params={{ projectId: project.id }} to="/projects/$projectId">
                       {project.name}
                     </Link>
                   </Button>

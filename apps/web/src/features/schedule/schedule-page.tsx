@@ -67,7 +67,7 @@ function CheckRow({ check, projectName }: CheckRowProps) {
         ) : null}
         {check.taskId ? (
           <Button asChild className="text-primary-text flex w-fit px-0" size="sm" variant="link">
-            <Link search={{ task: check.taskId }} to="/zadania">
+            <Link search={{ task: check.taskId }} to="/tasks">
               {text.openTask}
             </Link>
           </Button>

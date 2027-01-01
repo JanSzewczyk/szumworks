@@ -101,7 +101,7 @@ export function ProjectPage({ details, profiles }: ProjectPageProps) {
     onSuccess() {
       /** Only marked: asking again while this page is still up would ask for a removed project. */
       void queryClient.invalidateQueries({ queryKey: queries.projects().queryKey, refetchType: "none" });
-      return navigate({ to: "/projekty" });
+      return navigate({ to: "/projects" });
     }
   });
 
