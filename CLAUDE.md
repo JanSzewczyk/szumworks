@@ -7,8 +7,8 @@ Local app: `apps/web` (React 19, Vite, TanStack Router and Query, React Hook For
 - Gate: `npm run check` (type-check, Biome, knip, ds:check, i18n:check, tests, build). The story tests need Chromium: `npx playwright install chromium`.
 - Stories: `<component>.stories.tsx` next to the component, CSF factories, `import preview from "#.storybook/preview"`. They are shown and tested in English.
 - The server and the `shared` package run on Node's native TypeScript: no enums, no build step.
-- Apps import `shared` by module (`@szumworks/shared/task`); a new module needs an entry in `exports` of `packages/shared/package.json`.
-- No `.ts`/`.tsx` extensions in imports. In the server and `shared` import own modules through the `#` subpath (`#db/client` is `src/db/client.ts`), never by a relative path: Node cannot resolve one without an extension. JSON imports stay relative. In `web` use relative paths or `~/`.
+- `shared` has no root entry point: import a module by name (`@szumworks/shared/task`), inside `shared` too. Every file in `packages/shared/src` is exported, except tests.
+- No `.ts`/`.tsx` extensions in imports. The server imports its own modules through the `#` subpath (`#db/client` is `src/db/client.ts`). Neither it nor `shared` may use a relative path: Node cannot resolve one without an extension. JSON imports stay relative. In `web` use relative paths or `~/`.
 - Functions that can fail return `[error, data]` (`Result<T>`).
 - The server listens only on `127.0.0.1`. Every new API route must be under `/api/`, because `originGuard` works there.
 - In tests and trial runs set `SZUMWORKS_HOME`; do not touch `~/.szumworks`.

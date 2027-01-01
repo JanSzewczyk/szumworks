@@ -1,7 +1,7 @@
+import type { Project } from "@szumworks/shared/project";
+import type { Task } from "@szumworks/shared/task";
+import { BaseKind, inScope, type Member, MemberRole } from "@szumworks/shared/team";
 import i18next from "i18next";
-import type { Project } from "#project";
-import type { Task } from "#task";
-import { BaseKind, inScope, type Member, MemberRole } from "#team";
 
 /**
  * The prompt goes to a model and a task may go to GitHub, so a value leaves the machine only when both

@@ -1,7 +1,6 @@
+import type { LineKind } from "@szumworks/shared/project";
+import type { TaskPriority, TaskState } from "@szumworks/shared/task";
 import { z } from "zod";
-
-import type { LineKind } from "#project";
-import type { TaskPriority, TaskState } from "#task";
 
 /** Names of the board's columns and options on GitHub. */
 export const BOARD_STATES: Record<TaskState, string> = {

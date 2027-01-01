@@ -1,9 +1,8 @@
+import { DEFAULT_LINES, type Project } from "@szumworks/shared/project";
+import type { Task } from "@szumworks/shared/task";
+import { redactSecrets, taskPrompt } from "@szumworks/shared/task-prompt";
+import type { Member } from "@szumworks/shared/team";
 import { expect, test } from "vitest";
-
-import { DEFAULT_LINES, type Project } from "#project";
-import type { Task } from "#task";
-import { redactSecrets, taskPrompt } from "#task-prompt";
-import type { Member } from "#team";
 
 const PROJECT: Project = {
   enabled: true,

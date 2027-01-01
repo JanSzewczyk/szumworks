@@ -1,9 +1,9 @@
+import { DEFAULT_LANGUAGE, Language } from "@szumworks/shared/i18n/language";
+import { TaskInputSchema } from "@szumworks/shared/task";
+import { taskPrompt } from "@szumworks/shared/task-prompt";
+import { DEFAULT_LIMITS, resolveMember, settingsProblems } from "@szumworks/shared/team";
 import i18next from "i18next";
 import { afterEach, expect, test } from "vitest";
-import { DEFAULT_LANGUAGE, Language } from "#i18n/language";
-import { TaskInputSchema } from "#task";
-import { taskPrompt } from "#task-prompt";
-import { DEFAULT_LIMITS, resolveMember, settingsProblems } from "#team";
 
 afterEach(async () => {
   await i18next.changeLanguage(DEFAULT_LANGUAGE);

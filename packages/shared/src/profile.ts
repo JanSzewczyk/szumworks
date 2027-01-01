@@ -1,6 +1,5 @@
+import { MemberRole } from "@szumworks/shared/team";
 import { z } from "zod";
-
-import { MemberRole } from "#team";
 
 export const TeamTemplateSchema = z.object({
   /** Agent, skill or command the member is built on. */

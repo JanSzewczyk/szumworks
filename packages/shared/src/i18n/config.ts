@@ -1,6 +1,5 @@
+import { DEFAULT_LANGUAGE, Language } from "@szumworks/shared/i18n/language";
 import type { InitOptions } from "i18next";
-
-import { DEFAULT_LANGUAGE, Language } from "#i18n/language";
 
 /** What the server and the page set up the same way; each calls `i18next.init` with its own resources. */
 export const I18N_OPTIONS = {
