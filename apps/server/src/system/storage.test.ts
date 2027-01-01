@@ -11,6 +11,8 @@ import { MIGRATIONS_DIR, migrateDatabase } from "../db/migrate.ts";
 import { prepareDataDir } from "./data-dir.ts";
 import { openStorage } from "./storage.ts";
 
+const MIGRATIONS = readdirSync(MIGRATIONS_DIR).filter((name) => name.endsWith(".sql")).length;
+
 let tmp: string;
 
 beforeEach(() => {
@@ -39,7 +41,7 @@ test("creates a private data folder with a migrated database and today's backup"
   storage.close();
 
   expect(statSync(root).mode & 0o777).toBe(0o700);
-  expect(status).toMatchObject({ migrationsApplied: 1, lastBackupAt: expect.any(String) });
+  expect(status).toMatchObject({ migrationsApplied: MIGRATIONS, lastBackupAt: expect.any(String) });
   expect(backups(root)).toEqual([expect.stringMatching(/^daily-\d{4}-\d{2}-\d{2}\.db$/)]);
 
   const copy = new Database(path.join(root, "backups", backups(root)[0] ?? ""), { readonly: true });
@@ -55,7 +57,7 @@ test("a second start reruns no migration and writes no second backup", async () 
   const [, status] = storage.status();
   storage.close();
 
-  expect(status?.migrationsApplied).toBe(1);
+  expect(status?.migrationsApplied).toBe(MIGRATIONS);
   expect(backups(tmp)).toHaveLength(1);
 });
 
@@ -83,15 +85,15 @@ test("backs up an existing database before applying a new migration", async () =
   cpSync(MIGRATIONS_DIR, migrationsDir, { recursive: true });
   const journalFile = path.join(migrationsDir, "meta", "_journal.json");
   const journal = JSON.parse(readFileSync(journalFile, "utf8"));
-  journal.entries.push({ idx: 1, version: "6", when: Date.now() + 1000, tag: "0001_extra", breakpoints: true });
+  journal.entries.push({ idx: MIGRATIONS, version: "6", when: Date.now() + 1000, tag: "extra", breakpoints: true });
   writeFileSync(journalFile, JSON.stringify(journal));
-  writeFileSync(path.join(migrationsDir, "0001_extra.sql"), "create table extra (id integer);");
+  writeFileSync(path.join(migrationsDir, "extra.sql"), "create table extra (id integer);");
 
   const [error, result] = await migrateDatabase(database, { backupsDir: dataDir.backupsDir, migrationsDir });
   database.sqlite.close();
 
   expect(error).toBeNull();
-  expect(result?.applied).toBe(2);
+  expect(result?.applied).toBe(MIGRATIONS + 1);
   expect(backups(tmp)).toEqual([expect.stringContaining(`${BackupKind.PRE_MIGRATION}-`)]);
   const copy = new Database(result?.backupFile ?? "", { readonly: true });
   expect(copy.prepare("select 1 from sqlite_master where name = 'extra'").get()).toBeUndefined();

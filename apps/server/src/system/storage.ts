@@ -2,7 +2,7 @@ import { getLogger } from "@logtape/logtape";
 import type { Result, SystemStatus } from "@szumworks/shared";
 
 import { ensureDailyBackup, findLastBackupTime } from "../db/backup.ts";
-import { openDatabase } from "../db/client.ts";
+import { type AppDatabase, openDatabase } from "../db/client.ts";
 import { migrateDatabase } from "../db/migrate.ts";
 import { prepareDataDir } from "./data-dir.ts";
 
@@ -11,6 +11,8 @@ const log = getLogger(["app", "system", "storage"]);
 const BACKUP_CHECK_INTERVAL_MS = 60 * 60 * 1000;
 
 export type Storage = {
+  database: AppDatabase;
+  worktreesDir: string;
   status(): Result<SystemStatus>;
   backupIfDue(): Promise<void>;
   close(): void;
@@ -47,6 +49,8 @@ export async function openStorage(root: string): Promise<Result<Storage>> {
   return [
     null,
     {
+      database,
+      worktreesDir: dataDir.worktreesDir,
       backupIfDue,
       status() {
         const [error, lastBackup] = findLastBackupTime(backupsDir);

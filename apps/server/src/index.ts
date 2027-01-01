@@ -4,6 +4,9 @@ import { serve } from "@hono/node-server";
 import { getLogger } from "@logtape/logtape";
 import { DEV_WEB_PORT } from "@szumworks/shared";
 
+import { createGateRunner } from "./catalog/gate.ts";
+import { createCatalogRepository } from "./catalog/repository.ts";
+import { catalogRoutes } from "./catalog/routes.ts";
 import { env } from "./env.ts";
 import { createApp } from "./http/app.ts";
 import { configureLogging } from "./lib/logging.ts";
@@ -21,7 +24,11 @@ if (error) {
   process.exit(1);
 }
 
+const repository = createCatalogRepository(storage.database);
+const gate = createGateRunner({ repository, worktreesDir: storage.worktreesDir });
+
 const app = createApp({
+  routes: catalogRoutes({ repository, gate }),
   ports: env.SZUMWORKS_DEV ? [env.SZUMWORKS_PORT, DEV_WEB_PORT] : [env.SZUMWORKS_PORT],
   webDir: fileURLToPath(new URL("../../web/dist", import.meta.url)),
   status: () => storage.status()
@@ -29,6 +36,8 @@ const app = createApp({
 
 const server = serve({ fetch: app.fetch, hostname: HOSTNAME, port: env.SZUMWORKS_PORT }, ({ port }) => {
   log.info("Server listening", { url: `http://${HOSTNAME}:${port}`, dataDir: env.SZUMWORKS_HOME });
+  /** After listening, so a second instance that cannot start never touches the first one's runs. */
+  void gate.recover().catch((recoverError: unknown) => log.error("Recover gate runs failed", { error: recoverError }));
 });
 
 server.on("error", (serverError) => {
@@ -39,10 +48,11 @@ server.on("error", (serverError) => {
 
 const closeStorage = storage.close;
 
-function shutdown(): void {
+async function shutdown(): Promise<void> {
+  await gate.stop();
   closeStorage();
   process.exit(0);
 }
 
-process.once("SIGINT", shutdown);
-process.once("SIGTERM", shutdown);
+process.once("SIGINT", () => void shutdown());
+process.once("SIGTERM", () => void shutdown());
