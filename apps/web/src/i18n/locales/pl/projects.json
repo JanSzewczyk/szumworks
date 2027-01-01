@@ -1,0 +1,94 @@
+{
+  "emptyHint": "Wskaż folder z repozytorium albo sklonuj je z GitHuba.",
+  "form": {
+    "addModule": "Dodaj moduł",
+    "enabled": "Projekt włączony",
+    "env": "Zmienne dla poleceń",
+    "envHint": "NAZWA=wartość, po jednej w linii. Nie wpisuj tu sekretów: trafiają do bazy.",
+    "gate": "Bramka całego repozytorium",
+    "gateHint": "Jedno polecenie w linii. Zostaw puste, gdy wystarczą bramki modułów.",
+    "mainBranch": "Gałąź główna",
+    "mainBranchHint": "Bramka działa na tej gałęzi: w wersji z origin, a bez niej lokalnej.",
+    "prepare": "Polecenie przygotowania",
+    "prepareHint": "Uruchamiane raz w korzeniu świeżej kopii, np. instalacja zależności."
+  },
+  "gate": {
+    "exitCode": "kod {{code}}",
+    "never": "Bramka jeszcze nie działała",
+    "neverHint": "Uruchom ją na próbę. Twój folder roboczy pozostanie bez zmian.",
+    "output": "Wynik polecenia",
+    "run": {
+      "failed": "Czerwona",
+      "interrupted": "Przerwana",
+      "passed": "Zielona",
+      "running": "Trwa"
+    },
+    "step": {
+      "failed": "Błąd",
+      "passed": "OK",
+      "pending": "Czeka",
+      "running": "Trwa",
+      "skipped": "Pominięte"
+    },
+    "title": "Bramka na próbę",
+    "wholeRepository": "całe repozytorium"
+  },
+  "lines": {
+    "autonomy": "Samodzielność: {{line}}",
+    "levels": {
+      "0": "Poziom 0: czyta i raportuje",
+      "1": "Poziom 1: przygotowuje zmianę"
+    },
+    "title": "Linie pracy"
+  },
+  "module": {
+    "dependsOn": "Zależy od modułów",
+    "gate": "Bramka modułu",
+    "gateHint": "Jedno polecenie w linii, uruchamiane w folderze modułu.",
+    "implementer": "Według capabilities.yml zadania robi {{name}}.",
+    "new": "Nowy moduł",
+    "pathHint": "Względem repozytorium, np. apps/api. Kropka to całe repozytorium.",
+    "profile": "Profil",
+    "remove": "Usuń moduł {{name}}",
+    "technology": "Technologia"
+  },
+  "new": {
+    "address": "Adres",
+    "addressPlaceholder": "https://github.com/wlasciciel/nazwa",
+    "adjust": "Popraw, co trzeba.",
+    "cloneAndScan": "Sklonuj i skanuj",
+    "githubHint": "Klon powstaje w nowym folderze; istniejący nie zostanie nadpisany.",
+    "githubTitle": "Repozytorium z GitHuba",
+    "localHint": "Skan tylko czyta gałąź główną repozytorium.",
+    "localTitle": "Folder na dysku",
+    "noOrigin": "Repozytorium nie ma origin.",
+    "pathPlaceholder": "~/Projekty/nazwa",
+    "pickAnother": "Wybierz inne repozytorium",
+    "proposal": "Propozycja z {{ref}} ({{commit}}).",
+    "readFailed": "Nie udało się odczytać repozytorium",
+    "scan": "Skanuj",
+    "submit": "Zapisz i uruchom bramkę",
+    "target": "Folder docelowy",
+    "title": "Nowy projekt"
+  },
+  "noFolder": "Brak folderu",
+  "noOrigin": "Bez origin",
+  "off": "Wyłączony",
+  "page": {
+    "noRepository": "Nie ma repozytorium w {{path}}",
+    "noRepositoryHint": "Wskaż nowy folder w polu „Folder” i zapisz. Ustawienia projektu zostaną zachowane.",
+    "remove": "Usuń projekt",
+    "removeHint": "Znikną ustawienia projektu, jego zespół, zadania, ustawienia Strażnika i historia bramki. Repozytorium na dysku zostanie bez zmian.",
+    "removeTitle": "Usunąć {{name}} z Szumworks?",
+    "rescan": "Skanuj ponownie",
+    "rescanned": "Formularz pokazuje nowy skan. Zapisz, aby go przyjąć.",
+    "runGate": "Uruchom bramkę na próbę",
+    "settings": "Ustawienia projektu"
+  },
+  "state": "Stan",
+  "status": {
+    "needs-fix": "Do poprawy",
+    "ready": "Gotowy",
+    "unchecked": "Niesprawdzony"
+  }
+}

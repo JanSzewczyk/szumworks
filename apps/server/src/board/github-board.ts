@@ -1,4 +1,5 @@
-import { messages, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared";
+import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared";
+import i18next from "i18next";
 import { z } from "zod";
 
 import type { BoardClient, BoardFields, CardContent, Graphql, RemoteItem } from "./client.ts";
@@ -80,7 +81,7 @@ export function createGithubBoard(graphql: Graphql): BoardClient {
     if (error) return [error, null];
     const parsed = schema.safeParse(data);
     if (parsed.success) return [null, parsed.data];
-    const message = messages().errors.githubUnknownFormat;
+    const message = i18next.t("errors:githubUnknownFormat");
     return [new ServiceError(ServiceErrorCode.UNAVAILABLE, message, { cause: parsed.error }), null];
   }
 
@@ -267,7 +268,10 @@ export function createGithubBoard(graphql: Graphql): BoardClient {
       for (const [key, name] of Object.entries(FIELD_NAMES) as Array<[keyof BoardFields, string]>) {
         const field = ready.node.fields.nodes.find((item) => item.name === name);
         if (!field?.id) {
-          return [new ServiceError(ServiceErrorCode.UNAVAILABLE, messages().errors.missingBoardField(name)), null];
+          return [
+            new ServiceError(ServiceErrorCode.UNAVAILABLE, i18next.t("errors:missingBoardField", { name })),
+            null
+          ];
         }
         fields[key] = {
           id: field.id,
@@ -360,7 +364,10 @@ export function createGithubBoard(graphql: Graphql): BoardClient {
       if ("options" in field) {
         const option = field.options[value];
         if (!option) {
-          return [new ServiceError(ServiceErrorCode.VALIDATION, messages().errors.missingBoardOption(value)), null];
+          return [
+            new ServiceError(ServiceErrorCode.VALIDATION, i18next.t("errors:missingBoardOption", { name: value })),
+            null
+          ];
         }
         input = { singleSelectOptionId: option };
       }

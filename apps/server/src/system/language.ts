@@ -3,10 +3,10 @@ import {
   DEFAULT_LANGUAGE,
   type LanguageSetting,
   LanguageSettingSchema,
-  type Result,
-  setLanguage
+  type Result
 } from "@szumworks/shared";
 import { eq } from "drizzle-orm";
+import i18next from "i18next";
 
 import type { AppDatabase } from "../db/client.ts";
 import { settings } from "../db/schema.ts";
@@ -24,7 +24,7 @@ export function createLanguageStore({ orm }: AppDatabase) {
         const row = orm.select().from(settings).where(eq(settings.key, LANGUAGE_KEY)).get();
         const parsed = LanguageSettingSchema.safeParse(row?.value);
         const value = parsed.success ? parsed.data : { language: DEFAULT_LANGUAGE };
-        setLanguage(value.language);
+        void i18next.changeLanguage(value.language);
         return [null, value];
       } catch (error) {
         return [categorizeServiceError(error, "Read language"), null];
@@ -39,7 +39,7 @@ export function createLanguageStore({ orm }: AppDatabase) {
           .values({ key: LANGUAGE_KEY, updatedAt, value })
           .onConflictDoUpdate({ set: { updatedAt, value }, target: settings.key })
           .run();
-        setLanguage(value.language);
+        void i18next.changeLanguage(value.language);
         return [null, value];
       } catch (error) {
         return [categorizeServiceError(error, "Save language"), null];

@@ -1,0 +1,21 @@
+{
+  "actions": "Actions",
+  "addProject": "Add project",
+  "all": "All",
+  "cancel": "Cancel",
+  "failed": "That did not work",
+  "folder": "Folder",
+  "model": "Model",
+  "module": "Module",
+  "modules": "Modules",
+  "name": "Name",
+  "noProjects": "No projects",
+  "notSaved": "Not saved",
+  "path": "Path",
+  "project": "Project",
+  "projects": "Projects",
+  "running": "Running",
+  "save": "Save",
+  "saveChanges": "Save changes",
+  "savedChanges": "Changes saved"
+}

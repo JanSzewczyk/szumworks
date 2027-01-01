@@ -1,0 +1,62 @@
+{
+  "data": {
+    "database": "Database",
+    "folder": "Data folder",
+    "hint": "The database is backed up once a day; the last 14 copies are kept.",
+    "lastBackup": "Last backup",
+    "migrations": "Applied migrations",
+    "none": "none",
+    "title": "Data and backups"
+  },
+  "groups": {
+    "data": "Data",
+    "general": "General",
+    "team": "Team and agents"
+  },
+  "language": {
+    "hint": "Language of the interface, the messages and new Guard tasks. Texts saved earlier stay as they are, except the title and description of the Guard's ideas, which the next check refreshes.",
+    "label": "App language"
+  },
+  "limits": {
+    "cost": "Cost limit (USD)",
+    "hint": "Apply when neither the template nor the project says otherwise.",
+    "minutes": "Time limit (min)",
+    "save": "Save defaults",
+    "saved": "Defaults saved",
+    "title": "Member defaults",
+    "turns": "Turn limit"
+  },
+  "profiles": {
+    "gate": "Gate scripts",
+    "gateHint": "Scripts for the gate, one per line. Separate alternatives with |.",
+    "hint": "The scan proposes a module's gate from them. A change applies at the next scan.",
+    "invalidTeam": "Fix the team: a role is e.g. developer, tester, reviewer or qa, then the name and the base.",
+    "save": "Save profile",
+    "saved": "Profile {{name}} saved",
+    "team": "Default team",
+    "teamHint": "One person per line: role | name | base.",
+    "title": "Technology profiles"
+  },
+  "sources": {
+    "counts": "agents: {{agents}}, skills: {{skills}}",
+    "hint": "Plugin repositories added to Claude Code from a folder, ~/.claude and the .claude folder of every project.",
+    "invalidHeaders": "Invalid headers ({{total}})",
+    "kinds": {
+      "plugin": "Plugins",
+      "project": "Project",
+      "user": "User"
+    },
+    "none": "No source found.",
+    "title": "Agent sources"
+  },
+  "theme": {
+    "hint": "Kept in this browser.",
+    "label": "Theme",
+    "options": {
+      "dark": "Dark",
+      "light": "Light",
+      "system": "System"
+    }
+  },
+  "title": "Settings"
+}

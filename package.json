@@ -16,6 +16,8 @@
     "db:generate": "npm run db:generate -w @szumworks/server",
     "dev": "concurrently --kill-others --names server,web \"npm run dev -w @szumworks/server\" \"npm run dev -w @szumworks/web\"",
     "ds:check": "npm run ds:check -w @szumworks/web",
+    "i18n:check": "npm run i18n:check --workspaces --if-present",
+    "i18n:types": "npm run i18n:types --workspaces --if-present",
     "knip": "knip",
     "knip:ci": "knip --reporter github-actions",
     "start": "npm run build && node apps/server/src/index.ts",
@@ -30,6 +32,7 @@
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
     "concurrently": "^10.1.0",
+    "i18next-cli": "^1.101.0",
     "knip": "^6.59.0",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"

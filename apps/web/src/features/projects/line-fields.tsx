@@ -1,9 +1,12 @@
 import { Field, FieldLabel, FieldLegend, FieldSet, Switch } from "@szum-tech/design-system";
 import { LineKind, MAX_AUTONOMY_LEVEL, type ProjectInput } from "@szumworks/shared";
 import * as React from "react";
+import { useTranslation } from "react-i18next";
 
 import { SelectField } from "~/components/select-field.tsx";
-import { ui } from "~/i18n/index.ts";
+
+/** Every level there is now, from reading only to the highest one allowed. */
+const LEVELS = [0, MAX_AUTONOMY_LEVEL] as const;
 
 const ORDER: Array<LineKind> = [LineKind.MAINTENANCE, LineKind.FEATURES, LineKind.DISCOVERY];
 
@@ -13,14 +16,13 @@ type LineFieldsProps = {
 };
 
 export function LineFields({ lines, onChange }: LineFieldsProps) {
+  const { t } = useTranslation(["projects", "tasks"]);
   const id = React.useId();
-  const labels = ui().tasks.lines;
-  const text = ui().projects.lines;
-  const levels = text.levels.slice(0, MAX_AUTONOMY_LEVEL + 1).map((label, level) => ({ label, value: String(level) }));
+  const levels = LEVELS.map((level) => ({ label: t(`lines.levels.${level}`), value: String(level) }));
 
   return (
     <FieldSet>
-      <FieldLegend>{text.title}</FieldLegend>
+      <FieldLegend>{t("lines.title")}</FieldLegend>
       {ORDER.map((kind) => (
         <div className="grid items-end gap-4 md:grid-cols-2" key={kind}>
           <Field orientation="horizontal">
@@ -29,10 +31,10 @@ export function LineFields({ lines, onChange }: LineFieldsProps) {
               id={`${id}-${kind}`}
               onCheckedChange={(enabled) => onChange({ ...lines, [kind]: { ...lines[kind], enabled } })}
             />
-            <FieldLabel htmlFor={`${id}-${kind}`}>{labels[kind]}</FieldLabel>
+            <FieldLabel htmlFor={`${id}-${kind}`}>{t(`tasks:lines.${kind}`)}</FieldLabel>
           </Field>
           <SelectField
-            label={text.autonomy(labels[kind])}
+            label={t("lines.autonomy", { line: t(`tasks:lines.${kind}`) })}
             onValueChange={(level) => onChange({ ...lines, [kind]: { ...lines[kind], level: Number(level) } })}
             options={levels}
             value={String(lines[kind].level)}

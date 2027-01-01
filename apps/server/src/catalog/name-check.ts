@@ -1,16 +1,15 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-
 import {
   type AgentCatalog,
   catalogFor,
   type Member,
-  messages,
   type NameFinding,
   NameKind,
   type Project,
   suggestNames
 } from "@szumworks/shared";
+import i18next from "i18next";
 import { parse as parseYaml } from "yaml";
 
 const CAPABILITIES = "specs/capabilities.yml";
@@ -86,7 +85,7 @@ export function checkNames(project: Project, members: Array<Member>, catalog: Ag
         ...base,
         kind,
         name: settings.base.ref,
-        place: messages().checks.names.teamPlace(settings.name),
+        place: i18next.t("checks:names.teamPlace", { member: settings.name }),
         suggestions: suggestNames(settings.base.ref, kind, entries)
       };
     });

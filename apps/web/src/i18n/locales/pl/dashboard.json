@@ -1,0 +1,14 @@
+{
+  "addFirst": "Dodaj pierwszy projekt",
+  "blocked": "Zablokowane",
+  "emptyHint": "Tu pojawią się projekty, które wymagają uwagi.",
+  "gateFails": "Bramka nie przechodzi",
+  "guardOff": "Strażnik jest wyłączony we wszystkich projektach",
+  "guardOffHint": "<teamLink>Włącz go w zakładce Zespół</teamLink>, żeby problemy zgłaszały się same.",
+  "noFolder": "Nie ma folderu projektu",
+  "nothingWaits": "Nic na Ciebie nie czeka",
+  "review": "Do przeglądu",
+  "title": "Pulpit",
+  "unchecked": "Nie udało się sprawdzić ({{check}}): {{message}}",
+  "urgent": "Pilne"
+}

@@ -28,7 +28,8 @@
       "!**/playwright-report/**",
       "!**/test-results/**",
       "!**/*.md",
-      "!apps/server/drizzle/**"
+      "!apps/server/drizzle/**",
+      "!**/src/@types/resources.d.ts"
     ]
   },
   "formatter": {

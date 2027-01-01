@@ -1,0 +1,34 @@
+{
+  "addedOnGithub": "Added on GitHub.",
+  "backToIdeas": "Without acceptance criteria the task goes back to Ideas.",
+  "cardGone": "The card was removed or archived on GitHub. The task stays local only.",
+  "cardRefused": "“{{title}}”: {{reason}}",
+  "changeRefused": "Change from GitHub refused: {{reason}}",
+  "conflict": "Conflict ({{field}}): GitHub won. The app had: “{{previous}}”.",
+  "converted": "Turned into an issue: {{url}}",
+  "fieldChanged": "GitHub: {{field}}",
+  "fieldRefused": "Change from GitHub refused ({{field}}): {{reason}}",
+  "fields": {
+    "criteria": "criteria",
+    "description": "goal",
+    "line": "line",
+    "modules": "modules",
+    "priority": "priority",
+    "project": "project",
+    "state": "status",
+    "title": "title"
+  },
+  "keptLocal": "The task is local only, so its card left the board.",
+  "missingNames": "The board is missing: {{names}}. Restore these names on GitHub and synchronization resumes.",
+  "public": "The board is public. Make it private on GitHub and synchronization resumes.",
+  "reasons": {
+    "criteriaNeeded": "this status needs a criterion",
+    "criteriaToStart": "a task cannot start without acceptance criteria",
+    "guardTaskStays": "a Guard task stays in its project",
+    "noModule": "there is no such module",
+    "noProject": "there is no such project",
+    "unknownColumn": "unknown column",
+    "unknownValue": "unknown value"
+  },
+  "valueChanged": "GitHub: {{field}} “{{from}}” → “{{to}}”"
+}

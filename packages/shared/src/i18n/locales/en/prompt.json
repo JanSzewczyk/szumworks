@@ -1,0 +1,22 @@
+{
+  "agentHint": "Use the `{{ref}}` subagent.",
+  "commandHint": "Developer command: `{{ref}}`.",
+  "criteria": "Acceptance criteria",
+  "developer": "Developer",
+  "env": "Environment variables",
+  "first": "First `{{command}}` ({{where}}).",
+  "gate": "Gate",
+  "goal": "Goal",
+  "inFolder": "in {{path}}",
+  "inRoot": "in the root folder",
+  "lines": {
+    "discovery": "discovery",
+    "features": "new features",
+    "maintenance": "maintenance"
+  },
+  "modules": "Modules",
+  "project": "Project: {{name}} (`{{path}}`), main branch `{{branch}}`, line: {{line}}.",
+  "readyWhenGreen": "The task is done only when the gate passes.",
+  "setYourself": "set it yourself",
+  "skillHint": "Use the `{{ref}}` skill."
+}

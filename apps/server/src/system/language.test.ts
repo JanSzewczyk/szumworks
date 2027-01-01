@@ -2,7 +2,8 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { DEFAULT_LANGUAGE, getLanguage, Language, setLanguage } from "@szumworks/shared";
+import { DEFAULT_LANGUAGE, getLanguage, Language } from "@szumworks/shared";
+import i18next from "i18next";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
 import { createCatalogRepository } from "../catalog/repository.ts";
@@ -20,8 +21,8 @@ beforeEach(async () => {
   storage = opened;
 });
 
-afterEach(() => {
-  setLanguage(DEFAULT_LANGUAGE);
+afterEach(async () => {
+  await i18next.changeLanguage(DEFAULT_LANGUAGE);
   storage.close();
   rmSync(tmp, { force: true, recursive: true });
 });
@@ -41,7 +42,7 @@ test("a new database speaks Polish", () => {
 
 test("the chosen language survives a restart", async () => {
   await put({ language: "en" });
-  setLanguage(DEFAULT_LANGUAGE);
+  await i18next.changeLanguage(DEFAULT_LANGUAGE);
 
   createLanguageStore(storage.database).load();
 

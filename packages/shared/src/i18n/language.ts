@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import { z } from "zod";
 
 export const Language = {
@@ -18,24 +19,17 @@ export type LanguageSetting = z.infer<typeof LanguageSettingSchema>;
 
 const LOCALES: Record<Language, string> = { en: "en-GB", pl: "pl-PL" };
 
-/**
- * One language for the whole process: the app serves one person. The server sets it from the database,
- * the page sets it once before it renders.
- */
-let current: Language = DEFAULT_LANGUAGE;
-
+/** The language the texts are written in now: one for the whole process, as the app serves one person. */
 export function getLanguage(): Language {
-  return current;
-}
-
-export function setLanguage(language: Language): void {
-  current = language;
+  return Object.values(Language).find((language) => language === i18next.resolvedLanguage) ?? DEFAULT_LANGUAGE;
 }
 
 export function formatClockTime(value: string): string {
-  return new Intl.DateTimeFormat(LOCALES[current], { hour: "2-digit", minute: "2-digit" }).format(new Date(value));
+  return new Intl.DateTimeFormat(LOCALES[getLanguage()], { hour: "2-digit", minute: "2-digit" }).format(
+    new Date(value)
+  );
 }
 
 export function formatDateTime(value: string, dateStyle: "short" | "medium"): string {
-  return new Intl.DateTimeFormat(LOCALES[current], { dateStyle, timeStyle: "short" }).format(new Date(value));
+  return new Intl.DateTimeFormat(LOCALES[getLanguage()], { dateStyle, timeStyle: "short" }).format(new Date(value));
 }

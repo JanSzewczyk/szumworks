@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
-
-import { messages, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared";
+import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared";
+import i18next from "i18next";
 import { z } from "zod";
 
 const TIMEOUT_MS = 60_000;
@@ -31,7 +31,7 @@ export const ghGraphql: Graphql = (query, variables) =>
       { env: { ...process.env, GH_PROMPT_DISABLED: "1" }, maxBuffer: MAX_BUFFER, timeout: TIMEOUT_MS },
       (error, stdout, stderr) => {
         if (error) {
-          const message = stderr.trim() || messages().errors.githubSilent;
+          const message = stderr.trim() || i18next.t("errors:githubSilent");
           const code = refusedRequest(stdout) ? ServiceErrorCode.VALIDATION : ServiceErrorCode.UNAVAILABLE;
           resolve([new ServiceError(code, message, { cause: error }), null]);
           return;
@@ -39,7 +39,7 @@ export const ghGraphql: Graphql = (query, variables) =>
         try {
           resolve([null, (JSON.parse(stdout) as { data: unknown }).data]);
         } catch (parseError) {
-          const message = messages().errors.githubUnknownFormat;
+          const message = i18next.t("errors:githubUnknownFormat");
           resolve([new ServiceError(ServiceErrorCode.UNAVAILABLE, message, { cause: parseError }), null]);
         }
       }

@@ -4,5 +4,5 @@
     "module": "nodenext"
   },
   "extends": "../../tsconfig.base.json",
-  "include": ["../../types/reset.d.ts", "src"]
+  "include": ["../../types/reset.d.ts", "src", "i18next.config.ts"]
 }

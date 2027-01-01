@@ -1,0 +1,49 @@
+{
+  "add": "Dodaj zadanie",
+  "copied": "Skopiowano polecenie dla Claude Code",
+  "copy": "Kopiuj polecenie",
+  "copyRefused": "Przeglądarka nie pozwoliła skopiować",
+  "criteria": "Kryteria akceptacji",
+  "criteriaHint": "Jedno w wierszu. Bez nich zadanie nie trafi do Gotowe, W toku ani Do przeglądu.",
+  "criteriaMissing": "W tym stanie potrzebne jest co najmniej jedno kryterium.",
+  "goal": "Cel",
+  "guard": "Strażnik",
+  "line": "Linia",
+  "lines": {
+    "discovery": "Odkrywanie",
+    "features": "Nowe funkcje",
+    "maintenance": "Utrzymanie"
+  },
+  "local": "Lokalne",
+  "localOnly": "Tylko lokalne (nie trafi na GitHub)",
+  "missing": "Nie ma takiego zadania. Mogło zostać usunięte.",
+  "modulesLegend": "Moduły (bez wyboru: cały projekt)",
+  "needsProject": "Zadanie należy do projektu, więc najpierw dodaj projekt.",
+  "new": "Nowe zadanie",
+  "none": "Brak zadań",
+  "noneHint": "Dodaj pierwsze albo włącz Strażnika, który zgłosi je sam.",
+  "one": "Zadanie",
+  "priorities": {
+    "high": "Wysoki",
+    "low": "Niski",
+    "medium": "Średni"
+  },
+  "priority": "Priorytet",
+  "remove": "Usuń zadanie",
+  "removed": "Usunięto zadanie",
+  "removeHint": "Zadania nie da się przywrócić.",
+  "removeTitle": "Usunąć zadanie?",
+  "saved": "Zapisano zadanie",
+  "sheetHint": "Cel i kryteria trafią do polecenia dla Claude Code.",
+  "state": "Stan",
+  "states": {
+    "blocked": "Zablokowane",
+    "doing": "W toku",
+    "done": "Zrobione",
+    "idea": "Pomysły",
+    "ready": "Gotowe",
+    "review": "Do przeglądu"
+  },
+  "title": "Zadania",
+  "titleField": "Tytuł"
+}

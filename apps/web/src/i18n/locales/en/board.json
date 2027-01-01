@@ -1,0 +1,18 @@
+{
+  "create": "Create a board on GitHub",
+  "createHint": "A private board on your account. Local and security tasks never go there.",
+  "draft": "On the board as a draft, visible only to you.",
+  "history": "History",
+  "issueCreated": "Issue created",
+  "issueLink": "Issue on GitHub: changes to the text are public",
+  "lastSync": "Last: {{time}}",
+  "neverSynced": "Not synchronized yet",
+  "open": "Board on GitHub",
+  "publish": "Publish",
+  "publishHint": "If the repository is public, everyone will see this text. It is the saved version of the task.",
+  "publishTitle": "Publish in {{repository}}?",
+  "sync": "Synchronize",
+  "syncFailed": "Synchronization failed",
+  "turnIntoIssue": "Turn into an issue",
+  "unassigned": " · Cards on the board without a project: {{total}}"
+}

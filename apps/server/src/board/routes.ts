@@ -1,5 +1,6 @@
-import { ApiPath, messages, PublishSchema, ServiceError, ServiceErrorCode, TaskInputSchema } from "@szumworks/shared";
+import { ApiPath, PublishSchema, ServiceError, ServiceErrorCode, TaskInputSchema } from "@szumworks/shared";
 import { Hono } from "hono";
+import i18next from "i18next";
 
 import { fail, readBody, reply } from "../catalog/routes.ts";
 import type { TaskRepository } from "./repository.ts";
@@ -23,10 +24,10 @@ export function taskRoutes({ tasks, board }: { tasks: TaskRepository; board: Boa
     const seen = c.req.query("seen");
     const current = tasks.list()[1]?.find((task) => task.id === id);
     if (seen && current && current.updatedAt !== seen) {
-      return fail(c, new ServiceError(ServiceErrorCode.ALREADY_EXISTS, messages().errors.taskChanged));
+      return fail(c, new ServiceError(ServiceErrorCode.ALREADY_EXISTS, i18next.t("errors:taskChanged")));
     }
     if (input.localOnly && board.published(id)) {
-      return fail(c, new ServiceError(ServiceErrorCode.VALIDATION, messages().errors.alreadyPublic));
+      return fail(c, new ServiceError(ServiceErrorCode.VALIDATION, i18next.t("errors:alreadyPublic")));
     }
     return reply(c, tasks.update(id, input));
   });

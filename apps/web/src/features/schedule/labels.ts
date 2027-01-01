@@ -1,6 +1,5 @@
 import { type Check, CheckOutcome, formatDateTime } from "@szumworks/shared";
-
-import { ui } from "~/i18n/index.ts";
+import i18next from "i18next";
 
 const OUTCOME_VARIANTS = {
   [CheckOutcome.OK]: "success",
@@ -9,11 +8,10 @@ const OUTCOME_VARIANTS = {
 } as const;
 
 export function checkState({ running, outcome }: Check) {
-  const text = ui().schedule;
-  if (running) return { label: ui().common.running, variant: "primary" } as const;
+  if (running) return { label: i18next.t("common:running"), variant: "primary" } as const;
   return outcome
-    ? { label: text.outcomes[outcome], variant: OUTCOME_VARIANTS[outcome] }
-    : ({ label: text.never, variant: "default" } as const);
+    ? { label: i18next.t(`schedule:outcomes.${outcome}`), variant: OUTCOME_VARIANTS[outcome] }
+    : ({ label: i18next.t("schedule:never"), variant: "default" } as const);
 }
 
 export function formatTime(value: string | null): string {

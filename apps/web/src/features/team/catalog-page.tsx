@@ -22,30 +22,30 @@ import {
 } from "@szumworks/shared";
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
+import { useTranslation } from "react-i18next";
 
 import { SelectField } from "~/components/select-field.tsx";
 import { TextField } from "~/components/text-fields.tsx";
-import { ui } from "~/i18n/index.ts";
 
 type FindingsProps = {
   findings: Array<NameFinding>;
 };
 
 function Findings({ findings }: FindingsProps) {
-  const text = ui().catalog;
+  const { t } = useTranslation("catalog");
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-heading-h2">{text.nameCheck}</h2>
+      <h2 className="text-heading-h2">{t("nameCheck")}</h2>
       {findings.length === 0 ? (
-        <p className="text-mute">{text.allExist}</p>
+        <p className="text-mute">{t("allExist")}</p>
       ) : (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>{text.place}</TableHead>
-              <TableHead>{text.missingName}</TableHead>
-              <TableHead>{text.maybe}</TableHead>
+              <TableHead>{t("place")}</TableHead>
+              <TableHead>{t("missingName")}</TableHead>
+              <TableHead>{t("maybe")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -56,11 +56,11 @@ function Findings({ findings }: FindingsProps) {
                   <div className="text-mute break-all">{finding.place}</div>
                 </TableCell>
                 <TableCell className="whitespace-normal">
-                  <Badge variant="error">{text.kinds[finding.kind]}</Badge>
+                  <Badge variant="error">{t(`kinds.${finding.kind}`)}</Badge>
                   <div className="break-all">{finding.name}</div>
                 </TableCell>
                 <TableCell className="break-all whitespace-normal">
-                  {finding.suggestions.length > 0 ? finding.suggestions.join(", ") : text.noSuggestion}
+                  {finding.suggestions.length > 0 ? finding.suggestions.join(", ") : t("noSuggestion")}
                 </TableCell>
               </TableRow>
             ))}
@@ -78,13 +78,14 @@ type UsersProps = {
 };
 
 function Users({ entry, members, projects }: UsersProps) {
+  const { t } = useTranslation("catalog");
   const users = members.filter(
     (member) =>
       member.settings.base.kind === entry.kind &&
       member.settings.base.ref === entry.name &&
       (entry.projectId === null || entry.projectId === member.projectId)
   );
-  if (users.length === 0) return <span className="text-mute">{ui().catalog.nobody}</span>;
+  if (users.length === 0) return <span className="text-mute">{t("nobody")}</span>;
 
   return (
     <ul>
@@ -109,10 +110,10 @@ type CatalogPageProps = {
 };
 
 export function CatalogPage({ catalog, findings, projects, members }: CatalogPageProps) {
+  const { t } = useTranslation("catalog");
   const [kind, setKind] = React.useState<string>(CatalogKind.AGENT);
   const [search, setSearch] = React.useState("");
   const needle = search.trim().toLowerCase();
-  const text = ui().catalog;
   const shown = catalog.entries.filter(
     (entry) =>
       entry.kind === kind && `${entry.name} ${entry.description} ${entry.origin}`.toLowerCase().includes(needle)
@@ -120,39 +121,39 @@ export function CatalogPage({ catalog, findings, projects, members }: CatalogPag
 
   return (
     <>
-      <h1 className="text-heading-h1">{text.title}</h1>
+      <h1 className="text-heading-h1">{t("title")}</h1>
 
       <Findings findings={findings} />
 
       <section className="flex flex-col gap-4">
         <div className="grid gap-4 md:grid-cols-2">
           <SelectField
-            label={text.kind}
+            label={t("kind")}
             onValueChange={setKind}
             options={[
-              { label: text.agents, value: CatalogKind.AGENT },
-              { label: text.skills, value: CatalogKind.SKILL }
+              { label: t("agents"), value: CatalogKind.AGENT },
+              { label: t("skills"), value: CatalogKind.SKILL }
             ]}
             value={kind}
           />
-          <TextField label={text.search} onValueChange={setSearch} value={search} />
+          <TextField label={t("search")} onValueChange={setSearch} value={search} />
         </div>
-        <p className="text-mute">{text.count(shown.length)}</p>
+        <p className="text-mute">{t("count", { total: shown.length })}</p>
         {shown.length === 0 ? (
           <Empty className="border border-dashed">
             <EmptyHeader>
-              <EmptyTitle>{text.noMatch}</EmptyTitle>
-              <EmptyDescription>{text.noMatchHint}</EmptyDescription>
+              <EmptyTitle>{t("noMatch")}</EmptyTitle>
+              <EmptyDescription>{t("noMatchHint")}</EmptyDescription>
             </EmptyHeader>
           </Empty>
         ) : (
           <Table className="table-fixed">
             <TableHeader>
               <TableRow>
-                <TableHead className="w-2/5">{text.nameAndDescription}</TableHead>
-                <TableHead>{text.toolsAndModel}</TableHead>
-                <TableHead>{text.source}</TableHead>
-                <TableHead>{text.usedBy}</TableHead>
+                <TableHead className="w-2/5">{t("nameAndDescription")}</TableHead>
+                <TableHead>{t("toolsAndModel")}</TableHead>
+                <TableHead>{t("source")}</TableHead>
+                <TableHead>{t("usedBy")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -164,9 +165,9 @@ export function CatalogPage({ catalog, findings, projects, members }: CatalogPag
                   </TableCell>
                   <TableCell className="whitespace-normal">
                     <div className="line-clamp-3">
-                      {entry.tools ?? (entry.kind === CatalogKind.AGENT ? text.allTools : "—")}
+                      {entry.tools ?? (entry.kind === CatalogKind.AGENT ? t("allTools") : "—")}
                     </div>
-                    <div className="text-mute">{entry.model ?? text.sessionModel}</div>
+                    <div className="text-mute">{entry.model ?? t("sessionModel")}</div>
                   </TableCell>
                   <TableCell className="break-all whitespace-normal">{entry.origin}</TableCell>
                   <TableCell className="whitespace-normal">

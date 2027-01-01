@@ -9,9 +9,9 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { Link, useMatches } from "@tanstack/react-router";
 import * as React from "react";
+import { useTranslation } from "react-i18next";
 
 import { queries } from "~/api/queries.ts";
-import { ui } from "~/i18n/index.ts";
 
 import { breadcrumbTrail, type TrailNames } from "./breadcrumb-trail.ts";
 
@@ -32,13 +32,14 @@ function useTrailNames({ memberId, projectId = "", templateId }: Record<string, 
 }
 
 export function AppBreadcrumbs() {
+  const { t } = useTranslation("app");
   const match = useMatches({ select: (matches) => matches.at(-1) });
   const params: Record<string, string> = match?.params ?? {};
   const names = useTrailNames(params);
   const trail = breadcrumbTrail(match?.fullPath ?? "", params, names);
 
   return (
-    <Breadcrumb aria-label={ui().app.breadcrumbs} className="min-w-0">
+    <Breadcrumb aria-label={t("breadcrumbs")} className="min-w-0">
       <BreadcrumbList className="flex-nowrap">
         {trail.map((crumb, index) => (
           <React.Fragment key={crumb.link?.to ?? "page"}>

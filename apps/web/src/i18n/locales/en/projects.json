@@ -1,0 +1,94 @@
+{
+  "emptyHint": "Point to a folder with a repository, or clone one from GitHub.",
+  "form": {
+    "addModule": "Add module",
+    "enabled": "Project enabled",
+    "env": "Variables for commands",
+    "envHint": "NAME=value, one per line. Do not put secrets here: they are stored in the database.",
+    "gate": "Gate of the whole repository",
+    "gateHint": "One command per line. Leave empty when the module gates are enough.",
+    "mainBranch": "Main branch",
+    "mainBranchHint": "The gate runs on this branch: the one from origin, or the local one without it.",
+    "prepare": "Preparation command",
+    "prepareHint": "Run once in the root of a fresh copy, e.g. installing dependencies."
+  },
+  "gate": {
+    "exitCode": "exit code {{code}}",
+    "never": "The gate has not run yet",
+    "neverHint": "Give it a trial run. Your working folder stays untouched.",
+    "output": "Command output",
+    "run": {
+      "failed": "Red",
+      "interrupted": "Interrupted",
+      "passed": "Green",
+      "running": "Running"
+    },
+    "step": {
+      "failed": "Failed",
+      "passed": "OK",
+      "pending": "Waiting",
+      "running": "Running",
+      "skipped": "Skipped"
+    },
+    "title": "Trial gate run",
+    "wholeRepository": "whole repository"
+  },
+  "lines": {
+    "autonomy": "Autonomy: {{line}}",
+    "levels": {
+      "0": "Level 0: reads and reports",
+      "1": "Level 1: prepares the change"
+    },
+    "title": "Lines of work"
+  },
+  "module": {
+    "dependsOn": "Depends on modules",
+    "gate": "Module gate",
+    "gateHint": "One command per line, run in the module's folder.",
+    "implementer": "According to capabilities.yml, {{name}} does the tasks.",
+    "new": "New module",
+    "pathHint": "Relative to the repository, e.g. apps/api. A dot is the whole repository.",
+    "profile": "Profile",
+    "remove": "Remove module {{name}}",
+    "technology": "Technology"
+  },
+  "new": {
+    "address": "Address",
+    "addressPlaceholder": "https://github.com/owner/name",
+    "adjust": "Adjust what you need.",
+    "cloneAndScan": "Clone and scan",
+    "githubHint": "The clone goes into a new folder; an existing one is never overwritten.",
+    "githubTitle": "Repository from GitHub",
+    "localHint": "The scan only reads the repository's main branch.",
+    "localTitle": "Folder on disk",
+    "noOrigin": "The repository has no origin.",
+    "pathPlaceholder": "~/Projects/name",
+    "pickAnother": "Choose another repository",
+    "proposal": "Proposal from {{ref}} ({{commit}}).",
+    "readFailed": "The repository could not be read",
+    "scan": "Scan",
+    "submit": "Save and run the gate",
+    "target": "Target folder",
+    "title": "New project"
+  },
+  "noFolder": "Folder missing",
+  "noOrigin": "No origin",
+  "off": "Off",
+  "page": {
+    "noRepository": "There is no repository in {{path}}",
+    "noRepositoryHint": "Enter the new folder in the “Folder” field and save. The project settings are kept.",
+    "remove": "Remove project",
+    "removeHint": "The project settings, its team, tasks, Guard settings and gate history are removed. The repository on disk stays as it is.",
+    "removeTitle": "Remove {{name}} from Szumworks?",
+    "rescan": "Scan again",
+    "rescanned": "The form shows the new scan. Save to accept it.",
+    "runGate": "Run the gate",
+    "settings": "Project settings"
+  },
+  "state": "Status",
+  "status": {
+    "needs-fix": "Needs fixing",
+    "ready": "Ready",
+    "unchecked": "Not checked"
+  }
+}

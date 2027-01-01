@@ -1,4 +1,5 @@
-import { LanguageSettingSchema, setLanguage } from "@szumworks/shared";
+import { LanguageSettingSchema } from "@szumworks/shared";
+import i18next from "i18next";
 
 import { getLanguageSetting } from "~/api/language.ts";
 
@@ -27,7 +28,7 @@ export async function loadLanguage(): Promise<void> {
   const [error, stored] = await getLanguageSetting(AbortSignal.timeout(TIMEOUT_MS));
   const setting = error ? remembered() : stored;
   if (setting) {
-    setLanguage(setting.language);
+    await i18next.changeLanguage(setting.language);
     remember(setting.language);
     document.documentElement.lang = setting.language;
   }

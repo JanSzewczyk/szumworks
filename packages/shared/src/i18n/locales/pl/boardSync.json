@@ -1,0 +1,34 @@
+{
+  "addedOnGithub": "Dodane na GitHubie.",
+  "backToIdeas": "Bez kryteriów akceptacji zadanie wraca do Pomysłów.",
+  "cardGone": "Karta została usunięta lub zarchiwizowana na GitHubie. Zadanie zostaje tylko lokalnie.",
+  "cardRefused": "„{{title}}”: {{reason}}",
+  "changeRefused": "Odrzucono zmianę z GitHuba: {{reason}}",
+  "conflict": "Konflikt ({{field}}): wygrał GitHub. W aplikacji było: „{{previous}}”.",
+  "converted": "Zamieniono na issue: {{url}}",
+  "fieldChanged": "GitHub: {{field}}",
+  "fieldRefused": "Odrzucono zmianę z GitHuba ({{field}}): {{reason}}",
+  "fields": {
+    "criteria": "kryteria",
+    "description": "cel",
+    "line": "linia",
+    "modules": "moduły",
+    "priority": "priorytet",
+    "project": "projekt",
+    "state": "stan",
+    "title": "tytuł"
+  },
+  "keptLocal": "Zadanie jest tylko lokalne, więc karta zniknęła z tablicy.",
+  "missingNames": "Na tablicy brakuje: {{names}}. Przywróć te nazwy na GitHubie, wtedy synchronizacja ruszy.",
+  "public": "Tablica jest publiczna. Ustaw ją na GitHubie jako prywatną, wtedy synchronizacja ruszy.",
+  "reasons": {
+    "criteriaNeeded": "w tym stanie potrzebne jest kryterium",
+    "criteriaToStart": "bez kryteriów akceptacji zadanie nie może ruszyć",
+    "guardTaskStays": "zadanie Strażnika zostaje w projekcie",
+    "noModule": "nie ma takiego modułu",
+    "noProject": "nie ma takiego projektu",
+    "unknownColumn": "nieznana kolumna",
+    "unknownValue": "nieznana wartość"
+  },
+  "valueChanged": "GitHub: {{field}} „{{from}}” → „{{to}}”"
+}

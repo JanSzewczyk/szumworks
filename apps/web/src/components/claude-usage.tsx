@@ -22,10 +22,10 @@ import {
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { GaugeIcon, RefreshCwIcon } from "lucide-react";
 import * as React from "react";
+import { useTranslation } from "react-i18next";
 
 import { getClaudeUsage } from "~/api/claude-usage.ts";
 import { live, queries, queryClient, unwrap } from "~/api/queries.ts";
-import { ui } from "~/i18n/index.ts";
 
 import { formatMoney, headlineLimits, limitLabel, shortLimitLabel, timeLeft } from "./usage-text.ts";
 
@@ -93,9 +93,10 @@ type LimitMeterProps = {
 };
 
 function LimitMeter({ limit, now }: LimitMeterProps) {
-  const text = ui().claudeUsage;
+  const { t } = useTranslation("claudeUsage");
   const left = limit.resetsAt ? timeLeft(limit.resetsAt, now) : null;
-  const reset = left && limit.resetsAt ? text.resets(left, formatDateTime(limit.resetsAt, "short")) : text.resetDone;
+  const reset =
+    left && limit.resetsAt ? t("resets", { date: formatDateTime(limit.resetsAt, "short"), left }) : t("resetDone");
 
   return (
     <Meter
@@ -113,15 +114,15 @@ type ExtraUsageMeterProps = {
 };
 
 function ExtraUsageMeter({ extraUsage: { currency, enabled, limit, percent, used } }: ExtraUsageMeterProps) {
-  const text = ui().claudeUsage;
+  const { t } = useTranslation("claudeUsage");
   const spent = formatMoney(used ?? 0, currency);
 
   return (
     <Meter
-      hint={enabled ? null : text.extraOff}
-      label={text.extra}
+      hint={enabled ? null : t("extraOff")}
+      label={t("extra")}
       percent={enabled ? percent : null}
-      value={limit === null ? spent : text.spentOf(spent, formatMoney(limit, currency))}
+      value={limit === null ? spent : t("spentOf", { limit: formatMoney(limit, currency), spent })}
     />
   );
 }
@@ -131,19 +132,19 @@ type UsageDetailsProps = {
 };
 
 function UsageDetails({ usage }: UsageDetailsProps) {
-  const text = ui().claudeUsage;
+  const { t } = useTranslation("claudeUsage");
   /** The popover mounts this each time it opens. */
   const [now] = React.useState(Date.now);
 
   if (usage?.status === ClaudeUsageStatus.SIGNED_OUT) {
     return (
       <PopoverDescription>
-        {text.signedOut} <code className="text-code">claude auth login</code>
+        {t("signedOut")} <code className="text-code">claude auth login</code>
       </PopoverDescription>
     );
   }
-  if (usage?.status !== ClaudeUsageStatus.OK) return <PopoverDescription>{text.unavailable}</PopoverDescription>;
-  if (usage.limits.length === 0 && !usage.extraUsage) return <PopoverDescription>{text.none}</PopoverDescription>;
+  if (usage?.status !== ClaudeUsageStatus.OK) return <PopoverDescription>{t("unavailable")}</PopoverDescription>;
+  if (usage.limits.length === 0 && !usage.extraUsage) return <PopoverDescription>{t("none")}</PopoverDescription>;
   return (
     <ul className="flex flex-col gap-4">
       {usage.limits.map((limit) => (
@@ -156,7 +157,7 @@ function UsageDetails({ usage }: UsageDetailsProps) {
 
 /** The limits of the user's Claude plan, on every page. */
 export function ClaudeUsage() {
-  const text = ui().claudeUsage;
+  const { t } = useTranslation("claudeUsage");
   const titleId = React.useId();
   const { data: usage, status } = useQuery({ ...queries.claudeUsage(), ...live(REFRESH_MS) });
   const refresh = useMutation({
@@ -173,26 +174,28 @@ export function ClaudeUsage() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button aria-label={[text.title, ...summary].join(", ")} className="gap-4" size="sm" variant="ghost">
+        <Button aria-label={[t("title"), ...summary].join(", ")} className="gap-4" size="sm" variant="ghost">
           {limits.length > 0 ? (
             <Headline limits={limits} />
           ) : (
             <span className="text-muted-foreground flex items-center gap-2">
               <GaugeIcon />
-              <span className="max-sm:hidden">{text.title}</span>
+              <span className="max-sm:hidden">{t("title")}</span>
             </span>
           )}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" aria-labelledby={titleId} className="w-80 gap-4 p-4">
         <PopoverHeader className="flex-row items-center justify-between">
-          <PopoverTitle id={titleId}>{text.title}</PopoverTitle>
+          <PopoverTitle id={titleId}>{t("title")}</PopoverTitle>
           <span className="flex items-center gap-2">
             {usage ? (
-              <span className="text-muted-foreground text-body-xs">{text.readAt(formatClockTime(usage.readAt))}</span>
+              <span className="text-muted-foreground text-body-xs">
+                {t("readAt", { time: formatClockTime(usage.readAt) })}
+              </span>
             ) : null}
             <Button
-              aria-label={text.refresh}
+              aria-label={t("refresh")}
               loading={refresh.isPending}
               onClick={() => refresh.mutate()}
               size="icon-xs"

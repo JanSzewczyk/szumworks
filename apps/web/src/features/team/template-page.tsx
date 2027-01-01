@@ -10,12 +10,12 @@ import {
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Controller, useForm, useFormState } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 
 import { queries, queryClient, unwrap } from "~/api/queries.ts";
 import { createTemplate, removeTemplate, updateTemplate } from "~/api/team.ts";
 import { ConfirmButton } from "~/components/confirm-button.tsx";
 import { SaveError } from "~/components/save-error.tsx";
-import { ui } from "~/i18n/index.ts";
 
 import { SettingsFields } from "./settings-fields.tsx";
 import { type TemplateValues, templateResolver } from "./template-resolver.ts";
@@ -28,18 +28,18 @@ type TemplatePageProps = {
 };
 
 export function TemplatePage({ template, catalog, limits }: TemplatePageProps) {
+  const { t } = useTranslation(["team", "common"]);
   const navigate = useNavigate();
   const { control, handleSubmit, setError } = useForm<TemplateValues, unknown, TemplateInput>({
     defaultValues: { settings: template?.settings ?? { role: "developer" } },
     resolver: templateResolver
   });
   const { errors, isSubmitting } = useFormState({ control });
-  const text = ui().team;
 
   const save = useMutation({
     mutationFn: (input: TemplateInput) => unwrap(template ? updateTemplate(template.id, input) : createTemplate(input)),
     onSuccess() {
-      toast.success(text.templateSaved);
+      toast.success(t("templateSaved"));
       void queryClient.invalidateQueries({ queryKey: queries.templates().queryKey, refetchType: "none" });
       return navigate({ to: "/team" });
     }
@@ -64,9 +64,11 @@ export function TemplatePage({ template, catalog, limits }: TemplatePageProps) {
 
   return (
     <>
-      <h1 className="text-heading-h1">{template ? text.templateTitle(template.settings.name) : text.newTemplate}</h1>
+      <h1 className="text-heading-h1">
+        {template ? t("templateTitle", { name: template.settings.name }) : t("newTemplate")}
+      </h1>
       {template && template.usedIn.length > 0 ? (
-        <p className="text-mute">{text.templateChange([...new Set(template.usedIn)].join(", "))}</p>
+        <p className="text-mute">{t("templateChange", { projects: [...new Set(template.usedIn)].join(", ") })}</p>
       ) : null}
       <form className="flex flex-col gap-6" noValidate onSubmit={(event) => void handleSubmit(submit)(event)}>
         <Controller
@@ -81,17 +83,17 @@ export function TemplatePage({ template, catalog, limits }: TemplatePageProps) {
             />
           )}
         />
-        <SaveError messages={[errors.settings?.message, errors.root?.server?.message]} title={ui().common.failed} />
+        <SaveError messages={[errors.settings?.message, errors.root?.server?.message]} title={t("common:failed")} />
         <Button className="self-start" loading={isSubmitting} type="submit">
-          {text.saveTemplate}
+          {t("saveTemplate")}
         </Button>
       </form>
       {template && template.usedIn.length === 0 ? (
         <ConfirmButton
-          description={text.templateUnused}
-          label={text.removeTemplate}
+          description={t("templateUnused")}
+          label={t("removeTemplate")}
           onConfirm={() => remove.mutate(template.id)}
-          title={text.removeTemplateTitle(template.settings.name)}
+          title={t("removeTemplateTitle", { name: template.settings.name })}
         />
       ) : null}
     </>

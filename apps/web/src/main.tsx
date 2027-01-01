@@ -1,4 +1,5 @@
 import "./styles.css";
+import "./i18n/i18n.ts";
 
 import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";

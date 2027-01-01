@@ -1,6 +1,5 @@
 import { type ClaudeLimit, ClaudeLimitKind, getLanguage } from "@szumworks/shared";
-
-import { ui } from "~/i18n/index.ts";
+import i18next from "i18next";
 
 const MINUTE_MS = 60_000;
 const MINUTES_IN_HOUR = 60;
@@ -15,28 +14,26 @@ export function headlineLimits(limits: Array<ClaudeLimit>): Array<ClaudeLimit> {
 }
 
 export function limitLabel({ kind, scope }: ClaudeLimit): string {
-  const text = ui().claudeUsage;
-  if (kind === ClaudeLimitKind.SESSION) return text.session;
-  if (kind === ClaudeLimitKind.WEEKLY_ALL) return text.weekly;
-  if (kind === ClaudeLimitKind.WEEKLY_SCOPED) return scope ? text.weeklyFor(scope) : text.weekly;
+  if (kind === ClaudeLimitKind.SESSION) return i18next.t("claudeUsage:session");
+  if (kind === ClaudeLimitKind.WEEKLY_ALL) return i18next.t("claudeUsage:weekly");
+  if (kind === ClaudeLimitKind.WEEKLY_SCOPED)
+    return scope ? i18next.t("claudeUsage:weeklyFor", { scope }) : i18next.t("claudeUsage:weekly");
   return [kind.replaceAll("_", " "), scope].filter(Boolean).join(" · ");
 }
 
 export function shortLimitLabel(limit: ClaudeLimit): string {
-  const text = ui().claudeUsage;
-  if (limit.kind === ClaudeLimitKind.SESSION) return text.sessionShort;
-  return limit.kind === ClaudeLimitKind.WEEKLY_ALL ? text.weeklyShort : limitLabel(limit);
+  if (limit.kind === ClaudeLimitKind.SESSION) return i18next.t("claudeUsage:sessionShort");
+  return limit.kind === ClaudeLimitKind.WEEKLY_ALL ? i18next.t("claudeUsage:weeklyShort") : limitLabel(limit);
 }
 
 /** Time left until `resetsAt`, in its two largest units, or `null` when it has passed. */
 export function timeLeft(resetsAt: string, now: number): string | null {
   const minutes = Math.ceil((new Date(resetsAt).getTime() - now) / MINUTE_MS);
   if (minutes <= 0) return null;
-  const units = ui().claudeUsage.units;
   const parts = [
-    { unit: units.day, value: Math.floor(minutes / MINUTES_IN_DAY) },
-    { unit: units.hour, value: Math.floor((minutes % MINUTES_IN_DAY) / MINUTES_IN_HOUR) },
-    { unit: units.minute, value: minutes % MINUTES_IN_HOUR }
+    { unit: i18next.t("claudeUsage:units.day"), value: Math.floor(minutes / MINUTES_IN_DAY) },
+    { unit: i18next.t("claudeUsage:units.hour"), value: Math.floor((minutes % MINUTES_IN_DAY) / MINUTES_IN_HOUR) },
+    { unit: i18next.t("claudeUsage:units.minute"), value: minutes % MINUTES_IN_HOUR }
   ];
   const largest = parts.findIndex(({ value }) => value > 0);
   return parts

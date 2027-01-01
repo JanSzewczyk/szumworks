@@ -1,3 +1,5 @@
+import "./i18n.ts";
+
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 

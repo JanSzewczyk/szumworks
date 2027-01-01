@@ -14,8 +14,18 @@ export default defineConfig({
         resolve: { tsconfigPaths: true },
         test: {
           environment: "node",
-          include: ["{apps,packages}/*/src/**/*.{test,spec}.{ts,tsx}"],
-          name: "unit"
+          include: ["{apps/server,packages/*}/src/**/*.{test,spec}.ts"],
+          name: "server",
+          setupFiles: ["apps/server/src/i18n.ts"]
+        }
+      },
+      {
+        resolve: { tsconfigPaths: true },
+        test: {
+          environment: "node",
+          include: ["apps/web/src/**/*.{test,spec}.{ts,tsx}"],
+          name: "web",
+          setupFiles: ["apps/web/src/i18n/i18n.ts"]
         }
       }
     ],

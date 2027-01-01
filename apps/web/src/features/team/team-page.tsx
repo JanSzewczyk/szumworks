@@ -19,18 +19,19 @@ import {
 import type { Check, Member, Project, Template } from "@szumworks/shared";
 import { useMutation } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
+import i18next from "i18next";
 import { CircleAlertIcon, PlusIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { queries, queryClient, unwrap } from "~/api/queries.ts";
 import { proposeTeam } from "~/api/team.ts";
 import { SelectField } from "~/components/select-field.tsx";
-import { ui } from "~/i18n/index.ts";
 
 import { coverageProblems } from "./coverage.ts";
 import { GuardCard } from "./guard-card.tsx";
 import { MemberCard } from "./member-card.tsx";
 
 function scopeLabel(project: Project, member: Member): string {
-  if (member.scope.kind === "project") return ui().team.wholeProject;
+  if (member.scope.kind === "project") return i18next.t("team:wholeProject");
   return member.scope.paths
     .map((path) => project.modules.find((module) => module.path === path)?.name ?? path)
     .join(", ");
@@ -41,20 +42,20 @@ type TemplatesProps = {
 };
 
 function Templates({ templates }: TemplatesProps) {
-  const text = ui().team;
+  const { t } = useTranslation("team");
 
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 className="text-heading-h2">{text.templates}</h2>
+        <h2 className="text-heading-h2">{t("templates")}</h2>
         <Button asChild variant="outline">
           <Link params={{ templateId: "new" }} to="/team/templates/$templateId">
-            {text.addTemplate}
+            {t("addTemplate")}
           </Link>
         </Button>
       </div>
       {templates.length === 0 ? (
-        <p className="text-mute">{text.templatesHint}</p>
+        <p className="text-mute">{t("templatesHint")}</p>
       ) : (
         <ItemGroup className="gap-2">
           {templates.map((template) => (
@@ -62,14 +63,16 @@ function Templates({ templates }: TemplatesProps) {
               <ItemContent>
                 <ItemTitle>{template.settings.name}</ItemTitle>
                 <ItemDescription>
-                  {text.roles[template.settings.role]}
-                  {template.usedIn.length > 0 ? text.usedIn([...new Set(template.usedIn)].join(", ")) : ""}
+                  {t(`roles.${template.settings.role}`)}
+                  {template.usedIn.length > 0
+                    ? t("usedIn", { projects: [...new Set(template.usedIn)].join(", ") })
+                    : ""}
                 </ItemDescription>
               </ItemContent>
               <ItemActions>
                 <Button asChild size="sm" variant="ghost">
                   <Link params={{ templateId: template.id }} to="/team/templates/$templateId">
-                    {text.edit}
+                    {t("edit")}
                   </Link>
                 </Button>
               </ItemActions>
@@ -91,9 +94,9 @@ type TeamPageProps = {
 };
 
 export function TeamPage({ projects, project, members, templates, checks }: TeamPageProps) {
+  const { t } = useTranslation(["team", "common"]);
   const navigate = useNavigate();
   const problems = members.length > 0 ? coverageProblems(project.modules, members) : [];
-  const text = ui().team;
 
   const propose = useMutation({
     mutationFn: () => unwrap(proposeTeam(project.id)),
@@ -104,7 +107,7 @@ export function TeamPage({ projects, project, members, templates, checks }: Team
         queryClient.invalidateQueries({ queryKey: queries.templates().queryKey })
       ]),
     onSuccess(proposed) {
-      if (proposed.length === 0) toast.info(text.noProposal);
+      if (proposed.length === 0) toast.info(t("noProposal"));
     }
   });
 
@@ -112,7 +115,7 @@ export function TeamPage({ projects, project, members, templates, checks }: Team
     <Button asChild variant={members.length === 0 ? "outline" : "default"}>
       <Link params={{ projectId: project.id }} to="/team/$projectId/new">
         <PlusIcon />
-        {text.addMember}
+        {t("addMember")}
       </Link>
     </Button>
   );
@@ -120,13 +123,13 @@ export function TeamPage({ projects, project, members, templates, checks }: Team
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="text-heading-h1">{text.title}</h1>
+        <h1 className="text-heading-h1">{t("title")}</h1>
         <Button asChild className="mr-auto" variant="link">
-          <Link to="/team/catalog">{text.catalogLink}</Link>
+          <Link to="/team/catalog">{t("catalogLink")}</Link>
         </Button>
         <div className="w-64">
           <SelectField
-            label={ui().common.project}
+            label={t("common:project")}
             onValueChange={(projectId) => void navigate({ params: { projectId }, to: "/team/$projectId" })}
             options={projects.map((item) => ({ label: item.name, value: item.id }))}
             value={project.id}
@@ -137,7 +140,7 @@ export function TeamPage({ projects, project, members, templates, checks }: Team
       {problems.length > 0 ? (
         <Alert variant="destructive">
           <CircleAlertIcon />
-          <AlertTitle>{text.incomplete}</AlertTitle>
+          <AlertTitle>{t("incomplete")}</AlertTitle>
           <AlertDescription>
             <ul>
               {problems.map((problem) => (
@@ -151,12 +154,12 @@ export function TeamPage({ projects, project, members, templates, checks }: Team
       {members.length === 0 ? (
         <Empty className="border border-dashed">
           <EmptyHeader>
-            <EmptyTitle>{text.none}</EmptyTitle>
-            <EmptyDescription>{text.noneHint}</EmptyDescription>
+            <EmptyTitle>{t("none")}</EmptyTitle>
+            <EmptyDescription>{t("noneHint")}</EmptyDescription>
           </EmptyHeader>
           <EmptyContent className="flex-row justify-center">
             <Button loading={propose.isPending} onClick={() => propose.mutate()}>
-              {text.propose}
+              {t("propose")}
             </Button>
             {addMember}
           </EmptyContent>

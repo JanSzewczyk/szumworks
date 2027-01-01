@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-
-import { messages, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared";
+import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared";
+import i18next from "i18next";
 
 const run = promisify(execFile);
 
@@ -22,7 +22,7 @@ export const gh: Gh = async (args) => {
   } catch (error) {
     const stderr = (error as { stderr?: string }).stderr?.trim();
     return [
-      new ServiceError(ServiceErrorCode.UNAVAILABLE, stderr || messages().errors.ghSilent, { cause: error }),
+      new ServiceError(ServiceErrorCode.UNAVAILABLE, stderr || i18next.t("errors:ghSilent"), { cause: error }),
       null
     ];
   }

@@ -1,12 +1,11 @@
 import { toast } from "@szum-tech/design-system";
-
-import { ui } from "~/i18n/index.ts";
+import i18next from "i18next";
 
 export async function copyPrompt(prompt: string): Promise<void> {
   try {
     await navigator.clipboard.writeText(prompt);
-    toast.success(ui().tasks.copied);
+    toast.success(i18next.t("tasks:copied"));
   } catch {
-    toast.error(ui().tasks.copyRefused);
+    toast.error(i18next.t("tasks:copyRefused"));
   }
 }

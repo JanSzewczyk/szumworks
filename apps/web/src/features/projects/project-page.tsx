@@ -26,11 +26,11 @@ import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { CircleAlertIcon, PlayIcon, ScanSearchIcon } from "lucide-react";
 import * as React from "react";
+import { useTranslation } from "react-i18next";
 
 import { removeProject, scanRepository, startGateRun, updateProject } from "~/api/projects.ts";
 
 import { queries, queryClient, unwrap } from "~/api/queries.ts";
-import { ui } from "~/i18n/index.ts";
 
 import { GateRunCard } from "./gate-run-card.tsx";
 import { ProjectForm } from "./project-form.tsx";
@@ -42,6 +42,7 @@ type ProjectPageProps = {
 };
 
 export function ProjectPage({ details, profiles }: ProjectPageProps) {
+  const { t } = useTranslation(["projects", "common"]);
   const { project, latestRun } = details;
   const navigate = useNavigate();
   const [error, setError] = React.useState<string | null>(null);
@@ -55,7 +56,6 @@ export function ProjectPage({ details, profiles }: ProjectPageProps) {
     scanned: false
   }));
   const running = latestRun?.status === GateStatus.RUNNING;
-  const text = ui().projects.page;
 
   function fail(failure: Error): void {
     setError(failure.message);
@@ -89,7 +89,7 @@ export function ProjectPage({ details, profiles }: ProjectPageProps) {
         revision: current.revision + 1,
         scanned: false
       }));
-      toast.success(ui().common.savedChanges);
+      toast.success(t("common:savedChanges"));
       /** The list's key also covers this project's details. */
       return queryClient.invalidateQueries({ queryKey: queries.projects().queryKey });
     }
@@ -118,21 +118,21 @@ export function ProjectPage({ details, profiles }: ProjectPageProps) {
           onClick={() => gate.mutate()}
           startIcon={<PlayIcon />}
         >
-          {text.runGate}
+          {t("page.runGate")}
         </Button>
       </div>
 
       {project.folderState === FolderState.MISSING ? (
         <Alert variant="destructive">
           <CircleAlertIcon />
-          <AlertTitle>{text.noRepository(project.path)}</AlertTitle>
-          <AlertDescription>{text.noRepositoryHint}</AlertDescription>
+          <AlertTitle>{t("page.noRepository", { path: project.path })}</AlertTitle>
+          <AlertDescription>{t("page.noRepositoryHint")}</AlertDescription>
         </Alert>
       ) : null}
       {error ? (
         <Alert variant="destructive">
           <CircleAlertIcon />
-          <AlertTitle>{ui().common.failed}</AlertTitle>
+          <AlertTitle>{t("common:failed")}</AlertTitle>
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       ) : null}
@@ -141,7 +141,7 @@ export function ProjectPage({ details, profiles }: ProjectPageProps) {
 
       <section className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 className="text-heading-h2">{text.settings}</h2>
+          <h2 className="text-heading-h2">{t("page.settings")}</h2>
           <Button
             disabled={project.folderState === FolderState.MISSING}
             loading={rescan.isPending}
@@ -149,16 +149,16 @@ export function ProjectPage({ details, profiles }: ProjectPageProps) {
             startIcon={<ScanSearchIcon />}
             variant="outline"
           >
-            {text.rescan}
+            {t("page.rescan")}
           </Button>
         </div>
-        {form.scanned ? <p className="text-mute">{text.rescanned}</p> : null}
+        {form.scanned ? <p className="text-mute">{t("page.rescanned")}</p> : null}
         <ProjectForm
           initial={form.input}
           key={form.revision}
           onSubmit={save.mutateAsync}
           profiles={profiles}
-          submitLabel={ui().common.saveChanges}
+          submitLabel={t("common:saveChanges")}
           submitVariant="outline"
         />
       </section>
@@ -166,18 +166,18 @@ export function ProjectPage({ details, profiles }: ProjectPageProps) {
       <AlertDialog>
         <AlertDialogTrigger asChild>
           <Button className="self-start" variant="outline">
-            {text.remove}
+            {t("page.remove")}
           </Button>
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{text.removeTitle(project.name)}</AlertDialogTitle>
-            <AlertDialogDescription>{text.removeHint}</AlertDialogDescription>
+            <AlertDialogTitle>{t("page.removeTitle", { name: project.name })}</AlertDialogTitle>
+            <AlertDialogDescription>{t("page.removeHint")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{ui().common.cancel}</AlertDialogCancel>
+            <AlertDialogCancel>{t("common:cancel")}</AlertDialogCancel>
             <AlertDialogAction onClick={() => remove.mutate()} variant="error">
-              {text.remove}
+              {t("page.remove")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

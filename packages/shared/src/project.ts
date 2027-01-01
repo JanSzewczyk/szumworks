@@ -1,6 +1,5 @@
+import i18next from "i18next";
 import { z } from "zod";
-
-import { messages } from "./i18n/messages.ts";
 
 export const ProjectStatus = {
   NEEDS_FIX: "needs-fix",
@@ -44,15 +43,15 @@ export const DEFAULT_LINES: z.infer<typeof LinesSchema> = {
 const CommandSchema = z
   .string()
   .trim()
-  .min(1, { error: () => messages().validation.emptyCommand });
+  .min(1, { error: () => i18next.t("validation:emptyCommand") });
 
 /** A folder inside the repository: relative, and never pointing above it. */
 const ModulePathSchema = z
   .string()
   .trim()
-  .min(1, { error: () => messages().validation.modulePath })
+  .min(1, { error: () => i18next.t("validation:modulePath") })
   .refine((value) => !value.startsWith("/") && !value.split("/").includes(".."), {
-    error: () => messages().validation.pathInRepository
+    error: () => i18next.t("validation:pathInRepository")
   });
 
 export const ModuleInputSchema = z.object({
@@ -63,7 +62,7 @@ export const ModuleInputSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(1, { error: () => messages().validation.moduleName }),
+    .min(1, { error: () => i18next.t("validation:moduleName") }),
   path: ModulePathSchema,
   profileId: z.string().min(1),
   technology: z.string().trim()
@@ -74,7 +73,7 @@ export type ModuleInput = z.infer<typeof ModuleInputSchema>;
 export const ProjectInputSchema = z.object({
   enabled: z.boolean(),
   env: z.record(
-    z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/, { error: () => messages().validation.envName }),
+    z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/, { error: () => i18next.t("validation:envName") }),
     z.string()
   ),
   gateCommands: z.array(CommandSchema),
@@ -82,21 +81,21 @@ export const ProjectInputSchema = z.object({
   mainBranch: z
     .string()
     .trim()
-    .min(1, { error: () => messages().validation.mainBranch }),
+    .min(1, { error: () => i18next.t("validation:mainBranch") }),
   modules: z
     .array(ModuleInputSchema)
-    .min(1, { error: () => messages().validation.modulesRequired })
+    .min(1, { error: () => i18next.t("validation:modulesRequired") })
     .refine((modules) => new Set(modules.map((module) => module.path)).size === modules.length, {
-      error: () => messages().validation.uniqueModulePaths
+      error: () => i18next.t("validation:uniqueModulePaths")
     }),
   name: z
     .string()
     .trim()
-    .min(1, { error: () => messages().validation.projectName }),
+    .min(1, { error: () => i18next.t("validation:projectName") }),
   path: z
     .string()
     .trim()
-    .min(1, { error: () => messages().validation.folder }),
+    .min(1, { error: () => i18next.t("validation:folder") }),
   prepareCommand: z.string().trim()
 });
 
@@ -116,19 +115,19 @@ export const ScanRequestSchema = z.object({
   path: z
     .string()
     .trim()
-    .min(1, { error: () => messages().validation.folder })
+    .min(1, { error: () => i18next.t("validation:folder") })
 });
 
 export const CloneRequestSchema = z.object({
   targetPath: z
     .string()
     .trim()
-    .min(1, { error: () => messages().validation.targetFolder }),
+    .min(1, { error: () => i18next.t("validation:targetFolder") }),
   url: z
     .string()
     .trim()
     .regex(/^(https:\/\/github\.com\/|git@github\.com:)[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/?$/, {
-      error: () => messages().validation.githubUrl
+      error: () => i18next.t("validation:githubUrl")
     })
 });
 

@@ -10,10 +10,10 @@ import {
   type Result,
   ServiceError,
   ServiceErrorCode,
-  setLanguage,
   type Task,
   type TaskInput
 } from "@szumworks/shared";
+import i18next from "i18next";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
 import { createCatalogRepository } from "../catalog/repository.ts";
@@ -210,8 +210,8 @@ beforeEach(async () => {
   ok(await board.connect());
 });
 
-afterEach(() => {
-  setLanguage(DEFAULT_LANGUAGE);
+afterEach(async () => {
+  await i18next.changeLanguage(DEFAULT_LANGUAGE);
   board.stop();
   storage.close();
   rmSync(tmp, { force: true, recursive: true });
@@ -480,7 +480,7 @@ test("refuses to make a task with a public issue local", async () => {
 });
 
 test("the history follows the language while the board keeps its Polish names", async () => {
-  setLanguage(Language.EN);
+  await i18next.changeLanguage(Language.EN);
   ok(tasks.create(input));
   ok(await board.connect());
   card().fields.state = "W toku";

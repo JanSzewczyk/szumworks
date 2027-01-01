@@ -1,0 +1,36 @@
+{
+  "check": "Check",
+  "checks": {
+    "ci": "Red CI on the main branch",
+    "dependabot": "Waiting Dependabot PRs",
+    "gate": "Gate on a fresh main branch",
+    "names": "Outdated agent names",
+    "security": "Security alerts"
+  },
+  "emptyHint": "Checks appear once you add a project.",
+  "enabled": "Enabled",
+  "enabledLabel": "Enabled: {{label}}",
+  "frequency": "Frequency",
+  "frequencyLabel": "Frequency: {{label}}",
+  "intervals": {
+    "60": "Every hour",
+    "360": "Every 6 hours",
+    "1440": "Daily",
+    "10080": "Weekly"
+  },
+  "lastRun": "Last run",
+  "never": "Not run yet",
+  "next": "next {{time}}",
+  "off": "off",
+  "openTask": "Open task",
+  "outcomes": {
+    "ok": "All good",
+    "problem": "Problem",
+    "unknown": "Could not check"
+  },
+  "projectOff": "The project is off, so its checks do not start on their own.",
+  "result": "Result",
+  "runNow": "Run now",
+  "runNowLabel": "Run now: {{label}}",
+  "title": "Schedule"
+}

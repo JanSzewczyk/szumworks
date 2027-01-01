@@ -1,0 +1,11 @@
+{
+  "breadcrumbs": "Ścieżka do strony",
+  "loadFailed": "Nie udało się wczytać strony",
+  "menu": "Pokaż lub ukryj menu",
+  "noMember": "Nie ma takiego członka zespołu",
+  "noProject": "Nie ma takiego projektu",
+  "noTemplate": "Nie ma takiego wzorca",
+  "offline": "Brak połączenia z aplikacją. Sprawdź, czy serwer działa.",
+  "retry": "Spróbuj ponownie",
+  "serverError": "Serwer odpowiedział błędem {{status}}"
+}

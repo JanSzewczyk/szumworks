@@ -1,0 +1,23 @@
+{
+  "checkInterval": "Częstotliwość to co najmniej 15 minut",
+  "chooseModule": "Wybierz moduł",
+  "chooseProject": "Wybierz projekt",
+  "costPositive": "Limit kosztu musi być dodatni",
+  "emptyCommand": "Polecenie nie może być puste",
+  "emptyCriterion": "Kryterium nie może być puste",
+  "envName": "Niepoprawna nazwa zmiennej",
+  "folder": "Podaj folder",
+  "githubUrl": "Podaj adres repozytorium na GitHubie",
+  "mainBranch": "Podaj gałąź główną",
+  "moduleName": "Podaj nazwę modułu",
+  "modulePath": "Podaj ścieżkę modułu",
+  "modulesRequired": "Projekt musi mieć co najmniej jeden moduł",
+  "name": "Podaj nazwę",
+  "pathInRepository": "Ścieżka musi leżeć w repozytorium",
+  "projectName": "Podaj nazwę projektu",
+  "targetFolder": "Podaj folder docelowy",
+  "timePositive": "Limit czasu musi być dodatnią liczbą całkowitą",
+  "title": "Podaj tytuł",
+  "turnsPositive": "Limit tur musi być dodatnią liczbą całkowitą",
+  "uniqueModulePaths": "Ścieżki modułów nie mogą się powtarzać"
+}

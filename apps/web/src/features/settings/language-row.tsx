@@ -1,14 +1,14 @@
 import { toast } from "@szum-tech/design-system";
 import { getLanguage, LANGUAGE_NAMES, Language } from "@szumworks/shared";
 import { useMutation } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 
 import { saveLanguageSetting } from "~/api/language.ts";
 import { unwrap } from "~/api/queries.ts";
 import { SelectField } from "~/components/select-field.tsx";
-import { ui } from "~/i18n/index.ts";
 
 export function LanguageRow() {
-  const text = ui().settings.language;
+  const { t } = useTranslation("settings");
   // react-doctor-disable-next-line react-doctor/query-mutation-missing-invalidation -- the page reloads, which drops the cache
   const save = useMutation({
     mutationFn: (language: Language) => unwrap(saveLanguageSetting({ language })),
@@ -19,9 +19,9 @@ export function LanguageRow() {
 
   return (
     <SelectField
-      description={text.hint}
+      description={t("language.hint")}
       disabled={save.isPending || save.isSuccess}
-      label={text.label}
+      label={t("language.label")}
       onValueChange={(value) => save.mutate(value as Language)}
       options={Object.values(Language).map((value) => ({ label: LANGUAGE_NAMES[value], value }))}
       row

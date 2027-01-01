@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
-
-import { type AgentCatalog, type CatalogEntry, CatalogKind, CatalogSource, messages } from "@szumworks/shared";
+import { type AgentCatalog, type CatalogEntry, CatalogKind, CatalogSource } from "@szumworks/shared";
+import i18next from "i18next";
 import { parse as parseYaml } from "yaml";
 
 type Root = {
@@ -98,12 +98,12 @@ function plainLines(header: string): Record<string, string> {
 
 function readHeader(file: string): Header {
   const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(readFileSync(file, "utf8"));
-  if (!match?.[1]) return { problem: messages().errors.noFrontmatter, values: {} };
+  if (!match?.[1]) return { problem: i18next.t("errors:noFrontmatter"), values: {} };
   try {
     return { problem: null, values: (parseYaml(match[1]) ?? {}) as Record<string, unknown> };
   } catch (error) {
     const [first = ""] = error instanceof Error ? error.message.split("\n") : [String(error)];
-    return { problem: messages().errors.invalidYaml(first), values: plainLines(match[1]) };
+    return { problem: i18next.t("errors:invalidYaml", { reason: first }), values: plainLines(match[1]) };
   }
 }
 

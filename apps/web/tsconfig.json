@@ -10,5 +10,11 @@
     "types": ["vite/client", "node"]
   },
   "extends": "../../tsconfig.base.json",
-  "include": ["../../types/reset.d.ts", "src", "vite.config.ts"]
+  "include": [
+    "../../types/reset.d.ts",
+    "../../packages/shared/src/@types",
+    "src",
+    "vite.config.ts",
+    "i18next.config.ts"
+  ]
 }

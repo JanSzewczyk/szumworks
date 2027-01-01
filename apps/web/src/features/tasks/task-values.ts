@@ -9,10 +9,10 @@ import {
   TaskPriority,
   TaskState
 } from "@szumworks/shared";
+import i18next from "i18next";
 import type { Resolver } from "react-hook-form";
 
 import { fieldErrors, type Issue } from "~/components/form-errors.ts";
-import { ui } from "~/i18n/index.ts";
 
 export function newTask(projectId: string): TaskInput {
   return {
@@ -58,7 +58,7 @@ export function taskResolver(projects: Array<Project>): Resolver<TaskFields, unk
       field: String(issue.path[0]),
       message: issue.message
     }));
-    if (missingCriteria(input)) issues.push({ field: "criteria", message: ui().tasks.criteriaMissing });
+    if (missingCriteria(input)) issues.push({ field: "criteria", message: i18next.t("tasks:criteriaMissing") });
     return parsed.success && issues.length === 0
       ? { errors: {}, values: parsed.data }
       : { errors: fieldErrors<TaskFields>(issues), values: {} };

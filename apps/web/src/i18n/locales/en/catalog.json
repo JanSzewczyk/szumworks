@@ -1,0 +1,28 @@
+{
+  "agents": "Agents",
+  "allExist": "Every name used in projects and teams exists.",
+  "allTools": "All tools",
+  "count": "Items: {{total}}",
+  "kind": "Kind",
+  "kinds": {
+    "agent": "Agent",
+    "plugin": "Plugin",
+    "skill": "Skill"
+  },
+  "maybe": "Did you mean",
+  "missingName": "Missing name",
+  "nameAndDescription": "Name and description",
+  "nameCheck": "Name check",
+  "nobody": "Nobody",
+  "noMatch": "Nothing matches",
+  "noMatchHint": "Change the search phrase or check the sources in Settings.",
+  "noSuggestion": "No suggestion",
+  "place": "Project and place",
+  "search": "Search",
+  "sessionModel": "session model",
+  "skills": "Skills",
+  "source": "Source",
+  "title": "Agent and skill catalog",
+  "toolsAndModel": "Tools and model",
+  "usedBy": "Used by"
+}

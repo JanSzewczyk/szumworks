@@ -19,8 +19,7 @@ import {
   type ModuleInput,
   StepStatus
 } from "@szumworks/shared";
-
-import { ui } from "~/i18n/index.ts";
+import { useTranslation } from "react-i18next";
 
 const RUN_VARIANTS = {
   [GateStatus.RUNNING]: "primary",
@@ -49,23 +48,23 @@ type StepRowProps = {
 };
 
 function StepRow({ step, place }: StepRowProps) {
-  const text = ui().projects.gate;
+  const { t } = useTranslation("projects");
 
   return (
     <li className="border-border flex flex-col gap-2 rounded border p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge variant={STEP_VARIANTS[step.status]}>{text.step[step.status]}</Badge>
+        <Badge variant={STEP_VARIANTS[step.status]}>{t(`gate.step.${step.status}`)}</Badge>
         {step.status === StepStatus.RUNNING ? <Spinner /> : null}
         <code className="text-code break-all">{step.command}</code>
         <span className="text-mute">
           {place}
           {step.durationMs === null ? "" : `, ${duration(step.durationMs)}`}
-          {step.exitCode === null || step.exitCode === 0 ? "" : `, ${text.exitCode(step.exitCode)}`}
+          {step.exitCode === null || step.exitCode === 0 ? "" : `, ${t("gate.exitCode", { code: step.exitCode })}`}
         </span>
       </div>
       {step.output ? (
         <details>
-          <summary className="text-small cursor-pointer">{text.output}</summary>
+          <summary className="text-small cursor-pointer">{t("gate.output")}</summary>
           <pre className="text-code mt-2 max-h-96 overflow-auto whitespace-pre-wrap">{step.output}</pre>
         </details>
       ) : null}
@@ -79,14 +78,14 @@ type GateRunCardProps = {
 };
 
 export function GateRunCard({ run, modules }: GateRunCardProps) {
-  const text = ui().projects.gate;
+  const { t } = useTranslation("projects");
 
   if (!run) {
     return (
       <Empty className="border border-dashed">
         <EmptyHeader>
-          <EmptyTitle>{text.never}</EmptyTitle>
-          <EmptyDescription>{text.neverHint}</EmptyDescription>
+          <EmptyTitle>{t("gate.never")}</EmptyTitle>
+          <EmptyDescription>{t("gate.neverHint")}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     );
@@ -95,7 +94,7 @@ export function GateRunCard({ run, modules }: GateRunCardProps) {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          {text.title} <Badge variant={RUN_VARIANTS[run.status]}>{text.run[run.status]}</Badge>
+          {t("gate.title")} <Badge variant={RUN_VARIANTS[run.status]}>{t(`gate.run.${run.status}`)}</Badge>
         </CardTitle>
         <CardDescription>
           {run.ref} ({run.commit.slice(0, 7)}), {formatDateTime(run.startedAt, "medium")}
@@ -108,7 +107,7 @@ export function GateRunCard({ run, modules }: GateRunCardProps) {
               key={`${step.cwd}:${step.command}`}
               place={
                 step.module === null
-                  ? text.wholeRepository
+                  ? t("gate.wholeRepository")
                   : (modules.find((module) => module.path === step.module)?.name ?? step.module)
               }
               step={step}

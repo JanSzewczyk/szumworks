@@ -22,10 +22,10 @@ import {
   suggestNames
 } from "@szumworks/shared";
 import * as React from "react";
+import { useTranslation } from "react-i18next";
 
 import { SelectField } from "~/components/select-field.tsx";
 import { NumberField, TextAreaField, TextField } from "~/components/text-fields.tsx";
-import { ui } from "~/i18n/index.ts";
 
 import { BASE_KIND_ORDER, MODEL_ORDER, ROLE_ORDER } from "./labels.ts";
 
@@ -37,14 +37,14 @@ type OriginNoteProps = {
 
 /** Where the value above comes from, and the way back to the inherited one. */
 function OriginNote({ inheritedFrom, onReset }: OriginNoteProps) {
-  const text = ui().team;
+  const { t } = useTranslation("team");
 
   return (
     <div className="flex items-center gap-2">
-      <Badge variant={inheritedFrom ? "outline" : "primary"}>{text.origins[inheritedFrom ?? Origin.MEMBER]}</Badge>
+      <Badge variant={inheritedFrom ? "outline" : "primary"}>{t(`origins.${inheritedFrom ?? Origin.MEMBER}`)}</Badge>
       {inheritedFrom ? null : (
         <Button onClick={onReset} size="sm" variant="link">
-          {text.reset}
+          {t("reset")}
         </Button>
       )}
     </div>
@@ -60,9 +60,8 @@ type SettingsFieldsProps = {
 };
 
 export function SettingsFields({ overrides, inherited, catalog, onChange }: SettingsFieldsProps) {
+  const { t } = useTranslation(["team", "common", "settings"]);
   const id = React.useId();
-  const text = ui().team;
-  const limitText = ui().settings.limits;
   const values: MemberSettings = { ...inherited.settings, ...overrides };
   const entries = catalog.entries.filter((entry) => entry.kind === values.base.kind);
   const names = [...new Set(entries.map((entry) => entry.name))];
@@ -99,33 +98,33 @@ export function SettingsFields({ overrides, inherited, catalog, onChange }: Sett
   }
 
   const limits = [
-    { key: "maxTurns", label: limitText.turns },
-    { key: "timeoutMinutes", label: limitText.minutes },
-    { key: "maxCostUsd", label: limitText.cost }
+    { key: "maxTurns", label: t("settings:limits.turns") },
+    { key: "timeoutMinutes", label: t("settings:limits.minutes") },
+    { key: "maxCostUsd", label: t("settings:limits.cost") }
   ] as const;
 
   return (
     <FieldGroup>
       <div className="grid items-start gap-4 md:grid-cols-2">
         <div className="flex flex-col gap-2">
-          <TextField label={ui().common.name} onValueChange={(name) => set({ name })} value={values.name} />
+          <TextField label={t("common:name")} onValueChange={(name) => set({ name })} value={values.name} />
           {note("name")}
         </div>
         <div className="flex flex-col gap-2">
           <SelectField
-            label={text.role}
+            label={t("role")}
             /** Permissions belong to a role, so the ones removed under the old role are dropped. */
             onValueChange={(role) => set({ removedPermissions: [], role: role as MemberRole })}
-            options={ROLE_ORDER.map((role) => ({ label: text.roles[role], value: role }))}
+            options={ROLE_ORDER.map((role) => ({ label: t(`roles.${role}`), value: role }))}
             value={values.role}
           />
           {note("role")}
         </div>
         <div className="flex flex-col gap-2">
           <SelectField
-            label={text.baseKind}
+            label={t("baseKind")}
             onValueChange={(kind) => set({ base: { kind: kind as BaseKind, ref: "" } })}
-            options={BASE_KIND_ORDER.map((kind) => ({ label: text.baseKinds[kind], value: kind }))}
+            options={BASE_KIND_ORDER.map((kind) => ({ label: t(`baseKinds.${kind}`), value: kind }))}
             value={values.base.kind}
           />
           {note("base")}
@@ -133,21 +132,21 @@ export function SettingsFields({ overrides, inherited, catalog, onChange }: Sett
         {values.base.kind === BaseKind.AGENT || values.base.kind === BaseKind.SKILL ? (
           <div className="flex flex-col gap-2">
             <SelectField
-              label={text.base}
+              label={t("base")}
               onValueChange={(ref) => set({ base: { kind: values.base.kind, ref } })}
               options={(missing ? [values.base.ref, ...names] : names).map((name) => ({ label: name, value: name }))}
               value={values.base.ref}
             />
             <FieldDescription>
               {missing
-                ? `${text.unknownName}${suggestions.length > 0 ? text.maybe(suggestions.join(", ")) : ""}`
+                ? `${t("unknownName")}${suggestions.length > 0 ? t("maybe", { names: suggestions.join(", ") }) : ""}`
                 : (chosen?.description.slice(0, 200) ?? "")}
             </FieldDescription>
           </div>
         ) : null}
         {values.base.kind === BaseKind.COMMAND ? (
           <TextField
-            label={text.command}
+            label={t("command")}
             onValueChange={(ref) => set({ base: { kind: BaseKind.COMMAND, ref } })}
             placeholder="npm run generate"
             value={values.base.ref}
@@ -157,8 +156,8 @@ export function SettingsFields({ overrides, inherited, catalog, onChange }: Sett
 
       <div className="flex flex-col gap-2">
         <TextAreaField
-          description={text.descriptionHint}
-          label={text.description}
+          description={t("descriptionHint")}
+          label={t("description")}
           onValueChange={(description) => set({ description })}
           value={values.description}
         />
@@ -168,7 +167,7 @@ export function SettingsFields({ overrides, inherited, catalog, onChange }: Sett
       <div className="grid items-start gap-4 md:grid-cols-4">
         <div className="flex flex-col gap-2">
           <SelectField
-            label={ui().common.model}
+            label={t("common:model")}
             onValueChange={(model) => set({ model: model as MemberSettings["model"] })}
             options={MODEL_ORDER.map((model) => ({ label: model, value: model }))}
             value={values.model}
@@ -184,8 +183,8 @@ export function SettingsFields({ overrides, inherited, catalog, onChange }: Sett
       </div>
 
       <FieldSet>
-        <FieldLegend>{text.permissionsTitle}</FieldLegend>
-        <FieldDescription>{text.permissionsHint}</FieldDescription>
+        <FieldLegend>{t("permissionsTitle")}</FieldLegend>
+        <FieldDescription>{t("permissionsHint")}</FieldDescription>
         {ROLE_PERMISSIONS[values.role].map((permission) => (
           <Field key={permission} orientation="horizontal">
             <Switch
@@ -193,7 +192,7 @@ export function SettingsFields({ overrides, inherited, catalog, onChange }: Sett
               id={`${id}-${permission}`}
               onCheckedChange={(granted) => setPermission(permission, granted)}
             />
-            <FieldLabel htmlFor={`${id}-${permission}`}>{text.permissions[permission]}</FieldLabel>
+            <FieldLabel htmlFor={`${id}-${permission}`}>{t(`permissions.${permission}`)}</FieldLabel>
           </Field>
         ))}
         {note("removedPermissions")}

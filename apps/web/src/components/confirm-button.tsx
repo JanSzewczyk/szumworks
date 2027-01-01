@@ -10,8 +10,7 @@ import {
   AlertDialogTrigger,
   Button
 } from "@szum-tech/design-system";
-
-import { ui } from "~/i18n/index.ts";
+import { useTranslation } from "react-i18next";
 
 type ConfirmButtonProps = {
   /** Names the action, on the button and in the dialog. */
@@ -22,6 +21,7 @@ type ConfirmButtonProps = {
 };
 
 export function ConfirmButton({ label, title, description, onConfirm }: ConfirmButtonProps) {
+  const { t } = useTranslation("common");
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
@@ -35,7 +35,7 @@ export function ConfirmButton({ label, title, description, onConfirm }: ConfirmB
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{ui().common.cancel}</AlertDialogCancel>
+          <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
           <AlertDialogAction onClick={onConfirm} variant="error">
             {label}
           </AlertDialogAction>
