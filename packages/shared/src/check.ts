@@ -1,7 +1,7 @@
+import i18next from "i18next";
 import { z } from "zod";
 
 import { CheckKind } from "./check-kind.ts";
-import { messages } from "./i18n/messages.ts";
 
 export const CheckOutcome = {
   OK: "ok",
@@ -13,14 +13,16 @@ export const CheckOutcome = {
 export type CheckOutcome = (typeof CheckOutcome)[keyof typeof CheckOutcome];
 
 const HOUR = 60;
-const DAY = 24 * HOUR;
+const DAY = 1440;
+const WEEK = 10_080;
 
-export const CHECK_INTERVALS = [HOUR, 6 * HOUR, DAY, 7 * DAY] as const;
+/** In minutes, as literals: each one names its text in the page's `schedule` namespace. */
+export const CHECK_INTERVALS = [HOUR, 360, DAY, WEEK] as const;
 
 export const DEFAULT_INTERVALS: Record<CheckKind, number> = {
   ci: HOUR,
   dependabot: DAY,
-  gate: 7 * DAY,
+  gate: WEEK,
   names: DAY,
   security: DAY
 };
@@ -30,7 +32,7 @@ export const CheckSettingsSchema = z.strictObject({
   intervalMinutes: z
     .number()
     .int()
-    .min(15, { error: () => messages().validation.checkInterval })
+    .min(15, { error: () => i18next.t("validation:checkInterval") })
 });
 
 export type CheckSettings = z.infer<typeof CheckSettingsSchema>;

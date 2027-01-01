@@ -1,0 +1,7 @@
+{
+  "describe": "Członek bez podstawy potrzebuje opisu",
+  "limits": "Limity muszą być dodatnimi liczbami, a tury i minuty całkowitymi",
+  "name": "Podaj nazwę",
+  "permissions": "Można odebrać tylko uprawnienia, które daje rola",
+  "pickBase": "Wskaż podstawę"
+}

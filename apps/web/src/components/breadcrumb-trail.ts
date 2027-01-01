@@ -1,6 +1,5 @@
 import type { LinkProps } from "@tanstack/react-router";
-
-import { ui } from "~/i18n/index.ts";
+import i18next from "i18next";
 
 export type Crumb = {
   label: string;
@@ -26,37 +25,39 @@ function named(label: string | undefined, link?: Crumb["link"]): Array<Crumb> {
 
 /** The way to a page, by the path of its route. */
 export function breadcrumbTrail(path: string, params: TrailParams, names: TrailNames): Array<Crumb> {
-  const { catalog, nav, projects, team: text } = ui();
-  const team: Crumb = { label: nav.team, link: { to: "/team" } };
+  const team: Crumb = { label: i18next.t("nav:team"), link: { to: "/team" } };
   const project: Crumb["link"] = { params: { projectId: params.projectId ?? "" }, to: "/team/$projectId" };
 
   switch (path) {
     case "/dashboard":
-      return [{ label: nav.dashboard }];
+      return [{ label: i18next.t("nav:dashboard") }];
     case "/tasks":
-      return [{ label: nav.tasks }];
+      return [{ label: i18next.t("nav:tasks") }];
     case "/schedule":
-      return [{ label: nav.schedule }];
+      return [{ label: i18next.t("nav:schedule") }];
     case "/settings":
-      return [{ label: nav.settings }];
+      return [{ label: i18next.t("nav:settings") }];
     case "/projects":
-      return [{ label: nav.projects }];
+      return [{ label: i18next.t("nav:projects") }];
     case "/projects/new":
-      return [{ label: nav.projects, link: { to: "/projects" } }, { label: projects.new.title }];
+      return [
+        { label: i18next.t("nav:projects"), link: { to: "/projects" } },
+        { label: i18next.t("projects:new.title") }
+      ];
     case "/projects/$projectId":
-      return [{ label: nav.projects, link: { to: "/projects" } }, ...named(names.project)];
+      return [{ label: i18next.t("nav:projects"), link: { to: "/projects" } }, ...named(names.project)];
     case "/team":
-      return [{ label: nav.team }];
+      return [{ label: i18next.t("nav:team") }];
     case "/team/$projectId":
       return [team, ...named(names.project)];
     case "/team/$projectId/new":
-      return [team, ...named(names.project, project), { label: text.newMember }];
+      return [team, ...named(names.project, project), { label: i18next.t("team:newMember") }];
     case "/team/$projectId/$memberId":
       return [team, ...named(names.project, project), ...named(names.member)];
     case "/team/catalog":
-      return [team, { label: catalog.title }];
+      return [team, { label: i18next.t("catalog:title") }];
     case "/team/templates/$templateId":
-      return [team, ...named(params.templateId === "new" ? text.newTemplate : names.template)];
+      return [team, ...named(params.templateId === "new" ? i18next.t("team:newTemplate") : names.template)];
     default:
       return [];
   }

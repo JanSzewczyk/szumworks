@@ -1,0 +1,14 @@
+{
+  "addFirst": "Add your first project",
+  "blocked": "Blocked",
+  "emptyHint": "Projects that need your attention show up here.",
+  "gateFails": "The gate fails",
+  "guardOff": "The Guard is off in every project",
+  "guardOffHint": "<teamLink>Switch it on in the Team tab</teamLink> so that problems report themselves.",
+  "noFolder": "The project folder is missing",
+  "nothingWaits": "Nothing is waiting for you",
+  "review": "In review",
+  "title": "Dashboard",
+  "unchecked": "Could not check ({{check}}): {{message}}",
+  "urgent": "Urgent"
+}

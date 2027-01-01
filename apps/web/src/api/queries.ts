@@ -5,6 +5,7 @@ import { getBoard, getTaskCard } from "./board.ts";
 import { listChecks } from "./checks.ts";
 import { getClaudeUsage } from "./claude-usage.ts";
 import { getIdentity } from "./identity.ts";
+import { getLanguageSetting } from "./language.ts";
 import { getProject, listProfiles, listProjects } from "./projects.ts";
 import { getSystemStatus } from "./system.ts";
 import { listTasks } from "./tasks.ts";
@@ -63,6 +64,7 @@ export const queries = {
   claudeUsage: () =>
     queryOptions({ meta: { isExtra: true }, queryFn: () => unwrap(getClaudeUsage()), queryKey: ["claude-usage"] }),
   identity: () => queryOptions({ queryFn: () => unwrap(getIdentity()), queryKey: ["identity"] }),
+  language: () => queryOptions({ queryFn: () => unwrap(getLanguageSetting()), queryKey: ["language"] }),
   memberDefaults: () => queryOptions({ queryFn: () => unwrap(getMemberDefaults()), queryKey: ["member-defaults"] }),
   nameCheck: () => queryOptions({ queryFn: () => unwrap(getNameCheck()), queryKey: ["name-check"] }),
   profiles: () => queryOptions({ queryFn: () => unwrap(listProfiles()), queryKey: ["profiles"] }),

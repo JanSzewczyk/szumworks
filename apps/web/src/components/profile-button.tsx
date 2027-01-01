@@ -10,18 +10,19 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "@tanstack/react-router";
 import { SettingsIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { queries } from "~/api/queries.ts";
-import { ui } from "~/i18n/index.ts";
 
 import { initials } from "./initials.ts";
 
 /** Who the user is on GitHub, and the way to the settings. Without an identity it is a plain settings link. */
 export function ProfileButton() {
+  const { t } = useTranslation("nav");
   const { pathname } = useLocation();
   const { setOpenMobile } = useSidebar();
   const { data: identity } = useQuery(queries.identity());
-  const settings = ui().nav.settings;
+  const settings = t("settings");
   const isActive = pathname.startsWith("/settings");
 
   return (

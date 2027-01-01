@@ -1,0 +1,22 @@
+{
+  "agentHint": "Użyj subagenta `{{ref}}`.",
+  "commandHint": "Polecenie programisty: `{{ref}}`.",
+  "criteria": "Kryteria akceptacji",
+  "developer": "Programista",
+  "env": "Zmienne środowiskowe",
+  "first": "Najpierw `{{command}}` ({{where}}).",
+  "gate": "Bramka",
+  "goal": "Cel",
+  "inFolder": "w {{path}}",
+  "inRoot": "w głównym folderze",
+  "lines": {
+    "discovery": "odkrywanie",
+    "features": "nowe funkcje",
+    "maintenance": "utrzymanie"
+  },
+  "modules": "Moduły",
+  "project": "Projekt: {{name}} (`{{path}}`), gałąź główna `{{branch}}`, linia: {{line}}.",
+  "readyWhenGreen": "Zadanie jest gotowe dopiero, gdy bramka przechodzi.",
+  "setYourself": "ustaw samodzielnie",
+  "skillHint": "Użyj skilla `{{ref}}`."
+}

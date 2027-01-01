@@ -1,0 +1,19 @@
+import { defineConfig } from "i18next-cli";
+
+/** The server has no texts of its own, so its use of these ones is checked here. */
+export default defineConfig({
+  extract: {
+    defaultNS: "errors",
+    input: ["src/**/*.ts", "../../apps/server/src/**/*.ts"],
+    output: "src/i18n/locales/{{language}}/{{namespace}}.json",
+    /** Keys built at run time, which the search for unused texts cannot see. */
+    preservePatterns: ["boardSync:fields.*", "prompt:lines.*"],
+    primaryLanguage: "pl"
+  },
+  locales: ["pl", "en"],
+  types: {
+    input: ["src/i18n/locales/pl/*.json"],
+    output: "src/@types/i18next.d.ts",
+    resourcesFile: "src/@types/resources.d.ts"
+  }
+});

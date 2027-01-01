@@ -1,3 +1,5 @@
+import "./i18n.ts";
+
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
@@ -17,6 +19,7 @@ import { createCatalogRepository } from "./catalog/repository.ts";
 import { catalogRoutes } from "./catalog/routes.ts";
 import { env } from "./env.ts";
 import { createApp } from "./http/app.ts";
+import { browserLanguage } from "./http/browser-language.ts";
 import { configureLogging } from "./lib/logging.ts";
 import { gh } from "./scheduler/github.ts";
 import { createProbes } from "./scheduler/probes.ts";
@@ -90,6 +93,7 @@ const scheduler = createScheduler({
 });
 
 const routes = new Hono()
+  .use("/api/*", browserLanguage(language))
   .route(
     "/",
     catalogRoutes({

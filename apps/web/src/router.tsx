@@ -1,6 +1,7 @@
 import { GateStatus, type Task } from "@szumworks/shared";
 import { type FetchQueryOptions, type QueryKey, useQueries, useSuspenseQuery } from "@tanstack/react-query";
 import { createRootRoute, createRoute, createRouter, redirect } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 
 import { live, queries, queryClient } from "./api/queries.ts";
 import { AppShell } from "./components/app-shell.tsx";
@@ -18,7 +19,6 @@ import { MemberPage, NewMemberPage } from "./features/team/member-page.tsx";
 import { NoProjects } from "./features/team/no-projects.tsx";
 import { TeamPage } from "./features/team/team-page.tsx";
 import { TemplatePage } from "./features/team/template-page.tsx";
-import { ui } from "./i18n/index.ts";
 
 const REFRESH_MS = 30_000;
 const CHECK_RUNNING_MS = 3000;
@@ -157,13 +157,14 @@ const teamRoute = createRoute({
 
 const projectTeamRoute = createRoute({
   component: function ProjectTeamRoute() {
+    const { t } = useTranslation("app");
     const { projectId } = projectTeamRoute.useParams();
     const { data: projects } = useSuspenseQuery(queries.projects());
     const { data: members } = useSuspenseQuery(queries.team(projectId));
     const { data: templates } = useSuspenseQuery(queries.templates());
     const { data: checks } = useSuspenseQuery(queries.checks());
     const project = projects.find((item) => item.id === projectId);
-    if (!project) throw new Error(ui().app.noProject);
+    if (!project) throw new Error(t("noProject"));
     return (
       <TeamPage
         checks={checks.filter((check) => check.projectId === projectId)}
@@ -216,10 +217,11 @@ const newMemberRoute = createRoute({
 
 const memberRoute = createRoute({
   component: function MemberRoute() {
+    const { t } = useTranslation("app");
     const { projectId, memberId } = memberRoute.useParams();
     const data = useMemberData(projectId);
     const member = useSuspenseQuery(queries.team(projectId)).data.find((item) => item.id === memberId);
-    if (!member) throw new Error(ui().app.noMember);
+    if (!member) throw new Error(t("noMember"));
     return <MemberPage key={member.id} member={member} {...data} />;
   },
   getParentRoute: () => rootRoute,
@@ -252,12 +254,13 @@ const catalogRoute = createRoute({
 
 const templateRoute = createRoute({
   component: function TemplateRoute() {
+    const { t } = useTranslation("app");
     const { templateId } = templateRoute.useParams();
     const { data: templates } = useSuspenseQuery(queries.templates());
     const { data: catalog } = useSuspenseQuery(queries.catalog());
     const { data: limits } = useSuspenseQuery(queries.memberDefaults());
     const template = templates.find((item) => item.id === templateId) ?? null;
-    if (!template && templateId !== "new") throw new Error(ui().app.noTemplate);
+    if (!template && templateId !== "new") throw new Error(t("noTemplate"));
     return <TemplatePage catalog={catalog} key={template?.id ?? "new"} limits={limits} template={template} />;
   },
   getParentRoute: () => rootRoute,
@@ -271,11 +274,13 @@ const settingsRoute = createRoute({
     const { data: profiles } = useSuspenseQuery(queries.profiles());
     const { data: limits } = useSuspenseQuery(queries.memberDefaults());
     const { data: catalog } = useSuspenseQuery(queries.catalog());
+    const { data: language } = useSuspenseQuery(queries.language());
     const navigate = settingsRoute.useNavigate();
     return (
       <SettingsPage
         catalog={catalog}
         group={parseSettingsGroup(settingsRoute.useSearch().group)}
+        language={language.language}
         limits={limits}
         onGroupChange={(group) => void navigate({ replace: true, search: { group } })}
         profiles={profiles}
@@ -289,7 +294,8 @@ const settingsRoute = createRoute({
       load(queries.systemStatus()),
       load(queries.profiles()),
       load(queries.memberDefaults()),
-      load(queries.catalog())
+      load(queries.catalog()),
+      load(queries.language())
     ]),
   path: "/settings",
   validateSearch: (search: Record<string, unknown>): { group?: SettingsGroup } =>

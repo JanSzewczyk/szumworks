@@ -22,10 +22,10 @@ import {
 } from "@szumworks/shared";
 import * as React from "react";
 import { Controller, useForm, useFormState, useWatch } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 
 import { SaveError } from "~/components/save-error.tsx";
 import { SelectField } from "~/components/select-field.tsx";
-import { ui } from "~/i18n/index.ts";
 
 import { memberResolver } from "./member-resolver.ts";
 import { SettingsFields } from "./settings-fields.tsx";
@@ -55,6 +55,7 @@ export function MemberForm({
   onSubmit,
   onSaveAsTemplate
 }: MemberFormProps) {
+  const { t } = useTranslation(["team", "common"]);
   const { control, handleSubmit, setError, trigger } = useForm<MemberInput>({
     defaultValues: initial,
     resolver: memberResolver(limits, templates)
@@ -62,7 +63,6 @@ export function MemberForm({
   const { errors, isSubmitted, isSubmitting } = useFormState({ control });
   const [templateId, overrides, scope] = useWatch({ control, name: ["templateId", "overrides", "scope"] });
   const id = React.useId();
-  const text = ui().team;
   const template = templates.find((item) => item.id === templateId)?.settings ?? null;
   const inherited = resolveMember(limits, template, {});
   const { settings } = resolveMember(limits, template, overrides);
@@ -87,14 +87,14 @@ export function MemberForm({
         name="templateId"
         render={({ field }) => (
           <SelectField
-            label={text.template}
+            label={t("template")}
             onValueChange={(value) => {
               field.onChange(value === NO_TEMPLATE ? null : value);
               /** What is missing depends on what the template brings. */
               if (isSubmitted) void trigger();
             }}
             options={[
-              { label: text.noTemplate, value: NO_TEMPLATE },
+              { label: t("noTemplate"), value: NO_TEMPLATE },
               ...templates.map((item) => ({ label: item.settings.name, value: item.id }))
             ]}
             value={field.value ?? NO_TEMPLATE}
@@ -120,7 +120,7 @@ export function MemberForm({
         name="scope"
         render={({ field }) => (
           <FieldSet>
-            <FieldLegend>{text.scope}</FieldLegend>
+            <FieldLegend>{t("scope")}</FieldLegend>
             <Field orientation="horizontal">
               <Switch
                 checked={field.value.kind === "project"}
@@ -129,14 +129,14 @@ export function MemberForm({
                   field.onChange(whole ? { kind: "project" } : { kind: "modules", paths: [] })
                 }
               />
-              <FieldLabel htmlFor={`${id}-project`}>{text.wholeProject}</FieldLabel>
+              <FieldLabel htmlFor={`${id}-project`}>{t("wholeProject")}</FieldLabel>
             </Field>
             {field.value.kind === "modules"
               ? [
                   ...project.modules,
                   ...paths
                     .filter((path) => !project.modules.some((module) => module.path === path))
-                    .map((path) => ({ name: text.goneModule(path), path }))
+                    .map((path) => ({ name: t("goneModule", { path }), path }))
                 ].map((module) => (
                   <Field key={module.path} orientation="horizontal">
                     <Checkbox
@@ -165,7 +165,7 @@ export function MemberForm({
           render={({ field }) => (
             <Field orientation="horizontal">
               <Switch checked={field.value} id={`${id}-enabled`} onCheckedChange={field.onChange} />
-              <FieldLabel htmlFor={`${id}-enabled`}>{text.enabled}</FieldLabel>
+              <FieldLabel htmlFor={`${id}-enabled`}>{t("enabled")}</FieldLabel>
             </Field>
           )}
         />
@@ -176,7 +176,7 @@ export function MemberForm({
             render={({ field }) => (
               <Field orientation="horizontal">
                 <Switch checked={field.value} id={`${id}-default`} onCheckedChange={field.onChange} />
-                <FieldLabel htmlFor={`${id}-default`}>{text.defaultDeveloper}</FieldLabel>
+                <FieldLabel htmlFor={`${id}-default`}>{t("defaultDeveloper")}</FieldLabel>
               </Field>
             )}
           />
@@ -185,7 +185,7 @@ export function MemberForm({
 
       <SaveError
         messages={[errors.overrides?.message, errors.scope?.message, errors.root?.server?.message]}
-        title={ui().common.notSaved}
+        title={t("common:notSaved")}
       />
 
       <div className="flex flex-wrap gap-4">
@@ -203,7 +203,7 @@ export function MemberForm({
             type="button"
             variant="outline"
           >
-            {text.saveAsTemplate}
+            {t("saveAsTemplate")}
           </Button>
         ) : null}
       </div>

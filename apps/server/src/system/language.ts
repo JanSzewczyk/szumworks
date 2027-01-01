@@ -1,30 +1,70 @@
 import {
   categorizeServiceError,
   DEFAULT_LANGUAGE,
+  getLanguage,
+  Language,
   type LanguageSetting,
   LanguageSettingSchema,
-  type Result,
-  setLanguage
+  type Result
 } from "@szumworks/shared";
 import { eq } from "drizzle-orm";
+import i18next from "i18next";
+import { z } from "zod";
 
 import type { AppDatabase } from "../db/client.ts";
 import { settings } from "../db/schema.ts";
 
-const LANGUAGE_KEY = "language";
+const CHOICE_KEY = "language";
+const BROWSER_KEY = "browserLanguage";
+
+const BrowserLanguageSchema = z.enum(Language);
 
 export type LanguageStore = ReturnType<typeof createLanguageStore>;
 
-/** The chosen language, kept in the database and applied to every text the server writes. */
+/**
+ * The language of every text the server writes: the user's choice or, without one, the browser's. Both are
+ * kept in the database, because checks write tasks before any page is open.
+ */
 export function createLanguageStore({ orm }: AppDatabase) {
+  let isChosen = false;
+
+  function read(key: string): unknown {
+    return orm.select().from(settings).where(eq(settings.key, key)).get()?.value;
+  }
+
+  function write(key: string, value: unknown): void {
+    const updatedAt = new Date();
+    orm
+      .insert(settings)
+      .values({ key, updatedAt, value })
+      .onConflictDoUpdate({ set: { updatedAt, value }, target: settings.key })
+      .run();
+  }
+
+  function apply(choice: Language | null): void {
+    isChosen = choice !== null;
+    const browser = BrowserLanguageSchema.safeParse(read(BROWSER_KEY)).data;
+    void i18next.changeLanguage(choice ?? browser ?? DEFAULT_LANGUAGE);
+  }
+
   return {
-    /** Reads the stored choice and applies it; an unreadable value leaves the default. */
+    /** Takes over the browser's language, unless the user has chosen one. */
+    follow(language: Language): Result<null> {
+      if (isChosen || language === getLanguage()) return [null, null];
+      try {
+        write(BROWSER_KEY, language);
+        void i18next.changeLanguage(language);
+        return [null, null];
+      } catch (error) {
+        return [categorizeServiceError(error, "Save browser language"), null];
+      }
+    },
+
+    /** Reads the stored choice and applies it; an unreadable value counts as no choice. */
     load(): Result<LanguageSetting> {
       try {
-        const row = orm.select().from(settings).where(eq(settings.key, LANGUAGE_KEY)).get();
-        const parsed = LanguageSettingSchema.safeParse(row?.value);
-        const value = parsed.success ? parsed.data : { language: DEFAULT_LANGUAGE };
-        setLanguage(value.language);
+        const value = LanguageSettingSchema.safeParse(read(CHOICE_KEY)).data ?? { language: null };
+        apply(value.language);
         return [null, value];
       } catch (error) {
         return [categorizeServiceError(error, "Read language"), null];
@@ -33,13 +73,8 @@ export function createLanguageStore({ orm }: AppDatabase) {
 
     save(value: LanguageSetting): Result<LanguageSetting> {
       try {
-        const updatedAt = new Date();
-        orm
-          .insert(settings)
-          .values({ key: LANGUAGE_KEY, updatedAt, value })
-          .onConflictDoUpdate({ set: { updatedAt, value }, target: settings.key })
-          .run();
-        setLanguage(value.language);
+        write(CHOICE_KEY, value);
+        apply(value.language);
         return [null, value];
       } catch (error) {
         return [categorizeServiceError(error, "Save language"), null];

@@ -1,4 +1,5 @@
-import { type ModuleInput, messages, type ProjectInput, ProjectInputSchema } from "@szumworks/shared";
+import { type ModuleInput, type ProjectInput, ProjectInputSchema } from "@szumworks/shared";
+import i18next from "i18next";
 import type { Resolver } from "react-hook-form";
 
 import { fieldErrors, type Issue } from "~/components/form-errors.ts";
@@ -83,7 +84,7 @@ export function toInput(values: ProjectValues): FormResult {
   const errors = parsed.error.issues.map((issue) => ({
     field: fieldOf(issue.path),
     /** A bad record key is reported with a message of Zod's own. */
-    message: issue.code === "invalid_key" ? messages().validation.envName : issue.message
+    message: issue.code === "invalid_key" ? i18next.t("validation:envName") : issue.message
   }));
   return { errors, input: null };
 }

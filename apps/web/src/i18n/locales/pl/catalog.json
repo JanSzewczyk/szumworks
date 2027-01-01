@@ -1,0 +1,28 @@
+{
+  "agents": "Agenci",
+  "allExist": "Wszystkie nazwy używane w projektach i zespołach istnieją.",
+  "allTools": "Wszystkie narzędzia",
+  "count": "Pozycji: {{total}}",
+  "kind": "Rodzaj",
+  "kinds": {
+    "agent": "Agent",
+    "plugin": "Wtyczka",
+    "skill": "Skill"
+  },
+  "maybe": "Może chodzi o",
+  "missingName": "Nazwa, której nie ma",
+  "nameAndDescription": "Nazwa i opis",
+  "nameCheck": "Kontrola nazw",
+  "nobody": "Nikt",
+  "noMatch": "Nic nie pasuje",
+  "noMatchHint": "Zmień szukaną frazę albo sprawdź źródła w Ustawieniach.",
+  "noSuggestion": "Brak podpowiedzi",
+  "place": "Projekt i miejsce",
+  "search": "Szukaj",
+  "sessionModel": "model sesji",
+  "skills": "Skille",
+  "source": "Źródło",
+  "title": "Katalog agentów i skilli",
+  "toolsAndModel": "Narzędzia i model",
+  "usedBy": "Używają"
+}

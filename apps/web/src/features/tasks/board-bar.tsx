@@ -2,14 +2,14 @@ import { Alert, AlertDescription, AlertTitle, Button, toast } from "@szum-tech/d
 import { type BoardStatus, formatClockTime, type Result } from "@szumworks/shared";
 import { useMutation } from "@tanstack/react-query";
 import { CircleAlertIcon, ExternalLinkIcon, RefreshCwIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { connectBoard, syncBoard } from "~/api/board.ts";
 import { queries, queryClient, unwrap } from "~/api/queries.ts";
-import { ui } from "~/i18n/index.ts";
 
 /** The state of the GitHub board above the tasks, with what can be done about it. */
 export function BoardBar({ board }: { board: BoardStatus }) {
-  const text = ui().board;
+  const { t } = useTranslation("board");
   const run = useMutation({
     mutationFn: (action: () => Promise<Result<BoardStatus>>) => unwrap(action()),
     onError: (error) => toast.error(error.message),
@@ -25,9 +25,9 @@ export function BoardBar({ board }: { board: BoardStatus }) {
     return (
       <div className="flex flex-wrap items-center gap-3">
         <Button loading={run.isPending} onClick={() => run.mutate(connectBoard)} variant="outline">
-          {text.create}
+          {t("create")}
         </Button>
-        <span className="text-body-sm text-mute">{text.createHint}</span>
+        <span className="text-body-sm text-mute">{t("createHint")}</span>
       </div>
     );
   }
@@ -38,24 +38,24 @@ export function BoardBar({ board }: { board: BoardStatus }) {
         {board.url ? (
           <Button asChild variant="outline">
             <a href={board.url} rel="noreferrer" target="_blank">
-              {text.open}
+              {t("open")}
               <ExternalLinkIcon />
             </a>
           </Button>
         ) : null}
         <Button loading={run.isPending} onClick={() => run.mutate(syncBoard)} variant="ghost">
           <RefreshCwIcon />
-          {text.sync}
+          {t("sync")}
         </Button>
         <span className="text-body-sm text-mute">
-          {board.lastSyncAt ? text.lastSync(formatClockTime(board.lastSyncAt)) : text.neverSynced}
-          {board.unassigned > 0 ? text.unassigned(board.unassigned) : ""}
+          {board.lastSyncAt ? t("lastSync", { time: formatClockTime(board.lastSyncAt) }) : t("neverSynced")}
+          {board.unassigned > 0 ? t("unassigned", { total: board.unassigned }) : ""}
         </span>
       </div>
       {board.error ? (
         <Alert variant="destructive">
           <CircleAlertIcon />
-          <AlertTitle>{text.syncFailed}</AlertTitle>
+          <AlertTitle>{t("syncFailed")}</AlertTitle>
           <AlertDescription>{board.error}</AlertDescription>
         </Alert>
       ) : null}

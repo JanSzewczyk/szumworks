@@ -16,7 +16,7 @@ import {
 import type { Check, Project, Task } from "@szumworks/shared";
 import { Link } from "@tanstack/react-router";
 import { InfoIcon } from "lucide-react";
-import { ui } from "~/i18n/index.ts";
+import { Trans, useTranslation } from "react-i18next";
 
 import { attention } from "./attention.ts";
 
@@ -27,29 +27,28 @@ type DashboardPageProps = {
 };
 
 export function DashboardPage({ projects, tasks, checks }: DashboardPageProps) {
+  const { t } = useTranslation(["dashboard", "common"]);
   const waiting = attention(projects, tasks, checks);
   const guarded = checks.some((check) => check.enabled);
-  const text = ui().dashboard;
 
   return (
     <>
-      <h1 className="text-heading-h1">{text.title}</h1>
+      <h1 className="text-heading-h1">{t("title")}</h1>
       {projects.length > 0 && !guarded ? (
         <Alert>
           <InfoIcon />
-          <AlertTitle>{text.guardOff}</AlertTitle>
+          <AlertTitle>{t("guardOff")}</AlertTitle>
           <AlertDescription>
-            <Link to="/team">{text.guardOffLink}</Link>
-            {text.guardOffRest}
+            <Trans components={{ teamLink: <Link to="/team" /> }} i18nKey="guardOffHint" t={t} />
           </AlertDescription>
         </Alert>
       ) : null}
       {waiting.length === 0 ? (
         <Empty className="border border-dashed">
           <EmptyHeader>
-            <EmptyTitle>{projects.length === 0 ? ui().common.noProjects : text.nothingWaits}</EmptyTitle>
+            <EmptyTitle>{projects.length === 0 ? t("common:noProjects") : t("nothingWaits")}</EmptyTitle>
             <EmptyDescription>
-              {projects.length === 0 ? <Link to="/projects/new">{text.addFirst}</Link> : text.emptyHint}
+              {projects.length === 0 ? <Link to="/projects/new">{t("addFirst")}</Link> : t("emptyHint")}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
@@ -68,7 +67,7 @@ export function DashboardPage({ projects, tasks, checks }: DashboardPageProps) {
                 <ul className="flex flex-col gap-2">
                   {reasons.map((reason) => (
                     <li className="flex flex-wrap items-center gap-2" key={reason.key}>
-                      {reason.urgent ? <Badge variant="error">{text.urgent}</Badge> : null}
+                      {reason.urgent ? <Badge variant="error">{t("urgent")}</Badge> : null}
                       {reason.taskId ? (
                         <Button
                           asChild

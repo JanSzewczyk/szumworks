@@ -1,0 +1,18 @@
+{
+  "create": "Utwórz tablicę na GitHubie",
+  "createHint": "Prywatna tablica na Twoim koncie. Zadania lokalne i dotyczące bezpieczeństwa na nią nie trafiają.",
+  "draft": "Na tablicy jako szkic, widoczny tylko dla Ciebie.",
+  "history": "Historia",
+  "issueCreated": "Utworzono issue",
+  "issueLink": "Issue na GitHubie: zmiany tekstu są publiczne",
+  "lastSync": "Ostatnio: {{time}}",
+  "neverSynced": "Jeszcze nie zsynchronizowana",
+  "open": "Tablica na GitHubie",
+  "publish": "Opublikuj",
+  "publishHint": "Jeśli repozytorium jest publiczne, ten tekst zobaczy każdy. To zapisana wersja zadania.",
+  "publishTitle": "Opublikować w {{repository}}?",
+  "sync": "Synchronizuj",
+  "syncFailed": "Synchronizacja się nie udała",
+  "turnIntoIssue": "Zamień na issue",
+  "unassigned": " · Karty bez projektu na tablicy: {{total}}"
+}

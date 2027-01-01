@@ -17,9 +17,9 @@ import {
 } from "@szum-tech/design-system";
 import { Link, Outlet, useLocation } from "@tanstack/react-router";
 import { CalendarClockIcon, FolderGit2Icon, LayoutDashboardIcon, ListTodoIcon, UsersIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { StaleNotice } from "~/components/load-states.tsx";
-import { ui } from "~/i18n/index.ts";
 import { useTheme } from "~/theme.ts";
 
 import { AppBreadcrumbs } from "./app-breadcrumbs.tsx";
@@ -58,13 +58,14 @@ function HomeLink() {
 }
 
 function NavMenu() {
+  const { t } = useTranslation("nav");
   const { pathname } = useLocation();
   const { setOpenMobile } = useSidebar();
 
   return (
     <SidebarMenu className="gap-1">
       {NAV_ITEMS.map((item) => {
-        const label = ui().nav[item.label];
+        const label = t(item.label);
         const isActive = pathname.startsWith(item.to);
         return (
           <SidebarMenuItem key={item.to}>
@@ -82,6 +83,7 @@ function NavMenu() {
 }
 
 export function AppShell() {
+  const { t } = useTranslation(["nav", "app"]);
   return (
     <SidebarProvider defaultOpen={!wasCollapsed()}>
       <Sidebar collapsible="icon">
@@ -91,7 +93,7 @@ export function AppShell() {
         <SidebarContent>
           <SidebarGroup>
             <SidebarGroupContent>
-              <nav aria-label={ui().nav.label}>
+              <nav aria-label={t("label")}>
                 <NavMenu />
               </nav>
             </SidebarGroupContent>
@@ -103,7 +105,7 @@ export function AppShell() {
       </Sidebar>
       <SidebarInset className="min-w-0">
         <header className="border-border bg-background/80 sticky top-0 z-10 flex h-12 shrink-0 items-center gap-2 border-b px-4 backdrop-blur">
-          <SidebarTrigger aria-label={ui().app.menu} className="-ms-1" />
+          <SidebarTrigger aria-label={t("app:menu")} className="-ms-1" />
           <Separator className="me-2 h-4! self-center!" orientation="vertical" />
           <AppBreadcrumbs />
           <div className="ms-auto flex shrink-0 items-center">

@@ -1,0 +1,23 @@
+{
+  "extra": "Dodatkowe użycie",
+  "extraOff": "Wyłączone",
+  "none": "Ten plan nie ma limitów do pokazania.",
+  "readAt": "Stan z {{time}}",
+  "refresh": "Odśwież limity",
+  "resetDone": "Limit już się odnowił",
+  "resets": "Odnowi się za {{left}} · {{date}}",
+  "session": "Limit 5-godzinny",
+  "sessionShort": "5 h",
+  "signedOut": "Claude Code w terminalu nie jest zalogowany. Uruchom raz to polecenie i odśwież limity:",
+  "spentOf": "{{spent}} z {{limit}}",
+  "title": "Limity Claude",
+  "unavailable": "Nie udało się odczytać limitów. Sprawdź, czy polecenie claude działa w terminalu.",
+  "units": {
+    "day": "d",
+    "hour": "h",
+    "minute": "min"
+  },
+  "weekly": "Limit tygodniowy",
+  "weeklyFor": "Limit tygodniowy: {{scope}}",
+  "weeklyShort": "7 d"
+}

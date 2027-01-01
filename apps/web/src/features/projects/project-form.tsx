@@ -3,10 +3,10 @@ import type { Profile, ProjectInput } from "@szumworks/shared";
 import { PlusIcon } from "lucide-react";
 import * as React from "react";
 import { Controller, useFieldArray, useForm, useFormState } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 
 import { FormTextAreaField, FormTextField } from "~/components/form-fields.tsx";
 import { SaveError } from "~/components/save-error.tsx";
-import { ui } from "~/i18n/index.ts";
 
 import { LineFields } from "./line-fields.tsx";
 import { ModuleFields } from "./module-fields.tsx";
@@ -23,6 +23,7 @@ type ProjectFormProps = {
 };
 
 export function ProjectForm({ initial, profiles, submitLabel, submitVariant = "default", onSubmit }: ProjectFormProps) {
+  const { t } = useTranslation(["projects", "common"]);
   const { control, handleSubmit, setError, trigger } = useForm<ProjectValues, unknown, ProjectInput>({
     defaultValues: toValues(initial),
     resolver: projectResolver
@@ -30,7 +31,6 @@ export function ProjectForm({ initial, profiles, submitLabel, submitVariant = "d
   const { errors, isSubmitting } = useFormState({ control });
   const modules = useFieldArray({ control, name: "modules" });
   const enabledId = React.useId();
-  const text = ui().projects.form;
 
   async function submit(input: ProjectInput): Promise<void> {
     try {
@@ -50,22 +50,32 @@ export function ProjectForm({ initial, profiles, submitLabel, submitVariant = "d
     >
       <FieldGroup>
         <div className="grid gap-4 md:grid-cols-2">
-          <FormTextField control={control} label={ui().common.name} name="name" />
-          <FormTextField control={control} label={ui().common.folder} name="path" />
+          <FormTextField control={control} label={t("common:name")} name="name" />
+          <FormTextField control={control} label={t("common:folder")} name="path" />
           <FormTextField
             control={control}
-            description={text.mainBranchHint}
-            label={text.mainBranch}
+            description={t("form.mainBranchHint")}
+            label={t("form.mainBranch")}
             name="mainBranch"
           />
-          <FormTextField control={control} description={text.prepareHint} label={text.prepare} name="prepareCommand" />
+          <FormTextField
+            control={control}
+            description={t("form.prepareHint")}
+            label={t("form.prepare")}
+            name="prepareCommand"
+          />
         </div>
-        <FormTextAreaField control={control} description={text.gateHint} label={text.gate} name="gateCommands" />
-        <FormTextAreaField control={control} description={text.envHint} label={text.env} name="env" />
+        <FormTextAreaField
+          control={control}
+          description={t("form.gateHint")}
+          label={t("form.gate")}
+          name="gateCommands"
+        />
+        <FormTextAreaField control={control} description={t("form.envHint")} label={t("form.env")} name="env" />
       </FieldGroup>
 
       <section className="flex flex-col gap-4">
-        <h2 className="text-heading-h3">{ui().common.modules}</h2>
+        <h2 className="text-heading-h3">{t("common:modules")}</h2>
         {modules.fields.map((item, index) => (
           <ModuleFields
             control={control}
@@ -82,7 +92,7 @@ export function ProjectForm({ initial, profiles, submitLabel, submitVariant = "d
           startIcon={<PlusIcon />}
           variant="outline"
         >
-          {text.addModule}
+          {t("form.addModule")}
         </Button>
       </section>
 
@@ -98,12 +108,12 @@ export function ProjectForm({ initial, profiles, submitLabel, submitVariant = "d
         render={({ field }) => (
           <Field orientation="horizontal">
             <Switch checked={field.value} id={enabledId} onCheckedChange={field.onChange} />
-            <FieldLabel htmlFor={enabledId}>{text.enabled}</FieldLabel>
+            <FieldLabel htmlFor={enabledId}>{t("form.enabled")}</FieldLabel>
           </Field>
         )}
       />
 
-      <SaveError messages={[errors.root?.server?.message]} title={ui().common.notSaved} />
+      <SaveError messages={[errors.root?.server?.message]} title={t("common:notSaved")} />
 
       <Button className="self-start" loading={isSubmitting} type="submit" variant={submitVariant}>
         {submitLabel}

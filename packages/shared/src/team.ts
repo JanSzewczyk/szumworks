@@ -1,6 +1,5 @@
+import i18next from "i18next";
 import { z } from "zod";
-
-import { messages } from "./i18n/messages.ts";
 
 export const MemberRole = {
   ARCHITECT: "architect",
@@ -65,9 +64,9 @@ export const MemberBaseSchema = z.strictObject({
 export type MemberBase = z.infer<typeof MemberBaseSchema>;
 
 /** The message covers the type too, so that text that is not a number is explained in the user's language. */
-const costError = { error: () => messages().validation.costPositive };
-const turnsError = { error: () => messages().validation.turnsPositive };
-const timeError = { error: () => messages().validation.timePositive };
+const costError = { error: () => i18next.t("validation:costPositive") };
+const turnsError = { error: () => i18next.t("validation:turnsPositive") };
+const timeError = { error: () => i18next.t("validation:timePositive") };
 
 export const LimitsSchema = z.strictObject({
   maxCostUsd: z.number(costError).positive(costError),
@@ -87,7 +86,7 @@ export const MemberSettingsSchema = LimitsSchema.extend({
   name: z
     .string()
     .trim()
-    .min(1, { error: () => messages().validation.name }),
+    .min(1, { error: () => i18next.t("validation:name") }),
   removedPermissions: z.array(z.enum(Permission)),
   role: z.enum(MemberRole)
 });
@@ -150,11 +149,11 @@ export function settingsProblems(settings: MemberSettings): Array<string> {
   const { model, maxTurns, timeoutMinutes, maxCostUsd } = settings;
   const limitsValid = LimitsSchema.safeParse({ maxCostUsd, maxTurns, model, timeoutMinutes }).success;
   return [
-    ...(limitsValid ? [] : [messages().member.limits]),
-    ...(name === "" ? [messages().member.name] : []),
-    ...(base.kind === BaseKind.NONE && description === "" ? [messages().member.describe] : []),
-    ...(base.kind !== BaseKind.NONE && base.ref === "" ? [messages().member.pickBase] : []),
-    ...(removedPermissions.every((permission) => allowed.includes(permission)) ? [] : [messages().member.permissions])
+    ...(limitsValid ? [] : [i18next.t("member:limits")]),
+    ...(name === "" ? [i18next.t("member:name")] : []),
+    ...(base.kind === BaseKind.NONE && description === "" ? [i18next.t("member:describe")] : []),
+    ...(base.kind !== BaseKind.NONE && base.ref === "" ? [i18next.t("member:pickBase")] : []),
+    ...(removedPermissions.every((permission) => allowed.includes(permission)) ? [] : [i18next.t("member:permissions")])
   ];
 }
 
@@ -167,7 +166,7 @@ export const ScopeSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("project") }),
   z.strictObject({
     kind: z.literal("modules"),
-    paths: z.array(z.string().min(1)).min(1, { error: () => messages().validation.chooseModule })
+    paths: z.array(z.string().min(1)).min(1, { error: () => i18next.t("validation:chooseModule") })
   })
 ]);
 

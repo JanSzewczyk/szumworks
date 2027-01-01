@@ -1,0 +1,49 @@
+{
+  "add": "Add task",
+  "copied": "Prompt for Claude Code copied",
+  "copy": "Copy prompt",
+  "copyRefused": "The browser did not allow copying",
+  "criteria": "Acceptance criteria",
+  "criteriaHint": "One per line. Without them a task cannot move to Ready, In progress or In review.",
+  "criteriaMissing": "This status needs at least one criterion.",
+  "goal": "Goal",
+  "guard": "Guard",
+  "line": "Line",
+  "lines": {
+    "discovery": "Discovery",
+    "features": "New features",
+    "maintenance": "Maintenance"
+  },
+  "local": "Local",
+  "localOnly": "Local only (never sent to GitHub)",
+  "missing": "There is no such task. It may have been removed.",
+  "modulesLegend": "Modules (none selected: whole project)",
+  "needsProject": "A task belongs to a project, so add a project first.",
+  "new": "New task",
+  "none": "No tasks",
+  "noneHint": "Add the first one, or switch on the Guard and it will report them itself.",
+  "one": "Task",
+  "priorities": {
+    "high": "High",
+    "low": "Low",
+    "medium": "Medium"
+  },
+  "priority": "Priority",
+  "remove": "Remove task",
+  "removed": "Task removed",
+  "removeHint": "A removed task cannot be restored.",
+  "removeTitle": "Remove the task?",
+  "saved": "Task saved",
+  "sheetHint": "The goal and criteria go into the prompt for Claude Code.",
+  "state": "Status",
+  "states": {
+    "blocked": "Blocked",
+    "doing": "In progress",
+    "done": "Done",
+    "idea": "Ideas",
+    "ready": "Ready",
+    "review": "In review"
+  },
+  "title": "Tasks",
+  "titleField": "Title"
+}

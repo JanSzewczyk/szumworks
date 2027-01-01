@@ -9,16 +9,15 @@ import {
   TaskPriority,
   TaskState
 } from "@szumworks/shared";
-
-import { ui } from "~/i18n/index.ts";
+import i18next from "i18next";
 
 type Reason = { key: string; text: string; urgent: boolean; taskId: string | null };
 
 export type Attention = { project: Project; reasons: Array<Reason> };
 
 function waitingLabel(state: TaskState): string | undefined {
-  if (state === TaskState.REVIEW) return ui().dashboard.review;
-  return state === TaskState.BLOCKED ? ui().dashboard.blocked : undefined;
+  if (state === TaskState.REVIEW) return i18next.t("dashboard:review");
+  return state === TaskState.BLOCKED ? i18next.t("dashboard:blocked") : undefined;
 }
 
 function reasonsFor(project: Project, tasks: Array<Task>, checks: Array<Check>): Array<Reason> {
@@ -38,15 +37,18 @@ function reasonsFor(project: Project, tasks: Array<Task>, checks: Array<Check>):
   /** The gate check's own task already says so. */
   const gateReported = open.some((task) => task.checkKind === CheckKind.GATE);
   const own = [
-    ...(project.folderState === FolderState.MISSING ? [ui().dashboard.noFolder] : []),
-    ...(project.status === ProjectStatus.NEEDS_FIX && !gateReported ? [ui().dashboard.gateFails] : [])
+    ...(project.folderState === FolderState.MISSING ? [i18next.t("dashboard:noFolder")] : []),
+    ...(project.status === ProjectStatus.NEEDS_FIX && !gateReported ? [i18next.t("dashboard:gateFails")] : [])
   ].map((text) => ({ key: text, taskId: null, text, urgent: true }));
   const unchecked = checks
     .filter((check) => check.projectId === project.id && check.enabled && check.outcome === CheckOutcome.UNKNOWN)
     .map((check) => ({
       key: check.kind,
       taskId: null,
-      text: ui().dashboard.unchecked(ui().schedule.checks[check.kind], check.message),
+      text: i18next.t("dashboard:unchecked", {
+        check: i18next.t(`schedule:checks.${check.kind}`),
+        message: check.message
+      }),
       urgent: false
     }));
   return [...own, ...fromTasks, ...unchecked].sort((a, b) => Number(b.urgent) - Number(a.urgent));

@@ -17,12 +17,13 @@ The app runs at http://127.0.0.1:4310.
 | --------------------- | ------------------------------------------------------ |
 | `npm start`           | builds the interface and starts the server             |
 | `npm run dev`         | server and Vite with reloading, http://127.0.0.1:4311  |
-| `npm run check`       | types, Biome, knip, ds:check, tests and build          |
+| `npm run check`       | types, Biome, knip, ds:check, i18n:check, tests and build |
+| `npm run i18n:types`  | key types after a change in `locales/**/*.json`        |
 | `npm run db:generate` | migration after a change in `apps/server/src/db/schema.ts` |
 
 ## Language
 
-The interface is in Polish (default) or English; choose it under Settings → General. The server writes its messages and new Guard tasks in the same language. Texts already stored in the database keep the language they were written in, except the title and description of the Guard's ideas, which the next check refreshes.
+The interface is in Polish or English. It follows the browser (Polish when the browser asks for neither) until you choose a language under Settings → General; “Automatic” goes back to the browser. The server writes its messages and new Guard tasks in the same language. Texts already stored in the database keep the language they were written in, except the title and description of the Guard's ideas, which the next check refreshes.
 
 ## Account
 

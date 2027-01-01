@@ -1,4 +1,4 @@
-import { messages } from "./i18n/messages.ts";
+import i18next from "i18next";
 import type { Project } from "./project.ts";
 import type { Task } from "./task.ts";
 import { BaseKind, inScope, type Member, MemberRole } from "./team.ts";
@@ -56,18 +56,17 @@ function developersFor(members: Array<Member>, paths: Array<string>): Array<Memb
 
 function developerText({ settings }: Member): string {
   const { base, description, name } = settings;
-  const { agentHint, commandHint, skillHint } = messages().prompt;
   const use = {
-    [BaseKind.AGENT]: agentHint(base.ref),
-    [BaseKind.COMMAND]: commandHint(base.ref),
+    [BaseKind.AGENT]: i18next.t("prompt:agentHint", { ref: base.ref }),
+    [BaseKind.COMMAND]: i18next.t("prompt:commandHint", { ref: base.ref }),
     [BaseKind.NONE]: "",
-    [BaseKind.SKILL]: skillHint(base.ref)
+    [BaseKind.SKILL]: i18next.t("prompt:skillHint", { ref: base.ref })
   }[base.kind];
   return [`${name}.`, use, description].filter(Boolean).join(" ");
 }
 
 function where(path: string): string {
-  return path === "." ? messages().prompt.inRoot : messages().prompt.inFolder(path);
+  return path === "." ? i18next.t("prompt:inRoot") : i18next.t("prompt:inFolder", { path });
 }
 
 function section(title: string, lines: Array<string>): Array<string> {
@@ -76,7 +75,6 @@ function section(title: string, lines: Array<string>): Array<string> {
 
 /** A description of the task that Claude Code can start from without further context. */
 export function taskPrompt(task: Task, project: Project, members: Array<Member>): string {
-  const text = messages().prompt;
   const named = project.modules.filter((module) => task.modulePaths.includes(module.path));
   /** No module named, or only ones the project no longer has: the task is for the whole project. */
   const chosen = named.length > 0 ? named : project.modules;
@@ -85,29 +83,36 @@ export function taskPrompt(task: Task, project: Project, members: Array<Member>)
     ...chosen.flatMap((module) => module.gateCommands.map((command) => `- \`${command}\` (${where(module.path)})`))
   ];
   const variables = Object.entries(project.env).map(([name, value]) =>
-    isShareable(name, value) ? `- ${name}=${value}` : `- ${name} (${text.setYourself})`
+    isShareable(name, value) ? `- ${name}=${value}` : `- ${name} (${i18next.t("prompt:setYourself")})`
   );
   return [
     `# ${task.title}`,
     "",
-    text.project(project.name, project.path, project.mainBranch, text.lines[task.line]),
-    ...section(text.goal, task.description ? [task.description] : []),
+    i18next.t("prompt:project", {
+      branch: project.mainBranch,
+      line: i18next.t(`prompt:lines.${task.line}`),
+      name: project.name,
+      path: project.path
+    }),
+    ...section(i18next.t("prompt:goal"), task.description ? [task.description] : []),
     ...section(
-      text.criteria,
+      i18next.t("prompt:criteria"),
       task.criteria.map((criterion) => `- ${criterion}`)
     ),
     ...section(
-      text.modules,
+      i18next.t("prompt:modules"),
       chosen.map((module) => `- ${module.name} (\`${module.path}\`), ${module.technology}`)
     ),
-    ...section(text.gate, [
-      ...(project.prepareCommand ? [text.first(project.prepareCommand, where("."))] : []),
+    ...section(i18next.t("prompt:gate"), [
+      ...(project.prepareCommand
+        ? [i18next.t("prompt:first", { command: project.prepareCommand, where: where(".") })]
+        : []),
       ...gate,
-      ...(gate.length > 0 ? [text.readyWhenGreen] : [])
+      ...(gate.length > 0 ? [i18next.t("prompt:readyWhenGreen")] : [])
     ]),
-    ...section(text.env, variables),
+    ...section(i18next.t("prompt:env"), variables),
     ...section(
-      text.developer,
+      i18next.t("prompt:developer"),
       developersFor(
         members,
         chosen.map((module) => module.path)

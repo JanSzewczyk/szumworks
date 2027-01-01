@@ -30,10 +30,10 @@ import {
 import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { PlayIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { configureCheck, runCheck } from "~/api/checks.ts";
 import { queries, queryClient, unwrap } from "~/api/queries.ts";
-import { ui } from "~/i18n/index.ts";
 
 import { checkState, formatTime } from "./labels.ts";
 
@@ -43,8 +43,8 @@ type CheckRowProps = {
 };
 
 function CheckRow({ check, projectName }: CheckRowProps) {
-  const text = ui().schedule;
-  const label = `${text.checks[check.kind]}, ${projectName}`;
+  const { t } = useTranslation("schedule");
+  const label = `${t(`checks.${check.kind}`)}, ${projectName}`;
   const state = checkState(check);
 
   const apply = useMutation({
@@ -61,28 +61,28 @@ function CheckRow({ check, projectName }: CheckRowProps) {
   return (
     <TableRow>
       <TableCell className="whitespace-normal">
-        {text.checks[check.kind]}
+        {t(`checks.${check.kind}`)}
         {check.outcome === CheckOutcome.UNKNOWN ? (
           <div className="text-mute whitespace-normal">{check.message}</div>
         ) : null}
         {check.taskId ? (
           <Button asChild className="text-primary-text flex w-fit px-0" size="sm" variant="link">
             <Link search={{ task: check.taskId }} to="/tasks">
-              {text.openTask}
+              {t("openTask")}
             </Link>
           </Button>
         ) : null}
       </TableCell>
       <TableCell>
         <Switch
-          aria-label={text.enabledLabel(label)}
+          aria-label={t("enabledLabel", { label })}
           checked={check.enabled}
           onCheckedChange={(enabled) => configure({ enabled })}
         />
       </TableCell>
       <TableCell>
         <Select
-          aria-label={text.frequencyLabel(label)}
+          aria-label={t("frequencyLabel", { label })}
           className="w-40"
           onValueChange={(value) => configure({ intervalMinutes: Number(value) })}
           value={String(check.intervalMinutes)}
@@ -90,7 +90,7 @@ function CheckRow({ check, projectName }: CheckRowProps) {
           <SelectContent>
             {CHECK_INTERVALS.map((minutes) => (
               <SelectItem key={minutes} value={String(minutes)}>
-                {text.intervals[minutes]}
+                {t(`intervals.${minutes}`)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -98,7 +98,7 @@ function CheckRow({ check, projectName }: CheckRowProps) {
       </TableCell>
       <TableCell className="whitespace-nowrap">
         <div>{formatTime(check.lastRunAt)}</div>
-        <div className="text-mute">{check.enabled ? text.next(formatTime(check.nextRunAt)) : text.off}</div>
+        <div className="text-mute">{check.enabled ? t("next", { time: formatTime(check.nextRunAt) }) : t("off")}</div>
       </TableCell>
       <TableCell>
         <Status variant={state.variant}>
@@ -108,11 +108,11 @@ function CheckRow({ check, projectName }: CheckRowProps) {
       </TableCell>
       <TableCell>
         <Button
-          aria-label={text.runNowLabel(label)}
+          aria-label={t("runNowLabel", { label })}
           disabled={check.running}
           onClick={() => apply.mutate(() => runCheck(check.projectId, check.kind))}
           size="icon-sm"
-          title={text.runNow}
+          title={t("runNow")}
           variant="outline"
         >
           <PlayIcon />
@@ -128,33 +128,33 @@ type SchedulePageProps = {
 };
 
 export function SchedulePage({ projects, checks }: SchedulePageProps) {
-  const text = ui().schedule;
+  const { t } = useTranslation(["schedule", "common"]);
 
   return (
     <>
-      <h1 className="text-heading-h1">{text.title}</h1>
+      <h1 className="text-heading-h1">{t("title")}</h1>
       {projects.length === 0 ? (
         <Empty className="border border-dashed">
           <EmptyHeader>
-            <EmptyTitle>{ui().common.noProjects}</EmptyTitle>
-            <EmptyDescription>{text.emptyHint}</EmptyDescription>
+            <EmptyTitle>{t("common:noProjects")}</EmptyTitle>
+            <EmptyDescription>{t("emptyHint")}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : (
         projects.map((project) => (
           <section className="flex flex-col gap-3" key={project.id}>
             <h2 className="text-heading-h3">{project.name}</h2>
-            {project.enabled ? null : <p className="text-mute">{text.projectOff}</p>}
+            {project.enabled ? null : <p className="text-mute">{t("projectOff")}</p>}
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>{text.check}</TableHead>
-                  <TableHead>{text.enabled}</TableHead>
-                  <TableHead>{text.frequency}</TableHead>
-                  <TableHead>{text.lastRun}</TableHead>
-                  <TableHead>{text.result}</TableHead>
+                  <TableHead>{t("check")}</TableHead>
+                  <TableHead>{t("enabled")}</TableHead>
+                  <TableHead>{t("frequency")}</TableHead>
+                  <TableHead>{t("lastRun")}</TableHead>
+                  <TableHead>{t("result")}</TableHead>
                   <TableHead>
-                    <span className="sr-only">{ui().common.actions}</span>
+                    <span className="sr-only">{t("common:actions")}</span>
                   </TableHead>
                 </TableRow>
               </TableHeader>

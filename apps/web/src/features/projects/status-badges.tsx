@@ -1,7 +1,6 @@
 import { Badge } from "@szum-tech/design-system";
 import { FolderState, type Project, ProjectStatus } from "@szumworks/shared";
-
-import { ui } from "~/i18n/index.ts";
+import { useTranslation } from "react-i18next";
 
 const STATUS_VARIANTS = {
   [ProjectStatus.UNCHECKED]: "outline",
@@ -14,14 +13,14 @@ type StatusBadgesProps = {
 };
 
 export function StatusBadges({ project }: StatusBadgesProps) {
-  const text = ui().projects;
+  const { t } = useTranslation("projects");
 
   return (
     <span className="flex flex-wrap gap-2">
-      <Badge variant={STATUS_VARIANTS[project.status]}>{text.status[project.status]}</Badge>
-      {project.folderState === FolderState.MISSING ? <Badge variant="warning">{text.noFolder}</Badge> : null}
-      {project.remoteUrl === null ? <Badge variant="outline">{text.noOrigin}</Badge> : null}
-      {project.enabled ? null : <Badge variant="secondary">{text.off}</Badge>}
+      <Badge variant={STATUS_VARIANTS[project.status]}>{t(`status.${project.status}`)}</Badge>
+      {project.folderState === FolderState.MISSING ? <Badge variant="warning">{t("noFolder")}</Badge> : null}
+      {project.remoteUrl === null ? <Badge variant="outline">{t("noOrigin")}</Badge> : null}
+      {project.enabled ? null : <Badge variant="secondary">{t("off")}</Badge>}
     </span>
   );
 }

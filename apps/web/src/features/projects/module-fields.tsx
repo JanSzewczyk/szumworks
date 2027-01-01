@@ -2,10 +2,10 @@ import { Button, Card, CardAction, CardContent, CardHeader, CardTitle, FieldGrou
 import type { Profile, ProjectInput } from "@szumworks/shared";
 import { Trash2Icon } from "lucide-react";
 import { type Control, Controller, useWatch } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 
 import { FormTextAreaField, FormTextField } from "~/components/form-fields.tsx";
 import { SelectField } from "~/components/select-field.tsx";
-import { ui } from "~/i18n/index.ts";
 
 import type { ProjectValues } from "./project-form-values.ts";
 
@@ -18,17 +18,17 @@ type ModuleFieldsProps = {
 };
 
 export function ModuleFields({ control, index, profiles, onRemove }: ModuleFieldsProps) {
+  const { t } = useTranslation(["projects", "common"]);
   const name = useWatch({ control, name: `modules.${index}.name` });
   const implementer = useWatch({ control, name: `modules.${index}.implementer` });
-  const text = ui().projects.module;
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{name || text.new}</CardTitle>
+        <CardTitle>{name || t("module.new")}</CardTitle>
         {onRemove ? (
           <CardAction>
-            <Button aria-label={text.remove(name)} onClick={onRemove} size="icon-sm" variant="ghost">
+            <Button aria-label={t("module.remove", { name })} onClick={onRemove} size="icon-sm" variant="ghost">
               <Trash2Icon />
             </Button>
           </CardAction>
@@ -37,20 +37,20 @@ export function ModuleFields({ control, index, profiles, onRemove }: ModuleField
       <CardContent>
         <FieldGroup>
           <div className="grid gap-4 md:grid-cols-2">
-            <FormTextField control={control} label={ui().common.name} name={`modules.${index}.name`} />
+            <FormTextField control={control} label={t("common:name")} name={`modules.${index}.name`} />
             <FormTextField
               control={control}
-              description={text.pathHint}
-              label={ui().common.path}
+              description={t("module.pathHint")}
+              label={t("common:path")}
               name={`modules.${index}.path`}
             />
-            <FormTextField control={control} label={text.technology} name={`modules.${index}.technology`} />
+            <FormTextField control={control} label={t("module.technology")} name={`modules.${index}.technology`} />
             <Controller
               control={control}
               name={`modules.${index}.profileId`}
               render={({ field }) => (
                 <SelectField
-                  label={text.profile}
+                  label={t("module.profile")}
                   onValueChange={field.onChange}
                   options={profiles.map((profile) => ({ label: profile.name, value: profile.id }))}
                   value={field.value}
@@ -60,14 +60,14 @@ export function ModuleFields({ control, index, profiles, onRemove }: ModuleField
           </div>
           <FormTextAreaField
             control={control}
-            description={text.gateHint}
-            label={text.gate}
+            description={t("module.gateHint")}
+            label={t("module.gate")}
             name={`modules.${index}.gateCommands`}
           />
           <FormTextField
             control={control}
-            description={implementer ? text.implementer(implementer) : ""}
-            label={text.dependsOn}
+            description={implementer ? t("module.implementer", { name: implementer }) : ""}
+            label={t("module.dependsOn")}
             name={`modules.${index}.dependsOn`}
             placeholder="packages/shared, packages/ui"
           />

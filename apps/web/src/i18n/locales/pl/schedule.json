@@ -1,0 +1,36 @@
+{
+  "check": "Kontrola",
+  "checks": {
+    "ci": "Czerwone CI na głównej gałęzi",
+    "dependabot": "Czekające PR-y Dependabota",
+    "gate": "Bramka na świeżej głównej gałęzi",
+    "names": "Nieaktualne nazwy agentów",
+    "security": "Alerty bezpieczeństwa"
+  },
+  "emptyHint": "Kontrole pojawią się po dodaniu projektu.",
+  "enabled": "Włączona",
+  "enabledLabel": "Włączona: {{label}}",
+  "frequency": "Częstotliwość",
+  "frequencyLabel": "Częstotliwość: {{label}}",
+  "intervals": {
+    "60": "Co godzinę",
+    "360": "Co 6 godzin",
+    "1440": "Codziennie",
+    "10080": "Raz w tygodniu"
+  },
+  "lastRun": "Ostatni start",
+  "never": "Jeszcze nie było",
+  "next": "następny {{time}}",
+  "off": "wyłączona",
+  "openTask": "Otwórz zadanie",
+  "outcomes": {
+    "ok": "W porządku",
+    "problem": "Problem",
+    "unknown": "Nie udało się"
+  },
+  "projectOff": "Projekt jest wyłączony, więc kontrole nie ruszają same.",
+  "result": "Wynik",
+  "runNow": "Uruchom teraz",
+  "runNowLabel": "Uruchom teraz: {{label}}",
+  "title": "Harmonogram"
+}

@@ -2,8 +2,8 @@ import { Alert, AlertDescription, AlertTitle, Button, Skeleton } from "@szum-tec
 import { type ErrorComponentProps, useRouter } from "@tanstack/react-router";
 import { CircleAlertIcon } from "lucide-react";
 import * as React from "react";
+import { useTranslation } from "react-i18next";
 import { queryClient } from "~/api/queries.ts";
-import { ui } from "~/i18n/index.ts";
 
 const RETRY_MS = 10_000;
 
@@ -17,6 +17,7 @@ export function PagePending() {
 }
 
 export function PageError({ error }: ErrorComponentProps) {
+  const { t } = useTranslation("app");
   const router = useRouter();
   /** The server may be restarting: the page comes back on its own. */
   React.useEffect(() => {
@@ -35,11 +36,11 @@ export function PageError({ error }: ErrorComponentProps) {
     <>
       <Alert variant="destructive">
         <CircleAlertIcon />
-        <AlertTitle>{ui().app.loadFailed}</AlertTitle>
+        <AlertTitle>{t("loadFailed")}</AlertTitle>
         <AlertDescription>{error instanceof Error ? error.message : String(error)}</AlertDescription>
       </Alert>
       <Button className="self-start" onClick={() => void router.invalidate()} variant="outline">
-        {ui().app.retry}
+        {t("retry")}
       </Button>
     </>
   );
@@ -47,6 +48,7 @@ export function PageError({ error }: ErrorComponentProps) {
 
 /** A reload that fails keeps what the page already shows, so say that it may be out of date. */
 export function StaleNotice() {
+  const { t } = useTranslation("app");
   const cache = queryClient.getQueryCache();
   const error = React.useSyncExternalStore(
     React.useCallback((onChange) => cache.subscribe(onChange), [cache]),
@@ -60,7 +62,7 @@ export function StaleNotice() {
   return error ? (
     <Alert variant="destructive">
       <CircleAlertIcon />
-      <AlertTitle>{ui().app.loadFailed}</AlertTitle>
+      <AlertTitle>{t("loadFailed")}</AlertTitle>
       <AlertDescription>{error.message}</AlertDescription>
     </Alert>
   ) : null;

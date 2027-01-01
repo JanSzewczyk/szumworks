@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-
 import {
   type AgentCatalog,
   BaseKind,
@@ -12,7 +11,6 @@ import {
   type Member,
   type MemberInput,
   MemberRole,
-  messages,
   type Profile,
   type Project,
   type Result,
@@ -25,6 +23,7 @@ import {
   type TemplateInput
 } from "@szumworks/shared";
 import { asc, desc, eq } from "drizzle-orm";
+import i18next from "i18next";
 
 import type { AppDatabase } from "../db/client.ts";
 import { members, memberTemplates, memberVersions, projects, settings } from "../db/schema.ts";
@@ -67,13 +66,13 @@ export function createTeamRepository({ orm }: AppDatabase) {
   function templateSettings(id: string | null): TemplateInput | null {
     if (id === null) return null;
     const row = orm.select().from(memberTemplates).where(eq(memberTemplates.id, id)).get();
-    return row ? row.settings : refuse(ServiceErrorCode.NOT_FOUND, messages().errors.noTemplate);
+    return row ? row.settings : refuse(ServiceErrorCode.NOT_FOUND, i18next.t("errors:noTemplate"));
   }
 
   function memberRow(id: string): MemberRow {
     return (
       orm.select().from(members).where(eq(members.id, id)).get() ??
-      refuse(ServiceErrorCode.NOT_FOUND, messages().errors.noMember)
+      refuse(ServiceErrorCode.NOT_FOUND, i18next.t("errors:noMember"))
     );
   }
 
@@ -170,7 +169,7 @@ export function createTeamRepository({ orm }: AppDatabase) {
     const unknown = input.scope.kind === "modules" ? input.scope.paths.filter((item) => !modulePaths.has(item)) : [];
     invalid([
       ...settingsProblems(values),
-      ...(unknown.length > 0 ? [messages().errors.unknownModules(unknown.join(", "))] : [])
+      ...(unknown.length > 0 ? [i18next.t("errors:unknownModules", { paths: unknown.join(", ") })] : [])
     ]);
     const isDefault = input.isDefault && values.role === MemberRole.DEVELOPER;
     const row = { ...input, createdAt, id, isDefault, projectId: project.id, updatedAt: new Date() };
@@ -210,7 +209,7 @@ export function createTeamRepository({ orm }: AppDatabase) {
     /** Fills an empty team; a team the user already has is never touched. */
     propose(project: Project, profiles: Array<Profile>, catalog: AgentCatalog): Result<Array<Member>> {
       return attempt("Propose team", () => {
-        if (rowsOf(project.id).length > 0) refuse(ServiceErrorCode.ALREADY_EXISTS, messages().errors.teamExists);
+        if (rowsOf(project.id).length > 0) refuse(ServiceErrorCode.ALREADY_EXISTS, i18next.t("errors:teamExists"));
         const agentNames = new Set(
           catalogFor(catalog, project.id)
             .entries.filter((entry) => entry.kind === BaseKind.AGENT)
@@ -241,7 +240,7 @@ export function createTeamRepository({ orm }: AppDatabase) {
       return attempt("Remove template", () => {
         templateSettings(id);
         if (orm.select().from(members).where(eq(members.templateId, id)).get()) {
-          refuse(ServiceErrorCode.ALREADY_EXISTS, messages().errors.templateInUse);
+          refuse(ServiceErrorCode.ALREADY_EXISTS, i18next.t("errors:templateInUse"));
         }
         orm.delete(memberTemplates).where(eq(memberTemplates.id, id)).run();
         return listTemplates();

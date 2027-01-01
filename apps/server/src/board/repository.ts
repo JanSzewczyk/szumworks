@@ -1,9 +1,7 @@
 import { randomUUID } from "node:crypto";
-
 import {
   CheckKind,
   categorizeServiceError,
-  messages,
   missingCriteria,
   type Result,
   ServiceError,
@@ -13,6 +11,7 @@ import {
   TaskState
 } from "@szumworks/shared";
 import { and, asc, eq, ne } from "drizzle-orm";
+import i18next from "i18next";
 
 import type { AppDatabase } from "../db/client.ts";
 import { projects, tasks } from "../db/schema.ts";
@@ -24,7 +23,7 @@ function toTask(row: TaskRow): Task {
 }
 
 function notFound(): ServiceError {
-  return new ServiceError(ServiceErrorCode.NOT_FOUND, messages().errors.noTask);
+  return new ServiceError(ServiceErrorCode.NOT_FOUND, i18next.t("errors:noTask"));
 }
 
 export type TaskRepository = ReturnType<typeof createTaskRepository>;
@@ -41,10 +40,10 @@ export function createTaskRepository(
 
   function refusal(input: TaskInput): ServiceError | null {
     if (missingCriteria(input)) {
-      return new ServiceError(ServiceErrorCode.VALIDATION, messages().errors.criteriaRequired);
+      return new ServiceError(ServiceErrorCode.VALIDATION, i18next.t("errors:criteriaRequired"));
     }
     const project = orm.select({ id: projects.id }).from(projects).where(eq(projects.id, input.projectId)).get();
-    return project ? null : new ServiceError(ServiceErrorCode.NOT_FOUND, messages().errors.noProject);
+    return project ? null : new ServiceError(ServiceErrorCode.NOT_FOUND, i18next.t("errors:noProject"));
   }
 
   /** A security finding is never public, whatever the request says. */
@@ -117,7 +116,7 @@ export function createTaskRepository(
         const refused = refusal(input);
         if (refused) return [refused, null];
         if (current.checkKind && input.projectId !== current.projectId) {
-          return [new ServiceError(ServiceErrorCode.VALIDATION, messages().errors.guardTaskProject), null];
+          return [new ServiceError(ServiceErrorCode.VALIDATION, i18next.t("errors:guardTaskProject")), null];
         }
         const values = { ...input, localOnly: localOnly(input, current.checkKind), updatedAt: now() };
         orm.update(tasks).set(values).where(eq(tasks.id, id)).run();

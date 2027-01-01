@@ -3,13 +3,13 @@ import {
   CheckKind,
   CheckOutcome,
   GateStatus,
-  messages,
   type Project,
   type Result,
   redactSecrets,
   StepStatus,
   TaskPriority
 } from "@szumworks/shared";
+import i18next from "i18next";
 import { z } from "zod";
 
 import type { GateRunner } from "../catalog/gate.ts";
@@ -83,7 +83,7 @@ export function createProbes(options: {
     try {
       return [null, schema.parse(JSON.parse(output))];
     } catch (parseError) {
-      return [new Error(messages().errors.githubUnknownFormat, { cause: parseError }), null];
+      return [new Error(i18next.t("errors:githubUnknownFormat"), { cause: parseError }), null];
     }
   }
 
@@ -104,10 +104,10 @@ export function createProbes(options: {
       return accessError ? unknown(accessError.message) : OK;
     }
     return problem({
-      criteria: [messages().checks.dependabot.criterion],
+      criteria: [i18next.t("checks:dependabot.criterion")],
       description: pulls.map((pull) => `- #${pull.number} ${pull.title} ${pull.url}`).join("\n"),
       priority: TaskPriority.MEDIUM,
-      title: messages().checks.dependabot.title(count(pulls.length))
+      title: i18next.t("checks:dependabot.title", { total: count(pulls.length) })
     });
   }
 
@@ -133,10 +133,10 @@ export function createProbes(options: {
     }
     if (red.length === 0) return OK;
     return problem({
-      criteria: [messages().checks.ci.criterion(branch)],
+      criteria: [i18next.t("checks:ci.criterion", { branch })],
       description: red.join("\n"),
       priority: TaskPriority.HIGH,
-      title: messages().checks.ci.title(branch)
+      title: i18next.t("checks:ci.title", { branch })
     });
   }
 
@@ -154,15 +154,15 @@ export function createProbes(options: {
         ({ html_url, security_advisory: { severity, summary } }) => `- [${severity}] ${summary} ${html_url}`
       ),
       ...(scanning ?? []).map(
-        ({ html_url, rule }) => `- [${messages().checks.security.code}] ${rule.description} ${html_url}`
+        ({ html_url, rule }) => `- [${i18next.t("checks:security.code")}] ${rule.description} ${html_url}`
       )
     ];
     if (lines.length > 0) {
       return problem({
-        criteria: [messages().checks.security.criterion],
+        criteria: [i18next.t("checks:security.criterion")],
         description: lines.join("\n"),
         priority: TaskPriority.HIGH,
-        title: messages().checks.security.title(count(lines.length))
+        title: i18next.t("checks:security.title", { total: count(lines.length) })
       });
     }
     if (dependencyError) return unknown(dependencyError.message);
@@ -181,19 +181,18 @@ export function createProbes(options: {
     const [runError, run] = repository.latestRun(project.id);
     if (runError) return unknown(runError.message);
     if (!run || run.status === GateStatus.INTERRUPTED || run.status === GateStatus.RUNNING) {
-      return unknown(messages().checks.gate.interrupted);
+      return unknown(i18next.t("checks:gate.interrupted"));
     }
     if (run.status === GateStatus.PASSED) return OK;
     const failed = run.steps.find((step) => step.status === StepStatus.FAILED);
-    const text = messages().checks.gate;
     const commit = run.commit.slice(0, 7);
     return problem({
-      criteria: [text.criterion(project.mainBranch)],
+      criteria: [i18next.t("checks:gate.criterion", { branch: project.mainBranch })],
       description: failed
-        ? `${text.failedStep(failed.command, failed.cwd, commit)}\n\n\`\`\`\n${redactSecrets(failed.output, project.env).slice(-OUTPUT_TAIL)}\n\`\`\``
-        : text.failed(commit),
+        ? `${i18next.t("checks:gate.failedStep", { command: failed.command, commit, cwd: failed.cwd })}\n\n\`\`\`\n${redactSecrets(failed.output, project.env).slice(-OUTPUT_TAIL)}\n\`\`\``
+        : i18next.t("checks:gate.failed", { commit }),
       priority: TaskPriority.HIGH,
-      title: text.title(project.mainBranch)
+      title: i18next.t("checks:gate.title", { branch: project.mainBranch })
     });
   }
 
@@ -204,16 +203,18 @@ export function createProbes(options: {
     const findings = checkNames(project, members, current);
     if (findings.length === 0) return OK;
     return problem({
-      criteria: [messages().checks.names.criterion],
+      criteria: [i18next.t("checks:names.criterion")],
       description: findings
         .map(({ name, place, suggestions }) => {
           const proposal =
-            suggestions.length > 0 ? `, ${messages().checks.names.suggestion(suggestions.join(", "))}` : "";
+            suggestions.length > 0
+              ? `, ${i18next.t("checks:names.suggestion", { names: suggestions.join(", ") })}`
+              : "";
           return `- ${name} (${place})${proposal}`;
         })
         .join("\n"),
       priority: TaskPriority.LOW,
-      title: messages().checks.names.title(findings.length)
+      title: i18next.t("checks:names.title", { total: findings.length })
     });
   }
 
@@ -221,7 +222,7 @@ export function createProbes(options: {
     if (kind === CheckKind.GATE) return freshGate(project);
     if (kind === CheckKind.NAMES) return names(project);
     const slug = repositorySlug(project.remoteUrl);
-    if (!slug) return unknown(messages().errors.noGithubRepository);
+    if (!slug) return unknown(i18next.t("errors:noGithubRepository"));
     if (kind === CheckKind.CI) return ci(slug, project.mainBranch);
     return kind === CheckKind.SECURITY ? security(slug) : dependabot(slug);
   };

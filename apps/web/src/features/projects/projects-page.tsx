@@ -16,17 +16,17 @@ import {
 import type { Project } from "@szumworks/shared";
 import { Link } from "@tanstack/react-router";
 import { FolderGit2Icon, PlusIcon } from "lucide-react";
-
-import { ui } from "~/i18n/index.ts";
+import { useTranslation } from "react-i18next";
 
 import { StatusBadges } from "./status-badges.tsx";
 
 function AddProjectButton() {
+  const { t } = useTranslation("common");
   return (
     <Button asChild>
       <Link to="/projects/new">
         <PlusIcon />
-        {ui().common.addProject}
+        {t("addProject")}
       </Link>
     </Button>
   );
@@ -37,10 +37,11 @@ type ProjectsPageProps = {
 };
 
 export function ProjectsPage({ projects }: ProjectsPageProps) {
+  const { t } = useTranslation(["projects", "common"]);
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-heading-h1">{ui().common.projects}</h1>
+        <h1 className="text-heading-h1">{t("common:projects")}</h1>
         {projects.length > 0 ? <AddProjectButton /> : null}
       </div>
       {projects.length === 0 ? (
@@ -49,8 +50,8 @@ export function ProjectsPage({ projects }: ProjectsPageProps) {
             <EmptyMedia variant="icon">
               <FolderGit2Icon />
             </EmptyMedia>
-            <EmptyTitle>{ui().common.noProjects}</EmptyTitle>
-            <EmptyDescription>{ui().projects.emptyHint}</EmptyDescription>
+            <EmptyTitle>{t("common:noProjects")}</EmptyTitle>
+            <EmptyDescription>{t("emptyHint")}</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <AddProjectButton />
@@ -60,9 +61,9 @@ export function ProjectsPage({ projects }: ProjectsPageProps) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>{ui().common.project}</TableHead>
-              <TableHead>{ui().common.modules}</TableHead>
-              <TableHead>{ui().projects.state}</TableHead>
+              <TableHead>{t("common:project")}</TableHead>
+              <TableHead>{t("common:modules")}</TableHead>
+              <TableHead>{t("state")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

@@ -3,13 +3,13 @@ import { Button, toast } from "@szum-tech/design-system";
 import { type Limits, LimitsSchema } from "@szumworks/shared";
 import { useMutation } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 
 import { queries, queryClient, unwrap } from "~/api/queries.ts";
 import { saveMemberDefaults } from "~/api/team.ts";
 import { FormNumberField } from "~/components/form-fields.tsx";
 import { SelectField } from "~/components/select-field.tsx";
 import { MODEL_ORDER } from "~/features/team/labels.ts";
-import { ui } from "~/i18n/index.ts";
 
 import { SettingsSection } from "./settings-section.tsx";
 
@@ -18,26 +18,26 @@ type LimitsSectionProps = {
 };
 
 export function LimitsSection({ limits }: LimitsSectionProps) {
+  const { t } = useTranslation(["settings", "common"]);
   const { control, handleSubmit } = useForm<Limits>({ defaultValues: limits, resolver: zodResolver(LimitsSchema) });
-  const text = ui().settings.limits;
   const save = useMutation({
     mutationFn: (input: Limits) => unwrap(saveMemberDefaults(input)),
     onError: (error) => toast.error(error.message),
     onSuccess() {
-      toast.success(text.saved);
+      toast.success(t("limits.saved"));
       return queryClient.invalidateQueries({ queryKey: queries.memberDefaults().queryKey });
     }
   });
 
   return (
     <form noValidate onSubmit={(event) => void handleSubmit((input) => save.mutate(input))(event)}>
-      <SettingsSection hint={text.hint} title={text.title}>
+      <SettingsSection hint={t("limits.hint")} title={t("limits.title")}>
         <Controller
           control={control}
           name="model"
           render={({ field }) => (
             <SelectField
-              label={ui().common.model}
+              label={t("common:model")}
               onValueChange={field.onChange}
               options={MODEL_ORDER.map((value) => ({ label: value, value }))}
               row
@@ -45,12 +45,12 @@ export function LimitsSection({ limits }: LimitsSectionProps) {
             />
           )}
         />
-        <FormNumberField control={control} label={text.turns} name="maxTurns" row />
-        <FormNumberField control={control} label={text.minutes} name="timeoutMinutes" row />
-        <FormNumberField control={control} label={text.cost} name="maxCostUsd" row />
+        <FormNumberField control={control} label={t("limits.turns")} name="maxTurns" row />
+        <FormNumberField control={control} label={t("limits.minutes")} name="timeoutMinutes" row />
+        <FormNumberField control={control} label={t("limits.cost")} name="maxCostUsd" row />
         <div className="flex justify-end py-4">
           <Button loading={save.isPending} type="submit" variant="outline">
-            {text.save}
+            {t("limits.save")}
           </Button>
         </div>
       </SettingsSection>

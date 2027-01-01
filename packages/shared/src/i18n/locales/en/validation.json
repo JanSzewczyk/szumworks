@@ -1,0 +1,23 @@
+{
+  "checkInterval": "The frequency is at least 15 minutes",
+  "chooseModule": "Choose a module",
+  "chooseProject": "Choose a project",
+  "costPositive": "The cost limit must be positive",
+  "emptyCommand": "A command cannot be empty",
+  "emptyCriterion": "A criterion cannot be empty",
+  "envName": "Invalid variable name",
+  "folder": "Enter a folder",
+  "githubUrl": "Enter a GitHub repository address",
+  "mainBranch": "Enter the main branch",
+  "moduleName": "Enter a module name",
+  "modulePath": "Enter the module path",
+  "modulesRequired": "A project needs at least one module",
+  "name": "Enter a name",
+  "pathInRepository": "The path must be inside the repository",
+  "projectName": "Enter a project name",
+  "targetFolder": "Enter a target folder",
+  "timePositive": "The time limit must be a positive whole number",
+  "title": "Enter a title",
+  "turnsPositive": "The turn limit must be a positive whole number",
+  "uniqueModulePaths": "Module paths cannot repeat"
+}

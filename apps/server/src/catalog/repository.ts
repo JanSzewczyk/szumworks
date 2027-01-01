@@ -1,12 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import path from "node:path";
-
 import {
   categorizeServiceError,
   FolderState,
   type GateRun,
-  messages,
   type Profile,
   ProfileListSchema,
   type Project,
@@ -17,6 +15,7 @@ import {
   ServiceErrorCode
 } from "@szumworks/shared";
 import { asc, desc, eq } from "drizzle-orm";
+import i18next from "i18next";
 
 import type { AppDatabase } from "../db/client.ts";
 import { gateRuns, modules, projects, settings } from "../db/schema.ts";
@@ -36,12 +35,12 @@ function toRun(row: RunRow): GateRun {
 }
 
 function notFound(): ServiceError {
-  return new ServiceError(ServiceErrorCode.NOT_FOUND, messages().errors.noProject);
+  return new ServiceError(ServiceErrorCode.NOT_FOUND, i18next.t("errors:noProject"));
 }
 
 function toServiceError(error: unknown, resource: string): ServiceError {
   if ((error as { code?: string }).code === "SQLITE_CONSTRAINT_UNIQUE") {
-    return new ServiceError(ServiceErrorCode.ALREADY_EXISTS, messages().errors.projectExists, {
+    return new ServiceError(ServiceErrorCode.ALREADY_EXISTS, i18next.t("errors:projectExists"), {
       cause: error
     });
   }
@@ -168,7 +167,7 @@ export function createCatalogRepository({ orm }: AppDatabase) {
 
     saveProfile(profile: Profile): Result<Array<Profile>> {
       if (!defaultProfiles().some((item) => item.id === profile.id)) {
-        return [new ServiceError(ServiceErrorCode.NOT_FOUND, messages().errors.noProfile), null];
+        return [new ServiceError(ServiceErrorCode.NOT_FOUND, i18next.t("errors:noProfile")), null];
       }
       try {
         const row = orm.select().from(settings).where(eq(settings.key, PROFILES_KEY)).get();

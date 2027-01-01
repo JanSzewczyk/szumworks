@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-
-import { messages, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared";
+import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared";
+import i18next from "i18next";
 
 const run = promisify(execFile);
 
@@ -31,7 +31,10 @@ export async function git(cwd: string, args: Array<string>, timeoutMs = GIT_TIME
 export async function repositoryRoot(folder: string): Promise<Result<string>> {
   const [error, root] = await git(folder, ["rev-parse", "--show-toplevel"]);
   if (error) {
-    return [new ServiceError(ServiceErrorCode.VALIDATION, messages().errors.notGitRepository, { cause: error }), null];
+    return [
+      new ServiceError(ServiceErrorCode.VALIDATION, i18next.t("errors:notGitRepository"), { cause: error }),
+      null
+    ];
   }
   return [null, root];
 }
@@ -70,5 +73,5 @@ export async function resolveBranch(root: string, branch: string): Promise<Resul
     const [error, commit] = await git(root, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]);
     if (!error) return [null, { commit, ref: ref.replace(/^refs\/(remotes|heads)\//, "") }];
   }
-  return [new ServiceError(ServiceErrorCode.VALIDATION, messages().errors.noBranch(branch)), null];
+  return [new ServiceError(ServiceErrorCode.VALIDATION, i18next.t("errors:noBranch", { branch })), null];
 }

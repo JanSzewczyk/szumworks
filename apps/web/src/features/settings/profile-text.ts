@@ -1,8 +1,8 @@
 import { type Profile, ProfileSchema } from "@szumworks/shared";
+import i18next from "i18next";
 import type { Resolver } from "react-hook-form";
 
 import { fieldErrors } from "~/components/form-errors.ts";
-import { ui } from "~/i18n/index.ts";
 
 function rows(text: string): Array<Array<string>> {
   return text
@@ -42,7 +42,7 @@ export function profileResolver(profile: Profile): Resolver<ProfileValues, unkno
     return parsed.success
       ? { errors: {}, values: parsed.data }
       : {
-          errors: fieldErrors<ProfileValues>([{ field: "team", message: ui().settings.profiles.invalidTeam }]),
+          errors: fieldErrors<ProfileValues>([{ field: "team", message: i18next.t("settings:profiles.invalidTeam") }]),
           values: {}
         };
   };

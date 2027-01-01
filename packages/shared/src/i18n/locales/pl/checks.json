@@ -1,0 +1,30 @@
+{
+  "ci": {
+    "criterion": "Ostatni przebieg każdego z tych workflow na {{branch}} jest zielony",
+    "title": "Czerwone CI na {{branch}}"
+  },
+  "dependabot": {
+    "criterion": "Każdy PR Dependabota z listy jest scalony albo zamknięty z powodem",
+    "title": "Czekające PR-y Dependabota: {{total}}"
+  },
+  "failed": "Kontrola zakończyła się błędem",
+  "gate": {
+    "criterion": "Bramka przechodzi na gałęzi {{branch}}",
+    "failed": "Bramka nie przeszła na commicie {{commit}}.",
+    "failedStep": "Polecenie `{{command}}` w {{cwd}}, commit {{commit}}:",
+    "interrupted": "Bramka została przerwana",
+    "title": "Bramka nie przechodzi na {{branch}}"
+  },
+  "names": {
+    "criterion": "Sprawdzenie nazw nie zgłasza nic w tym projekcie",
+    "suggestion": "propozycja: {{names}}",
+    "teamPlace": "Zespół: {{member}}",
+    "title": "Nieaktualne nazwy agentów: {{total}}"
+  },
+  "noProjectFolder": "Nie ma folderu projektu",
+  "security": {
+    "code": "kod",
+    "criterion": "Każdy alert z listy jest naprawiony albo odrzucony z powodem",
+    "title": "Alerty bezpieczeństwa: {{total}}"
+  }
+}

@@ -1,25 +1,14 @@
-import { Button, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@szum-tech/design-system";
-import { Link } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 
-import { ui } from "~/i18n/index.ts";
+import { FirstProject } from "~/components/first-project.tsx";
 
 export function NoProjects() {
-  const text = ui().team;
+  const { t } = useTranslation("team");
 
   return (
     <>
-      <h1 className="text-heading-h1">{text.title}</h1>
-      <Empty className="border border-dashed">
-        <EmptyHeader>
-          <EmptyTitle>{text.firstProject}</EmptyTitle>
-          <EmptyDescription>{text.firstProjectHint}</EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent>
-          <Button asChild>
-            <Link to="/projects/new">{ui().common.addProject}</Link>
-          </Button>
-        </EmptyContent>
-      </Empty>
+      <h1 className="text-heading-h1">{t("title")}</h1>
+      <FirstProject hint={t("firstProjectHint")} title={t("firstProject")} />
     </>
   );
 }

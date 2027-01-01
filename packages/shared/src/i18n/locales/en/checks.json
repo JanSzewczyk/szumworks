@@ -1,0 +1,30 @@
+{
+  "ci": {
+    "criterion": "The latest run of each of these workflows on {{branch}} is green",
+    "title": "Red CI on {{branch}}"
+  },
+  "dependabot": {
+    "criterion": "Every Dependabot PR on the list is merged, or closed with a reason",
+    "title": "Dependabot PRs waiting: {{total}}"
+  },
+  "failed": "The check ended with an error",
+  "gate": {
+    "criterion": "The gate passes on the {{branch}} branch",
+    "failed": "The gate failed on commit {{commit}}.",
+    "failedStep": "Command `{{command}}` in {{cwd}}, commit {{commit}}:",
+    "interrupted": "The gate was interrupted",
+    "title": "The gate fails on {{branch}}"
+  },
+  "names": {
+    "criterion": "The name check reports nothing in this project",
+    "suggestion": "suggestion: {{names}}",
+    "teamPlace": "Team: {{member}}",
+    "title": "Outdated agent names: {{total}}"
+  },
+  "noProjectFolder": "The project folder is missing",
+  "security": {
+    "code": "code",
+    "criterion": "Every alert on the list is fixed, or dismissed with a reason",
+    "title": "Security alerts: {{total}}"
+  }
+}

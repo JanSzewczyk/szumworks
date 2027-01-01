@@ -1,6 +1,5 @@
 import { formatDateTime, type SystemStatus } from "@szumworks/shared";
-
-import { ui } from "~/i18n/index.ts";
+import { useTranslation } from "react-i18next";
 
 import { SettingsSection } from "./settings-section.tsx";
 
@@ -9,19 +8,19 @@ type DataSectionProps = {
 };
 
 export function DataSection({ status }: DataSectionProps) {
-  const text = ui().settings.data;
+  const { t } = useTranslation("settings");
   const rows = [
-    { label: text.folder, value: status.dataDir },
-    { label: text.database, value: status.databaseFile },
-    { label: text.migrations, value: String(status.migrationsApplied) },
+    { label: t("data.folder"), value: status.dataDir },
+    { label: t("data.database"), value: status.databaseFile },
+    { label: t("data.migrations"), value: String(status.migrationsApplied) },
     {
-      label: text.lastBackup,
-      value: status.lastBackupAt ? formatDateTime(status.lastBackupAt, "medium") : text.none
+      label: t("data.lastBackup"),
+      value: status.lastBackupAt ? formatDateTime(status.lastBackupAt, "medium") : t("data.none")
     }
   ];
 
   return (
-    <SettingsSection hint={text.hint} title={text.title}>
+    <SettingsSection hint={t("data.hint")} title={t("data.title")}>
       <dl className="divide-border divide-y">
         {rows.map((row) => (
           <div className="flex flex-wrap justify-between gap-x-8 gap-y-1 py-4" key={row.label}>

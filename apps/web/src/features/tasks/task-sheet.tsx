@@ -23,13 +23,13 @@ import {
 import { useMutation, useQuery } from "@tanstack/react-query";
 import * as React from "react";
 import { Controller, useForm, useFormState, useWatch } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 
 import { queries, queryClient, unwrap } from "~/api/queries.ts";
 import { createTask, removeTask, updateTask } from "~/api/tasks.ts";
 import { ConfirmButton } from "~/components/confirm-button.tsx";
 import { FormTextAreaField, FormTextField } from "~/components/form-fields.tsx";
 import { SelectField } from "~/components/select-field.tsx";
-import { ui } from "~/i18n/index.ts";
 
 import { CardSection } from "./card-section.tsx";
 import { copyPrompt } from "./copy-prompt.ts";
@@ -64,6 +64,7 @@ type TaskFormProps = {
 };
 
 function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps) {
+  const { t } = useTranslation(["tasks", "common"]);
   const { control, handleSubmit, setValue, trigger } = useForm<TaskFields, unknown, TaskInput>({
     defaultValues: toFields(task ? asInput(task) : newTask(projectId)),
     resolver: taskResolver(projects)
@@ -75,7 +76,6 @@ function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps
   /** The panel works without it, so a failure only leaves the section out. */
   const { data: card } = useQuery({ ...queries.taskCard(task?.id ?? ""), enabled: Boolean(task) });
 
-  const text = ui().tasks;
   const project = projects.find((item) => item.id === values.projectId);
   const security = task?.checkKind === CheckKind.SECURITY;
   /** A public issue cannot be taken back. */
@@ -87,7 +87,7 @@ function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps
     mutationFn: (next: TaskInput) => unwrap(task ? updateTask(task.id, next, seen) : createTask(next)),
     onError: (error) => toast.error(error.message),
     onSuccess() {
-      toast.success(text.saved);
+      toast.success(t("saved"));
       onClose();
       return queryClient.invalidateQueries({ queryKey: queries.tasks().queryKey });
     }
@@ -97,7 +97,7 @@ function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps
     mutationFn: (id: string) => unwrap(removeTask(id)),
     onError: (error) => toast.error(error.message),
     onSuccess() {
-      toast.success(text.removed);
+      toast.success(t("removed"));
       /** Closed first: reloading while the panel is open would report the task as missing. */
       onClose();
       return queryClient.invalidateQueries({ queryKey: queries.tasks().queryKey });
@@ -126,7 +126,7 @@ function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps
           render={({ field }) => (
             <SelectField
               disabled={Boolean(task?.checkKind)}
-              label={ui().common.project}
+              label={t("common:project")}
               onValueChange={(value) => {
                 field.onChange(value);
                 setValue("modulePaths", []);
@@ -136,16 +136,16 @@ function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps
             />
           )}
         />
-        <FormTextField control={control} label={text.titleField} name="title" />
-        <FormTextAreaField control={control} label={text.goal} name="description" />
-        <FormTextAreaField control={control} description={text.criteriaHint} label={text.criteria} name="criteria" />
+        <FormTextField control={control} label={t("titleField")} name="title" />
+        <FormTextAreaField control={control} label={t("goal")} name="description" />
+        <FormTextAreaField control={control} description={t("criteriaHint")} label={t("criteria")} name="criteria" />
         {project && project.modules.length > 1 ? (
           <Controller
             control={control}
             name="modulePaths"
             render={({ field }) => (
               <fieldset className="flex flex-col gap-2">
-                <legend className="text-body-sm mb-2">{text.modulesLegend}</legend>
+                <legend className="text-body-sm mb-2">{t("modulesLegend")}</legend>
                 {project.modules.map((module) => (
                   <CheckboxRow
                     checked={field.value.includes(module.path)}
@@ -167,13 +167,13 @@ function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps
           name="state"
           render={({ field }) => (
             <SelectField
-              label={text.state}
+              label={t("state")}
               onValueChange={(state) => {
                 field.onChange(state);
                 /** Whether criteria are needed depends on the state. */
                 if (isSubmitted) void trigger("criteria");
               }}
-              options={TASK_STATES.map((state) => ({ label: text.states[state], value: state }))}
+              options={TASK_STATES.map((state) => ({ label: t(`states.${state}`), value: state }))}
               value={field.value}
             />
           )}
@@ -183,9 +183,9 @@ function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps
           name="priority"
           render={({ field }) => (
             <SelectField
-              label={text.priority}
+              label={t("priority")}
               onValueChange={field.onChange}
-              options={PRIORITY_ORDER.map((priority) => ({ label: text.priorities[priority], value: priority }))}
+              options={PRIORITY_ORDER.map((priority) => ({ label: t(`priorities.${priority}`), value: priority }))}
               value={field.value}
             />
           )}
@@ -195,9 +195,9 @@ function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps
           name="line"
           render={({ field }) => (
             <SelectField
-              label={text.line}
+              label={t("line")}
               onValueChange={field.onChange}
-              options={LINE_ORDER.map((line) => ({ label: text.lines[line], value: line }))}
+              options={LINE_ORDER.map((line) => ({ label: t(`lines.${line}`), value: line }))}
               value={field.value}
             />
           )}
@@ -209,7 +209,7 @@ function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps
             <CheckboxRow
               checked={security || field.value}
               disabled={security || published}
-              label={text.localOnly}
+              label={t("localOnly")}
               onCheckedChange={field.onChange}
             />
           )}
@@ -217,10 +217,10 @@ function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps
         {task && card ? <CardSection card={card} taskId={task.id} /> : null}
         {task ? (
           <ConfirmButton
-            description={text.removeHint}
-            label={text.remove}
+            description={t("removeHint")}
+            label={t("remove")}
             onConfirm={() => remove.mutate(task.id)}
-            title={text.removeTitle}
+            title={t("removeTitle")}
           />
         ) : null}
       </div>
@@ -230,10 +230,10 @@ function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps
           loading={save.isPending}
           onClick={() => void handleSubmit((next) => save.mutate(next))()}
         >
-          {ui().common.save}
+          {t("common:save")}
         </Button>
         <Button disabled={!project || input.title.trim() === ""} onClick={copy} variant="outline">
-          {text.copy}
+          {t("copy")}
         </Button>
       </SheetFooter>
     </>
@@ -249,7 +249,7 @@ type TaskSheetProps = Omit<TaskFormProps, "task" | "onClose"> & {
 };
 
 export function TaskSheet({ task, onClose, onClosed, ...props }: TaskSheetProps) {
-  const text = ui().tasks;
+  const { t } = useTranslation("tasks");
 
   return (
     <Sheet onOpenChange={(open) => (open ? undefined : onClose())} open={task !== undefined}>
@@ -261,8 +261,8 @@ export function TaskSheet({ task, onClose, onClosed, ...props }: TaskSheetProps)
         }}
       >
         <SheetHeader>
-          <SheetTitle>{task ? text.one : text.new}</SheetTitle>
-          <SheetDescription>{text.sheetHint}</SheetDescription>
+          <SheetTitle>{task ? t("one") : t("new")}</SheetTitle>
+          <SheetDescription>{t("sheetHint")}</SheetDescription>
         </SheetHeader>
         {task === undefined ? null : <TaskForm key={task?.id ?? "new"} onClose={onClose} task={task} {...props} />}
       </SheetContent>

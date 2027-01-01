@@ -1,15 +1,8 @@
 import { existsSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
-
-import {
-  messages,
-  type Profile,
-  type Result,
-  type ScanResult,
-  ServiceError,
-  ServiceErrorCode
-} from "@szumworks/shared";
+import { type Profile, type Result, type ScanResult, ServiceError, ServiceErrorCode } from "@szumworks/shared";
+import i18next from "i18next";
 
 import { defaultBranch, git, listBranches, originUrl, repositoryRoot, resolveBranch } from "./git.ts";
 import { scanTree } from "./scan.ts";
@@ -24,10 +17,10 @@ function expandPath(input: string): string {
 /** The repository root the user pointed at, with links resolved, so one repository has one path. */
 export async function locateRepository(input: string): Promise<Result<string>> {
   if (!path.isAbsolute(input) && !input.startsWith("~")) {
-    return [new ServiceError(ServiceErrorCode.VALIDATION, messages().errors.fullPathRequired), null];
+    return [new ServiceError(ServiceErrorCode.VALIDATION, i18next.t("errors:fullPathRequired")), null];
   }
   const folder = expandPath(input);
-  if (!existsSync(folder)) return [new ServiceError(ServiceErrorCode.VALIDATION, messages().errors.noFolder), null];
+  if (!existsSync(folder)) return [new ServiceError(ServiceErrorCode.VALIDATION, i18next.t("errors:noFolder")), null];
   const [error, root] = await repositoryRoot(folder);
   if (error) return [error, null];
   return [null, realpathSync(root)];
@@ -71,15 +64,15 @@ export async function scanRepository(
 /** Clones into a folder that does not exist yet; nothing is ever overwritten. */
 export async function cloneRepository(url: string, targetPath: string): Promise<Result<string>> {
   if (!path.isAbsolute(targetPath) && !targetPath.startsWith("~")) {
-    return [new ServiceError(ServiceErrorCode.VALIDATION, messages().errors.fullPathRequired), null];
+    return [new ServiceError(ServiceErrorCode.VALIDATION, i18next.t("errors:fullPathRequired")), null];
   }
   const target = expandPath(targetPath);
   if (existsSync(target)) {
-    return [new ServiceError(ServiceErrorCode.ALREADY_EXISTS, messages().errors.targetExists), null];
+    return [new ServiceError(ServiceErrorCode.ALREADY_EXISTS, i18next.t("errors:targetExists")), null];
   }
   const parent = path.dirname(target);
   if (!existsSync(parent)) {
-    return [new ServiceError(ServiceErrorCode.VALIDATION, messages().errors.noFolderAt(parent)), null];
+    return [new ServiceError(ServiceErrorCode.VALIDATION, i18next.t("errors:noFolderAt", { folder: parent })), null];
   }
   const [error] = await git(parent, ["clone", "--", url, target], CLONE_TIMEOUT_MS);
   if (error) return [error, null];

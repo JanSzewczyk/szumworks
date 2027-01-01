@@ -7,18 +7,17 @@ import {
   CardContent,
   CardHeader,
   Empty,
-  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle
 } from "@szum-tech/design-system";
 import { type BoardStatus, type Member, type Project, TASK_STATES, type Task, taskPrompt } from "@szumworks/shared";
-import { Link } from "@tanstack/react-router";
 import { CircleAlertIcon, CopyIcon, PlusIcon } from "lucide-react";
 import * as React from "react";
+import { useTranslation } from "react-i18next";
 
+import { FirstProject } from "~/components/first-project.tsx";
 import { SelectField } from "~/components/select-field.tsx";
-import { ui } from "~/i18n/index.ts";
 
 import { BoardBar } from "./board-bar.tsx";
 import { copyPrompt } from "./copy-prompt.ts";
@@ -34,7 +33,7 @@ type TaskCardProps = {
 };
 
 function TaskCard({ task, project, members, onOpen }: TaskCardProps) {
-  const text = ui().tasks;
+  const { t } = useTranslation("tasks");
 
   return (
     <Card>
@@ -51,10 +50,10 @@ function TaskCard({ task, project, members, onOpen }: TaskCardProps) {
       <CardContent className="flex flex-col gap-2">
         <span className="text-mute">{project.name}</span>
         <span className="flex flex-wrap gap-2">
-          <Badge variant={PRIORITY_VARIANTS[task.priority]}>{text.priorities[task.priority]}</Badge>
-          <Badge variant="outline">{text.lines[task.line]}</Badge>
-          {task.checkKind ? <Badge variant="secondary">{text.guard}</Badge> : null}
-          {task.localOnly ? <Badge variant="secondary">{text.local}</Badge> : null}
+          <Badge variant={PRIORITY_VARIANTS[task.priority]}>{t(`priorities.${task.priority}`)}</Badge>
+          <Badge variant="outline">{t(`lines.${task.line}`)}</Badge>
+          {task.checkKind ? <Badge variant="secondary">{t("guard")}</Badge> : null}
+          {task.localOnly ? <Badge variant="secondary">{t("local")}</Badge> : null}
         </span>
         <Button
           className="self-start"
@@ -63,7 +62,7 @@ function TaskCard({ task, project, members, onOpen }: TaskCardProps) {
           variant="ghost"
         >
           <CopyIcon />
-          {text.copy}
+          {t("copy")}
         </Button>
       </CardContent>
     </Card>
@@ -81,6 +80,7 @@ type TasksPageProps = {
 };
 
 export function TasksPage({ board, tasks, projects, members, openId, onOpenChange }: TasksPageProps) {
+  const { t } = useTranslation(["tasks", "common"]);
   const [filters, setFilters] = React.useState<TaskFilters>(NO_FILTERS);
   /** Kept after the panel closes, to know where focus goes back to. */
   const opener = React.useRef("new");
@@ -102,8 +102,6 @@ export function TasksPage({ board, tasks, projects, members, openId, onOpenChang
     (find(opener.current) ?? find("new"))?.focus();
   }
 
-  const text = ui().tasks;
-
   function filter(patch: Partial<TaskFilters>): void {
     setFilters((current) => ({ ...current, ...patch }));
   }
@@ -111,18 +109,8 @@ export function TasksPage({ board, tasks, projects, members, openId, onOpenChang
   if (projects.length === 0) {
     return (
       <>
-        <h1 className="text-heading-h1">{text.title}</h1>
-        <Empty className="border border-dashed">
-          <EmptyHeader>
-            <EmptyTitle>{ui().common.noProjects}</EmptyTitle>
-            <EmptyDescription>{text.needsProject}</EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent>
-            <Button asChild>
-              <Link to="/projects/new">{ui().common.addProject}</Link>
-            </Button>
-          </EmptyContent>
-        </Empty>
+        <h1 className="text-heading-h1">{t("title")}</h1>
+        <FirstProject hint={t("needsProject")} title={t("common:noProjects")} />
       </>
     );
   }
@@ -130,10 +118,10 @@ export function TasksPage({ board, tasks, projects, members, openId, onOpenChang
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-heading-h1">{text.title}</h1>
+        <h1 className="text-heading-h1">{t("title")}</h1>
         <Button data-task="new" onClick={() => onOpenChange("new")}>
           <PlusIcon />
-          {text.add}
+          {t("add")}
         </Button>
       </div>
 
@@ -142,44 +130,44 @@ export function TasksPage({ board, tasks, projects, members, openId, onOpenChang
       {missing ? (
         <Alert variant="destructive">
           <CircleAlertIcon />
-          <AlertTitle>{text.missing}</AlertTitle>
+          <AlertTitle>{t("missing")}</AlertTitle>
         </Alert>
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <SelectField
-          label={ui().common.project}
+          label={t("common:project")}
           onValueChange={(projectId) => filter({ modulePath: ALL, projectId })}
           options={[
-            { label: ui().common.all, value: ALL },
+            { label: t("common:all"), value: ALL },
             ...projects.map((item) => ({ label: item.name, value: item.id }))
           ]}
           value={filters.projectId}
         />
         <SelectField
-          label={ui().common.module}
+          label={t("common:module")}
           onValueChange={(modulePath) => filter({ modulePath })}
           options={[
-            { label: ui().common.all, value: ALL },
+            { label: t("common:all"), value: ALL },
             ...(project?.modules.map((module) => ({ label: module.name, value: module.path })) ?? [])
           ]}
           value={filters.modulePath}
         />
         <SelectField
-          label={text.line}
+          label={t("line")}
           onValueChange={(line) => filter({ line })}
           options={[
-            { label: ui().common.all, value: ALL },
-            ...LINE_ORDER.map((line) => ({ label: text.lines[line], value: line }))
+            { label: t("common:all"), value: ALL },
+            ...LINE_ORDER.map((line) => ({ label: t(`lines.${line}`), value: line }))
           ]}
           value={filters.line}
         />
         <SelectField
-          label={text.priority}
+          label={t("priority")}
           onValueChange={(priority) => filter({ priority })}
           options={[
-            { label: ui().common.all, value: ALL },
-            ...PRIORITY_ORDER.map((priority) => ({ label: text.priorities[priority], value: priority }))
+            { label: t("common:all"), value: ALL },
+            ...PRIORITY_ORDER.map((priority) => ({ label: t(`priorities.${priority}`), value: priority }))
           ]}
           value={filters.priority}
         />
@@ -188,8 +176,8 @@ export function TasksPage({ board, tasks, projects, members, openId, onOpenChang
       {tasks.length === 0 ? (
         <Empty className="border border-dashed">
           <EmptyHeader>
-            <EmptyTitle>{text.none}</EmptyTitle>
-            <EmptyDescription>{text.noneHint}</EmptyDescription>
+            <EmptyTitle>{t("none")}</EmptyTitle>
+            <EmptyDescription>{t("noneHint")}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : (
@@ -197,9 +185,9 @@ export function TasksPage({ board, tasks, projects, members, openId, onOpenChang
           {TASK_STATES.map((state) => {
             const column = shown.filter((task) => task.state === state);
             return (
-              <section aria-label={text.states[state]} className="flex w-64 shrink-0 flex-col gap-3" key={state}>
+              <section aria-label={t(`states.${state}`)} className="flex w-64 shrink-0 flex-col gap-3" key={state}>
                 <h2 className="text-heading-h4">
-                  {text.states[state]} <span className="text-mute">{column.length}</span>
+                  {t(`states.${state}`)} <span className="text-mute">{column.length}</span>
                 </h2>
                 {column.map((task) => {
                   const owner = projects.find((item) => item.id === task.projectId);

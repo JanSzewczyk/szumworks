@@ -1,0 +1,11 @@
+{
+  "breadcrumbs": "Path to the page",
+  "loadFailed": "The page could not be loaded",
+  "menu": "Show or hide the menu",
+  "noMember": "There is no such team member",
+  "noProject": "There is no such project",
+  "noTemplate": "There is no such template",
+  "offline": "No connection to the app. Check that the server is running.",
+  "retry": "Try again",
+  "serverError": "The server answered with error {{status}}"
+}

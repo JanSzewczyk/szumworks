@@ -1,11 +1,14 @@
+import i18next from "i18next";
 import { afterEach, expect, test } from "vitest";
 
 import { TaskInputSchema } from "../task.ts";
 import { taskPrompt } from "../task-prompt.ts";
 import { DEFAULT_LIMITS, resolveMember, settingsProblems } from "../team.ts";
-import { DEFAULT_LANGUAGE, Language, setLanguage } from "./language.ts";
+import { DEFAULT_LANGUAGE, Language } from "./language.ts";
 
-afterEach(() => setLanguage(DEFAULT_LANGUAGE));
+afterEach(async () => {
+  await i18next.changeLanguage(DEFAULT_LANGUAGE);
+});
 
 const EMPTY_TASK = {
   criteria: [],
@@ -23,14 +26,14 @@ test("Polish is the default language", () => {
   expect(TaskInputSchema.safeParse(EMPTY_TASK).error?.issues[0]?.message).toBe("Podaj tytuł");
 });
 
-test("a schema message follows the language set after the schema was built", () => {
-  setLanguage(Language.EN);
+test("a schema message follows the language set after the schema was built", async () => {
+  await i18next.changeLanguage(Language.EN);
 
   expect(TaskInputSchema.safeParse(EMPTY_TASK).error?.issues[0]?.message).toBe("Enter a title");
 });
 
-test("member problems are written in the current language", () => {
-  setLanguage(Language.EN);
+test("member problems are written in the current language", async () => {
+  await i18next.changeLanguage(Language.EN);
 
   expect(settingsProblems(resolveMember(DEFAULT_LIMITS, null, {}).settings)).toEqual([
     "Enter a name",
@@ -38,8 +41,8 @@ test("member problems are written in the current language", () => {
   ]);
 });
 
-test("the prompt for a task is written in the current language", () => {
-  setLanguage(Language.EN);
+test("the prompt for a task is written in the current language", async () => {
+  await i18next.changeLanguage(Language.EN);
   const now = new Date().toISOString();
 
   const prompt = taskPrompt(

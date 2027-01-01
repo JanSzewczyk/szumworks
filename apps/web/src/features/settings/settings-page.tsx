@@ -1,9 +1,8 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@szum-tech/design-system";
 import { useIsMobile } from "@szum-tech/design-system/hooks";
-import type { AgentCatalog, Limits, Profile, SystemStatus } from "@szumworks/shared";
+import type { AgentCatalog, Language, Limits, Profile, SystemStatus } from "@szumworks/shared";
 import { BotIcon, DatabaseIcon, SlidersHorizontalIcon } from "lucide-react";
-
-import { ui } from "~/i18n/index.ts";
+import { useTranslation } from "react-i18next";
 
 import { DataSection } from "./data-section.tsx";
 import { LanguageRow } from "./language-row.tsx";
@@ -19,19 +18,21 @@ type SettingsPageProps = {
   profiles: Array<Profile>;
   limits: Limits;
   catalog: AgentCatalog;
+  /** `null` follows the browser. */
+  language: Language | null;
   group: SettingsGroup;
   onGroupChange(group: SettingsGroup): void;
 };
 
-export function SettingsPage({ status, profiles, limits, catalog, group, onGroupChange }: SettingsPageProps) {
-  const text = ui().settings;
+export function SettingsPage({ status, profiles, limits, catalog, language, group, onGroupChange }: SettingsPageProps) {
+  const { t } = useTranslation("settings");
   const isMobile = useIsMobile();
   const groups = [
     {
       content: (
-        <SettingsSection title={text.groups.general}>
+        <SettingsSection title={t("groups.general")}>
           <ThemeRow />
-          <LanguageRow />
+          <LanguageRow choice={language} />
         </SettingsSection>
       ),
       icon: SlidersHorizontalIcon,
@@ -53,7 +54,7 @@ export function SettingsPage({ status, profiles, limits, catalog, group, onGroup
 
   return (
     <>
-      <h1 className="text-heading-h1">{text.title}</h1>
+      <h1 className="text-heading-h1">{t("title")}</h1>
       <Tabs
         className="gap-6 md:gap-12"
         onValueChange={(value) => onGroupChange(parseSettingsGroup(value))}
@@ -64,7 +65,7 @@ export function SettingsPage({ status, profiles, limits, catalog, group, onGroup
           {groups.map((item) => (
             <TabsTrigger key={item.value} value={item.value}>
               <item.icon className="max-sm:hidden" />
-              {text.groups[item.value]}
+              {t(`groups.${item.value}`)}
             </TabsTrigger>
           ))}
         </TabsList>

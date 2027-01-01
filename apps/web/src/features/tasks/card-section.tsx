@@ -14,10 +14,10 @@ import {
 import { formatDateTime, type TaskCard } from "@szumworks/shared";
 import { useMutation } from "@tanstack/react-query";
 import { ExternalLinkIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { publishTask } from "~/api/board.ts";
 import { queries, queryClient, unwrap } from "~/api/queries.ts";
-import { ui } from "~/i18n/index.ts";
 
 type PublishButtonProps = {
   publish: NonNullable<TaskCard["publish"]>;
@@ -27,26 +27,26 @@ type PublishButtonProps = {
 
 /** Shows exactly what becomes public before it does. */
 function PublishButton({ publish, loading, onConfirm }: PublishButtonProps) {
-  const text = ui().board;
+  const { t } = useTranslation(["board", "common"]);
 
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
         <Button className="self-start" loading={loading} variant="outline">
-          {text.turnIntoIssue}
+          {t("turnIntoIssue")}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{text.publishTitle(publish.repository)}</AlertDialogTitle>
-          <AlertDialogDescription>{text.publishHint}</AlertDialogDescription>
+          <AlertDialogTitle>{t("publishTitle", { repository: publish.repository })}</AlertDialogTitle>
+          <AlertDialogDescription>{t("publishHint")}</AlertDialogDescription>
         </AlertDialogHeader>
         <pre className="text-body-sm bg-muted max-h-64 overflow-auto rounded p-3 wrap-anywhere whitespace-pre-wrap">
           {`${publish.title}\n\n${publish.body}`}
         </pre>
         <AlertDialogFooter>
-          <AlertDialogCancel>{ui().common.cancel}</AlertDialogCancel>
-          <AlertDialogAction onClick={onConfirm}>{text.publish}</AlertDialogAction>
+          <AlertDialogCancel>{t("common:cancel")}</AlertDialogCancel>
+          <AlertDialogAction onClick={onConfirm}>{t("publish")}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -60,7 +60,7 @@ type CardSectionProps = {
 
 /** What a task's card on GitHub is, and what has happened to the task. */
 export function CardSection({ taskId, card }: CardSectionProps) {
-  const text = ui().board;
+  const { t } = useTranslation("board");
   const publish = useMutation({
     mutationFn: ({ title, body }: NonNullable<TaskCard["publish"]>) => unwrap(publishTask(taskId, { body, title })),
     /** The text may have changed: the dialog has to show the current one. */
@@ -69,7 +69,7 @@ export function CardSection({ taskId, card }: CardSectionProps) {
       return queryClient.invalidateQueries({ queryKey: queries.taskCard(taskId).queryKey });
     },
     onSuccess(next) {
-      toast.success(text.issueCreated);
+      toast.success(t("issueCreated"));
       queryClient.setQueryData(queries.taskCard(taskId).queryKey, next);
       return Promise.all([
         queryClient.invalidateQueries({ queryKey: queries.board().queryKey }),
@@ -80,7 +80,7 @@ export function CardSection({ taskId, card }: CardSectionProps) {
 
   return (
     <div className="flex flex-col gap-2">
-      {card.kind === "draft" ? <p className="text-body-sm">{text.draft}</p> : null}
+      {card.kind === "draft" ? <p className="text-body-sm">{t("draft")}</p> : null}
       {card.issueUrl ? (
         <a
           className="text-body-sm text-primary-text inline-flex items-center gap-1 underline"
@@ -88,7 +88,7 @@ export function CardSection({ taskId, card }: CardSectionProps) {
           rel="noreferrer"
           target="_blank"
         >
-          {text.issueLink}
+          {t("issueLink")}
           <ExternalLinkIcon className="size-4" />
         </a>
       ) : null}
@@ -101,7 +101,7 @@ export function CardSection({ taskId, card }: CardSectionProps) {
       ) : null}
       {card.history.length > 0 ? (
         <>
-          <h3 className="text-heading-h4">{text.history}</h3>
+          <h3 className="text-heading-h4">{t("history")}</h3>
           <ul className="text-body-sm flex flex-col gap-1 wrap-anywhere">
             {card.history.map((entry) => (
               <li key={`${entry.at}-${entry.text}`}>

@@ -9,13 +9,13 @@ import {
   DEFAULT_INTERVALS,
   FolderState,
   LineKind,
-  messages,
   type Result,
   ServiceError,
   ServiceErrorCode,
   TaskState
 } from "@szumworks/shared";
 import { and, eq } from "drizzle-orm";
+import i18next from "i18next";
 
 import type { TaskRepository } from "../board/repository.ts";
 import type { CatalogRepository } from "../catalog/repository.ts";
@@ -151,10 +151,10 @@ export function createScheduler(options: {
       probe =
         project.folderState === FolderState.OK
           ? await probes(project, kind)
-          : { outcome: CheckOutcome.UNKNOWN, reason: messages().checks.noProjectFolder };
+          : { outcome: CheckOutcome.UNKNOWN, reason: i18next.t("checks:noProjectFolder") };
     } catch (error) {
       log.error("Check failed", { error, kind, projectId });
-      probe = { outcome: CheckOutcome.UNKNOWN, reason: messages().checks.failed };
+      probe = { outcome: CheckOutcome.UNKNOWN, reason: i18next.t("checks:failed") };
     }
     /** A check cut short by shutting down stays due and runs again at the next start. */
     if (stopped) return;
@@ -265,7 +265,7 @@ export function createScheduler(options: {
     },
 
     runNow(projectId: string, kind: CheckKind): Result<Check> {
-      if (stopped) return [new ServiceError(ServiceErrorCode.UNAVAILABLE, messages().errors.appClosing), null];
+      if (stopped) return [new ServiceError(ServiceErrorCode.UNAVAILABLE, i18next.t("errors:appClosing")), null];
       return attempt(projectId, () => {
         enqueue(projectId, kind);
         return check(projectId, kind);

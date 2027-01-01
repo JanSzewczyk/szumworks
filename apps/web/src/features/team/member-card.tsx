@@ -1,8 +1,7 @@
 import { Avatar, AvatarFallback, Badge, Card, CardContent, CardHeader, CardTitle } from "@szum-tech/design-system";
 import { BaseKind, type Member } from "@szumworks/shared";
 import { Link } from "@tanstack/react-router";
-
-import { ui } from "~/i18n/index.ts";
+import { useTranslation } from "react-i18next";
 
 import { initials } from "./labels.ts";
 
@@ -12,14 +11,14 @@ type MemberStateProps = {
 
 /** Working and waiting arrive with the runs of stage 3. */
 export function MemberState({ member }: MemberStateProps) {
-  const text = ui().team;
+  const { t } = useTranslation("team");
 
   return (
     <span className="flex flex-wrap gap-2">
-      <Badge variant={member.enabled ? "success" : "secondary"}>{member.enabled ? text.idle : text.off}</Badge>
-      {member.baseMissing ? <Badge variant="error">{text.noBase}</Badge> : null}
-      {member.missingModules.length > 0 ? <Badge variant="warning">{text.noModule}</Badge> : null}
-      {member.isDefault ? <Badge variant="outline">{text.default}</Badge> : null}
+      <Badge variant={member.enabled ? "success" : "secondary"}>{member.enabled ? t("idle") : t("off")}</Badge>
+      {member.baseMissing ? <Badge variant="error">{t("noBase")}</Badge> : null}
+      {member.missingModules.length > 0 ? <Badge variant="warning">{t("noModule")}</Badge> : null}
+      {member.isDefault ? <Badge variant="outline">{t("default")}</Badge> : null}
     </span>
   );
 }
@@ -31,8 +30,8 @@ type MemberCardProps = {
 };
 
 export function MemberCard({ member, scope }: MemberCardProps) {
+  const { t } = useTranslation("team");
   const { name, role, base } = member.settings;
-  const text = ui().team;
 
   return (
     <Link
@@ -47,12 +46,12 @@ export function MemberCard({ member, scope }: MemberCardProps) {
           </Avatar>
           <div className="flex flex-col">
             <CardTitle>{name}</CardTitle>
-            <span className="text-mute">{text.roles[role]}</span>
+            <span className="text-mute">{t(`roles.${role}`)}</span>
           </div>
         </CardHeader>
         <CardContent className="flex flex-col gap-2">
           <span className="text-small break-all">
-            {base.kind === BaseKind.NONE ? text.baseKinds[base.kind] : base.ref}
+            {base.kind === BaseKind.NONE ? t(`baseKinds.${base.kind}`) : base.ref}
           </span>
           <span className="text-mute">{scope}</span>
           <MemberState member={member} />
