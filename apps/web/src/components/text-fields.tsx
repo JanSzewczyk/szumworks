@@ -1,6 +1,8 @@
 import { Field, FieldDescription, FieldError, FieldLabel, Input, Textarea } from "@szum-tech/design-system";
 import * as React from "react";
 
+import { FieldRow } from "./field-row.tsx";
+
 type TextFieldProps = {
   label: string;
   value: string;
@@ -14,20 +16,39 @@ type TextFieldProps = {
   ref?: React.Ref<HTMLInputElement & HTMLTextAreaElement>;
 };
 
-export function TextField({ label, onValueChange, description, error, ...control }: TextFieldProps) {
+type RowProps = {
+  /** Lays the field out as a `FieldRow`. */
+  row?: boolean;
+};
+
+export function TextField({
+  label,
+  onValueChange,
+  description,
+  error,
+  row = false,
+  ...control
+}: TextFieldProps & RowProps) {
   const id = React.useId();
   const errorId = `${id}-error`;
+  const input = (
+    <Input
+      {...control}
+      aria-describedby={error ? errorId : undefined}
+      id={id}
+      invalid={Boolean(error)}
+      onChange={(event) => onValueChange(event.target.value)}
+    />
+  );
 
-  return (
+  return row ? (
+    <FieldRow controlId={id} description={description} error={error} errorId={errorId} label={label}>
+      {input}
+    </FieldRow>
+  ) : (
     <Field data-invalid={Boolean(error)}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <Input
-        {...control}
-        aria-describedby={error ? errorId : undefined}
-        id={id}
-        invalid={Boolean(error)}
-        onChange={(event) => onValueChange(event.target.value)}
-      />
+      {input}
       {description ? <FieldDescription>{description}</FieldDescription> : null}
       <FieldError className="whitespace-pre-line" errors={[error]} id={errorId} />
     </Field>
@@ -55,11 +76,12 @@ export function TextAreaField({ label, onValueChange, description, error, ...con
   );
 }
 
-type NumberFieldProps = Pick<TextFieldProps, "label" | "error" | "name" | "onBlur" | "ref"> & {
-  value: number;
-  /** `NaN` while the text is not a number. */
-  onValueChange(value: number): void;
-};
+type NumberFieldProps = Pick<TextFieldProps, "label" | "error" | "name" | "onBlur" | "ref"> &
+  RowProps & {
+    value: number;
+    /** `NaN` while the text is not a number. */
+    onValueChange(value: number): void;
+  };
 
 /** Keeps the typed text, so "2." can become "2.5" instead of being rewritten to "2" on the way. */
 export function NumberField({ value, onValueChange, ...props }: NumberFieldProps) {

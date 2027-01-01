@@ -55,7 +55,6 @@ export const en: UiMessages = {
     usedBy: "Used by"
   },
   claudeUsage: {
-    day: "d",
     extra: "Extra usage",
     extraOff: "Turned off",
     none: "This plan has no limits to show.",
@@ -69,6 +68,7 @@ export const en: UiMessages = {
     spentOf: (spent, limit) => `${spent} of ${limit}`,
     title: "Claude limits",
     unavailable: "The limits could not be read. Check that the claude command works in the terminal.",
+    units: { day: "d", hour: "h", minute: "min" },
     weekly: "Weekly limit",
     weeklyFor: (scope) => `Weekly limit: ${scope}`,
     weeklyShort: "7 d"
@@ -235,8 +235,7 @@ export const en: UiMessages = {
     groups: { data: "Data", general: "General", team: "Team and agents" },
     language: {
       hint: "Language of the interface, the messages and new Guard tasks. Texts saved earlier stay as they are, except the title and description of the Guard's ideas, which the next check refreshes.",
-      label: "App language",
-      title: "Language"
+      label: "App language"
     },
     limits: {
       cost: "Cost limit (USD)",
@@ -268,8 +267,8 @@ export const en: UiMessages = {
     },
     theme: {
       hint: "Kept in this browser.",
-      options: { dark: "Dark", light: "Light", system: "System" },
-      title: "Theme"
+      label: "Theme",
+      options: { dark: "Dark", light: "Light", system: "System" }
     },
     title: "Settings"
   },

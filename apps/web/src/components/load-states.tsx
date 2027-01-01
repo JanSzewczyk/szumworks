@@ -53,7 +53,8 @@ export function StaleNotice() {
     () =>
       cache
         .findAll({ type: "active" })
-        .find((query) => query.state.status === "error" && query.state.data !== undefined)?.state.error ?? null
+        .find((query) => query.state.status === "error" && query.state.data !== undefined && !query.meta?.isExtra)
+        ?.state.error ?? null
   );
 
   return error ? (

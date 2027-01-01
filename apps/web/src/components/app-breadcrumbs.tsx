@@ -41,7 +41,7 @@ export function AppBreadcrumbs() {
     <Breadcrumb aria-label={ui().app.breadcrumbs} className="min-w-0">
       <BreadcrumbList className="flex-nowrap">
         {trail.map((crumb, index) => (
-          <React.Fragment key={crumb.label}>
+          <React.Fragment key={crumb.link?.to ?? "page"}>
             {index > 0 ? <BreadcrumbSeparator className="max-sm:hidden" /> : null}
             <BreadcrumbItem className={crumb.link ? "shrink-0 max-sm:hidden" : "min-w-0"}>
               {crumb.link ? (

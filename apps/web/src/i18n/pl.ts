@@ -54,7 +54,6 @@ export const pl = {
     usedBy: "Używają"
   },
   claudeUsage: {
-    day: "d",
     extra: "Dodatkowe użycie",
     extraOff: "Wyłączone",
     none: "Ten plan nie ma limitów do pokazania.",
@@ -68,6 +67,7 @@ export const pl = {
     spentOf: (spent: string, limit: string) => `${spent} z ${limit}`,
     title: "Limity Claude",
     unavailable: "Nie udało się odczytać limitów. Sprawdź, czy polecenie claude działa w terminalu.",
+    units: { day: "d", hour: "h", minute: "min" },
     weekly: "Limit tygodniowy",
     weeklyFor: (scope: string) => `Limit tygodniowy: ${scope}`,
     weeklyShort: "7 d"
@@ -237,8 +237,7 @@ export const pl = {
     groups: { data: "Dane", general: "Ogólne", team: "Zespół i agenci" },
     language: {
       hint: "Język interfejsu, komunikatów i nowych zadań Strażnika. Zapisane wcześniej teksty się nie zmieniają, poza tytułem i opisem pomysłów Strażnika, które odświeża następna kontrola.",
-      label: "Język aplikacji",
-      title: "Język"
+      label: "Język aplikacji"
     },
     limits: {
       cost: "Limit kosztu (USD)",
@@ -270,8 +269,8 @@ export const pl = {
     },
     theme: {
       hint: "Zapisywany w tej przeglądarce.",
-      options: { dark: "Ciemny", light: "Jasny", system: "Systemowy" },
-      title: "Motyw"
+      label: "Motyw",
+      options: { dark: "Ciemny", light: "Jasny", system: "Systemowy" }
     },
     title: "Ustawienia"
   },

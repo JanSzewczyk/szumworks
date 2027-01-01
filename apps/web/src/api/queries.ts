@@ -59,7 +59,9 @@ export const queries = {
   board: () => queryOptions({ queryFn: () => unwrap(getBoard()), queryKey: ["board"] }),
   catalog: () => queryOptions({ queryFn: () => unwrap(getAgentCatalog()), queryKey: ["catalog"] }),
   checks: () => queryOptions({ queryFn: () => unwrap(listChecks()), queryKey: ["checks"] }),
-  claudeUsage: () => queryOptions({ queryFn: () => unwrap(getClaudeUsage()), queryKey: ["claude-usage"] }),
+  /** `isExtra`: a failed refresh says nothing about the page, so `StaleNotice` skips it. */
+  claudeUsage: () =>
+    queryOptions({ meta: { isExtra: true }, queryFn: () => unwrap(getClaudeUsage()), queryKey: ["claude-usage"] }),
   identity: () => queryOptions({ queryFn: () => unwrap(getIdentity()), queryKey: ["identity"] }),
   memberDefaults: () => queryOptions({ queryFn: () => unwrap(getMemberDefaults()), queryKey: ["member-defaults"] }),
   nameCheck: () => queryOptions({ queryFn: () => unwrap(getNameCheck()), queryKey: ["name-check"] }),

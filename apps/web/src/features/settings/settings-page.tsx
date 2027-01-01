@@ -1,16 +1,18 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@szum-tech/design-system";
+import { useIsMobile } from "@szum-tech/design-system/hooks";
 import type { AgentCatalog, Limits, Profile, SystemStatus } from "@szumworks/shared";
 import { BotIcon, DatabaseIcon, SlidersHorizontalIcon } from "lucide-react";
 
 import { ui } from "~/i18n/index.ts";
 
-import { DataCard } from "./data-card.tsx";
-import { LanguageCard } from "./language-card.tsx";
-import { LimitsCard } from "./limits-card.tsx";
-import { ProfilesCard } from "./profiles-card.tsx";
+import { DataSection } from "./data-section.tsx";
+import { LanguageRow } from "./language-row.tsx";
+import { LimitsSection } from "./limits-section.tsx";
+import { ProfilesSection } from "./profiles-section.tsx";
 import { parseSettingsGroup, SettingsGroup } from "./settings-group.ts";
-import { SourcesCard } from "./sources-card.tsx";
-import { ThemeCard } from "./theme-card.tsx";
+import { SettingsSection } from "./settings-section.tsx";
+import { SourcesSection } from "./sources-section.tsx";
+import { ThemeRow } from "./theme-row.tsx";
 
 type SettingsPageProps = {
   status: SystemStatus;
@@ -23,13 +25,14 @@ type SettingsPageProps = {
 
 export function SettingsPage({ status, profiles, limits, catalog, group, onGroupChange }: SettingsPageProps) {
   const text = ui().settings;
+  const isMobile = useIsMobile();
   const groups = [
     {
       content: (
-        <>
-          <ThemeCard />
-          <LanguageCard />
-        </>
+        <SettingsSection title={text.groups.general}>
+          <ThemeRow />
+          <LanguageRow />
+        </SettingsSection>
       ),
       icon: SlidersHorizontalIcon,
       value: SettingsGroup.GENERAL
@@ -37,22 +40,27 @@ export function SettingsPage({ status, profiles, limits, catalog, group, onGroup
     {
       content: (
         <>
-          <LimitsCard limits={limits} />
-          <ProfilesCard profiles={profiles} />
-          <SourcesCard catalog={catalog} />
+          <LimitsSection limits={limits} />
+          <ProfilesSection profiles={profiles} />
+          <SourcesSection catalog={catalog} />
         </>
       ),
       icon: BotIcon,
       value: SettingsGroup.TEAM
     },
-    { content: <DataCard status={status} />, icon: DatabaseIcon, value: SettingsGroup.DATA }
+    { content: <DataSection status={status} />, icon: DatabaseIcon, value: SettingsGroup.DATA }
   ];
 
   return (
     <>
       <h1 className="text-heading-h1">{text.title}</h1>
-      <Tabs className="gap-6" onValueChange={(value) => onGroupChange(parseSettingsGroup(value))} value={group}>
-        <TabsList variant="line">
+      <Tabs
+        className="gap-6 md:gap-12"
+        onValueChange={(value) => onGroupChange(parseSettingsGroup(value))}
+        orientation={isMobile ? "horizontal" : "vertical"}
+        value={group}
+      >
+        <TabsList className="md:sticky md:top-18 md:w-48 md:shrink-0 md:self-start" variant="line">
           {groups.map((item) => (
             <TabsTrigger key={item.value} value={item.value}>
               <item.icon className="max-sm:hidden" />
@@ -63,7 +71,7 @@ export function SettingsPage({ status, profiles, limits, catalog, group, onGroup
         {groups.map((item) => (
           /** Kept mounted, so changing the tab does not drop what was typed and not saved. */
           <TabsContent
-            className="flex flex-col gap-6 data-[state=inactive]:hidden"
+            className="flex max-w-3xl min-w-0 flex-col gap-12 data-[state=inactive]:hidden"
             forceMount
             key={item.value}
             value={item.value}
