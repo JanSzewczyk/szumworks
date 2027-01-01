@@ -188,6 +188,11 @@ const settingsRoute = createRoute({
 });
 
 export const router = createRouter({
+  /**
+   * Forms copy loader data into their own state, so a revisit has to wait for fresh data: a cached copy
+   * would show old values and the next save would write them back.
+   */
+  defaultGcTime: 0,
   routeTree: rootRoute.addChildren([
     indexRoute,
     projectsRoute,
