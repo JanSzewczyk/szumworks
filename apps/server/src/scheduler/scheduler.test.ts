@@ -1,0 +1,260 @@
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+import {
+  CheckKind,
+  DEFAULT_LINES,
+  type Project,
+  type Result,
+  type Task,
+  type TaskInput,
+  TaskState
+} from "@szumworks/shared";
+import { afterEach, beforeEach, expect, test } from "vitest";
+
+import { createTaskRepository, type TaskRepository } from "../board/repository.ts";
+import { type CatalogRepository, createCatalogRepository } from "../catalog/repository.ts";
+import { openStorage, type Storage } from "../system/storage.ts";
+import type { Probe } from "./probes.ts";
+import { createScheduler, type Scheduler } from "./scheduler.ts";
+
+let tmp: string;
+let storage: Storage;
+let repository: CatalogRepository;
+let tasks: TaskRepository;
+let project: Project;
+let clock: Date;
+let probe: Probe;
+let runs: Array<CheckKind>;
+let fingerprint: string;
+
+const PROBLEM: Probe = {
+  finding: { criteria: ["zielone"], description: "pierwszy", priority: "high", title: "Czerwone CI" },
+  outcome: "problem"
+};
+
+function ok<T>([error, data]: Result<T>): T {
+  if (error) throw error;
+  return data;
+}
+
+function asInput({ checkKind, createdAt, id, updatedAt, ...input }: Task): TaskInput {
+  return input;
+}
+
+function makeScheduler(): Scheduler {
+  return createScheduler({
+    catalogFingerprint: () => fingerprint,
+    database: storage.database,
+    now: () => clock,
+    probes: async (_project, kind) => {
+      runs.push(kind);
+      return probe;
+    },
+    repository,
+    tasks
+  });
+}
+
+function later(minutes: number): void {
+  clock = new Date(clock.getTime() + minutes * 60_000);
+}
+
+async function run(scheduler: Scheduler, kind: CheckKind = CheckKind.CI): Promise<void> {
+  ok(scheduler.runNow(project.id, kind));
+  await scheduler.idle();
+}
+
+beforeEach(async () => {
+  tmp = mkdtempSync(path.join(tmpdir(), "szumworks-scheduler-"));
+  storage = ok(await openStorage(path.join(tmp, "home")));
+  repository = createCatalogRepository(storage.database);
+  tasks = createTaskRepository(storage.database);
+  const folder = path.join(tmp, "repo");
+  mkdirSync(path.join(folder, ".git"), { recursive: true });
+  project = ok(
+    repository.create(
+      {
+        enabled: true,
+        env: {},
+        gateCommands: [],
+        lines: DEFAULT_LINES,
+        mainBranch: "main",
+        modules: [
+          {
+            dependsOn: [],
+            gateCommands: [],
+            implementer: null,
+            name: "app",
+            path: ".",
+            profileId: "typescript",
+            technology: "TypeScript"
+          }
+        ],
+        name: "repo",
+        path: folder,
+        prepareCommand: ""
+      },
+      null
+    )
+  );
+  clock = new Date("2027-01-01T08:00:00Z");
+  probe = PROBLEM;
+  runs = [];
+  fingerprint = "a";
+});
+
+afterEach(() => {
+  storage.close();
+  rmSync(tmp, { force: true, recursive: true });
+});
+
+test("keeps one task while the problem lasts", async () => {
+  const scheduler = makeScheduler();
+
+  await run(scheduler);
+  await run(scheduler);
+
+  expect(ok(tasks.list())).toMatchObject([{ checkKind: "ci", state: "idea", title: "Czerwone CI" }]);
+});
+
+test("neither closes nor duplicates the task when it cannot check", async () => {
+  const scheduler = makeScheduler();
+  await run(scheduler);
+
+  probe = { outcome: "unknown", reason: "brak sieci" };
+  await run(scheduler);
+  probe = PROBLEM;
+  await run(scheduler);
+
+  expect(ok(tasks.list())).toMatchObject([{ state: "idea" }]);
+});
+
+test("closes the task when the problem is gone, and opens a new one when it returns", async () => {
+  const scheduler = makeScheduler();
+  await run(scheduler);
+
+  probe = { outcome: "ok" };
+  await run(scheduler);
+  expect(ok(tasks.list())).toMatchObject([{ state: "done" }]);
+
+  probe = PROBLEM;
+  await run(scheduler);
+  expect(ok(tasks.list()).map((task) => task.state)).toEqual(["done", "idea"]);
+});
+
+test("does not open a second task after you move a closed one back", async () => {
+  const scheduler = makeScheduler();
+  await run(scheduler);
+  probe = { outcome: "ok" };
+  await run(scheduler);
+  const [task] = ok(tasks.list());
+  if (!task) throw new Error("setup failed");
+  ok(tasks.update(task.id, { ...asInput(task), state: TaskState.IDEA }));
+
+  probe = PROBLEM;
+  await run(scheduler);
+
+  expect(ok(tasks.list())).toHaveLength(1);
+});
+
+test("keeps a task of the guard in its project", async () => {
+  const scheduler = makeScheduler();
+  await run(scheduler);
+  const [task] = ok(tasks.list());
+  const other = ok(repository.create({ ...project, name: "other", path: path.join(tmp, "other") }, null));
+  if (!task) throw new Error("setup failed");
+
+  const [error] = tasks.update(task.id, { ...asInput(task), projectId: other.id });
+
+  expect(error?.code).toBe("validation");
+});
+
+test("leaves the text of a task you have taken on", async () => {
+  const scheduler = makeScheduler();
+  await run(scheduler);
+  const [task] = ok(tasks.list());
+  if (!task) throw new Error("setup failed");
+  ok(tasks.update(task.id, { ...asInput(task), description: "moje notatki", state: TaskState.DOING }));
+
+  await run(scheduler);
+
+  expect(ok(tasks.list())).toMatchObject([{ description: "moje notatki", state: "doing" }]);
+});
+
+test("keeps a security task local even when asked otherwise", async () => {
+  const scheduler = makeScheduler();
+  await run(scheduler, CheckKind.SECURITY);
+  const [task] = ok(tasks.list());
+  if (!task) throw new Error("setup failed");
+
+  const updated = ok(tasks.update(task.id, { ...asInput(task), localOnly: false }));
+
+  expect([task.localOnly, updated.localOnly]).toEqual([true, true]);
+});
+
+test("runs an overdue check once after a restart, however long the app was closed", async () => {
+  ok(makeScheduler().guard(project.id, true));
+  const first = makeScheduler();
+  first.tick();
+  await first.idle();
+  runs = [];
+
+  later(30 * 24 * 60);
+  const second = makeScheduler();
+  second.tick();
+  second.tick();
+  await second.idle();
+
+  expect(runs.toSorted((a, b) => a.localeCompare(b))).toEqual(["ci", "dependabot", "gate", "names", "security"]);
+});
+
+test("waits for the interval, and retries sooner after it could not check", async () => {
+  const scheduler = makeScheduler();
+  ok(scheduler.configure(project.id, CheckKind.DEPENDABOT, { enabled: true, intervalMinutes: 1440 }));
+  probe = { outcome: "unknown", reason: "brak sieci" };
+  scheduler.tick();
+  await scheduler.idle();
+
+  later(59);
+  scheduler.tick();
+  await scheduler.idle();
+  expect(runs).toHaveLength(1);
+
+  later(1);
+  probe = { outcome: "ok" };
+  scheduler.tick();
+  await scheduler.idle();
+  later(1439);
+  scheduler.tick();
+  await scheduler.idle();
+
+  expect(runs).toHaveLength(2);
+});
+
+test("runs the name check as soon as the catalog changes", async () => {
+  const scheduler = makeScheduler();
+  ok(scheduler.configure(project.id, CheckKind.NAMES, { enabled: true, intervalMinutes: 1440 }));
+  scheduler.tick();
+  await scheduler.idle();
+
+  later(1);
+  scheduler.tick();
+  fingerprint = "b";
+  scheduler.tick();
+  await scheduler.idle();
+
+  expect(runs).toHaveLength(2);
+});
+
+test("starts nothing for a switched off check, and nothing after stop", async () => {
+  const scheduler = makeScheduler();
+  scheduler.tick();
+  ok(scheduler.guard(project.id, true));
+  scheduler.stop();
+  scheduler.tick();
+  await scheduler.idle();
+
+  expect(runs).toEqual([]);
+});

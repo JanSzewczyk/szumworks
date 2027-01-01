@@ -1,0 +1,286 @@
+import { getLogger } from "@logtape/logtape";
+import {
+  CHECK_KINDS,
+  type Check,
+  CheckKind,
+  CheckOutcome,
+  type CheckSettings,
+  categorizeServiceError,
+  DEFAULT_INTERVALS,
+  FolderState,
+  LineKind,
+  type Result,
+  ServiceError,
+  ServiceErrorCode,
+  TaskState
+} from "@szumworks/shared";
+import { and, eq } from "drizzle-orm";
+
+import type { TaskRepository } from "../board/repository.ts";
+import type { CatalogRepository } from "../catalog/repository.ts";
+import type { AppDatabase } from "../db/client.ts";
+import { checks } from "../db/schema.ts";
+import type { Probe, Probes } from "./probes.ts";
+
+const log = getLogger(["app", "scheduler"]);
+
+const TICK_MS = 30_000;
+
+/** A check that could not run is tried again after this long, however rarely it normally runs. */
+const RETRY_MINUTES = 60;
+
+type CheckRow = typeof checks.$inferSelect;
+
+export type Scheduler = ReturnType<typeof createScheduler>;
+
+export function createScheduler(options: {
+  database: AppDatabase;
+  repository: CatalogRepository;
+  tasks: TaskRepository;
+  probes: Probes;
+  /** What the name check looks at; it runs again as soon as this changes. */
+  catalogFingerprint(): string;
+  now?(): Date;
+}) {
+  const { database, repository, tasks, probes, catalogFingerprint, now = () => new Date() } = options;
+  const { orm } = database;
+  const running = new Map<string, Promise<void>>();
+  /** Gates take minutes, so they wait in their own line and never hold up the quick checks. */
+  const queues = { gate: Promise.resolve(), quick: Promise.resolve() };
+  let timer: NodeJS.Timeout | undefined;
+  let stopped = false;
+
+  function keyOf(projectId: string, kind: CheckKind): string {
+    return `${projectId}:${kind}`;
+  }
+
+  function stored(projectId: string, kind: CheckKind): CheckRow {
+    const row = orm
+      .select()
+      .from(checks)
+      .where(and(eq(checks.projectId, projectId), eq(checks.kind, kind)))
+      .get();
+    return (
+      row ?? {
+        enabled: false,
+        fingerprint: null,
+        intervalMinutes: DEFAULT_INTERVALS[kind],
+        kind,
+        lastRunAt: null,
+        message: "",
+        nextRunAt: null,
+        outcome: null,
+        projectId
+      }
+    );
+  }
+
+  function save(row: CheckRow): void {
+    orm
+      .insert(checks)
+      .values(row)
+      .onConflictDoUpdate({ set: row, target: [checks.projectId, checks.kind] })
+      .run();
+  }
+
+  function toCheck({ fingerprint, ...row }: CheckRow): Check {
+    return {
+      ...row,
+      lastRunAt: row.lastRunAt?.toISOString() ?? null,
+      nextRunAt: row.nextRunAt?.toISOString() ?? null,
+      running: running.has(keyOf(row.projectId, row.kind)),
+      taskId: tasks.openFromCheck(row.projectId, row.kind)[0]?.id ?? null
+    };
+  }
+
+  function check(projectId: string, kind: CheckKind): Check {
+    return toCheck(stored(projectId, kind));
+  }
+
+  /** Opens, refreshes or closes the check's task. A check that could not run changes nothing. */
+  function follow(projectId: string, kind: CheckKind, probe: Probe): void {
+    if (probe.outcome === CheckOutcome.UNKNOWN) return;
+    const open = tasks.openFromCheck(projectId, kind);
+    if (probe.outcome === CheckOutcome.OK) {
+      for (const { checkKind, createdAt, id, updatedAt, ...input } of open) {
+        const [error] = tasks.update(id, { ...input, state: TaskState.DONE });
+        if (error) throw error;
+      }
+      return;
+    }
+    const { title, description, criteria, priority } = probe.finding;
+    const [first] = open;
+    if (first) {
+      /** Once you have taken the task on, its text is yours. */
+      if (first.state !== TaskState.IDEA) return;
+      const { checkKind, createdAt, id, updatedAt, ...input } = first;
+      const [error] = tasks.update(id, { ...input, description, title });
+      if (error) throw error;
+      return;
+    }
+    const [error] = tasks.createFromCheck(
+      {
+        criteria,
+        description,
+        line: LineKind.MAINTENANCE,
+        localOnly: false,
+        modulePaths: [],
+        priority,
+        projectId,
+        state: TaskState.IDEA,
+        title
+      },
+      kind
+    );
+    if (error) throw error;
+  }
+
+  async function execute(projectId: string, kind: CheckKind): Promise<void> {
+    if (stopped) return;
+    const [projectError, project] = repository.find(projectId);
+    if (projectError) return;
+    const fingerprint = kind === CheckKind.NAMES ? catalogFingerprint() : null;
+    let probe: Probe;
+    try {
+      probe =
+        project.folderState === FolderState.OK
+          ? await probes(project, kind)
+          : { outcome: CheckOutcome.UNKNOWN, reason: "Nie ma folderu projektu" };
+    } catch (error) {
+      log.error("Check failed", { error, kind, projectId });
+      probe = { outcome: CheckOutcome.UNKNOWN, reason: "Kontrola zakończyła się błędem" };
+    }
+    /** A check cut short by shutting down stays due and runs again at the next start. */
+    if (stopped) return;
+    if (repository.find(projectId)[0]) return;
+    orm.transaction(() => {
+      const row = stored(projectId, kind);
+      const time = now();
+      const minutes =
+        probe.outcome === CheckOutcome.UNKNOWN ? Math.min(row.intervalMinutes, RETRY_MINUTES) : row.intervalMinutes;
+      const message =
+        probe.outcome === "problem" ? probe.finding.title : probe.outcome === "unknown" ? probe.reason : "";
+      save({
+        ...row,
+        fingerprint,
+        lastRunAt: time,
+        message,
+        nextRunAt: new Date(time.getTime() + minutes * 60_000),
+        outcome: probe.outcome
+      });
+      follow(projectId, kind, probe);
+    });
+    log.info("Check finished", { kind, outcome: probe.outcome, projectId });
+  }
+
+  /** Does nothing for a check that is already queued or running. */
+  function enqueue(projectId: string, kind: CheckKind): void {
+    const key = keyOf(projectId, kind);
+    if (running.has(key) || stopped) return;
+    const line = kind === CheckKind.GATE ? "gate" : "quick";
+    const done = queues[line]
+      .then(() => execute(projectId, kind))
+      .catch((error: unknown) => log.error("Save check result failed", { error, kind, projectId }))
+      .finally(() => running.delete(key));
+    queues[line] = done;
+    running.set(key, done);
+  }
+
+  function tick(): void {
+    const time = now();
+    const enabledProjects = new Set(
+      (repository.list()[1] ?? []).filter((project) => project.enabled).map((project) => project.id)
+    );
+    let fingerprint: string | undefined;
+    for (const row of orm.select().from(checks).where(eq(checks.enabled, true)).all()) {
+      if (!enabledProjects.has(row.projectId)) continue;
+      let changed = false;
+      if (row.kind === CheckKind.NAMES && row.fingerprint !== null) {
+        fingerprint ??= catalogFingerprint();
+        changed = row.fingerprint !== fingerprint;
+      }
+      if (changed || !row.nextRunAt || row.nextRunAt <= time) enqueue(row.projectId, row.kind);
+    }
+  }
+
+  function safeTick(): void {
+    try {
+      tick();
+    } catch (error) {
+      log.error("Scheduler tick failed", { error });
+    }
+  }
+
+  function configure(projectId: string, kind: CheckKind, { enabled, intervalMinutes }: CheckSettings): void {
+    const row = stored(projectId, kind);
+    const switchedOn = enabled && !row.enabled;
+    const planned = row.lastRunAt ? new Date(row.lastRunAt.getTime() + intervalMinutes * 60_000) : null;
+    save({ ...row, enabled, intervalMinutes, nextRunAt: switchedOn ? now() : planned });
+  }
+
+  function attempt<T>(projectId: string, work: () => T): Result<T> {
+    try {
+      const [error] = repository.find(projectId);
+      if (error) return [error, null];
+      return [null, work()];
+    } catch (error) {
+      return [categorizeServiceError(error, "Check"), null];
+    }
+  }
+
+  return {
+    configure: (projectId: string, kind: CheckKind, settings: CheckSettings): Result<Check> =>
+      attempt(projectId, () => {
+        configure(projectId, kind, settings);
+        return check(projectId, kind);
+      }),
+
+    /** Switches the whole guard of a project on or off. */
+    guard: (projectId: string, enabled: boolean): Result<Array<Check>> =>
+      attempt(projectId, () =>
+        CHECK_KINDS.map((kind) => {
+          configure(projectId, kind, { enabled, intervalMinutes: stored(projectId, kind).intervalMinutes });
+          return check(projectId, kind);
+        })
+      ),
+
+    async idle(): Promise<void> {
+      await Promise.all(running.values());
+    },
+
+    list(): Result<Array<Check>> {
+      const [error, projects] = repository.list();
+      if (error) return [error, null];
+      try {
+        return [null, projects.flatMap((project) => CHECK_KINDS.map((kind) => check(project.id, kind)))];
+      } catch (listError) {
+        return [categorizeServiceError(listError, "List checks"), null];
+      }
+    },
+
+    runNow(projectId: string, kind: CheckKind): Result<Check> {
+      if (stopped) return [new ServiceError(ServiceErrorCode.UNAVAILABLE, "Aplikacja się zamyka"), null];
+      return attempt(projectId, () => {
+        enqueue(projectId, kind);
+        return check(projectId, kind);
+      });
+    },
+
+    /** Overdue checks run once at the first tick, however many times they were missed. */
+    start(): void {
+      if (stopped) return;
+      safeTick();
+      /** Compared with the clock on every tick, because timers do not run while the Mac sleeps. */
+      timer = setInterval(safeTick, TICK_MS);
+      timer.unref();
+    },
+
+    /** No new check starts after this; `idle` waits for the ones under way. */
+    stop(): void {
+      stopped = true;
+      clearInterval(timer);
+    },
+
+    tick
+  };
+}

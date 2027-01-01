@@ -178,6 +178,15 @@ test("stopping the server interrupts a run and removes its worktree", async () =
   expect(git("worktree", "list").split("\n")).toHaveLength(1);
 });
 
+test("starts no run after the server began stopping", async () => {
+  const project = await addProject({ gateCommands: ["true"] });
+  await gate.stop();
+
+  const [error] = await gate.start(project);
+
+  expect(error?.code).toBe("unavailable");
+});
+
 test("rejects the same folder twice and a module path outside the repository", async () => {
   const project = await addProject();
 

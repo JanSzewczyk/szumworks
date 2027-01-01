@@ -1,11 +1,16 @@
 import type {
+  CheckKind,
+  CheckOutcome,
   GateRun,
+  LineKind,
   MemberOverrides,
   MemberSettings,
   ModuleInput,
   Project,
   ProjectInput,
   Scope,
+  TaskPriority,
+  TaskState,
   TemplateInput
 } from "@szumworks/shared";
 import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
@@ -104,4 +109,47 @@ export const memberVersions = sqliteTable(
     version: integer().notNull()
   },
   (table) => [primaryKey({ columns: [table.memberId, table.version] })]
+);
+
+export const tasks = sqliteTable(
+  "tasks",
+  {
+    checkKind: text("check_kind").$type<CheckKind>(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    criteria: text({ mode: "json" }).$type<Array<string>>().notNull(),
+    description: text().notNull(),
+    id: text().primaryKey(),
+    line: text().$type<LineKind>().notNull(),
+    localOnly: integer("local_only", { mode: "boolean" }).notNull(),
+    /** Plain values, not references: a project save rewrites its module rows. */
+    modulePaths: text("module_paths", { mode: "json" }).$type<Array<string>>().notNull(),
+    priority: text().$type<TaskPriority>().notNull(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    state: text().$type<TaskState>().notNull(),
+    title: text().notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull()
+  },
+  (table) => [index("tasks_project").on(table.projectId)]
+);
+
+/** One row per check of a project, created when it is first switched on or run. */
+export const checks = sqliteTable(
+  "checks",
+  {
+    enabled: integer({ mode: "boolean" }).notNull(),
+    /** What the last run looked at, for checks that also run when it changes. */
+    fingerprint: text(),
+    intervalMinutes: integer("interval_minutes").notNull(),
+    kind: text().$type<CheckKind>().notNull(),
+    lastRunAt: integer("last_run_at", { mode: "timestamp_ms" }),
+    message: text().notNull(),
+    nextRunAt: integer("next_run_at", { mode: "timestamp_ms" }),
+    outcome: text().$type<CheckOutcome>(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" })
+  },
+  (table) => [primaryKey({ columns: [table.projectId, table.kind] })]
 );

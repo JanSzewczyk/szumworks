@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 import { serve } from "@hono/node-server";
@@ -5,6 +6,8 @@ import { getLogger } from "@logtape/logtape";
 import { DEV_WEB_PORT } from "@szumworks/shared";
 import { Hono } from "hono";
 
+import { createTaskRepository } from "./board/repository.ts";
+import { taskRoutes } from "./board/routes.ts";
 import { readAgentCatalog } from "./catalog/agents.ts";
 import { createGateRunner } from "./catalog/gate.ts";
 import { createCatalogRepository } from "./catalog/repository.ts";
@@ -12,6 +15,10 @@ import { catalogRoutes } from "./catalog/routes.ts";
 import { env } from "./env.ts";
 import { createApp } from "./http/app.ts";
 import { configureLogging } from "./lib/logging.ts";
+import { gh } from "./scheduler/github.ts";
+import { createProbes } from "./scheduler/probes.ts";
+import { checkRoutes } from "./scheduler/routes.ts";
+import { createScheduler } from "./scheduler/scheduler.ts";
 import { openStorage } from "./system/storage.ts";
 import { createTeamRepository } from "./team/repository.ts";
 import { teamRoutes } from "./team/routes.ts";
@@ -39,6 +46,22 @@ function agentCatalog() {
   return readAgentCatalog({ claudeDir: env.SZUMWORKS_CLAUDE_DIR, projects: list ?? [] });
 }
 
+/** Changes when a plugin, agent or skill appears or disappears. */
+function catalogFingerprint(): string {
+  const { entries } = agentCatalog();
+  const names = entries.map((entry) => `${entry.kind}:${entry.name}:${entry.projectId ?? ""}`).sort();
+  return createHash("sha256").update(names.join("\n")).digest("hex");
+}
+
+const tasks = createTaskRepository(storage.database);
+const scheduler = createScheduler({
+  catalogFingerprint,
+  database: storage.database,
+  probes: createProbes({ catalog: agentCatalog, gate, gh, repository, team }),
+  repository,
+  tasks
+});
+
 const routes = new Hono()
   .route(
     "/",
@@ -53,7 +76,9 @@ const routes = new Hono()
       repository
     })
   )
-  .route("/", teamRoutes({ catalog: agentCatalog, repository, team }));
+  .route("/", teamRoutes({ catalog: agentCatalog, repository, team }))
+  .route("/", taskRoutes({ tasks }))
+  .route("/", checkRoutes({ scheduler }));
 
 const app = createApp({
   ports: env.SZUMWORKS_DEV ? [env.SZUMWORKS_PORT, DEV_WEB_PORT] : [env.SZUMWORKS_PORT],
@@ -65,7 +90,11 @@ const app = createApp({
 const server = serve({ fetch: app.fetch, hostname: HOSTNAME, port: env.SZUMWORKS_PORT }, ({ port }) => {
   log.info("Server listening", { dataDir: env.SZUMWORKS_HOME, url: `http://${HOSTNAME}:${port}` });
   /** After listening, so a second instance that cannot start never touches the first one's runs. */
-  void gate.recover().catch((recoverError: unknown) => log.error("Recover gate runs failed", { error: recoverError }));
+  void gate
+    .recover()
+    .catch((recoverError: unknown) => log.error("Recover gate runs failed", { error: recoverError }))
+    /** After recovery, so a scheduled gate never meets the leftovers of a crash. */
+    .then(() => scheduler.start());
 });
 
 server.on("error", (serverError) => {
@@ -77,7 +106,9 @@ server.on("error", (serverError) => {
 const closeStorage = storage.close;
 
 async function shutdown(): Promise<void> {
+  scheduler.stop();
   await gate.stop();
+  await scheduler.idle();
   closeStorage();
   process.exit(0);
 }
