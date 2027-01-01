@@ -17,6 +17,8 @@ import type { Project } from "@szumworks/shared";
 import { Link } from "@tanstack/react-router";
 import { FolderGit2Icon, PlusIcon } from "lucide-react";
 
+import { ui } from "~/i18n/index.ts";
+
 import { StatusBadges } from "./status-badges.tsx";
 
 function AddProjectButton() {
@@ -24,7 +26,7 @@ function AddProjectButton() {
     <Button asChild>
       <Link to="/projekty/nowy">
         <PlusIcon />
-        Dodaj projekt
+        {ui().common.addProject}
       </Link>
     </Button>
   );
@@ -38,7 +40,7 @@ export function ProjectsPage({ projects }: ProjectsPageProps) {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-heading-h1">Projekty</h1>
+        <h1 className="text-heading-h1">{ui().common.projects}</h1>
         {projects.length > 0 ? <AddProjectButton /> : null}
       </div>
       {projects.length === 0 ? (
@@ -47,8 +49,8 @@ export function ProjectsPage({ projects }: ProjectsPageProps) {
             <EmptyMedia variant="icon">
               <FolderGit2Icon />
             </EmptyMedia>
-            <EmptyTitle>Brak projektów</EmptyTitle>
-            <EmptyDescription>Wskaż folder z repozytorium albo sklonuj je z GitHuba.</EmptyDescription>
+            <EmptyTitle>{ui().common.noProjects}</EmptyTitle>
+            <EmptyDescription>{ui().projects.emptyHint}</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <AddProjectButton />
@@ -58,9 +60,9 @@ export function ProjectsPage({ projects }: ProjectsPageProps) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Projekt</TableHead>
-              <TableHead>Moduły</TableHead>
-              <TableHead>Stan</TableHead>
+              <TableHead>{ui().common.project}</TableHead>
+              <TableHead>{ui().common.modules}</TableHead>
+              <TableHead>{ui().projects.state}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

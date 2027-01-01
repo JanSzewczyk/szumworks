@@ -20,6 +20,10 @@ The app runs at http://127.0.0.1:4310.
 | `npm run check`       | types, Biome, knip, ds:check, tests and build          |
 | `npm run db:generate` | migration after a change in `apps/server/src/db/schema.ts` |
 
+## Language
+
+The interface is in Polish (default) or English; choose it under Settings → Language. The server writes its messages and new Guard tasks in the same language. Texts already stored in the database keep the language they were written in, except the title and description of the Guard's ideas, which the next check refreshes.
+
 ## Tasks and the Guard
 
 You switch the Guard on per project in the Team tab (frequencies are under Schedule). It reads GitHub through `gh` and writes nothing there; check results become tasks in the local database. The gate check fetches the main branch (`git fetch`) and runs the project's commands in a separate worktree.
@@ -32,6 +36,7 @@ The “Create a board on GitHub” button in Tasks creates a private `Szumworks`
 - “Local only” and security tasks never leave your computer.
 - A card added on GitHub becomes a task when its `Projekt` field holds a project's name.
 - “Turn into an issue” publishes the task in the project's repository, after showing the text.
+- The board's columns, fields and options and the `## Kryteria akceptacji` heading are in Polish whatever the interface language, because they are read back from GitHub.
 - `SZUMWORKS_BOARD_TITLE` changes the title of the board to create, e.g. for trials.
 
 ## Data

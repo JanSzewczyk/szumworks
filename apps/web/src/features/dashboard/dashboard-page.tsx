@@ -16,8 +16,8 @@ import {
 import type { Check, Project, Task } from "@szumworks/shared";
 import { Link } from "@tanstack/react-router";
 import { InfoIcon } from "lucide-react";
-
 import { useRefresh } from "~/hooks/use-refresh.ts";
+import { ui } from "~/i18n/index.ts";
 
 import { attention } from "./attention.ts";
 
@@ -33,29 +33,27 @@ export function DashboardPage({ projects, tasks, checks }: DashboardPageProps) {
   useRefresh(REFRESH_MS);
   const waiting = attention(projects, tasks, checks);
   const guarded = checks.some((check) => check.enabled);
+  const text = ui().dashboard;
 
   return (
     <>
-      <h1 className="text-heading-h1">Pulpit</h1>
+      <h1 className="text-heading-h1">{text.title}</h1>
       {projects.length > 0 && !guarded ? (
         <Alert>
           <InfoIcon />
-          <AlertTitle>Strażnik jest wyłączony we wszystkich projektach</AlertTitle>
+          <AlertTitle>{text.guardOff}</AlertTitle>
           <AlertDescription>
-            <Link to="/zespol">Włącz go w zakładce Zespół</Link>, żeby problemy zgłaszały się same.
+            <Link to="/zespol">{text.guardOffLink}</Link>
+            {text.guardOffRest}
           </AlertDescription>
         </Alert>
       ) : null}
       {waiting.length === 0 ? (
         <Empty className="border border-dashed">
           <EmptyHeader>
-            <EmptyTitle>{projects.length === 0 ? "Brak projektów" : "Nic na Ciebie nie czeka"}</EmptyTitle>
+            <EmptyTitle>{projects.length === 0 ? ui().common.noProjects : text.nothingWaits}</EmptyTitle>
             <EmptyDescription>
-              {projects.length === 0 ? (
-                <Link to="/projekty/nowy">Dodaj pierwszy projekt</Link>
-              ) : (
-                "Tu pojawią się projekty, które wymagają uwagi."
-              )}
+              {projects.length === 0 ? <Link to="/projekty/nowy">{text.addFirst}</Link> : text.emptyHint}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
@@ -74,7 +72,7 @@ export function DashboardPage({ projects, tasks, checks }: DashboardPageProps) {
                 <ul className="flex flex-col gap-2">
                   {reasons.map((reason) => (
                     <li className="flex flex-wrap items-center gap-2" key={reason.key}>
-                      {reason.urgent ? <Badge variant="error">Pilne</Badge> : null}
+                      {reason.urgent ? <Badge variant="error">{text.urgent}</Badge> : null}
                       {reason.taskId ? (
                         <Button
                           asChild

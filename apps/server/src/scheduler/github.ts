@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 
-import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared";
+import { messages, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared";
 
 const run = promisify(execFile);
 
@@ -21,7 +21,10 @@ export const gh: Gh = async (args) => {
     return [null, stdout];
   } catch (error) {
     const stderr = (error as { stderr?: string }).stderr?.trim();
-    return [new ServiceError(ServiceErrorCode.UNAVAILABLE, stderr || "gh nie odpowiada", { cause: error }), null];
+    return [
+      new ServiceError(ServiceErrorCode.UNAVAILABLE, stderr || messages().errors.ghSilent, { cause: error }),
+      null
+    ];
   }
 };
 

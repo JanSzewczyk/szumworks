@@ -6,6 +6,7 @@ import { saveMemberDefaults } from "~/api/team.ts";
 import { SelectField } from "~/components/select-field.tsx";
 import { NumberField } from "~/components/text-fields.tsx";
 import { MODEL_ORDER } from "~/features/team/labels.ts";
+import { ui } from "~/i18n/index.ts";
 
 type LimitsCardProps = {
   limits: Limits;
@@ -17,6 +18,7 @@ export function LimitsCard({ limits }: LimitsCardProps) {
   const [timeout, setTimeoutMinutes] = React.useState(limits.timeoutMinutes);
   const [cost, setCost] = React.useState(limits.maxCostUsd);
   const [saving, setSaving] = React.useState(false);
+  const text = ui().settings.limits;
 
   async function save(): Promise<void> {
     const parsed = LimitsSchema.safeParse({
@@ -26,36 +28,36 @@ export function LimitsCard({ limits }: LimitsCardProps) {
       timeoutMinutes: timeout
     });
     if (!parsed.success) {
-      toast.error("Limity muszą być dodatnimi liczbami, a tury i minuty całkowitymi.");
+      toast.error(text.invalid);
       return;
     }
     setSaving(true);
     const [error] = await saveMemberDefaults(parsed.data);
     setSaving(false);
     if (error) toast.error(error.message);
-    else toast.success("Zapisano wartości domyślne");
+    else toast.success(text.saved);
   }
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Wartości domyślne członków</CardTitle>
-        <CardDescription>Obowiązują, gdy ani wzorzec, ani projekt nie mówi inaczej.</CardDescription>
+        <CardTitle>{text.title}</CardTitle>
+        <CardDescription>{text.hint}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <div className="grid gap-4 md:grid-cols-4">
           <SelectField
-            label="Model"
+            label={ui().common.model}
             onValueChange={setModel}
             options={MODEL_ORDER.map((value) => ({ label: value, value }))}
             value={model}
           />
-          <NumberField label="Limit tur" onValueChange={setMaxTurns} value={maxTurns} />
-          <NumberField label="Limit czasu (min)" onValueChange={setTimeoutMinutes} value={timeout} />
-          <NumberField label="Limit kosztu (USD)" onValueChange={setCost} value={cost} />
+          <NumberField label={text.turns} onValueChange={setMaxTurns} value={maxTurns} />
+          <NumberField label={text.minutes} onValueChange={setTimeoutMinutes} value={timeout} />
+          <NumberField label={text.cost} onValueChange={setCost} value={cost} />
         </div>
         <Button className="self-start" loading={saving} onClick={() => void save()} variant="outline">
-          Zapisz wartości domyślne
+          {text.save}
         </Button>
       </CardContent>
     </Card>

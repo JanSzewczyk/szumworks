@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { CheckKind } from "./check-kind.ts";
+import { messages } from "./i18n/messages.ts";
 
 export const CheckOutcome = {
   OK: "ok",
@@ -26,7 +27,10 @@ export const DEFAULT_INTERVALS: Record<CheckKind, number> = {
 
 export const CheckSettingsSchema = z.strictObject({
   enabled: z.boolean(),
-  intervalMinutes: z.number().int().min(15, "Częstotliwość to co najmniej 15 minut")
+  intervalMinutes: z
+    .number()
+    .int()
+    .min(15, { error: () => messages().validation.checkInterval })
 });
 
 export type CheckSettings = z.infer<typeof CheckSettingsSchema>;

@@ -1,10 +1,12 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@szum-tech/design-system";
-import type { AgentCatalog, Limits, Profile, SystemStatus } from "@szumworks/shared";
+import { type AgentCatalog, formatDateTime, type Limits, type Profile, type SystemStatus } from "@szumworks/shared";
+
+import { ui } from "~/i18n/index.ts";
+
+import { LanguageCard } from "./language-card.tsx";
 import { LimitsCard } from "./limits-card.tsx";
 import { ProfilesCard } from "./profiles-card.tsx";
 import { SourcesCard } from "./sources-card.tsx";
-
-const dateTime = new Intl.DateTimeFormat("pl-PL", { dateStyle: "medium", timeStyle: "short" });
 
 type SettingsPageProps = {
   status: SystemStatus;
@@ -14,20 +16,25 @@ type SettingsPageProps = {
 };
 
 export function SettingsPage({ status, profiles, limits, catalog }: SettingsPageProps) {
+  const text = ui().settings.data;
   const rows = [
-    { label: "Folder z danymi", value: status.dataDir },
-    { label: "Baza", value: status.databaseFile },
-    { label: "Zastosowane migracje", value: String(status.migrationsApplied) },
-    { label: "Ostatnia kopia", value: status.lastBackupAt ? dateTime.format(new Date(status.lastBackupAt)) : "brak" }
+    { label: text.folder, value: status.dataDir },
+    { label: text.database, value: status.databaseFile },
+    { label: text.migrations, value: String(status.migrationsApplied) },
+    {
+      label: text.lastBackup,
+      value: status.lastBackupAt ? formatDateTime(status.lastBackupAt, "medium") : text.none
+    }
   ];
 
   return (
     <>
-      <h1 className="text-heading-h1">Ustawienia</h1>
+      <h1 className="text-heading-h1">{ui().settings.title}</h1>
+      <LanguageCard />
       <Card>
         <CardHeader>
-          <CardTitle>Dane i kopie</CardTitle>
-          <CardDescription>Kopia bazy powstaje raz dziennie, przechowywanych jest 14 ostatnich.</CardDescription>
+          <CardTitle>{text.title}</CardTitle>
+          <CardDescription>{text.hint}</CardDescription>
         </CardHeader>
         <CardContent>
           <dl className="grid gap-2">

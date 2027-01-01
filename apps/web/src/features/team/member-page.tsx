@@ -1,6 +1,7 @@
 import { Button, Card, CardContent, CardHeader, CardTitle, toast } from "@szum-tech/design-system";
 import {
   type AgentCatalog,
+  formatDateTime,
   type Limits,
   type Member,
   type MemberInput,
@@ -14,11 +15,10 @@ import * as React from "react";
 
 import { createMember, createTemplate, removeMember, updateMember } from "~/api/team.ts";
 import { ConfirmButton } from "~/components/confirm-button.tsx";
+import { ui } from "~/i18n/index.ts";
 
 import { MemberState } from "./member-card.tsx";
 import { MemberForm } from "./member-form.tsx";
-
-const dateTime = new Intl.DateTimeFormat("pl-PL", { dateStyle: "medium", timeStyle: "short" });
 
 type BackLinkProps = {
   project: Project;
@@ -28,7 +28,7 @@ function BackLink({ project }: BackLinkProps) {
   return (
     <Button asChild className="self-start px-0" variant="link">
       <Link params={{ projectId: project.id }} to="/zespol/$projectId">
-        Zespół {project.name}
+        {ui().team.of(project.name)}
       </Link>
     </Button>
   );
@@ -43,6 +43,7 @@ type PageData = {
 
 export function NewMemberPage(data: PageData) {
   const navigate = useNavigate();
+  const text = ui().team;
 
   async function add(input: MemberInput): Promise<string | null> {
     const [error] = await createMember(data.project.id, input);
@@ -54,12 +55,12 @@ export function NewMemberPage(data: PageData) {
   return (
     <>
       <BackLink project={data.project} />
-      <h1 className="text-heading-h1">Nowy członek zespołu</h1>
+      <h1 className="text-heading-h1">{text.newMember}</h1>
       <MemberForm
         {...data}
         initial={{ enabled: true, isDefault: false, overrides: {}, scope: { kind: "project" }, templateId: null }}
         onSubmit={add}
-        submitLabel="Dodaj członka"
+        submitLabel={text.addMember}
       />
     </>
   );
@@ -74,6 +75,7 @@ export function MemberPage({ member, ...data }: PageData & { member: Member }) {
   const navigate = useNavigate();
   /** A new revision remounts the form with what was saved. */
   const [form, setForm] = React.useState(() => ({ input: toInput(member), revision: 0 }));
+  const text = ui().team;
 
   function adopt(saved: Member): void {
     setForm((current) => ({ input: toInput(saved), revision: current.revision + 1 }));
@@ -83,7 +85,7 @@ export function MemberPage({ member, ...data }: PageData & { member: Member }) {
     const [error, saved] = await updateMember(member.id, input);
     if (error) return error.message;
     adopt(saved);
-    toast.success("Zapisano zmiany");
+    toast.success(ui().common.savedChanges);
     await router.invalidate();
     return null;
   }
@@ -93,11 +95,11 @@ export function MemberPage({ member, ...data }: PageData & { member: Member }) {
     const [templateError, templates] = await createTemplate(template);
     if (templateError) return templateError.message;
     const created = templates.find((item) => !data.templates.some((known) => known.id === item.id));
-    if (!created) return "Nie utworzono wzorca";
+    if (!created) return text.templateNotCreated;
     const [error, saved] = await updateMember(member.id, { ...input, overrides: {}, templateId: created.id });
     if (!error) {
       adopt(saved);
-      toast.success("Utworzono wzorzec");
+      toast.success(text.templateCreated);
     }
     await router.invalidate();
     return error ? error.message : null;
@@ -115,30 +117,28 @@ export function MemberPage({ member, ...data }: PageData & { member: Member }) {
       <div className="flex flex-col gap-2">
         <h1 className="text-heading-h1">{member.settings.name}</h1>
         <MemberState member={member} />
-        <p className="text-mute">
-          Kiedy pracuje:{" "}
-          {member.settings.role === MemberRole.SPECIALIST ? "według harmonogramu" : "w przebiegu zadania"}
-        </p>
+        <p className="text-mute">{text.worksWhen(member.settings.role === MemberRole.SPECIALIST)}</p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Przebiegi i koszt</CardTitle>
+            <CardTitle>{text.runs}</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-mute">Brak. Członkowie zaczną pracować w etapie 3.</p>
+            <p className="text-mute">{text.noRuns}</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Wersje</CardTitle>
+            <CardTitle>{text.versions}</CardTitle>
           </CardHeader>
           <CardContent>
             <ul className="max-h-32 overflow-auto">
               {member.versions.map((item) => (
                 <li key={item.version}>
-                  Wersja {item.version} <span className="text-mute">{dateTime.format(new Date(item.createdAt))}</span>
+                  {text.version(item.version)}{" "}
+                  <span className="text-mute">{formatDateTime(item.createdAt, "medium")}</span>
                 </li>
               ))}
             </ul>
@@ -152,14 +152,14 @@ export function MemberPage({ member, ...data }: PageData & { member: Member }) {
         key={form.revision}
         onSaveAsTemplate={saveAsTemplate}
         onSubmit={save}
-        submitLabel="Zapisz zmiany"
+        submitLabel={ui().common.saveChanges}
       />
 
       <ConfirmButton
-        description="Znikną jego ustawienia i historia wersji."
-        label="Usuń członka"
+        description={text.removeMemberHint}
+        label={text.removeMember}
         onConfirm={() => void remove()}
-        title={`Usunąć ${member.settings.name} z zespołu?`}
+        title={text.removeMemberTitle(member.settings.name)}
       />
     </>
   );

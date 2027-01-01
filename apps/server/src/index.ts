@@ -22,6 +22,8 @@ import { gh } from "./scheduler/github.ts";
 import { createProbes } from "./scheduler/probes.ts";
 import { checkRoutes } from "./scheduler/routes.ts";
 import { createScheduler } from "./scheduler/scheduler.ts";
+import { createLanguageStore } from "./system/language.ts";
+import { languageRoutes } from "./system/language-routes.ts";
 import { openStorage } from "./system/storage.ts";
 import { createTeamRepository } from "./team/repository.ts";
 import { teamRoutes } from "./team/routes.ts";
@@ -37,6 +39,11 @@ if (error) {
   log.fatal("Open storage failed", { dataDir: env.SZUMWORKS_HOME, error });
   process.exit(1);
 }
+
+/** Before anything writes a text: checks start as soon as the server listens. */
+const language = createLanguageStore(storage.database);
+const [languageError] = language.load();
+if (languageError) log.warn("Read language failed", { error: languageError });
 
 const repository = createCatalogRepository(storage.database);
 const gate = createGateRunner({ repository, worktreesDir: storage.worktreesDir });
@@ -96,7 +103,8 @@ const routes = new Hono()
   )
   .route("/", teamRoutes({ catalog: agentCatalog, repository, team }))
   .route("/", taskRoutes({ board, tasks }))
-  .route("/", checkRoutes({ scheduler }));
+  .route("/", checkRoutes({ scheduler }))
+  .route("/", languageRoutes({ language }));
 
 const app = createApp({
   ports: env.SZUMWORKS_DEV ? [env.SZUMWORKS_PORT, DEV_WEB_PORT] : [env.SZUMWORKS_PORT],

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { DEFAULT_PROFILES } from "./profiles.ts";
+import { defaultProfiles } from "./profiles.ts";
 import { scanTree, type Tree } from "./scan.ts";
 
 function tree(files: Record<string, string>): Tree {
@@ -12,7 +12,7 @@ function tree(files: Record<string, string>): Tree {
   };
 }
 
-const OPTIONS = { mainBranch: "main", profiles: DEFAULT_PROFILES, root: "/repos/demo" };
+const OPTIONS = { mainBranch: "main", profiles: defaultProfiles(), root: "/repos/demo" };
 
 async function scan(files: Record<string, string>) {
   const [error, proposal] = await scanTree(tree(files), OPTIONS);

@@ -8,4 +8,5 @@ Local app: `apps/web` (React 19, Vite, TanStack Router, `@szum-tech/design-syste
 - The server listens only on `127.0.0.1`. Every new API route must be under `/api/`, because `originGuard` works there.
 - In tests and trial runs set `SZUMWORKS_HOME`; do not touch `~/.szumworks`.
 - Schema change: `npm run db:generate` and commit the migration.
-- Interface in Polish; code and documentation in English.
+- Code and documentation in English.
+- No user-facing text in components or services. Page texts go in `apps/web/src/i18n/{pl,en}.ts` (`ui()`), server and shared texts in `packages/shared/src/i18n/{pl,en}.ts` (`messages()`). Call both where the text is used, never in a module-level constant; in Zod use `{ error: () => messages()… }`.

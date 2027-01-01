@@ -7,6 +7,7 @@ import {
   type GateRun,
   GateStatus,
   type GateStep,
+  messages,
   type Project,
   ProjectStatus,
   type Result,
@@ -73,7 +74,7 @@ export function createGateRunner(options: {
       const cwd = path.join(folder, current.cwd);
       if (!existsSync(cwd)) {
         current.status = StepStatus.FAILED;
-        current.output = `Nie ma folderu ${current.cwd} w commicie ${run.commit.slice(0, 7)}.`;
+        current.output = messages().errors.noFolderInCommit(current.cwd, run.commit.slice(0, 7));
         continue;
       }
       const result = await runCommand(current.command, { cwd, env, signal, timeoutMs: stepTimeoutMs });
@@ -137,9 +138,9 @@ export function createGateRunner(options: {
     },
     /** Starts a run in the background and returns it; the caller polls for its progress. */
     async start(project: Project): Promise<Result<GateRun>> {
-      if (stopped) return [new ServiceError(ServiceErrorCode.UNAVAILABLE, "Aplikacja się zamyka"), null];
+      if (stopped) return [new ServiceError(ServiceErrorCode.UNAVAILABLE, messages().errors.appClosing), null];
       if (active.has(project.id)) {
-        return [new ServiceError(ServiceErrorCode.ALREADY_EXISTS, "Bramka tego projektu już działa"), null];
+        return [new ServiceError(ServiceErrorCode.ALREADY_EXISTS, messages().errors.gateRunning), null];
       }
       const controller = new AbortController();
       const entry = { controller, finished: Promise.resolve() };
@@ -162,7 +163,7 @@ export function createGateRunner(options: {
       };
       if (run.steps.length === 0) {
         active.delete(project.id);
-        return [new ServiceError(ServiceErrorCode.VALIDATION, "Projekt nie ma żadnego polecenia bramki"), null];
+        return [new ServiceError(ServiceErrorCode.VALIDATION, messages().errors.noGateCommand), null];
       }
       repository.saveRun(run);
       const snapshot = structuredClone(run);

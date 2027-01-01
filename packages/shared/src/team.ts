@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { messages } from "./i18n/messages.ts";
+
 export const MemberRole = {
   ARCHITECT: "architect",
   DEVELOPER: "developer",
@@ -63,10 +65,16 @@ export const MemberBaseSchema = z.strictObject({
 export type MemberBase = z.infer<typeof MemberBaseSchema>;
 
 export const LimitsSchema = z.strictObject({
-  maxCostUsd: z.number().positive("Limit kosztu musi być dodatni"),
-  maxTurns: z.number().int().min(1, "Limit tur musi być dodatni"),
+  maxCostUsd: z.number().positive({ error: () => messages().validation.costPositive }),
+  maxTurns: z
+    .number()
+    .int()
+    .min(1, { error: () => messages().validation.turnsPositive }),
   model: z.enum(MemberModel),
-  timeoutMinutes: z.number().int().min(1, "Limit czasu musi być dodatni")
+  timeoutMinutes: z
+    .number()
+    .int()
+    .min(1, { error: () => messages().validation.timePositive })
 });
 
 export type Limits = z.infer<typeof LimitsSchema>;
@@ -77,7 +85,10 @@ export const DEFAULT_LIMITS: Limits = { maxCostUsd: 5, maxTurns: 60, model: "son
 export const MemberSettingsSchema = LimitsSchema.extend({
   base: MemberBaseSchema,
   description: z.string().trim(),
-  name: z.string().trim().min(1, "Podaj nazwę"),
+  name: z
+    .string()
+    .trim()
+    .min(1, { error: () => messages().validation.name }),
   removedPermissions: z.array(z.enum(Permission)),
   role: z.enum(MemberRole)
 });
@@ -140,13 +151,11 @@ export function settingsProblems(settings: MemberSettings): Array<string> {
   const { model, maxTurns, timeoutMinutes, maxCostUsd } = settings;
   const limitsValid = LimitsSchema.safeParse({ maxCostUsd, maxTurns, model, timeoutMinutes }).success;
   return [
-    ...(limitsValid ? [] : ["Limity muszą być dodatnimi liczbami, a tury i minuty całkowitymi"]),
-    ...(name === "" ? ["Podaj nazwę"] : []),
-    ...(base.kind === BaseKind.NONE && description === "" ? ["Członek bez podstawy potrzebuje opisu"] : []),
-    ...(base.kind !== BaseKind.NONE && base.ref === "" ? ["Wskaż podstawę"] : []),
-    ...(removedPermissions.every((permission) => allowed.includes(permission))
-      ? []
-      : ["Można odebrać tylko uprawnienia, które daje rola"])
+    ...(limitsValid ? [] : [messages().member.limits]),
+    ...(name === "" ? [messages().member.name] : []),
+    ...(base.kind === BaseKind.NONE && description === "" ? [messages().member.describe] : []),
+    ...(base.kind !== BaseKind.NONE && base.ref === "" ? [messages().member.pickBase] : []),
+    ...(removedPermissions.every((permission) => allowed.includes(permission)) ? [] : [messages().member.permissions])
   ];
 }
 
@@ -157,7 +166,10 @@ export function effectivePermissions(settings: Pick<MemberSettings, "role" | "re
 /** The whole project, or some of its modules. An empty list never means "everything". */
 export const ScopeSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("project") }),
-  z.strictObject({ kind: z.literal("modules"), paths: z.array(z.string().min(1)).min(1, "Wybierz moduł") })
+  z.strictObject({
+    kind: z.literal("modules"),
+    paths: z.array(z.string().min(1)).min(1, { error: () => messages().validation.chooseModule })
+  })
 ]);
 
 export type Scope = z.infer<typeof ScopeSchema>;

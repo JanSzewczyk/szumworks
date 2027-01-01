@@ -1,4 +1,4 @@
-import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared";
+import { messages, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared";
 import { z } from "zod";
 
 import type { BoardClient, BoardFields, CardContent, Graphql, RemoteItem } from "./client.ts";
@@ -80,7 +80,7 @@ export function createGithubBoard(graphql: Graphql): BoardClient {
     if (error) return [error, null];
     const parsed = schema.safeParse(data);
     if (parsed.success) return [null, parsed.data];
-    const message = "GitHub odpowiedział w nieznanym formacie";
+    const message = messages().errors.githubUnknownFormat;
     return [new ServiceError(ServiceErrorCode.UNAVAILABLE, message, { cause: parsed.error }), null];
   }
 
@@ -267,7 +267,7 @@ export function createGithubBoard(graphql: Graphql): BoardClient {
       for (const [key, name] of Object.entries(FIELD_NAMES) as Array<[keyof BoardFields, string]>) {
         const field = ready.node.fields.nodes.find((item) => item.name === name);
         if (!field?.id) {
-          return [new ServiceError(ServiceErrorCode.UNAVAILABLE, `Na tablicy brakuje pola ${name}`), null];
+          return [new ServiceError(ServiceErrorCode.UNAVAILABLE, messages().errors.missingBoardField(name)), null];
         }
         fields[key] = {
           id: field.id,
@@ -360,7 +360,7 @@ export function createGithubBoard(graphql: Graphql): BoardClient {
       if ("options" in field) {
         const option = field.options[value];
         if (!option) {
-          return [new ServiceError(ServiceErrorCode.VALIDATION, `Na tablicy brakuje opcji ${value}`), null];
+          return [new ServiceError(ServiceErrorCode.VALIDATION, messages().errors.missingBoardOption(value)), null];
         }
         input = { singleSelectOptionId: option };
       }

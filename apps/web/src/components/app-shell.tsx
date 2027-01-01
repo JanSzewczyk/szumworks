@@ -23,13 +23,15 @@ import {
   UsersIcon
 } from "lucide-react";
 
+import { ui } from "~/i18n/index.ts";
+
 const NAV_ITEMS = [
-  { icon: LayoutDashboardIcon, label: "Pulpit", to: "/pulpit" },
-  { icon: ListTodoIcon, label: "Zadania", to: "/zadania" },
-  { icon: CalendarClockIcon, label: "Harmonogram", to: "/harmonogram" },
-  { icon: FolderGit2Icon, label: "Projekty", to: "/projekty" },
-  { icon: UsersIcon, label: "Zespół", to: "/zespol" },
-  { icon: SettingsIcon, label: "Ustawienia", to: "/ustawienia" }
+  { icon: LayoutDashboardIcon, label: "dashboard", to: "/pulpit" },
+  { icon: ListTodoIcon, label: "tasks", to: "/zadania" },
+  { icon: CalendarClockIcon, label: "schedule", to: "/harmonogram" },
+  { icon: FolderGit2Icon, label: "projects", to: "/projekty" },
+  { icon: UsersIcon, label: "team", to: "/zespol" },
+  { icon: SettingsIcon, label: "settings", to: "/ustawienia" }
 ] as const;
 
 function NavMenu() {
@@ -43,7 +45,7 @@ function NavMenu() {
           <SidebarMenuButton asChild isActive={pathname.startsWith(item.to)}>
             <Link onClick={() => setOpenMobile(false)} to={item.to}>
               <item.icon />
-              <span>{item.label}</span>
+              <span>{ui().nav[item.label]}</span>
             </Link>
           </SidebarMenuButton>
         </SidebarMenuItem>
@@ -69,7 +71,7 @@ export function AppShell() {
       </Sidebar>
       <SidebarInset className="min-w-0">
         <header className="border-border flex h-12 items-center border-b px-4">
-          <SidebarTrigger aria-label="Pokaż lub ukryj menu" />
+          <SidebarTrigger aria-label={ui().app.menu} />
         </header>
         <div className="flex flex-col gap-6 p-6">
           <Outlet />

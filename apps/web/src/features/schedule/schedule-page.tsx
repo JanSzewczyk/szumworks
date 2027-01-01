@@ -25,8 +25,9 @@ import { PlayIcon } from "lucide-react";
 
 import { configureCheck, runCheck } from "~/api/checks.ts";
 import { useRefresh } from "~/hooks/use-refresh.ts";
+import { ui } from "~/i18n/index.ts";
 
-import { CHECK_LABELS, checkState, formatTime, INTERVAL_LABELS } from "./labels.ts";
+import { checkState, formatTime } from "./labels.ts";
 
 const REFRESH_MS = 30_000;
 const RUNNING_REFRESH_MS = 3000;
@@ -38,7 +39,8 @@ type CheckRowProps = {
 
 function CheckRow({ check, projectName }: CheckRowProps) {
   const router = useRouter();
-  const label = `${CHECK_LABELS[check.kind]}, ${projectName}`;
+  const text = ui().schedule;
+  const label = `${text.checks[check.kind]}, ${projectName}`;
   const state = checkState(check);
 
   async function apply(request: Promise<[Error, null] | [null, unknown]>): Promise<void> {
@@ -55,28 +57,28 @@ function CheckRow({ check, projectName }: CheckRowProps) {
   return (
     <TableRow>
       <TableCell className="whitespace-normal">
-        {CHECK_LABELS[check.kind]}
+        {text.checks[check.kind]}
         {check.outcome === CheckOutcome.UNKNOWN ? (
           <div className="text-mute whitespace-normal">{check.message}</div>
         ) : null}
         {check.taskId ? (
           <Button asChild className="text-primary-text flex w-fit px-0" size="sm" variant="link">
             <Link search={{ task: check.taskId }} to="/zadania">
-              Otwórz zadanie
+              {text.openTask}
             </Link>
           </Button>
         ) : null}
       </TableCell>
       <TableCell>
         <Switch
-          aria-label={`Włączona: ${label}`}
+          aria-label={text.enabledLabel(label)}
           checked={check.enabled}
           onCheckedChange={(enabled) => configure({ enabled })}
         />
       </TableCell>
       <TableCell>
         <Select
-          aria-label={`Częstotliwość: ${label}`}
+          aria-label={text.frequencyLabel(label)}
           className="w-40"
           onValueChange={(value) => configure({ intervalMinutes: Number(value) })}
           value={String(check.intervalMinutes)}
@@ -84,7 +86,7 @@ function CheckRow({ check, projectName }: CheckRowProps) {
           <SelectContent>
             {CHECK_INTERVALS.map((minutes) => (
               <SelectItem key={minutes} value={String(minutes)}>
-                {INTERVAL_LABELS[minutes]}
+                {text.intervals[minutes]}
               </SelectItem>
             ))}
           </SelectContent>
@@ -92,7 +94,7 @@ function CheckRow({ check, projectName }: CheckRowProps) {
       </TableCell>
       <TableCell className="whitespace-nowrap">
         <div>{formatTime(check.lastRunAt)}</div>
-        <div className="text-mute">{check.enabled ? `następny ${formatTime(check.nextRunAt)}` : "wyłączona"}</div>
+        <div className="text-mute">{check.enabled ? text.next(formatTime(check.nextRunAt)) : text.off}</div>
       </TableCell>
       <TableCell>
         <Status variant={state.variant}>
@@ -102,11 +104,11 @@ function CheckRow({ check, projectName }: CheckRowProps) {
       </TableCell>
       <TableCell>
         <Button
-          aria-label={`Uruchom teraz: ${label}`}
+          aria-label={text.runNowLabel(label)}
           disabled={check.running}
           onClick={() => void apply(runCheck(check.projectId, check.kind))}
           size="icon-sm"
-          title="Uruchom teraz"
+          title={text.runNow}
           variant="outline"
         >
           <PlayIcon />
@@ -123,34 +125,33 @@ type SchedulePageProps = {
 
 export function SchedulePage({ projects, checks }: SchedulePageProps) {
   useRefresh(checks.some((check) => check.running) ? RUNNING_REFRESH_MS : REFRESH_MS);
+  const text = ui().schedule;
 
   return (
     <>
-      <h1 className="text-heading-h1">Harmonogram</h1>
+      <h1 className="text-heading-h1">{text.title}</h1>
       {projects.length === 0 ? (
         <Empty className="border border-dashed">
           <EmptyHeader>
-            <EmptyTitle>Brak projektów</EmptyTitle>
-            <EmptyDescription>Kontrole pojawią się po dodaniu projektu.</EmptyDescription>
+            <EmptyTitle>{ui().common.noProjects}</EmptyTitle>
+            <EmptyDescription>{text.emptyHint}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : (
         projects.map((project) => (
           <section className="flex flex-col gap-3" key={project.id}>
             <h2 className="text-heading-h3">{project.name}</h2>
-            {project.enabled ? null : (
-              <p className="text-mute">Projekt jest wyłączony, więc kontrole nie ruszają same.</p>
-            )}
+            {project.enabled ? null : <p className="text-mute">{text.projectOff}</p>}
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Kontrola</TableHead>
-                  <TableHead>Włączona</TableHead>
-                  <TableHead>Częstotliwość</TableHead>
-                  <TableHead>Ostatni start</TableHead>
-                  <TableHead>Wynik</TableHead>
+                  <TableHead>{text.check}</TableHead>
+                  <TableHead>{text.enabled}</TableHead>
+                  <TableHead>{text.frequency}</TableHead>
+                  <TableHead>{text.lastRun}</TableHead>
+                  <TableHead>{text.result}</TableHead>
                   <TableHead>
-                    <span className="sr-only">Akcje</span>
+                    <span className="sr-only">{ui().common.actions}</span>
                   </TableHead>
                 </TableRow>
               </TableHeader>

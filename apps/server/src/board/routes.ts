@@ -1,4 +1,4 @@
-import { ApiPath, PublishSchema, ServiceError, ServiceErrorCode, TaskInputSchema } from "@szumworks/shared";
+import { ApiPath, messages, PublishSchema, ServiceError, ServiceErrorCode, TaskInputSchema } from "@szumworks/shared";
 import { Hono } from "hono";
 
 import { fail, readBody, reply } from "../catalog/routes.ts";
@@ -23,12 +23,10 @@ export function taskRoutes({ tasks, board }: { tasks: TaskRepository; board: Boa
     const seen = c.req.query("seen");
     const current = tasks.list()[1]?.find((task) => task.id === id);
     if (seen && current && current.updatedAt !== seen) {
-      const message = "Zadanie zmieniło się w tym czasie. Zamknij panel i otwórz je ponownie.";
-      return fail(c, new ServiceError(ServiceErrorCode.ALREADY_EXISTS, message));
+      return fail(c, new ServiceError(ServiceErrorCode.ALREADY_EXISTS, messages().errors.taskChanged));
     }
     if (input.localOnly && board.published(id)) {
-      const message = "To zadanie jest już publicznym issue";
-      return fail(c, new ServiceError(ServiceErrorCode.VALIDATION, message));
+      return fail(c, new ServiceError(ServiceErrorCode.VALIDATION, messages().errors.alreadyPublic));
     }
     return reply(c, tasks.update(id, input));
   });

@@ -13,31 +13,27 @@ import {
   ItemGroup,
   ItemTitle
 } from "@szum-tech/design-system";
-import { type AgentCatalog, CatalogKind, CatalogSource } from "@szumworks/shared";
+import { type AgentCatalog, CatalogKind } from "@szumworks/shared";
 import { CircleAlertIcon } from "lucide-react";
 
-const SOURCE_LABELS: Record<CatalogSource, string> = {
-  [CatalogSource.PLUGIN]: "Wtyczki",
-  [CatalogSource.USER]: "Użytkownik",
-  [CatalogSource.PROJECT]: "Projekt"
-};
+import { ui } from "~/i18n/index.ts";
 
 type SourcesCardProps = {
   catalog: AgentCatalog;
 };
 
 export function SourcesCard({ catalog }: SourcesCardProps) {
+  const text = ui().settings.sources;
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Źródła agentów</CardTitle>
-        <CardDescription>
-          Repozytoria wtyczek dodane w Claude Code z folderu, ~/.claude i folder .claude każdego projektu.
-        </CardDescription>
+        <CardTitle>{text.title}</CardTitle>
+        <CardDescription>{text.hint}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {catalog.sources.length === 0 ? (
-          <p className="text-mute">Nie znaleziono żadnego źródła.</p>
+          <p className="text-mute">{text.none}</p>
         ) : (
           <ItemGroup className="gap-2">
             {catalog.sources.map((source) => {
@@ -49,10 +45,10 @@ export function SourcesCard({ catalog }: SourcesCardProps) {
                 <Item key={source.folder} variant="outline">
                   <ItemContent>
                     <ItemTitle>
-                      {SOURCE_LABELS[source.source]}: {source.origin}
+                      {text.kinds[source.source]}: {source.origin}
                     </ItemTitle>
                     <ItemDescription>
-                      {source.folder} · agenci: {agents}, skille: {own.length - agents}
+                      {source.folder} · {text.counts(agents, own.length - agents)}
                     </ItemDescription>
                   </ItemContent>
                 </Item>
@@ -63,7 +59,7 @@ export function SourcesCard({ catalog }: SourcesCardProps) {
         {catalog.errors.length > 0 ? (
           <Alert>
             <CircleAlertIcon />
-            <AlertTitle>Niepoprawne nagłówki ({catalog.errors.length})</AlertTitle>
+            <AlertTitle>{text.invalidHeaders(catalog.errors.length)}</AlertTitle>
             <AlertDescription>
               <ul>
                 {catalog.errors.map((error) => (

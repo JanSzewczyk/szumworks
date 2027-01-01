@@ -19,10 +19,11 @@ import * as React from "react";
 
 import { SelectField } from "~/components/select-field.tsx";
 import { useRefresh } from "~/hooks/use-refresh.ts";
+import { ui } from "~/i18n/index.ts";
 
 import { BoardBar } from "./board-bar.tsx";
 import { copyPrompt } from "./copy-prompt.ts";
-import { LINE_LABELS, LINE_ORDER, PRIORITY_LABELS, PRIORITY_ORDER, PRIORITY_VARIANTS, STATE_LABELS } from "./labels.ts";
+import { LINE_ORDER, PRIORITY_ORDER, PRIORITY_VARIANTS } from "./labels.ts";
 import { TaskSheet } from "./task-sheet.tsx";
 import { ALL, matches, NO_FILTERS, type TaskFilters } from "./task-values.ts";
 
@@ -36,6 +37,8 @@ type TaskCardProps = {
 };
 
 function TaskCard({ task, project, members, onOpen }: TaskCardProps) {
+  const text = ui().tasks;
+
   return (
     <Card>
       <CardHeader>
@@ -51,10 +54,10 @@ function TaskCard({ task, project, members, onOpen }: TaskCardProps) {
       <CardContent className="flex flex-col gap-2">
         <span className="text-mute">{project.name}</span>
         <span className="flex flex-wrap gap-2">
-          <Badge variant={PRIORITY_VARIANTS[task.priority]}>{PRIORITY_LABELS[task.priority]}</Badge>
-          <Badge variant="outline">{LINE_LABELS[task.line]}</Badge>
-          {task.checkKind ? <Badge variant="secondary">Strażnik</Badge> : null}
-          {task.localOnly ? <Badge variant="secondary">Lokalne</Badge> : null}
+          <Badge variant={PRIORITY_VARIANTS[task.priority]}>{text.priorities[task.priority]}</Badge>
+          <Badge variant="outline">{text.lines[task.line]}</Badge>
+          {task.checkKind ? <Badge variant="secondary">{text.guard}</Badge> : null}
+          {task.localOnly ? <Badge variant="secondary">{text.local}</Badge> : null}
         </span>
         <Button
           className="self-start"
@@ -63,7 +66,7 @@ function TaskCard({ task, project, members, onOpen }: TaskCardProps) {
           variant="ghost"
         >
           <CopyIcon />
-          Kopiuj polecenie
+          {text.copy}
         </Button>
       </CardContent>
     </Card>
@@ -103,6 +106,8 @@ export function TasksPage({ board, tasks, projects, members, openId, onOpenChang
     (find(opener.current) ?? find("new"))?.focus();
   }
 
+  const text = ui().tasks;
+
   function filter(patch: Partial<TaskFilters>): void {
     setFilters((current) => ({ ...current, ...patch }));
   }
@@ -110,15 +115,15 @@ export function TasksPage({ board, tasks, projects, members, openId, onOpenChang
   if (projects.length === 0) {
     return (
       <>
-        <h1 className="text-heading-h1">Zadania</h1>
+        <h1 className="text-heading-h1">{text.title}</h1>
         <Empty className="border border-dashed">
           <EmptyHeader>
-            <EmptyTitle>Brak projektów</EmptyTitle>
-            <EmptyDescription>Zadanie należy do projektu, więc najpierw dodaj projekt.</EmptyDescription>
+            <EmptyTitle>{ui().common.noProjects}</EmptyTitle>
+            <EmptyDescription>{text.needsProject}</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button asChild>
-              <Link to="/projekty/nowy">Dodaj projekt</Link>
+              <Link to="/projekty/nowy">{ui().common.addProject}</Link>
             </Button>
           </EmptyContent>
         </Empty>
@@ -129,10 +134,10 @@ export function TasksPage({ board, tasks, projects, members, openId, onOpenChang
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-heading-h1">Zadania</h1>
+        <h1 className="text-heading-h1">{text.title}</h1>
         <Button data-task="new" onClick={() => onOpenChange("new")}>
           <PlusIcon />
-          Dodaj zadanie
+          {text.add}
         </Button>
       </div>
 
@@ -141,44 +146,44 @@ export function TasksPage({ board, tasks, projects, members, openId, onOpenChang
       {missing ? (
         <Alert variant="destructive">
           <CircleAlertIcon />
-          <AlertTitle>Nie ma takiego zadania. Mogło zostać usunięte.</AlertTitle>
+          <AlertTitle>{text.missing}</AlertTitle>
         </Alert>
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <SelectField
-          label="Projekt"
+          label={ui().common.project}
           onValueChange={(projectId) => filter({ modulePath: ALL, projectId })}
           options={[
-            { label: "Wszystkie", value: ALL },
+            { label: ui().common.all, value: ALL },
             ...projects.map((item) => ({ label: item.name, value: item.id }))
           ]}
           value={filters.projectId}
         />
         <SelectField
-          label="Moduł"
+          label={ui().common.module}
           onValueChange={(modulePath) => filter({ modulePath })}
           options={[
-            { label: "Wszystkie", value: ALL },
+            { label: ui().common.all, value: ALL },
             ...(project?.modules.map((module) => ({ label: module.name, value: module.path })) ?? [])
           ]}
           value={filters.modulePath}
         />
         <SelectField
-          label="Linia"
+          label={text.line}
           onValueChange={(line) => filter({ line })}
           options={[
-            { label: "Wszystkie", value: ALL },
-            ...LINE_ORDER.map((line) => ({ label: LINE_LABELS[line], value: line }))
+            { label: ui().common.all, value: ALL },
+            ...LINE_ORDER.map((line) => ({ label: text.lines[line], value: line }))
           ]}
           value={filters.line}
         />
         <SelectField
-          label="Priorytet"
+          label={text.priority}
           onValueChange={(priority) => filter({ priority })}
           options={[
-            { label: "Wszystkie", value: ALL },
-            ...PRIORITY_ORDER.map((priority) => ({ label: PRIORITY_LABELS[priority], value: priority }))
+            { label: ui().common.all, value: ALL },
+            ...PRIORITY_ORDER.map((priority) => ({ label: text.priorities[priority], value: priority }))
           ]}
           value={filters.priority}
         />
@@ -187,8 +192,8 @@ export function TasksPage({ board, tasks, projects, members, openId, onOpenChang
       {tasks.length === 0 ? (
         <Empty className="border border-dashed">
           <EmptyHeader>
-            <EmptyTitle>Brak zadań</EmptyTitle>
-            <EmptyDescription>Dodaj pierwsze albo włącz Strażnika, który zgłosi je sam.</EmptyDescription>
+            <EmptyTitle>{text.none}</EmptyTitle>
+            <EmptyDescription>{text.noneHint}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : (
@@ -196,9 +201,9 @@ export function TasksPage({ board, tasks, projects, members, openId, onOpenChang
           {TASK_STATES.map((state) => {
             const column = shown.filter((task) => task.state === state);
             return (
-              <section aria-label={STATE_LABELS[state]} className="flex w-64 shrink-0 flex-col gap-3" key={state}>
+              <section aria-label={text.states[state]} className="flex w-64 shrink-0 flex-col gap-3" key={state}>
                 <h2 className="text-heading-h4">
-                  {STATE_LABELS[state]} <span className="text-mute">{column.length}</span>
+                  {text.states[state]} <span className="text-mute">{column.length}</span>
                 </h2>
                 {column.map((task) => {
                   const owner = projects.find((item) => item.id === task.projectId);

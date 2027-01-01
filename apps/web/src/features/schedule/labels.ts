@@ -1,33 +1,21 @@
-import { type Check, CheckKind, CheckOutcome } from "@szumworks/shared";
+import { type Check, CheckOutcome, formatDateTime } from "@szumworks/shared";
 
-export const CHECK_LABELS: Record<CheckKind, string> = {
-  [CheckKind.DEPENDABOT]: "Czekające PR-y Dependabota",
-  [CheckKind.CI]: "Czerwone CI na głównej gałęzi",
-  [CheckKind.SECURITY]: "Alerty bezpieczeństwa",
-  [CheckKind.GATE]: "Bramka na świeżej głównej gałęzi",
-  [CheckKind.NAMES]: "Nieaktualne nazwy agentów"
-};
+import { ui } from "~/i18n/index.ts";
 
-export const INTERVAL_LABELS: Record<number, string> = {
-  60: "Co godzinę",
-  360: "Co 6 godzin",
-  1440: "Codziennie",
-  10080: "Raz w tygodniu"
-};
-
-const OUTCOMES = {
-  [CheckOutcome.OK]: { label: "W porządku", variant: "success" },
-  [CheckOutcome.PROBLEM]: { label: "Problem", variant: "error" },
-  [CheckOutcome.UNKNOWN]: { label: "Nie udało się", variant: "warning" }
+const OUTCOME_VARIANTS = {
+  [CheckOutcome.OK]: "success",
+  [CheckOutcome.PROBLEM]: "error",
+  [CheckOutcome.UNKNOWN]: "warning"
 } as const;
 
 export function checkState({ running, outcome }: Check) {
-  if (running) return { label: "Trwa", variant: "primary" } as const;
-  return outcome ? OUTCOMES[outcome] : ({ label: "Jeszcze nie było", variant: "default" } as const);
+  const text = ui().schedule;
+  if (running) return { label: ui().common.running, variant: "primary" } as const;
+  return outcome
+    ? { label: text.outcomes[outcome], variant: OUTCOME_VARIANTS[outcome] }
+    : ({ label: text.never, variant: "default" } as const);
 }
 
-const DATE = new Intl.DateTimeFormat("pl-PL", { dateStyle: "short", timeStyle: "short" });
-
 export function formatTime(value: string | null): string {
-  return value ? DATE.format(new Date(value)) : "–";
+  return value ? formatDateTime(value, "short") : "–";
 }

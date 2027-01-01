@@ -14,7 +14,7 @@ import {
 } from "@szumworks/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
-import { DEFAULT_PROFILES } from "../catalog/profiles.ts";
+import { defaultProfiles } from "../catalog/profiles.ts";
 import { type CatalogRepository, createCatalogRepository } from "../catalog/repository.ts";
 import { openStorage, type Storage } from "../system/storage.ts";
 import { createTeamRepository, type TeamRepository } from "./repository.ts";
@@ -105,8 +105,8 @@ test("proposes one member per base and shares templates between projects", () =>
   const plain = addProject("plain", [moduleAt(".", "nextjs")]);
   const mono = addProject("mono", [moduleAt("apps/studio", "nextjs"), moduleAt("packages/client", "typescript")]);
 
-  const first = ok(team.propose(plain, DEFAULT_PROFILES, CATALOG));
-  const second = ok(team.propose(mono, DEFAULT_PROFILES, CATALOG));
+  const first = ok(team.propose(plain, defaultProfiles(), CATALOG));
+  const second = ok(team.propose(mono, defaultProfiles(), CATALOG));
 
   expect(second.map((member) => member.settings.name)).toEqual([
     "Programista Next.js",
@@ -124,9 +124,9 @@ test("proposes one member per base and shares templates between projects", () =>
 
 test("never replaces a team the project already has", () => {
   const project = addProject("one", [moduleAt(".", "nextjs")]);
-  ok(team.propose(project, DEFAULT_PROFILES, CATALOG));
+  ok(team.propose(project, defaultProfiles(), CATALOG));
 
-  const [error] = team.propose(project, DEFAULT_PROFILES, CATALOG);
+  const [error] = team.propose(project, defaultProfiles(), CATALOG);
 
   expect(error?.code).toBe("already-exists");
 });
@@ -134,8 +134,8 @@ test("never replaces a team the project already has", () => {
 test("a template change reaches members, keeps their overrides and adds versions", () => {
   const first = addProject("first", [moduleAt(".", "nextjs")]);
   const second = addProject("second", [moduleAt(".", "nextjs")]);
-  ok(team.propose(first, DEFAULT_PROFILES, CATALOG));
-  const member = find(ok(team.propose(second, DEFAULT_PROFILES, CATALOG)), "Programista Next.js");
+  ok(team.propose(first, defaultProfiles(), CATALOG));
+  const member = find(ok(team.propose(second, defaultProfiles(), CATALOG)), "Programista Next.js");
   ok(team.updateMember(member.id, second, { ...asInput(member), overrides: { model: "opus" } }, CATALOG));
   const template = ok(team.templates()).find((item) => item.settings.name === "Programista Next.js");
   if (!template) throw new Error("setup failed");
@@ -154,7 +154,7 @@ test("a template change reaches members, keeps their overrides and adds versions
 
 test("saving without a change adds no version", () => {
   const project = addProject("one", [moduleAt(".", "nextjs")]);
-  const [member] = ok(team.propose(project, DEFAULT_PROFILES, CATALOG));
+  const [member] = ok(team.propose(project, defaultProfiles(), CATALOG));
   if (!member) throw new Error("setup failed");
 
   ok(team.updateMember(member.id, project, { ...asInput(member), enabled: false }, CATALOG));
@@ -200,7 +200,7 @@ test("refuses permissions a role does not give", () => {
 
 test("keeps members and their scope through a project save, and flags a removed module", () => {
   const project = addProject("mono", [moduleAt("apps/a", "nextjs"), moduleAt("apps/b", "other")]);
-  ok(team.propose(project, DEFAULT_PROFILES, CATALOG));
+  ok(team.propose(project, defaultProfiles(), CATALOG));
 
   const [error, saved] = projects.update(project.id, { ...project, modules: [moduleAt("apps/b", "other")] }, null);
   if (error) throw error;
@@ -212,7 +212,7 @@ test("keeps members and their scope through a project save, and flags a removed 
 
 test("keeps one default developer per module", () => {
   const project = addProject("one", [moduleAt(".", "nextjs")]);
-  const proposed = find(ok(team.propose(project, DEFAULT_PROFILES, CATALOG)), "Programista Next.js");
+  const proposed = find(ok(team.propose(project, defaultProfiles(), CATALOG)), "Programista Next.js");
 
   ok(team.createMember(project, { ...asInput(proposed), isDefault: true, overrides: { name: "Drugi" } }, CATALOG));
 
@@ -223,7 +223,7 @@ test("keeps one default developer per module", () => {
 
 test("keeps a template that is in use", () => {
   const project = addProject("one", [moduleAt(".", "nextjs")]);
-  const [member] = ok(team.propose(project, DEFAULT_PROFILES, CATALOG));
+  const [member] = ok(team.propose(project, defaultProfiles(), CATALOG));
 
   const [error] = team.removeTemplate(member?.templateId ?? "");
 
@@ -249,7 +249,7 @@ test("sees only the project's own local definitions", () => {
 
 test("drops the default mark when a template stops being a developer", () => {
   const project = addProject("one", [moduleAt(".", "nextjs")]);
-  const developer = find(ok(team.propose(project, DEFAULT_PROFILES, CATALOG)), "Programista Next.js");
+  const developer = find(ok(team.propose(project, defaultProfiles(), CATALOG)), "Programista Next.js");
   const template = ok(team.templates()).find((item) => item.id === developer.templateId);
   if (!template) throw new Error("setup failed");
 

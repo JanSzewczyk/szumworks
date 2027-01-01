@@ -1,8 +1,7 @@
+import { messages } from "./i18n/messages.ts";
 import type { Project } from "./project.ts";
 import type { Task } from "./task.ts";
 import { BaseKind, inScope, type Member, MemberRole } from "./team.ts";
-
-const LINE_NAMES = { discovery: "odkrywanie", features: "nowe funkcje", maintenance: "utrzymanie" };
 
 /**
  * The prompt goes to a model and a task may go to GitHub, so a value leaves the machine only when both
@@ -57,17 +56,18 @@ function developersFor(members: Array<Member>, paths: Array<string>): Array<Memb
 
 function developerText({ settings }: Member): string {
   const { base, description, name } = settings;
+  const { agentHint, commandHint, skillHint } = messages().prompt;
   const use = {
-    [BaseKind.AGENT]: `Użyj subagenta \`${base.ref}\`.`,
-    [BaseKind.COMMAND]: `Polecenie programisty: \`${base.ref}\`.`,
+    [BaseKind.AGENT]: agentHint(base.ref),
+    [BaseKind.COMMAND]: commandHint(base.ref),
     [BaseKind.NONE]: "",
-    [BaseKind.SKILL]: `Użyj skilla \`${base.ref}\`.`
+    [BaseKind.SKILL]: skillHint(base.ref)
   }[base.kind];
   return [`${name}.`, use, description].filter(Boolean).join(" ");
 }
 
 function where(path: string): string {
-  return path === "." ? "w głównym folderze" : `w ${path}`;
+  return path === "." ? messages().prompt.inRoot : messages().prompt.inFolder(path);
 }
 
 function section(title: string, lines: Array<string>): Array<string> {
@@ -76,6 +76,7 @@ function section(title: string, lines: Array<string>): Array<string> {
 
 /** A description of the task that Claude Code can start from without further context. */
 export function taskPrompt(task: Task, project: Project, members: Array<Member>): string {
+  const text = messages().prompt;
   const named = project.modules.filter((module) => task.modulePaths.includes(module.path));
   /** No module named, or only ones the project no longer has: the task is for the whole project. */
   const chosen = named.length > 0 ? named : project.modules;
@@ -84,29 +85,29 @@ export function taskPrompt(task: Task, project: Project, members: Array<Member>)
     ...chosen.flatMap((module) => module.gateCommands.map((command) => `- \`${command}\` (${where(module.path)})`))
   ];
   const variables = Object.entries(project.env).map(([name, value]) =>
-    isShareable(name, value) ? `- ${name}=${value}` : `- ${name} (ustaw samodzielnie)`
+    isShareable(name, value) ? `- ${name}=${value}` : `- ${name} (${text.setYourself})`
   );
   return [
     `# ${task.title}`,
     "",
-    `Projekt: ${project.name} (\`${project.path}\`), gałąź główna \`${project.mainBranch}\`, linia: ${LINE_NAMES[task.line]}.`,
-    ...section("Cel", task.description ? [task.description] : []),
+    text.project(project.name, project.path, project.mainBranch, text.lines[task.line]),
+    ...section(text.goal, task.description ? [task.description] : []),
     ...section(
-      "Kryteria akceptacji",
+      text.criteria,
       task.criteria.map((criterion) => `- ${criterion}`)
     ),
     ...section(
-      "Moduły",
+      text.modules,
       chosen.map((module) => `- ${module.name} (\`${module.path}\`), ${module.technology}`)
     ),
-    ...section("Bramka", [
-      ...(project.prepareCommand ? [`Najpierw \`${project.prepareCommand}\` (${where(".")}).`] : []),
+    ...section(text.gate, [
+      ...(project.prepareCommand ? [text.first(project.prepareCommand, where("."))] : []),
       ...gate,
-      ...(gate.length > 0 ? ["Zadanie jest gotowe dopiero, gdy bramka przechodzi."] : [])
+      ...(gate.length > 0 ? [text.readyWhenGreen] : [])
     ]),
-    ...section("Zmienne środowiskowe", variables),
+    ...section(text.env, variables),
     ...section(
-      "Programista",
+      text.developer,
       developersFor(
         members,
         chosen.map((module) => module.path)

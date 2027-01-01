@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import {
   CheckKind,
   categorizeServiceError,
+  messages,
   missingCriteria,
   type Result,
   ServiceError,
@@ -23,7 +24,7 @@ function toTask(row: TaskRow): Task {
 }
 
 function notFound(): ServiceError {
-  return new ServiceError(ServiceErrorCode.NOT_FOUND, "Nie ma takiego zadania");
+  return new ServiceError(ServiceErrorCode.NOT_FOUND, messages().errors.noTask);
 }
 
 export type TaskRepository = ReturnType<typeof createTaskRepository>;
@@ -40,10 +41,10 @@ export function createTaskRepository(
 
   function refusal(input: TaskInput): ServiceError | null {
     if (missingCriteria(input)) {
-      return new ServiceError(ServiceErrorCode.VALIDATION, "Bez kryteriów akceptacji zadanie nie może ruszyć");
+      return new ServiceError(ServiceErrorCode.VALIDATION, messages().errors.criteriaRequired);
     }
     const project = orm.select({ id: projects.id }).from(projects).where(eq(projects.id, input.projectId)).get();
-    return project ? null : new ServiceError(ServiceErrorCode.NOT_FOUND, "Nie ma takiego projektu");
+    return project ? null : new ServiceError(ServiceErrorCode.NOT_FOUND, messages().errors.noProject);
   }
 
   /** A security finding is never public, whatever the request says. */
@@ -116,7 +117,7 @@ export function createTaskRepository(
         const refused = refusal(input);
         if (refused) return [refused, null];
         if (current.checkKind && input.projectId !== current.projectId) {
-          return [new ServiceError(ServiceErrorCode.VALIDATION, "Zadanie Strażnika zostaje w swoim projekcie"), null];
+          return [new ServiceError(ServiceErrorCode.VALIDATION, messages().errors.guardTaskProject), null];
         }
         const values = { ...input, localOnly: localOnly(input, current.checkKind), updatedAt: now() };
         orm.update(tasks).set(values).where(eq(tasks.id, id)).run();

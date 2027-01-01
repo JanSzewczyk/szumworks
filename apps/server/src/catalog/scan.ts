@@ -4,6 +4,7 @@ import {
   categorizeServiceError,
   DEFAULT_LINES,
   type ModuleInput,
+  messages,
   type Profile,
   type ProjectInput,
   type Result
@@ -120,7 +121,7 @@ function detectTechnology(manifests: Manifests, files: Set<string>): { technolog
     const fastapi = pythonDependencies(manifests.pyproject).includes("fastapi");
     return { profileId: ProfileId.PYTHON, technology: fastapi ? "Python, FastAPI" : "Python" };
   }
-  if (!manifests.packageJson) return { profileId: ProfileId.OTHER, technology: "Nieznana" };
+  if (!manifests.packageJson) return { profileId: ProfileId.OTHER, technology: messages().profiles.unknownTechnology };
 
   const dependencies = nodeDependencies(manifests.packageJson);
   if (dependencies.next) return { profileId: ProfileId.NEXTJS, technology: "Next.js" };

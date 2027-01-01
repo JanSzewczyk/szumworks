@@ -3,11 +3,14 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 import {
+  DEFAULT_LANGUAGE,
   DEFAULT_LINES,
+  Language,
   type Project,
   type Result,
   ServiceError,
   ServiceErrorCode,
+  setLanguage,
   type Task,
   type TaskInput
 } from "@szumworks/shared";
@@ -208,6 +211,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  setLanguage(DEFAULT_LANGUAGE);
   board.stop();
   storage.close();
   rmSync(tmp, { force: true, recursive: true });
@@ -473,4 +477,17 @@ test("refuses to make a task with a public issue local", async () => {
   });
 
   expect(response.status).toBe(422);
+});
+
+test("the history follows the language while the board keeps its Polish names", async () => {
+  setLanguage(Language.EN);
+  ok(tasks.create(input));
+  ok(await board.connect());
+  card().fields.state = "W toku";
+
+  await board.sync();
+
+  expect(history()).toContain("GitHub: status “Pomysły” → “W toku”");
+  expect(github.options.state).toContain("Pomysły");
+  expect(card().content.body).toContain("## Kryteria akceptacji");
 });

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { messages } from "./i18n/messages.ts";
+
 export const ProjectStatus = {
   NEEDS_FIX: "needs-fix",
   READY: "ready",
@@ -39,21 +41,29 @@ export const DEFAULT_LINES: z.infer<typeof LinesSchema> = {
   maintenance: { enabled: false, level: 1 }
 };
 
-const CommandSchema = z.string().trim().min(1, "Polecenie nie może być puste");
+const CommandSchema = z
+  .string()
+  .trim()
+  .min(1, { error: () => messages().validation.emptyCommand });
 
 /** A folder inside the repository: relative, and never pointing above it. */
 const ModulePathSchema = z
   .string()
   .trim()
-  .min(1, "Podaj ścieżkę modułu")
-  .refine((value) => !value.startsWith("/") && !value.split("/").includes(".."), "Ścieżka musi leżeć w repozytorium");
+  .min(1, { error: () => messages().validation.modulePath })
+  .refine((value) => !value.startsWith("/") && !value.split("/").includes(".."), {
+    error: () => messages().validation.pathInRepository
+  });
 
 export const ModuleInputSchema = z.object({
   dependsOn: z.array(ModulePathSchema),
   gateCommands: z.array(CommandSchema),
   /** Who implements tasks according to the repository's `specs/capabilities.yml`. */
   implementer: z.string().nullable(),
-  name: z.string().trim().min(1, "Podaj nazwę modułu"),
+  name: z
+    .string()
+    .trim()
+    .min(1, { error: () => messages().validation.moduleName }),
   path: ModulePathSchema,
   profileId: z.string().min(1),
   technology: z.string().trim()
@@ -63,18 +73,30 @@ export type ModuleInput = z.infer<typeof ModuleInputSchema>;
 
 export const ProjectInputSchema = z.object({
   enabled: z.boolean(),
-  env: z.record(z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/, "Niepoprawna nazwa zmiennej"), z.string()),
+  env: z.record(
+    z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/, { error: () => messages().validation.envName }),
+    z.string()
+  ),
   gateCommands: z.array(CommandSchema),
   lines: LinesSchema,
-  mainBranch: z.string().trim().min(1, "Podaj gałąź główną"),
+  mainBranch: z
+    .string()
+    .trim()
+    .min(1, { error: () => messages().validation.mainBranch }),
   modules: z
     .array(ModuleInputSchema)
-    .min(1, "Projekt musi mieć co najmniej jeden moduł")
+    .min(1, { error: () => messages().validation.modulesRequired })
     .refine((modules) => new Set(modules.map((module) => module.path)).size === modules.length, {
-      message: "Ścieżki modułów nie mogą się powtarzać"
+      error: () => messages().validation.uniqueModulePaths
     }),
-  name: z.string().trim().min(1, "Podaj nazwę projektu"),
-  path: z.string().trim().min(1, "Podaj folder"),
+  name: z
+    .string()
+    .trim()
+    .min(1, { error: () => messages().validation.projectName }),
+  path: z
+    .string()
+    .trim()
+    .min(1, { error: () => messages().validation.folder }),
   prepareCommand: z.string().trim()
 });
 
@@ -91,18 +113,23 @@ export type Project = z.infer<typeof ProjectSchema>;
 
 export const ScanRequestSchema = z.object({
   branch: z.string().trim().min(1).optional(),
-  path: z.string().trim().min(1, "Podaj folder")
+  path: z
+    .string()
+    .trim()
+    .min(1, { error: () => messages().validation.folder })
 });
 
 export const CloneRequestSchema = z.object({
-  targetPath: z.string().trim().min(1, "Podaj folder docelowy"),
+  targetPath: z
+    .string()
+    .trim()
+    .min(1, { error: () => messages().validation.targetFolder }),
   url: z
     .string()
     .trim()
-    .regex(
-      /^(https:\/\/github\.com\/|git@github\.com:)[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/?$/,
-      "Podaj adres repozytorium na GitHubie"
-    )
+    .regex(/^(https:\/\/github\.com\/|git@github\.com:)[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/?$/, {
+      error: () => messages().validation.githubUrl
+    })
 });
 
 export const ScanResultSchema = z.object({

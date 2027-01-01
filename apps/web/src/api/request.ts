@@ -1,5 +1,7 @@
 import { categorizeServiceError, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared";
 
+import { ui } from "~/i18n/index.ts";
+
 const TIMEOUT_MS = 30_000;
 
 const CODE_BY_STATUS: Partial<Record<number, ServiceErrorCode>> = {
@@ -19,7 +21,7 @@ export type RequestOptions = {
 async function refusal(resource: string, response: Response): Promise<ServiceError> {
   const body = (await response.json().catch(() => null)) as { message?: string } | null;
   const code = CODE_BY_STATUS[response.status] ?? ServiceErrorCode.INTERNAL;
-  return new ServiceError(code, body?.message ?? `Serwer odpowiedział błędem ${response.status}`);
+  return new ServiceError(code, body?.message ?? ui().app.serverError(response.status));
 }
 
 /** The one way to call the local server. */
@@ -42,7 +44,7 @@ export async function request<T>(
   } catch (error) {
     /** `fetch` throws a `TypeError` when nothing answers. */
     if (!signal?.aborted && (error instanceof TypeError || timeout.aborted)) {
-      const message = "Brak połączenia z aplikacją. Sprawdź, czy serwer działa.";
+      const message = ui().app.offline;
       return [new ServiceError(ServiceErrorCode.UNAVAILABLE, message, { cause: error }), null];
     }
     return [categorizeServiceError(error, resource), null];

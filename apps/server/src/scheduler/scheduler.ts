@@ -9,6 +9,7 @@ import {
   DEFAULT_INTERVALS,
   FolderState,
   LineKind,
+  messages,
   type Result,
   ServiceError,
   ServiceErrorCode,
@@ -150,10 +151,10 @@ export function createScheduler(options: {
       probe =
         project.folderState === FolderState.OK
           ? await probes(project, kind)
-          : { outcome: CheckOutcome.UNKNOWN, reason: "Nie ma folderu projektu" };
+          : { outcome: CheckOutcome.UNKNOWN, reason: messages().checks.noProjectFolder };
     } catch (error) {
       log.error("Check failed", { error, kind, projectId });
-      probe = { outcome: CheckOutcome.UNKNOWN, reason: "Kontrola zakończyła się błędem" };
+      probe = { outcome: CheckOutcome.UNKNOWN, reason: messages().checks.failed };
     }
     /** A check cut short by shutting down stays due and runs again at the next start. */
     if (stopped) return;
@@ -264,7 +265,7 @@ export function createScheduler(options: {
     },
 
     runNow(projectId: string, kind: CheckKind): Result<Check> {
-      if (stopped) return [new ServiceError(ServiceErrorCode.UNAVAILABLE, "Aplikacja się zamyka"), null];
+      if (stopped) return [new ServiceError(ServiceErrorCode.UNAVAILABLE, messages().errors.appClosing), null];
       return attempt(projectId, () => {
         enqueue(projectId, kind);
         return check(projectId, kind);

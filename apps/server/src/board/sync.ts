@@ -6,6 +6,7 @@ import {
   type BoardStatus,
   CheckKind,
   categorizeServiceError,
+  messages,
   missingCriteria,
   type Project,
   type Result,
@@ -34,17 +35,6 @@ const SETTING = "board";
 const SYNC_MS = 60_000;
 /** Changes that come together are sent together. */
 const SOON_MS = 1000;
-
-const LABELS: Record<CardField, string> = {
-  criteria: "kryteria",
-  description: "cel",
-  line: "linia",
-  modules: "moduły",
-  priority: "priorytet",
-  project: "projekt",
-  state: "stan",
-  title: "tytuł"
-};
 
 const TEXT_FIELDS: ReadonlyArray<CardField> = ["title", "description", "criteria"];
 const BOARD_ONLY_FIELDS = ["state", "priority", "line", "project", "modules"] as const;
@@ -122,6 +112,7 @@ function pulled(task: Task, changes: Partial<CardValues>, projects: Array<Projec
   const { checkKind, createdAt, id, updatedAt, ...before } = task;
   const input: TaskInput = { ...before };
   const refused: Pulled["refused"] = [];
+  const { reasons } = messages().board;
   function refuse(field: CardField, reason: string): void {
     refused.push({ field, reason });
   }
@@ -132,18 +123,18 @@ function pulled(task: Task, changes: Partial<CardValues>, projects: Array<Projec
   if (changes.priority !== undefined) {
     const priority = keyOf(BOARD_PRIORITIES, changes.priority);
     if (priority) input.priority = priority;
-    else refuse("priority", "nieznana wartość");
+    else refuse("priority", reasons.unknownValue);
   }
   if (changes.line !== undefined) {
     const line = keyOf(BOARD_LINES, changes.line);
     if (line) input.line = line;
-    else refuse("line", "nieznana wartość");
+    else refuse("line", reasons.unknownValue);
   }
   if (changes.project !== undefined) {
     const name = changes.project.trim().toLowerCase();
     const project = projects.find((item) => item.name.toLowerCase() === name);
-    if (!project) refuse("project", "nie ma takiego projektu");
-    else if (checkKind && project.id !== task.projectId) refuse("project", "zadanie Strażnika zostaje w projekcie");
+    if (!project) refuse("project", reasons.noProject);
+    else if (checkKind && project.id !== task.projectId) refuse("project", reasons.guardTaskStays);
     else if (project.id !== task.projectId) {
       input.projectId = project.id;
       input.modulePaths = [];
@@ -157,20 +148,20 @@ function pulled(task: Task, changes: Partial<CardValues>, projects: Array<Projec
       .filter(Boolean);
     const paths = names.map((name) => modules.find((module) => module.name.toLowerCase() === name)?.path);
     if (paths.every((path) => path !== undefined)) input.modulePaths = paths;
-    else refuse("modules", "nie ma takiego modułu");
+    else refuse("modules", reasons.noModule);
   }
   if (changes.state !== undefined) {
     const state = keyOf(BOARD_STATES, changes.state);
     if (state) input.state = state;
-    else refuse("state", "nieznana kolumna");
+    else refuse("state", reasons.unknownColumn);
   }
   if (missingCriteria(input) && input.state !== before.state) {
     input.state = before.state;
-    refuse("state", "bez kryteriów akceptacji zadanie nie może ruszyć");
+    refuse("state", reasons.criteriaToStart);
   }
   if (missingCriteria(input)) {
     input.criteria = before.criteria;
-    refuse("criteria", "w tym stanie potrzebne jest kryterium");
+    refuse("criteria", reasons.criteriaNeeded);
   }
 
   const no = new Set(refused.map((item) => item.field));
@@ -252,24 +243,27 @@ export function createBoardSync(options: {
     const remote = remoteValues(item, card.snapshot, card.closed);
     const { agreed, conflicts, pull } = merge(card.snapshot, local, remote);
     let current = task;
+    const text = messages().board;
 
     if (Object.keys(pull).length > 0) {
       const { input, refused, taken } = pulled(task, pull, projects);
       /** With nothing to take over, saving would only announce a change that did not happen. */
       const [error, updated] = taken.length > 0 ? tasks.update(task.id, input) : [null, task];
-      if (error) note(task.id, `Odrzucono zmianę z GitHuba: ${error.message}`);
+      if (error) note(task.id, text.changeRefused(error.message));
       else {
         current = updated;
         for (const field of taken) {
           if (conflicts.includes(field)) {
-            note(task.id, `Konflikt (${LABELS[field]}): wygrał GitHub. W aplikacji było: „${local[field]}”.`);
+            note(task.id, text.conflict(text.fields[field], local[field]));
           } else {
-            const text = TEXT_FIELDS.includes(field) ? "" : ` „${local[field]}” → „${pull[field]}”`;
-            note(task.id, `GitHub: ${LABELS[field]}${text}`);
+            const label = text.fields[field];
+            const change = TEXT_FIELDS.includes(field)
+              ? text.fieldChanged(label)
+              : text.valueChanged(label, local[field], pull[field] ?? "");
+            note(task.id, change);
           }
         }
-        for (const { field, reason } of refused)
-          note(task.id, `Odrzucono zmianę z GitHuba (${LABELS[field]}): ${reason}`);
+        for (const { field, reason } of refused) note(task.id, text.fieldRefused(text.fields[field], reason));
       }
     }
 
@@ -329,7 +323,7 @@ export function createBoardSync(options: {
         } catch (error) {
           if (!concernsOneCard(error)) throw error;
           log.warn("GitHub refused a card", { error });
-          list.push(`„${title}”: ${error.message}`);
+          list.push(messages().board.cardRefused(title, error.message));
         }
       },
       list
@@ -352,13 +346,13 @@ export function createBoardSync(options: {
         if (item && !item.archived) check(await client.remove(board.board.id, card.itemId));
         forgetCard(card.itemId);
         items.delete(card.itemId);
-        if (task) note(task.id, "Zadanie jest tylko lokalne, więc karta zniknęła z tablicy.");
+        if (task) note(task.id, messages().board.keptLocal);
       } else if (!item || item.archived) {
         forgetCard(card.itemId);
         if (task.state !== TaskState.DONE) {
           const { checkKind, createdAt, id, updatedAt, ...input } = task;
           check(tasks.update(id, { ...input, localOnly: true }));
-          note(id, "Karta została usunięta lub zarchiwizowana na GitHubie. Zadanie zostaje tylko lokalnie.");
+          note(id, messages().board.cardGone);
         }
       } else {
         await refusals.guard(task.title, () => reconcile(board, task, card, item, projects));
@@ -408,8 +402,8 @@ export function createBoardSync(options: {
       };
       const held = missingCriteria(input);
       const task = check(tasks.create(held ? { ...input, state: TaskState.IDEA } : input));
-      note(task.id, "Dodane na GitHubie.");
-      if (held) note(task.id, "Bez kryteriów akceptacji zadanie wraca do Pomysłów.");
+      note(task.id, messages().board.addedOnGithub);
+      if (held) note(task.id, messages().board.backToIdeas);
       const ids = { contentId: item.content.id, itemId: item.id, taskId: task.id };
       const card = { ...ids, closed: isClosed(item.content), issueUrl: null, snapshot: remote };
       /** Saved first: a refusal further on must not import the card a second time. */
@@ -455,10 +449,7 @@ export function createBoardSync(options: {
     try {
       const contents = check(await client.read(board.board.id));
       if (contents.isPublic) {
-        throw new ServiceError(
-          ServiceErrorCode.PERMISSION_DENIED,
-          "Tablica jest publiczna. Ustaw ją na GitHubie jako prywatną, wtedy synchronizacja ruszy."
-        );
+        throw new ServiceError(ServiceErrorCode.PERMISSION_DENIED, messages().board.public);
       }
       const missing = [
         ...Object.values(BOARD_STATES).filter((name) => !contents.options.state.includes(name)),
@@ -466,10 +457,7 @@ export function createBoardSync(options: {
         ...Object.values(BOARD_LINES).filter((name) => !contents.options.line.includes(name))
       ];
       if (missing.length > 0) {
-        throw new ServiceError(
-          ServiceErrorCode.VALIDATION,
-          `Na tablicy brakuje: ${missing.join(", ")}. Przywróć te nazwy na GitHubie, wtedy synchronizacja ruszy.`
-        );
+        throw new ServiceError(ServiceErrorCode.VALIDATION, messages().board.missingNames(missing.join(", ")));
       }
       const projects = check(repository.list());
       await link(board, projects);
@@ -482,7 +470,7 @@ export function createBoardSync(options: {
     } catch (error) {
       /** What was not sent stays different from its card, so the next synchronization sends it. */
       log.warn("Board synchronization failed", { error });
-      save({ ...board, error: categorizeServiceError(error, "Synchronizacja tablicy").message });
+      save({ ...board, error: categorizeServiceError(error, "Board synchronization").message });
     }
   }
 
@@ -510,7 +498,7 @@ export function createBoardSync(options: {
     card(taskId: string): Result<TaskCard> {
       try {
         const task = check(tasks.list()).find((found) => found.id === taskId);
-        if (!task) return [new ServiceError(ServiceErrorCode.NOT_FOUND, "Nie ma takiego zadania"), null];
+        if (!task) return [new ServiceError(ServiceErrorCode.NOT_FOUND, messages().errors.noTask), null];
         const row = cardOfTask(taskId);
         const [projectError, project] = repository.find(task.projectId);
         if (projectError) return [projectError, null];
@@ -562,7 +550,7 @@ export function createBoardSync(options: {
           await cycle();
           return [null, status()];
         } catch (error) {
-          return [categorizeServiceError(error, "Tworzenie tablicy"), null];
+          return [categorizeServiceError(error, "Create board"), null];
         }
       }),
 
@@ -590,20 +578,19 @@ export function createBoardSync(options: {
           const task = check(tasks.list()).find((found) => found.id === taskId);
           const row = cardOfTask(taskId);
           if (!(current?.fields && task && row) || row.issueUrl || !publishable(task)) {
-            return [new ServiceError(ServiceErrorCode.VALIDATION, "Tego zadania nie można zamienić na issue"), null];
+            return [new ServiceError(ServiceErrorCode.VALIDATION, messages().errors.cannotPublish), null];
           }
           if (current.error) return [new ServiceError(ServiceErrorCode.UNAVAILABLE, current.error), null];
           const [projectError, project] = repository.find(task.projectId);
           if (projectError) return [projectError, null];
           const slug = repositorySlug(project.remoteUrl);
           if (!slug) {
-            return [new ServiceError(ServiceErrorCode.VALIDATION, "Projekt nie ma repozytorium na GitHubie"), null];
+            return [new ServiceError(ServiceErrorCode.VALIDATION, messages().errors.noGithubRepository), null];
           }
           const values = valuesOf(task, project);
           const body = bodyOf(values.description, values.criteria, task.id);
           if (values.title !== shown.title || body !== shown.body) {
-            const message = "Tekst zadania zmienił się w międzyczasie. Sprawdź go jeszcze raz przed publikacją.";
-            return [new ServiceError(ServiceErrorCode.ALREADY_EXISTS, message), null];
+            return [new ServiceError(ServiceErrorCode.ALREADY_EXISTS, messages().errors.taskTextChanged), null];
           }
           const repositoryId = check(await client.repositoryId(slug));
           const { contentId, itemId, url } = check(await client.convert(row.itemId, repositoryId));
@@ -611,10 +598,10 @@ export function createBoardSync(options: {
             forgetCard(row.itemId);
             saveCard({ ...row, contentId, issueUrl: url, itemId });
           });
-          note(taskId, `Zamieniono na issue: ${url}`);
+          note(taskId, messages().board.converted(url));
           return [null, true];
         } catch (error) {
-          return [categorizeServiceError(error, "Zamiana na issue"), null];
+          return [categorizeServiceError(error, "Publish issue"), null];
         }
       }),
 

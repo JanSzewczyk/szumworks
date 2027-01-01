@@ -11,6 +11,8 @@ import {
   Button
 } from "@szum-tech/design-system";
 
+import { ui } from "~/i18n/index.ts";
+
 type ConfirmButtonProps = {
   /** Names the action, on the button and in the dialog. */
   label: string;
@@ -33,7 +35,7 @@ export function ConfirmButton({ label, title, description, onConfirm }: ConfirmB
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Anuluj</AlertDialogCancel>
+          <AlertDialogCancel>{ui().common.cancel}</AlertDialogCancel>
           <AlertDialogAction onClick={onConfirm} variant="error">
             {label}
           </AlertDialogAction>

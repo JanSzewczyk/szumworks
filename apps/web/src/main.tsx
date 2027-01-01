@@ -4,6 +4,7 @@ import { RouterProvider } from "@tanstack/react-router";
 import * as React from "react";
 import { createRoot } from "react-dom/client";
 
+import { loadLanguage } from "./i18n/load.ts";
 import { router } from "./router.tsx";
 
 const darkScheme = window.matchMedia("(prefers-color-scheme: dark)");
@@ -17,6 +18,8 @@ darkScheme.addEventListener("change", applyTheme);
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing #root element");
+
+await loadLanguage();
 
 createRoot(root).render(
   <React.StrictMode>

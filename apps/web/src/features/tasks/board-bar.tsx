@@ -1,15 +1,17 @@
 import { Alert, AlertDescription, AlertTitle, Button, toast } from "@szum-tech/design-system";
-import type { BoardStatus, Result } from "@szumworks/shared";
+import { type BoardStatus, formatClockTime, type Result } from "@szumworks/shared";
 import { useRouter } from "@tanstack/react-router";
 import { CircleAlertIcon, ExternalLinkIcon, RefreshCwIcon } from "lucide-react";
 import * as React from "react";
 
 import { connectBoard, syncBoard } from "~/api/board.ts";
+import { ui } from "~/i18n/index.ts";
 
 /** The state of the GitHub board above the tasks, with what can be done about it. */
 export function BoardBar({ board }: { board: BoardStatus }) {
   const router = useRouter();
   const [busy, setBusy] = React.useState(false);
+  const text = ui().board;
 
   async function run(action: () => Promise<Result<BoardStatus>>): Promise<void> {
     setBusy(true);
@@ -23,11 +25,9 @@ export function BoardBar({ board }: { board: BoardStatus }) {
     return (
       <div className="flex flex-wrap items-center gap-3">
         <Button loading={busy} onClick={() => void run(connectBoard)} variant="outline">
-          Utwórz tablicę na GitHubie
+          {text.create}
         </Button>
-        <span className="text-body-sm text-mute">
-          Prywatna tablica na Twoim koncie. Zadania lokalne i dotyczące bezpieczeństwa na nią nie trafiają.
-        </span>
+        <span className="text-body-sm text-mute">{text.createHint}</span>
       </div>
     );
   }
@@ -38,26 +38,24 @@ export function BoardBar({ board }: { board: BoardStatus }) {
         {board.url ? (
           <Button asChild variant="outline">
             <a href={board.url} rel="noreferrer" target="_blank">
-              Tablica na GitHubie
+              {text.open}
               <ExternalLinkIcon />
             </a>
           </Button>
         ) : null}
         <Button loading={busy} onClick={() => void run(syncBoard)} variant="ghost">
           <RefreshCwIcon />
-          Synchronizuj
+          {text.sync}
         </Button>
         <span className="text-body-sm text-mute">
-          {board.lastSyncAt
-            ? `Ostatnio: ${new Date(board.lastSyncAt).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" })}`
-            : "Jeszcze nie zsynchronizowana"}
-          {board.unassigned > 0 ? ` · Karty bez projektu na tablicy: ${board.unassigned}` : ""}
+          {board.lastSyncAt ? text.lastSync(formatClockTime(board.lastSyncAt)) : text.neverSynced}
+          {board.unassigned > 0 ? text.unassigned(board.unassigned) : ""}
         </span>
       </div>
       {board.error ? (
         <Alert variant="destructive">
           <CircleAlertIcon />
-          <AlertTitle>Synchronizacja się nie udała</AlertTitle>
+          <AlertTitle>{text.syncFailed}</AlertTitle>
           <AlertDescription>{board.error}</AlertDescription>
         </Alert>
       ) : null}

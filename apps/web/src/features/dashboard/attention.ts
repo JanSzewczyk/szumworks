@@ -10,21 +10,21 @@ import {
   TaskState
 } from "@szumworks/shared";
 
-import { CHECK_LABELS } from "~/features/schedule/labels.ts";
+import { ui } from "~/i18n/index.ts";
 
 type Reason = { key: string; text: string; urgent: boolean; taskId: string | null };
 
 export type Attention = { project: Project; reasons: Array<Reason> };
 
-const WAITING: Partial<Record<TaskState, string>> = {
-  [TaskState.REVIEW]: "Do przeglądu",
-  [TaskState.BLOCKED]: "Zablokowane"
-};
+function waitingLabel(state: TaskState): string | undefined {
+  if (state === TaskState.REVIEW) return ui().dashboard.review;
+  return state === TaskState.BLOCKED ? ui().dashboard.blocked : undefined;
+}
 
 function reasonsFor(project: Project, tasks: Array<Task>, checks: Array<Check>): Array<Reason> {
   const open = tasks.filter((task) => task.projectId === project.id && task.state !== TaskState.DONE);
   const fromTasks = open.flatMap((task) => {
-    const waiting = WAITING[task.state];
+    const waiting = waitingLabel(task.state);
     if (!waiting && !task.checkKind) return [];
     return [
       {
@@ -38,15 +38,15 @@ function reasonsFor(project: Project, tasks: Array<Task>, checks: Array<Check>):
   /** The gate check's own task already says so. */
   const gateReported = open.some((task) => task.checkKind === CheckKind.GATE);
   const own = [
-    ...(project.folderState === FolderState.MISSING ? ["Nie ma folderu projektu"] : []),
-    ...(project.status === ProjectStatus.NEEDS_FIX && !gateReported ? ["Bramka nie przechodzi"] : [])
+    ...(project.folderState === FolderState.MISSING ? [ui().dashboard.noFolder] : []),
+    ...(project.status === ProjectStatus.NEEDS_FIX && !gateReported ? [ui().dashboard.gateFails] : [])
   ].map((text) => ({ key: text, taskId: null, text, urgent: true }));
   const unchecked = checks
     .filter((check) => check.projectId === project.id && check.enabled && check.outcome === CheckOutcome.UNKNOWN)
     .map((check) => ({
       key: check.kind,
       taskId: null,
-      text: `Nie udało się sprawdzić (${CHECK_LABELS[check.kind]}): ${check.message}`,
+      text: ui().dashboard.unchecked(ui().schedule.checks[check.kind], check.message),
       urgent: false
     }));
   return [...own, ...fromTasks, ...unchecked].sort((a, b) => Number(b.urgent) - Number(a.urgent));

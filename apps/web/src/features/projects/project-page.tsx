@@ -28,6 +28,8 @@ import * as React from "react";
 
 import { removeProject, scanRepository, startGateRun, updateProject } from "~/api/projects.ts";
 
+import { ui } from "~/i18n/index.ts";
+
 import { GateRunCard } from "./gate-run-card.tsx";
 import { ProjectForm } from "./project-form.tsx";
 import { StatusBadges } from "./status-badges.tsx";
@@ -55,6 +57,7 @@ export function ProjectPage({ details, profiles }: ProjectPageProps) {
   }));
   const [scanning, setScanning] = React.useState(false);
   const running = latestRun?.status === GateStatus.RUNNING;
+  const text = ui().projects.page;
 
   React.useEffect(() => {
     if (!running) return;
@@ -88,7 +91,7 @@ export function ProjectPage({ details, profiles }: ProjectPageProps) {
     const [saveError, saved] = await updateProject(project.id, input);
     if (saveError) return saveError.message;
     setForm((current) => ({ input: ProjectInputSchema.parse(saved), revision: current.revision + 1, scanned: false }));
-    toast.success("Zapisano zmiany");
+    toast.success(ui().common.savedChanges);
     await router.invalidate();
     return null;
   }
@@ -112,23 +115,21 @@ export function ProjectPage({ details, profiles }: ProjectPageProps) {
           onClick={() => void runGate()}
           startIcon={<PlayIcon />}
         >
-          Uruchom bramkę na próbę
+          {text.runGate}
         </Button>
       </div>
 
       {project.folderState === FolderState.MISSING ? (
         <Alert variant="destructive">
           <CircleAlertIcon />
-          <AlertTitle>Nie ma repozytorium w {project.path}</AlertTitle>
-          <AlertDescription>
-            Wskaż nowy folder w polu „Folder” i zapisz. Ustawienia projektu zostaną zachowane.
-          </AlertDescription>
+          <AlertTitle>{text.noRepository(project.path)}</AlertTitle>
+          <AlertDescription>{text.noRepositoryHint}</AlertDescription>
         </Alert>
       ) : null}
       {error ? (
         <Alert variant="destructive">
           <CircleAlertIcon />
-          <AlertTitle>Nie udało się</AlertTitle>
+          <AlertTitle>{ui().common.failed}</AlertTitle>
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       ) : null}
@@ -137,7 +138,7 @@ export function ProjectPage({ details, profiles }: ProjectPageProps) {
 
       <section className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 className="text-heading-h2">Ustawienia projektu</h2>
+          <h2 className="text-heading-h2">{text.settings}</h2>
           <Button
             disabled={project.folderState === FolderState.MISSING}
             loading={scanning}
@@ -145,16 +146,16 @@ export function ProjectPage({ details, profiles }: ProjectPageProps) {
             startIcon={<ScanSearchIcon />}
             variant="outline"
           >
-            Skanuj ponownie
+            {text.rescan}
           </Button>
         </div>
-        {form.scanned ? <p className="text-mute">Formularz pokazuje nowy skan. Zapisz, aby go przyjąć.</p> : null}
+        {form.scanned ? <p className="text-mute">{text.rescanned}</p> : null}
         <ProjectForm
           initial={form.input}
           key={form.revision}
           onSubmit={save}
           profiles={profiles}
-          submitLabel="Zapisz zmiany"
+          submitLabel={ui().common.saveChanges}
           submitVariant="outline"
         />
       </section>
@@ -162,21 +163,18 @@ export function ProjectPage({ details, profiles }: ProjectPageProps) {
       <AlertDialog>
         <AlertDialogTrigger asChild>
           <Button className="self-start" variant="outline">
-            Usuń projekt
+            {text.remove}
           </Button>
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Usunąć {project.name} z Szumworks?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Znikną ustawienia projektu, jego zespół, zadania, ustawienia Strażnika i historia bramki. Repozytorium na
-              dysku zostanie bez zmian.
-            </AlertDialogDescription>
+            <AlertDialogTitle>{text.removeTitle(project.name)}</AlertDialogTitle>
+            <AlertDialogDescription>{text.removeHint}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Anuluj</AlertDialogCancel>
+            <AlertDialogCancel>{ui().common.cancel}</AlertDialogCancel>
             <AlertDialogAction onClick={() => void remove()} variant="error">
-              Usuń projekt
+              {text.remove}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
