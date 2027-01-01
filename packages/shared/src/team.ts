@@ -135,7 +135,10 @@ export function resolveMember(
 export function settingsProblems(settings: MemberSettings): Array<string> {
   const { base, description, name, role, removedPermissions } = settings;
   const allowed = ROLE_PERMISSIONS[role];
+  const { model, maxTurns, timeoutMinutes, maxCostUsd } = settings;
+  const limitsValid = LimitsSchema.safeParse({ model, maxTurns, timeoutMinutes, maxCostUsd }).success;
   return [
+    ...(limitsValid ? [] : ["Limity muszą być dodatnimi liczbami, a tury i minuty całkowitymi"]),
     ...(name === "" ? ["Podaj nazwę"] : []),
     ...(base.kind === BaseKind.NONE && description === "" ? ["Członek bez podstawy potrzebuje opisu"] : []),
     ...(base.kind !== BaseKind.NONE && base.ref === "" ? ["Wskaż podstawę"] : []),
@@ -208,3 +211,9 @@ export const TemplateSchema = z.object({
 export type Template = z.infer<typeof TemplateSchema>;
 
 export const TemplateListSchema = z.array(TemplateSchema);
+
+/** A template holds what someone chose; what only comes from the defaults keeps following them. */
+export function templateFrom({ settings, origins }: ResolvedMember): TemplateInput {
+  const chosen = SETTING_KEYS.filter((key) => origins[key] !== Origin.DEFAULT).map((key) => [key, settings[key]]);
+  return TemplateInputSchema.parse({ ...Object.fromEntries(chosen), name: settings.name, role: settings.role });
+}

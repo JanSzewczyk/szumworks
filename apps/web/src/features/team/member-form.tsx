@@ -13,13 +13,16 @@ import {
 } from "@szum-tech/design-system";
 import {
   type AgentCatalog,
+  catalogFor,
   type Limits,
   type MemberInput,
   MemberRole,
   type Project,
   resolveMember,
   settingsProblems,
-  type Template
+  type Template,
+  type TemplateInput,
+  templateFrom
 } from "@szumworks/shared";
 import { CircleAlertIcon } from "lucide-react";
 import * as React from "react";
@@ -39,24 +42,35 @@ type MemberFormProps = {
   submitLabel: string;
   /** Returns the message to show when saving failed. */
   onSubmit(input: MemberInput): Promise<string | null>;
+  /** Offered for an existing member; gets the form as it is, saved or not. */
+  onSaveAsTemplate?(input: MemberInput, template: TemplateInput): Promise<string | null>;
 };
 
-export function MemberForm({ initial, project, templates, catalog, limits, submitLabel, onSubmit }: MemberFormProps) {
+export function MemberForm({
+  initial,
+  project,
+  templates,
+  catalog,
+  limits,
+  submitLabel,
+  onSubmit,
+  onSaveAsTemplate
+}: MemberFormProps) {
   const [input, setInput] = React.useState(initial);
   const [errors, setErrors] = React.useState<Array<string>>([]);
   const [saving, setSaving] = React.useState(false);
   const id = React.useId();
   const template = templates.find((item) => item.id === input.templateId)?.settings ?? null;
   const inherited = resolveMember(limits, template, {});
-  const { settings } = resolveMember(limits, template, input.overrides);
+  const resolved = resolveMember(limits, template, input.overrides);
+  const { settings } = resolved;
   const paths = input.scope.kind === "modules" ? input.scope.paths : [];
 
   function change(changes: Partial<MemberInput>): void {
     setInput((current) => ({ ...current, ...changes }));
   }
 
-  async function submit(event: React.FormEvent): Promise<void> {
-    event.preventDefault();
+  async function run(action: () => Promise<string | null>): Promise<void> {
     const problems = [
       ...settingsProblems(settings),
       ...(input.scope.kind === "modules" && paths.length === 0 ? ["Wybierz moduł"] : [])
@@ -64,13 +78,20 @@ export function MemberForm({ initial, project, templates, catalog, limits, submi
     setErrors(problems);
     if (problems.length > 0) return;
     setSaving(true);
-    const message = await onSubmit(input);
+    const message = await action();
     setSaving(false);
     if (message) setErrors([message]);
   }
 
   return (
-    <form className="flex flex-col gap-6" noValidate onSubmit={(event) => void submit(event)}>
+    <form
+      className="flex flex-col gap-6"
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        void run(() => onSubmit(input));
+      }}
+    >
       <SelectField
         label="Wzorzec"
         onValueChange={(value) => change({ templateId: value === NO_TEMPLATE ? null : value })}
@@ -82,7 +103,7 @@ export function MemberForm({ initial, project, templates, catalog, limits, submi
       />
 
       <SettingsFields
-        catalog={catalog}
+        catalog={catalogFor(catalog, project.id)}
         inherited={inherited}
         onChange={(overrides) => change({ overrides })}
         overrides={input.overrides}
@@ -153,9 +174,21 @@ export function MemberForm({ initial, project, templates, catalog, limits, submi
         </Alert>
       ) : null}
 
-      <Button className="self-start" loading={saving} type="submit">
-        {submitLabel}
-      </Button>
+      <div className="flex flex-wrap gap-4">
+        <Button loading={saving} type="submit">
+          {submitLabel}
+        </Button>
+        {onSaveAsTemplate ? (
+          <Button
+            disabled={saving}
+            onClick={() => void run(() => onSaveAsTemplate(input, templateFrom(resolved)))}
+            type="button"
+            variant="outline"
+          >
+            Zapisz jako wzorzec
+          </Button>
+        ) : null}
+      </div>
     </form>
   );
 }

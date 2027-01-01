@@ -34,6 +34,7 @@ const CATALOG: AgentCatalog = {
     model: null,
     source: "plugin",
     origin: "test",
+    projectId: null,
     file: name
   }))
 };
@@ -225,4 +226,32 @@ test("keeps a template that is in use", () => {
   const [error] = team.removeTemplate(member?.templateId ?? "");
 
   expect(error?.code).toBe("already-exists");
+});
+
+test("sees only the project's own local definitions", () => {
+  const owner = addProject("owner", [moduleAt(".", "other")]);
+  const other = addProject("other", [moduleAt(".", "other")]);
+  const local = { ...CATALOG.entries[0], name: "local-helper", source: "project", projectId: owner.id };
+  const catalog = { errors: [], entries: [local] } as AgentCatalog;
+  const input: MemberInput = {
+    templateId: null,
+    overrides: { name: "Pomocnik", role: "developer", base: { kind: "agent", ref: "local-helper" } },
+    scope: { kind: "project" },
+    enabled: true,
+    isDefault: false
+  };
+
+  expect(ok(team.createMember(owner, input, catalog)).baseMissing).toBe(false);
+  expect(ok(team.createMember(other, input, catalog)).baseMissing).toBe(true);
+});
+
+test("drops the default mark when a template stops being a developer", () => {
+  const project = addProject("one", [moduleAt(".", "nextjs")]);
+  const developer = find(ok(team.propose(project, DEFAULT_PROFILES, CATALOG)), "Programista Next.js");
+  const template = ok(team.templates()).find((item) => item.id === developer.templateId);
+  if (!template) throw new Error("setup failed");
+
+  ok(team.updateTemplate(template.id, { ...template.settings, role: "reviewer" }));
+
+  expect(find(ok(team.team(project, CATALOG)), "Programista Next.js").isDefault).toBe(false);
 });

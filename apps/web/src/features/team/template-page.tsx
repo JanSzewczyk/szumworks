@@ -1,6 +1,7 @@
 import { Alert, AlertDescription, AlertTitle, Button, toast } from "@szum-tech/design-system";
 import {
   type AgentCatalog,
+  catalogFor,
   type Limits,
   type MemberOverrides,
   resolveMember,
@@ -63,7 +64,7 @@ export function TemplatePage({ template, catalog, limits }: TemplatePageProps) {
       ) : null}
       <form className="flex flex-col gap-6" noValidate onSubmit={(event) => void save(event)}>
         <SettingsFields
-          catalog={catalog}
+          catalog={catalogFor(catalog, null)}
           inherited={resolveMember(limits, null, {})}
           onChange={setOverrides}
           overrides={overrides}

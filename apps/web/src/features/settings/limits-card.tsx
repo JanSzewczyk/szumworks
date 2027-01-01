@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { saveMemberDefaults } from "~/api/team.ts";
 import { SelectField } from "~/components/select-field.tsx";
-import { TextField } from "~/components/text-fields.tsx";
+import { NumberField } from "~/components/text-fields.tsx";
 
 type LimitsCardProps = {
   limits: Limits;
@@ -12,17 +12,17 @@ type LimitsCardProps = {
 
 export function LimitsCard({ limits }: LimitsCardProps) {
   const [model, setModel] = React.useState<string>(limits.model);
-  const [maxTurns, setMaxTurns] = React.useState(String(limits.maxTurns));
-  const [timeout, setTimeoutMinutes] = React.useState(String(limits.timeoutMinutes));
-  const [cost, setCost] = React.useState(String(limits.maxCostUsd));
+  const [maxTurns, setMaxTurns] = React.useState(limits.maxTurns);
+  const [timeout, setTimeoutMinutes] = React.useState(limits.timeoutMinutes);
+  const [cost, setCost] = React.useState(limits.maxCostUsd);
   const [saving, setSaving] = React.useState(false);
 
   async function save(): Promise<void> {
     const parsed = LimitsSchema.safeParse({
       model,
-      maxTurns: Number(maxTurns),
-      timeoutMinutes: Number(timeout),
-      maxCostUsd: Number(cost)
+      maxTurns,
+      timeoutMinutes: timeout,
+      maxCostUsd: cost
     });
     if (!parsed.success) {
       toast.error("Limity muszą być dodatnimi liczbami, a tury i minuty całkowitymi.");
@@ -49,9 +49,9 @@ export function LimitsCard({ limits }: LimitsCardProps) {
             options={Object.values(MemberModel).map((value) => ({ value, label: value }))}
             value={model}
           />
-          <TextField label="Limit tur" onValueChange={setMaxTurns} value={maxTurns} />
-          <TextField label="Limit czasu (min)" onValueChange={setTimeoutMinutes} value={timeout} />
-          <TextField label="Limit kosztu (USD)" onValueChange={setCost} value={cost} />
+          <NumberField label="Limit tur" onValueChange={setMaxTurns} value={maxTurns} />
+          <NumberField label="Limit czasu (min)" onValueChange={setTimeoutMinutes} value={timeout} />
+          <NumberField label="Limit kosztu (USD)" onValueChange={setCost} value={cost} />
         </div>
         <Button className="self-start" loading={saving} onClick={() => void save()} variant="outline">
           Zapisz wartości domyślne

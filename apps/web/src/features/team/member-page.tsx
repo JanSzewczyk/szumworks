@@ -4,9 +4,10 @@ import {
   type Limits,
   type Member,
   type MemberInput,
+  MemberRole,
   type Project,
   type Template,
-  TemplateInputSchema
+  type TemplateInput
 } from "@szumworks/shared";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import * as React from "react";
@@ -87,22 +88,19 @@ export function MemberPage({ member, ...data }: PageData & { member: Member }) {
     return null;
   }
 
-  /** The saved member becomes the template, and from now on inherits from it. */
-  async function saveAsTemplate(): Promise<void> {
-    const settings = TemplateInputSchema.parse(member.settings);
-    const [templateError, templates] = await createTemplate(settings);
-    const created = templates?.find((item) => !data.templates.some((known) => known.id === item.id));
-    if (templateError || !created) {
-      toast.error(templateError?.message ?? "Nie utworzono wzorca");
-      return;
-    }
-    const [error, saved] = await updateMember(member.id, { ...toInput(member), templateId: created.id, overrides: {} });
-    if (error) toast.error(error.message);
-    else {
+  /** The member becomes the template, and from now on inherits from it. */
+  async function saveAsTemplate(input: MemberInput, template: TemplateInput): Promise<string | null> {
+    const [templateError, templates] = await createTemplate(template);
+    if (templateError) return templateError.message;
+    const created = templates.find((item) => !data.templates.some((known) => known.id === item.id));
+    if (!created) return "Nie utworzono wzorca";
+    const [error, saved] = await updateMember(member.id, { ...input, templateId: created.id, overrides: {} });
+    if (!error) {
       adopt(saved);
       toast.success("Utworzono wzorzec");
     }
     await router.invalidate();
+    return error ? error.message : null;
   }
 
   async function remove(): Promise<void> {
@@ -117,6 +115,10 @@ export function MemberPage({ member, ...data }: PageData & { member: Member }) {
       <div className="flex flex-col gap-2">
         <h1 className="text-heading-h1">{member.settings.name}</h1>
         <MemberState member={member} />
+        <p className="text-mute">
+          Kiedy pracuje:{" "}
+          {member.settings.role === MemberRole.SPECIALIST ? "według harmonogramu" : "w przebiegu zadania"}
+        </p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -144,19 +146,21 @@ export function MemberPage({ member, ...data }: PageData & { member: Member }) {
         </Card>
       </div>
 
-      <MemberForm {...data} initial={form.input} key={form.revision} onSubmit={save} submitLabel="Zapisz zmiany" />
+      <MemberForm
+        {...data}
+        initial={form.input}
+        key={form.revision}
+        onSaveAsTemplate={saveAsTemplate}
+        onSubmit={save}
+        submitLabel="Zapisz zmiany"
+      />
 
-      <div className="flex flex-wrap gap-4">
-        <Button onClick={() => void saveAsTemplate()} variant="outline">
-          Zapisz jako wzorzec
-        </Button>
-        <ConfirmButton
-          description="Znikną jego ustawienia i historia wersji."
-          label="Usuń członka"
-          onConfirm={() => void remove()}
-          title={`Usunąć ${member.settings.name} z zespołu?`}
-        />
-      </div>
+      <ConfirmButton
+        description="Znikną jego ustawienia i historia wersji."
+        label="Usuń członka"
+        onConfirm={() => void remove()}
+        title={`Usunąć ${member.settings.name} z zespołu?`}
+      />
     </>
   );
 }

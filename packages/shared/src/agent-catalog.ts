@@ -21,6 +21,8 @@ export const CatalogEntrySchema = z.object({
   source: z.enum(CatalogSource),
   /** Marketplace or project the entry comes from. */
   origin: z.string(),
+  /** Set for a project's own definitions, which only that project can use. */
+  projectId: z.string().nullable(),
   file: z.string()
 });
 
@@ -32,3 +34,8 @@ export const AgentCatalogSchema = z.object({
 });
 
 export type AgentCatalog = z.infer<typeof AgentCatalogSchema>;
+
+/** What a project may build its members on; with no project, what every project may. */
+export function catalogFor({ entries, errors }: AgentCatalog, projectId: string | null): AgentCatalog {
+  return { entries: entries.filter((entry) => entry.projectId === null || entry.projectId === projectId), errors };
+}

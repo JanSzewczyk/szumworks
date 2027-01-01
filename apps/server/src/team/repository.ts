@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import {
   type AgentCatalog,
   BaseKind,
+  catalogFor,
   categorizeServiceError,
   DEFAULT_LIMITS,
   type Limits,
@@ -103,6 +104,9 @@ export function createTeamRepository({ orm }: AppDatabase) {
     for (const row of rows) {
       const { settings: values } = resolved(row);
       invalid(settingsProblems(values), `${values.name}: `);
+      if (row.isDefault && values.role !== MemberRole.DEVELOPER) {
+        orm.update(members).set({ isDefault: false }).where(eq(members.id, row.id)).run();
+      }
       recordVersion(row);
     }
   }
@@ -117,7 +121,8 @@ export function createTeamRepository({ orm }: AppDatabase) {
       ...stored,
       settings: values,
       origins,
-      baseMissing: checked && !catalog.entries.some((entry) => entry.kind === kind && entry.name === ref),
+      baseMissing:
+        checked && !catalogFor(catalog, project.id).entries.some((entry) => entry.kind === kind && entry.name === ref),
       missingModules: row.scope.kind === "modules" ? row.scope.paths.filter((item) => !modulePaths.has(item)) : [],
       versions: versionsOf(row.id).map((item) => ({
         version: item.version,
@@ -266,7 +271,9 @@ export function createTeamRepository({ orm }: AppDatabase) {
       return attempt("Propose team", () => {
         if (rowsOf(project.id).length > 0) refuse(ServiceErrorCode.ALREADY_EXISTS, "Projekt ma już zespół");
         const agentNames = new Set(
-          catalog.entries.filter((entry) => entry.kind === BaseKind.AGENT).map((entry) => entry.name)
+          catalogFor(catalog, project.id)
+            .entries.filter((entry) => entry.kind === BaseKind.AGENT)
+            .map((entry) => entry.name)
         );
         const now = Date.now();
         for (const [index, proposed] of proposeTeam(project, profiles, listTemplates(), agentNames).entries()) {

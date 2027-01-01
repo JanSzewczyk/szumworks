@@ -24,7 +24,7 @@ import {
 import * as React from "react";
 
 import { SelectField } from "~/components/select-field.tsx";
-import { TextAreaField, TextField } from "~/components/text-fields.tsx";
+import { NumberField, TextAreaField, TextField } from "~/components/text-fields.tsx";
 
 import { BASE_KIND_LABELS, ORIGIN_LABELS, PERMISSION_LABELS, ROLE_LABELS } from "./labels.ts";
 
@@ -165,11 +165,7 @@ export function SettingsFields({ overrides, inherited, catalog, onChange }: Sett
         </div>
         {limits.map(({ key, label }) => (
           <div className="flex flex-col gap-2" key={key}>
-            <TextField
-              label={label}
-              onValueChange={(text) => set({ [key]: Number(text) })}
-              value={String(values[key])}
-            />
+            <NumberField label={label} onValueChange={(value) => set({ [key]: value })} value={values[key]} />
             {note(key)}
           </div>
         ))}
