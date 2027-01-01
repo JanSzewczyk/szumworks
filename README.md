@@ -24,6 +24,11 @@ The app runs at http://127.0.0.1:4310.
 
 The interface is in Polish (default) or English; choose it under Settings → Language. The server writes its messages and new Guard tasks in the same language. Texts already stored in the database keep the language they were written in, except the title and description of the Guard's ideas, which the next check refreshes.
 
+## Account
+
+- The name and the avatar at the bottom of the menu come from GitHub through `gh`.
+- The Claude plan limits in the header come from `claude -p "/usage"`, which sends nothing to a model. Claude Code has to be signed in once in the terminal (`claude auth login`); signing in to the desktop app does not count.
+
 ## Tasks and the Guard
 
 You switch the Guard on per project in the Team tab (frequencies are under Schedule). It reads GitHub through `gh` and writes nothing there; check results become tasks in the local database. The gate check fetches the main branch (`git fetch`) and runs the project's commands in a separate worktree.

@@ -32,7 +32,11 @@ const Limit = z.object({
 });
 
 const ExtraUsage = z.object({
-  currency: z.string().nullish(),
+  /** Formatting an amount throws on anything that is not a currency code. */
+  currency: z
+    .string()
+    .regex(/^[A-Za-z]{3}$/)
+    .nullish(),
   is_enabled: z.boolean(),
   monthly_limit: z.number().nullish(),
   used_credits: z.number().nullish(),

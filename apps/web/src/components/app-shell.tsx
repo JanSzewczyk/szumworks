@@ -1,6 +1,8 @@
 import {
+  Separator,
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarHeader,
@@ -14,65 +16,98 @@ import {
   useSidebar
 } from "@szum-tech/design-system";
 import { Link, Outlet, useLocation } from "@tanstack/react-router";
-import {
-  CalendarClockIcon,
-  FolderGit2Icon,
-  LayoutDashboardIcon,
-  ListTodoIcon,
-  SettingsIcon,
-  UsersIcon
-} from "lucide-react";
+import { CalendarClockIcon, FolderGit2Icon, LayoutDashboardIcon, ListTodoIcon, UsersIcon } from "lucide-react";
 
 import { StaleNotice } from "~/components/load-states.tsx";
 import { ui } from "~/i18n/index.ts";
+
+import { AppBreadcrumbs } from "./app-breadcrumbs.tsx";
+import { AppLogo } from "./app-logo.tsx";
+import { ClaudeUsage } from "./claude-usage.tsx";
+import { ProfileButton } from "./profile-button.tsx";
 
 const NAV_ITEMS = [
   { icon: LayoutDashboardIcon, label: "dashboard", to: "/dashboard" },
   { icon: ListTodoIcon, label: "tasks", to: "/tasks" },
   { icon: CalendarClockIcon, label: "schedule", to: "/schedule" },
   { icon: FolderGit2Icon, label: "projects", to: "/projects" },
-  { icon: UsersIcon, label: "team", to: "/team" },
-  { icon: SettingsIcon, label: "settings", to: "/settings" }
+  { icon: UsersIcon, label: "team", to: "/team" }
 ] as const;
+
+/** `SidebarProvider` writes this cookie but leaves reading it to the app. */
+function wasCollapsed(): boolean {
+  return document.cookie.split("; ").includes("sidebar_state=false");
+}
+
+function HomeLink() {
+  const { setOpenMobile } = useSidebar();
+
+  return (
+    <SidebarMenu>
+      <SidebarMenuItem>
+        <SidebarMenuButton asChild size="lg" tooltip="Szumworks">
+          <Link aria-label="Szumworks" onClick={() => setOpenMobile(false)} to="/dashboard">
+            <AppLogo />
+            <span className="text-heading-h4">Szumworks</span>
+          </Link>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+    </SidebarMenu>
+  );
+}
 
 function NavMenu() {
   const { pathname } = useLocation();
   const { setOpenMobile } = useSidebar();
 
   return (
-    <SidebarMenu>
-      {NAV_ITEMS.map((item) => (
-        <SidebarMenuItem key={item.to}>
-          <SidebarMenuButton asChild isActive={pathname.startsWith(item.to)}>
-            <Link onClick={() => setOpenMobile(false)} to={item.to}>
-              <item.icon />
-              <span>{ui().nav[item.label]}</span>
-            </Link>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-      ))}
+    <SidebarMenu className="gap-1">
+      {NAV_ITEMS.map((item) => {
+        const label = ui().nav[item.label];
+        const isActive = pathname.startsWith(item.to);
+        return (
+          <SidebarMenuItem key={item.to}>
+            <SidebarMenuButton asChild isActive={isActive} tooltip={label}>
+              <Link aria-current={isActive ? "page" : undefined} onClick={() => setOpenMobile(false)} to={item.to}>
+                <item.icon />
+                <span>{label}</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        );
+      })}
     </SidebarMenu>
   );
 }
 
 export function AppShell() {
   return (
-    <SidebarProvider>
-      <Sidebar>
+    <SidebarProvider defaultOpen={!wasCollapsed()}>
+      <Sidebar collapsible="icon">
         <SidebarHeader>
-          <span className="text-heading-h4 px-2">Szumworks</span>
+          <HomeLink />
         </SidebarHeader>
         <SidebarContent>
           <SidebarGroup>
             <SidebarGroupContent>
-              <NavMenu />
+              <nav aria-label={ui().nav.label}>
+                <NavMenu />
+              </nav>
             </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>
+        <SidebarFooter>
+          <ProfileButton />
+        </SidebarFooter>
       </Sidebar>
       <SidebarInset className="min-w-0">
-        <header className="border-border flex h-12 items-center border-b px-4">
-          <SidebarTrigger aria-label={ui().app.menu} />
+        <header className="border-border bg-background/80 sticky top-0 z-10 flex h-12 shrink-0 items-center gap-2 border-b px-4 backdrop-blur">
+          <SidebarTrigger aria-label={ui().app.menu} className="-ms-1" />
+          <Separator className="me-2 h-4! self-center!" orientation="vertical" />
+          <AppBreadcrumbs />
+          <div className="ms-auto flex shrink-0 items-center">
+            <ClaudeUsage />
+          </div>
         </header>
         <div className="flex flex-col gap-6 p-6">
           <StaleNotice />

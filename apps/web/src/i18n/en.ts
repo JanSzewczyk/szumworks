@@ -2,6 +2,7 @@ import type { UiMessages } from "./pl.ts";
 
 export const en: UiMessages = {
   app: {
+    breadcrumbs: "Path to the page",
     loadFailed: "The page could not be loaded",
     menu: "Show or hide the menu",
     noMember: "There is no such team member",
@@ -53,6 +54,25 @@ export const en: UiMessages = {
     toolsAndModel: "Tools and model",
     usedBy: "Used by"
   },
+  claudeUsage: {
+    day: "d",
+    extra: "Extra usage",
+    extraOff: "Turned off",
+    none: "This plan has no limits to show.",
+    readAt: (time) => `As of ${time}`,
+    refresh: "Refresh the limits",
+    resetDone: "This limit has already reset",
+    resets: (left, date) => `Resets in ${left} · ${date}`,
+    session: "5-hour limit",
+    sessionShort: "5 h",
+    signedOut: "Claude Code in the terminal is not signed in. Run this command once and refresh the limits:",
+    spentOf: (spent, limit) => `${spent} of ${limit}`,
+    title: "Claude limits",
+    unavailable: "The limits could not be read. Check that the claude command works in the terminal.",
+    weekly: "Weekly limit",
+    weeklyFor: (scope) => `Weekly limit: ${scope}`,
+    weeklyShort: "7 d"
+  },
   common: {
     actions: "Actions",
     addProject: "Add project",
@@ -91,6 +111,7 @@ export const en: UiMessages = {
   },
   nav: {
     dashboard: "Dashboard",
+    label: "Main menu",
     projects: "Projects",
     schedule: "Schedule",
     settings: "Settings",
