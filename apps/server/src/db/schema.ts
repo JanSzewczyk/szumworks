@@ -1,4 +1,13 @@
-import type { GateRun, ModuleInput, Project, ProjectInput } from "@szumworks/shared";
+import type {
+  GateRun,
+  MemberOverrides,
+  MemberSettings,
+  ModuleInput,
+  Project,
+  ProjectInput,
+  Scope,
+  TemplateInput
+} from "@szumworks/shared";
 import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 export const settings = sqliteTable("settings", {
@@ -56,4 +65,43 @@ export const gateRuns = sqliteTable(
     finishedAt: integer("finished_at", { mode: "timestamp_ms" })
   },
   (table) => [index("gate_runs_project").on(table.projectId, table.startedAt)]
+);
+
+export const memberTemplates = sqliteTable("member_templates", {
+  id: text().primaryKey(),
+  settings: text({ mode: "json" }).$type<TemplateInput>().notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull()
+});
+
+export const members = sqliteTable(
+  "members",
+  {
+    id: text().primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    templateId: text("template_id").references(() => memberTemplates.id, { onDelete: "restrict" }),
+    overrides: text({ mode: "json" }).$type<MemberOverrides>().notNull(),
+    /** Module paths are plain values: a project save rewrites its module rows. */
+    scope: text({ mode: "json" }).$type<Scope>().notNull(),
+    enabled: integer({ mode: "boolean" }).notNull(),
+    isDefault: integer("is_default", { mode: "boolean" }).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull()
+  },
+  (table) => [index("members_project").on(table.projectId), index("members_template").on(table.templateId)]
+);
+
+export const memberVersions = sqliteTable(
+  "member_versions",
+  {
+    memberId: text("member_id")
+      .notNull()
+      .references(() => members.id, { onDelete: "cascade" }),
+    version: integer().notNull(),
+    snapshot: text({ mode: "json" }).$type<{ settings: MemberSettings; scope: Scope }>().notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull()
+  },
+  (table) => [primaryKey({ columns: [table.memberId, table.version] })]
 );

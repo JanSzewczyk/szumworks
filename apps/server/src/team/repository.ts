@@ -1,0 +1,284 @@
+import { randomUUID } from "node:crypto";
+
+import {
+  type AgentCatalog,
+  BaseKind,
+  categorizeServiceError,
+  DEFAULT_LIMITS,
+  type Limits,
+  LimitsSchema,
+  type Member,
+  type MemberInput,
+  MemberRole,
+  type Profile,
+  type Project,
+  type Result,
+  resolveMember,
+  type Scope,
+  ServiceError,
+  ServiceErrorCode,
+  settingsProblems,
+  type Template,
+  type TemplateInput
+} from "@szumworks/shared";
+import { asc, desc, eq } from "drizzle-orm";
+
+import type { AppDatabase } from "../db/client.ts";
+import { members, memberTemplates, memberVersions, projects, settings } from "../db/schema.ts";
+import { proposeTeam } from "./proposal.ts";
+
+const LIMITS_KEY = "member-defaults";
+
+type MemberRow = typeof members.$inferSelect;
+
+function refuse(code: ServiceErrorCode, message: string): never {
+  throw new ServiceError(code, message);
+}
+
+function invalid(problems: Array<string>, who = ""): void {
+  if (problems.length > 0) refuse(ServiceErrorCode.VALIDATION, `${who}${problems.join("; ")}`);
+}
+
+function overlaps(first: Scope, second: Scope): boolean {
+  if (first.kind === "project" || second.kind === "project") return true;
+  return first.paths.some((modulePath) => second.paths.includes(modulePath));
+}
+
+export type TeamRepository = ReturnType<typeof createTeamRepository>;
+
+export function createTeamRepository({ orm }: AppDatabase) {
+  /** Every write runs in one transaction, so a member's definition and its version never disagree. */
+  function attempt<T>(resource: string, work: () => T): Result<T> {
+    try {
+      return [null, orm.transaction(() => work())];
+    } catch (error) {
+      return [error instanceof ServiceError ? error : categorizeServiceError(error, resource), null];
+    }
+  }
+
+  function readLimits(): Limits {
+    const row = orm.select().from(settings).where(eq(settings.key, LIMITS_KEY)).get();
+    return row ? LimitsSchema.parse(row.value) : DEFAULT_LIMITS;
+  }
+
+  function templateSettings(id: string | null): TemplateInput | null {
+    if (id === null) return null;
+    const row = orm.select().from(memberTemplates).where(eq(memberTemplates.id, id)).get();
+    return row ? row.settings : refuse(ServiceErrorCode.NOT_FOUND, "Nie ma takiego wzorca");
+  }
+
+  function memberRow(id: string): MemberRow {
+    return (
+      orm.select().from(members).where(eq(members.id, id)).get() ??
+      refuse(ServiceErrorCode.NOT_FOUND, "Nie ma takiego członka zespołu")
+    );
+  }
+
+  function resolved(row: Pick<MemberRow, "templateId" | "overrides">) {
+    return resolveMember(readLimits(), templateSettings(row.templateId), row.overrides);
+  }
+
+  function versionsOf(memberId: string) {
+    return orm
+      .select()
+      .from(memberVersions)
+      .where(eq(memberVersions.memberId, memberId))
+      .orderBy(desc(memberVersions.version))
+      .all();
+  }
+
+  /** Called after anything a member inherits from has changed; adds a version only when the result differs. */
+  function recordVersion(row: MemberRow): void {
+    const snapshot = { settings: resolved(row).settings, scope: row.scope };
+    const [latest] = versionsOf(row.id);
+    if (latest && JSON.stringify(latest.snapshot) === JSON.stringify(snapshot)) return;
+    orm
+      .insert(memberVersions)
+      .values({ memberId: row.id, version: (latest?.version ?? 0) + 1, snapshot, createdAt: new Date() })
+      .run();
+  }
+
+  /** Rejects a change of defaults or a template that would leave a member unusable. */
+  function refresh(rows: Array<MemberRow>): void {
+    for (const row of rows) {
+      const { settings: values } = resolved(row);
+      invalid(settingsProblems(values), `${values.name}: `);
+      recordVersion(row);
+    }
+  }
+
+  function toMember(row: MemberRow, project: Project, catalog: AgentCatalog): Member {
+    const { createdAt, updatedAt, ...stored } = row;
+    const { settings: values, origins } = resolved(row);
+    const { kind, ref } = values.base;
+    const checked = kind === BaseKind.AGENT || kind === BaseKind.SKILL;
+    const modulePaths = new Set(project.modules.map((module) => module.path));
+    return {
+      ...stored,
+      settings: values,
+      origins,
+      baseMissing: checked && !catalog.entries.some((entry) => entry.kind === kind && entry.name === ref),
+      missingModules: row.scope.kind === "modules" ? row.scope.paths.filter((item) => !modulePaths.has(item)) : [],
+      versions: versionsOf(row.id).map((item) => ({
+        version: item.version,
+        createdAt: item.createdAt.toISOString()
+      }))
+    };
+  }
+
+  function rowsOf(projectId: string): Array<MemberRow> {
+    return orm.select().from(members).where(eq(members.projectId, projectId)).orderBy(asc(members.createdAt)).all();
+  }
+
+  function listTemplates(): Array<Template> {
+    const uses = orm
+      .select({ templateId: members.templateId, project: projects.name })
+      .from(members)
+      .innerJoin(projects, eq(members.projectId, projects.id))
+      .all();
+    return orm
+      .select()
+      .from(memberTemplates)
+      .all()
+      .map((row) => ({
+        id: row.id,
+        settings: row.settings,
+        usedIn: uses.filter((use) => use.templateId === row.id).map((use) => use.project)
+      }))
+      .sort((a, b) => a.settings.name.localeCompare(b.settings.name));
+  }
+
+  function insertTemplate(input: TemplateInput): string {
+    invalid(settingsProblems(resolveMember(readLimits(), input, {}).settings));
+    const id = randomUUID();
+    const now = new Date();
+    orm.insert(memberTemplates).values({ id, settings: input, createdAt: now, updatedAt: now }).run();
+    return id;
+  }
+
+  /** Validates and stores a new or changed member, then keeps one default developer per module. */
+  function write(id: string, project: Project, input: MemberInput, createdAt: Date): MemberRow {
+    const values = resolveMember(readLimits(), templateSettings(input.templateId), input.overrides).settings;
+    const modulePaths = new Set(project.modules.map((module) => module.path));
+    const unknown = input.scope.kind === "modules" ? input.scope.paths.filter((item) => !modulePaths.has(item)) : [];
+    invalid([
+      ...settingsProblems(values),
+      ...(unknown.length > 0 ? [`Projekt nie ma modułu: ${unknown.join(", ")}`] : [])
+    ]);
+    const isDefault = input.isDefault && values.role === MemberRole.DEVELOPER;
+    const row = { ...input, isDefault, id, projectId: project.id, createdAt, updatedAt: new Date() };
+    orm.insert(members).values(row).onConflictDoUpdate({ target: members.id, set: row }).run();
+    if (isDefault) {
+      for (const other of rowsOf(project.id)) {
+        if (other.id === id || !other.isDefault || !overlaps(other.scope, input.scope)) continue;
+        orm.update(members).set({ isDefault: false }).where(eq(members.id, other.id)).run();
+      }
+    }
+    recordVersion(row);
+    return row;
+  }
+
+  return {
+    limits(): Result<Limits> {
+      return attempt("Read member defaults", readLimits);
+    },
+
+    saveLimits(limits: Limits): Result<Limits> {
+      return attempt("Save member defaults", () => {
+        const updatedAt = new Date();
+        orm
+          .insert(settings)
+          .values({ key: LIMITS_KEY, value: limits, updatedAt })
+          .onConflictDoUpdate({ target: settings.key, set: { value: limits, updatedAt } })
+          .run();
+        refresh(orm.select().from(members).all());
+        return limits;
+      });
+    },
+
+    templates(): Result<Array<Template>> {
+      return attempt("List templates", listTemplates);
+    },
+
+    createTemplate(input: TemplateInput): Result<Array<Template>> {
+      return attempt("Create template", () => {
+        insertTemplate(input);
+        return listTemplates();
+      });
+    },
+
+    updateTemplate(id: string, input: TemplateInput): Result<Array<Template>> {
+      return attempt("Update template", () => {
+        templateSettings(id);
+        invalid(settingsProblems(resolveMember(readLimits(), input, {}).settings));
+        orm
+          .update(memberTemplates)
+          .set({ settings: input, updatedAt: new Date() })
+          .where(eq(memberTemplates.id, id))
+          .run();
+        refresh(orm.select().from(members).where(eq(members.templateId, id)).all());
+        return listTemplates();
+      });
+    },
+
+    removeTemplate(id: string): Result<Array<Template>> {
+      return attempt("Remove template", () => {
+        templateSettings(id);
+        if (orm.select().from(members).where(eq(members.templateId, id)).get()) {
+          refuse(ServiceErrorCode.ALREADY_EXISTS, "Wzorzec jest używany w zespole, więc nie można go usunąć");
+        }
+        orm.delete(memberTemplates).where(eq(memberTemplates.id, id)).run();
+        return listTemplates();
+      });
+    },
+
+    team(project: Project, catalog: AgentCatalog): Result<Array<Member>> {
+      return attempt("Read team", () => rowsOf(project.id).map((row) => toMember(row, project, catalog)));
+    },
+
+    createMember(project: Project, input: MemberInput, catalog: AgentCatalog): Result<Member> {
+      return attempt("Create member", () =>
+        toMember(write(randomUUID(), project, input, new Date()), project, catalog)
+      );
+    },
+
+    /** The member's project, which the caller needs to check the scope against. */
+    projectOf(memberId: string): Result<string> {
+      return attempt("Read member", () => memberRow(memberId).projectId);
+    },
+
+    updateMember(id: string, project: Project, input: MemberInput, catalog: AgentCatalog): Result<Member> {
+      return attempt("Update member", () =>
+        toMember(write(id, project, input, memberRow(id).createdAt), project, catalog)
+      );
+    },
+
+    removeMember(id: string): Result<true> {
+      return attempt("Remove member", () => {
+        memberRow(id);
+        orm.delete(members).where(eq(members.id, id)).run();
+        return true as const;
+      });
+    },
+
+    /** Fills an empty team; a team the user already has is never touched. */
+    propose(project: Project, profiles: Array<Profile>, catalog: AgentCatalog): Result<Array<Member>> {
+      return attempt("Propose team", () => {
+        if (rowsOf(project.id).length > 0) refuse(ServiceErrorCode.ALREADY_EXISTS, "Projekt ma już zespół");
+        const agentNames = new Set(
+          catalog.entries.filter((entry) => entry.kind === BaseKind.AGENT).map((entry) => entry.name)
+        );
+        const now = Date.now();
+        for (const [index, proposed] of proposeTeam(project, profiles, listTemplates(), agentNames).entries()) {
+          const templateId =
+            "id" in proposed.template ? proposed.template.id : insertTemplate(proposed.template.settings);
+          const { scope, isDefault } = proposed;
+          const input = { templateId, overrides: {}, scope, enabled: true, isDefault };
+          /** Distinct times keep the proposal's order. */
+          write(randomUUID(), project, input, new Date(now + index));
+        }
+        return rowsOf(project.id).map((row) => toMember(row, project, catalog));
+      });
+    }
+  };
+}

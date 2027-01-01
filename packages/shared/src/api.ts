@@ -6,5 +6,9 @@ export const ApiPath = {
   PROJECTS: "/api/projects",
   PROJECT_SCAN: "/api/projects/scan",
   PROJECT_CLONE: "/api/projects/clone",
-  PROFILES: "/api/profiles"
+  PROFILES: "/api/profiles",
+  AGENT_CATALOG: "/api/agent-catalog",
+  TEMPLATES: "/api/team-templates",
+  MEMBERS: "/api/members",
+  MEMBER_DEFAULTS: "/api/member-defaults"
 } as const;

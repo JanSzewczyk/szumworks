@@ -3,6 +3,7 @@ import {
   ApiPath,
   CloneRequestSchema,
   ProfileSchema,
+  type Project,
   ProjectInputSchema,
   type Result,
   ScanRequestSchema,
@@ -28,7 +29,7 @@ const STATUS_BY_CODE: Partial<Record<ServiceErrorCode, ContentfulStatusCode>> = 
 };
 
 /** The one place a catalog error is logged and turned into a response. */
-function fail(c: Context, error: ServiceError) {
+export function fail(c: Context, error: ServiceError) {
   const status = STATUS_BY_CODE[error.code] ?? 500;
   const properties = { error, errorCode: error.code, isRetryable: error.isRetryable, path: c.req.path };
   if (status === 500) log.error("Catalog request failed", properties);
@@ -36,11 +37,11 @@ function fail(c: Context, error: ServiceError) {
   return c.json({ error: error.code, message: error.message }, status);
 }
 
-function reply<T>(c: Context, [error, data]: Result<T>) {
+export function reply<T>(c: Context, [error, data]: Result<T>) {
   return error ? fail(c, error) : c.json(data as object);
 }
 
-async function readBody<T>(c: Context, schema: z.ZodType<T>): Promise<Result<T>> {
+export async function readBody<T>(c: Context, schema: z.ZodType<T>): Promise<Result<T>> {
   const parsed = schema.safeParse(await c.req.json().catch(() => null));
   if (parsed.success) return [null, parsed.data];
   const message = parsed.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`).join("; ");
@@ -50,9 +51,10 @@ async function readBody<T>(c: Context, schema: z.ZodType<T>): Promise<Result<T>>
 export type CatalogRoutesOptions = {
   repository: CatalogRepository;
   gate: GateRunner;
+  onProjectCreated?(project: Project): void;
 };
 
-export function catalogRoutes({ repository, gate }: CatalogRoutesOptions): Hono {
+export function catalogRoutes({ repository, gate, onProjectCreated }: CatalogRoutesOptions): Hono {
   const app = new Hono();
 
   app.get(ApiPath.PROJECTS, (c) => reply(c, repository.list()));
@@ -80,7 +82,10 @@ export function catalogRoutes({ repository, gate }: CatalogRoutesOptions): Hono 
     if (bodyError) return fail(c, bodyError);
     const [locateError, root] = await locateRepository(input.path);
     if (locateError) return fail(c, locateError);
-    return reply(c, repository.create({ ...input, path: root }, await originUrl(root)));
+    const [createError, project] = repository.create({ ...input, path: root }, await originUrl(root));
+    if (createError) return fail(c, createError);
+    onProjectCreated?.(project);
+    return c.json(project);
   });
 
   app.get(`${ApiPath.PROJECTS}/:id`, (c) => {

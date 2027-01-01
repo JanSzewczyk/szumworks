@@ -1,0 +1,135 @@
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
+
+import { type AgentCatalog, type CatalogEntry, CatalogKind, CatalogSource } from "@szumworks/shared";
+import { parse as parseYaml } from "yaml";
+
+type Root = {
+  folder: string;
+  source: CatalogEntry["source"];
+  origin: string;
+  /** `plugin:` for a plugin's entries. */
+  prefix: string;
+};
+
+export type AgentSources = {
+  claudeDir: string;
+  projects: Array<{ name: string; path: string }>;
+};
+
+function text(value: unknown): string | null {
+  if (typeof value === "string") return value.trim() || null;
+  return Array.isArray(value) ? value.join(", ") : null;
+}
+
+function readJson(file: string): unknown {
+  return JSON.parse(readFileSync(file, "utf8"));
+}
+
+/** The plugins of the marketplaces that are folders on this machine; installed copies would only repeat them. */
+function pluginRoots(claudeDir: string, errors: AgentCatalog["errors"]): Array<Root> {
+  const registry = path.join(claudeDir, "plugins", "known_marketplaces.json");
+  if (!existsSync(registry)) return [];
+  let marketplaces: Array<[string, string]>;
+  try {
+    const known = readJson(registry) as Record<string, { source?: { source?: string; path?: string } }>;
+    marketplaces = Object.entries(known).flatMap(([name, { source }]) =>
+      source?.source === "directory" && source.path ? [[name, source.path]] : []
+    );
+  } catch (error) {
+    errors.push({ file: registry, message: String(error) });
+    return [];
+  }
+
+  return marketplaces.flatMap(([marketplace, folder]) => {
+    const manifest = path.join(folder, ".claude-plugin", "marketplace.json");
+    try {
+      const { plugins = [] } = readJson(manifest) as { plugins?: Array<{ name: string; source: unknown }> };
+      return plugins.flatMap(({ name, source }) =>
+        typeof source === "string"
+          ? [
+              {
+                folder: path.resolve(folder, source),
+                source: CatalogSource.PLUGIN,
+                origin: marketplace,
+                prefix: `${name}:`
+              }
+            ]
+          : []
+      );
+    } catch (error) {
+      errors.push({ file: manifest, message: String(error) });
+      return [];
+    }
+  });
+}
+
+/** Agents are `agents/<name>.md`, skills `skills/<name>/SKILL.md`; symlinked ones count too. */
+function definitionFiles(root: Root): Array<{ kind: CatalogEntry["kind"]; file: string; fallbackName: string }> {
+  const agents = path.join(root.folder, "agents");
+  const skills = path.join(root.folder, "skills");
+  return [
+    ...(existsSync(agents) ? readdirSync(agents) : [])
+      .filter((name) => name.endsWith(".md"))
+      .map((name) => ({ kind: CatalogKind.AGENT, file: path.join(agents, name), fallbackName: name.slice(0, -3) })),
+    ...(existsSync(skills) ? readdirSync(skills) : [])
+      .map((name) => ({ kind: CatalogKind.SKILL, file: path.join(skills, name, "SKILL.md"), fallbackName: name }))
+      .filter(({ file }) => existsSync(file) && statSync(file).isFile())
+  ];
+}
+
+type Header = { values: Record<string, unknown>; problem: string | null };
+
+/** `key: value` lines, which is how Claude Code still reads a header that is not valid YAML. */
+function plainLines(header: string): Record<string, string> {
+  return Object.fromEntries(
+    header.split(/\r?\n/).flatMap((line) => {
+      const match = /^([A-Za-z][\w-]*):[ \t]+(.+)$/.exec(line);
+      return match?.[1] && match[2] ? [[match[1], match[2]]] : [];
+    })
+  );
+}
+
+function readHeader(file: string): Header {
+  const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(readFileSync(file, "utf8"));
+  if (!match?.[1]) return { values: {}, problem: "Brak nagłówka frontmatter" };
+  try {
+    return { values: (parseYaml(match[1]) ?? {}) as Record<string, unknown>, problem: null };
+  } catch (error) {
+    const [first = ""] = error instanceof Error ? error.message.split("\n") : [String(error)];
+    return { values: plainLines(match[1]), problem: `Niepoprawny YAML: ${first}` };
+  }
+}
+
+export function readAgentCatalog({ claudeDir, projects }: AgentSources): AgentCatalog {
+  const errors: AgentCatalog["errors"] = [];
+  const roots: Array<Root> = [
+    ...pluginRoots(claudeDir, errors),
+    { folder: claudeDir, source: CatalogSource.USER, origin: "~/.claude", prefix: "" },
+    ...projects.map((project) => ({
+      folder: path.join(project.path, ".claude"),
+      source: CatalogSource.PROJECT,
+      origin: project.name,
+      prefix: ""
+    }))
+  ];
+
+  const entries = roots.flatMap((root) =>
+    definitionFiles(root).map(({ kind, file, fallbackName }) => {
+      const { values: header, problem } = readHeader(file);
+      /** The file still names an agent, so it stays listed and its problem is shown. */
+      if (problem) errors.push({ file, message: problem });
+      return {
+        kind,
+        name: `${root.prefix}${text(header.name) ?? fallbackName}`,
+        description: text(header.description) ?? "",
+        tools: text(header.tools ?? header["allowed-tools"]),
+        model: text(header.model),
+        source: root.source,
+        origin: root.origin,
+        file
+      };
+    })
+  );
+  return { entries: entries.sort((a, b) => a.name.localeCompare(b.name)), errors };
+}
