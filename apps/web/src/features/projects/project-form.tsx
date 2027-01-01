@@ -23,7 +23,7 @@ type ProjectFormProps = {
 };
 
 export function ProjectForm({ initial, profiles, submitLabel, submitVariant = "default", onSubmit }: ProjectFormProps) {
-  const { control, handleSubmit, setError } = useForm<ProjectValues, unknown, ProjectInput>({
+  const { control, handleSubmit, setError, trigger } = useForm<ProjectValues, unknown, ProjectInput>({
     defaultValues: toValues(initial),
     resolver: projectResolver
   });
@@ -41,7 +41,13 @@ export function ProjectForm({ initial, profiles, submitLabel, submitVariant = "d
   }
 
   return (
-    <form className="flex flex-col gap-6" noValidate onSubmit={(event) => void handleSubmit(submit)(event)}>
+    <form
+      className="flex flex-col gap-6"
+      noValidate
+      /** An error of the module list is not one field's, so editing a field would leave it there. */
+      onChange={() => (errors.modules?.root ? void trigger("modules") : undefined)}
+      onSubmit={(event) => void handleSubmit(submit)(event)}
+    >
       <FieldGroup>
         <div className="grid gap-4 md:grid-cols-2">
           <FormTextField control={control} label={ui().common.name} name="name" />

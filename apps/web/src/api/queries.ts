@@ -68,28 +68,29 @@ export function live(intervalMs: number | null) {
     : { refetchInterval: intervalMs, refetchOnWindowFocus: true };
 }
 
+/**
+ * None of these takes Query's abort signal: a fetch that a page is leaving would then be cancelled and put the
+ * old data back, also while the next page's loader is waiting for it.
+ */
 export const queries = {
-  board: () => queryOptions({ queryFn: ({ signal }) => unwrap(getBoard(signal)), queryKey: ["board"] }),
-  catalog: () => queryOptions({ queryFn: ({ signal }) => unwrap(getAgentCatalog(signal)), queryKey: ["catalog"] }),
-  checks: () => queryOptions({ queryFn: ({ signal }) => unwrap(listChecks(signal)), queryKey: ["checks"] }),
-  memberDefaults: () =>
-    queryOptions({ queryFn: ({ signal }) => unwrap(getMemberDefaults(signal)), queryKey: ["member-defaults"] }),
-  nameCheck: () => queryOptions({ queryFn: ({ signal }) => unwrap(getNameCheck(signal)), queryKey: ["name-check"] }),
-  profiles: () => queryOptions({ queryFn: ({ signal }) => unwrap(listProfiles(signal)), queryKey: ["profiles"] }),
-  project: (id: string) =>
-    queryOptions({ queryFn: ({ signal }) => unwrap(getProject(id, signal)), queryKey: ["projects", id] }),
-  projects: () => queryOptions({ queryFn: ({ signal }) => unwrap(listProjects(signal)), queryKey: ["projects"] }),
-  systemStatus: () =>
-    queryOptions({ queryFn: ({ signal }) => unwrap(getSystemStatus(signal)), queryKey: ["system-status"] }),
+  board: () => queryOptions({ queryFn: () => unwrap(getBoard()), queryKey: ["board"] }),
+  catalog: () => queryOptions({ queryFn: () => unwrap(getAgentCatalog()), queryKey: ["catalog"] }),
+  checks: () => queryOptions({ queryFn: () => unwrap(listChecks()), queryKey: ["checks"] }),
+  memberDefaults: () => queryOptions({ queryFn: () => unwrap(getMemberDefaults()), queryKey: ["member-defaults"] }),
+  nameCheck: () => queryOptions({ queryFn: () => unwrap(getNameCheck()), queryKey: ["name-check"] }),
+  profiles: () => queryOptions({ queryFn: () => unwrap(listProfiles()), queryKey: ["profiles"] }),
+  project: (id: string) => queryOptions({ queryFn: () => unwrap(getProject(id)), queryKey: ["projects", id] }),
+  projects: () => queryOptions({ queryFn: () => unwrap(listProjects()), queryKey: ["projects"] }),
+  systemStatus: () => queryOptions({ queryFn: () => unwrap(getSystemStatus()), queryKey: ["system-status"] }),
   /** Not kept after the panel closes: the publish dialog has to show the card as it is. */
   taskCard: (taskId: string) =>
     queryOptions({
       gcTime: 0,
-      queryFn: ({ signal }) => unwrap(getTaskCard(taskId, signal)),
+      queryFn: () => unwrap(getTaskCard(taskId)),
       queryKey: ["task-card", taskId]
     }),
-  tasks: () => queryOptions({ queryFn: ({ signal }) => unwrap(listTasks(signal)), queryKey: ["tasks"] }),
+  tasks: () => queryOptions({ queryFn: () => unwrap(listTasks()), queryKey: ["tasks"] }),
   team: (projectId: string) =>
-    queryOptions({ queryFn: ({ signal }) => unwrap(getTeam(projectId, signal)), queryKey: ["team", projectId] }),
-  templates: () => queryOptions({ queryFn: ({ signal }) => unwrap(listTemplates(signal)), queryKey: ["templates"] })
+    queryOptions({ queryFn: () => unwrap(getTeam(projectId)), queryKey: ["team", projectId] }),
+  templates: () => queryOptions({ queryFn: () => unwrap(listTemplates()), queryKey: ["templates"] })
 };

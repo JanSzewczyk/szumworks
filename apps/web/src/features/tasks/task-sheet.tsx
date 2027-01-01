@@ -13,9 +13,7 @@ import {
 } from "@szum-tech/design-system";
 import {
   CheckKind,
-  criteriaFrom,
   type Member,
-  missingCriteria,
   type Project,
   TASK_STATES,
   type Task,
@@ -24,7 +22,7 @@ import {
 } from "@szumworks/shared";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import * as React from "react";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useFormState, useWatch } from "react-hook-form";
 
 import { queries, refresh, unwrap } from "~/api/queries.ts";
 import { createTask, removeTask, updateTask } from "~/api/tasks.ts";
@@ -36,7 +34,7 @@ import { ui } from "~/i18n/index.ts";
 import { CardSection } from "./card-section.tsx";
 import { copyPrompt } from "./copy-prompt.ts";
 import { LINE_ORDER, PRIORITY_ORDER } from "./labels.ts";
-import { asInput, knownModules, newTask, type TaskFields, toFields } from "./task-values.ts";
+import { asInput, newTask, type TaskFields, taskResolver, toFields, toTaskInput } from "./task-values.ts";
 
 type CheckboxRowProps = {
   label: string;
@@ -66,9 +64,11 @@ type TaskFormProps = {
 };
 
 function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps) {
-  const { control, handleSubmit, setValue } = useForm<TaskFields>({
-    defaultValues: toFields(task ? asInput(task) : newTask(projectId))
+  const { control, handleSubmit, setValue, trigger } = useForm<TaskFields, unknown, TaskInput>({
+    defaultValues: toFields(task ? asInput(task) : newTask(projectId)),
+    resolver: taskResolver(projects)
   });
+  const { isSubmitted } = useFormState({ control });
   const values = useWatch({ control }) as TaskFields;
   /** The version the form was filled from. */
   const [seen] = React.useState(task?.updatedAt ?? "");
@@ -80,11 +80,8 @@ function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps
   const security = task?.checkKind === CheckKind.SECURITY;
   /** A public issue cannot be taken back. */
   const published = card?.kind === "issue";
-  const input: TaskInput = {
-    ...values,
-    criteria: criteriaFrom(values.criteria),
-    modulePaths: knownModules(values.modulePaths, project)
-  };
+  /** What is copied and judged is the form as it is, saved or not. */
+  const input = toTaskInput(values, project);
 
   const save = useMutation({
     mutationFn: (next: TaskInput) => unwrap(task ? updateTask(task.id, next, seen) : createTask(next)),
@@ -171,7 +168,11 @@ function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps
           render={({ field }) => (
             <SelectField
               label={text.state}
-              onValueChange={field.onChange}
+              onValueChange={(state) => {
+                field.onChange(state);
+                /** Whether criteria are needed depends on the state. */
+                if (isSubmitted) void trigger("criteria");
+              }}
               options={TASK_STATES.map((state) => ({ label: text.states[state], value: state }))}
               value={field.value}
             />
@@ -213,7 +214,6 @@ function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps
             />
           )}
         />
-        {missingCriteria(input) ? <p className="text-body-sm text-error">{text.criteriaMissing}</p> : null}
         {task && card ? <CardSection card={card} taskId={task.id} /> : null}
         {task ? (
           <ConfirmButton
@@ -226,9 +226,9 @@ function TaskForm({ task, projects, members, projectId, onClose }: TaskFormProps
       </div>
       <SheetFooter>
         <Button
-          disabled={missingCriteria(input) || input.title.trim() === "" || !project}
+          disabled={!project}
           loading={save.isPending}
-          onClick={() => void handleSubmit(() => save.mutate(input))()}
+          onClick={() => void handleSubmit((next) => save.mutate(next))()}
         >
           {ui().common.save}
         </Button>

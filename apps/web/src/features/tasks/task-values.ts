@@ -1,4 +1,18 @@
-import { LineKind, type Project, type Task, type TaskInput, TaskPriority, TaskState } from "@szumworks/shared";
+import {
+  criteriaFrom,
+  LineKind,
+  missingCriteria,
+  type Project,
+  type Task,
+  type TaskInput,
+  TaskInputSchema,
+  TaskPriority,
+  TaskState
+} from "@szumworks/shared";
+import type { Resolver } from "react-hook-form";
+
+import { fieldErrors, type Issue } from "~/components/form-errors.ts";
+import { ui } from "~/i18n/index.ts";
 
 export function newTask(projectId: string): TaskInput {
   return {
@@ -25,6 +39,32 @@ export function toFields({ criteria, ...input }: TaskInput): TaskFields {
   return { ...input, criteria: criteria.join("\n") };
 }
 
+export function toTaskInput(fields: TaskFields, project: Project | undefined): TaskInput {
+  return {
+    ...fields,
+    criteria: criteriaFrom(fields.criteria),
+    modulePaths: knownModules(fields.modulePaths, project)
+  };
+}
+
+export function taskResolver(projects: Array<Project>): Resolver<TaskFields, unknown, TaskInput> {
+  return (fields) => {
+    const input = toTaskInput(
+      fields,
+      projects.find((project) => project.id === fields.projectId)
+    );
+    const parsed = TaskInputSchema.safeParse(input);
+    const issues: Array<Issue> = (parsed.error?.issues ?? []).map((issue) => ({
+      field: String(issue.path[0]),
+      message: issue.message
+    }));
+    if (missingCriteria(input)) issues.push({ field: "criteria", message: ui().tasks.criteriaMissing });
+    return parsed.success && issues.length === 0
+      ? { errors: {}, values: parsed.data }
+      : { errors: fieldErrors<TaskFields>(issues), values: {} };
+  };
+}
+
 export type TaskFilters = { projectId: string; modulePath: string; line: string; priority: string };
 
 export const ALL = "all";
@@ -42,6 +82,6 @@ export function matches(task: Task, { projectId, modulePath, line, priority }: T
 }
 
 /** Modules of the task that the project no longer has are dropped when it is saved. */
-export function knownModules(paths: Array<string>, project: Project | undefined): Array<string> {
+function knownModules(paths: Array<string>, project: Project | undefined): Array<string> {
   return paths.filter((path) => project?.modules.some((module) => module.path === path));
 }

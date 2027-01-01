@@ -2,7 +2,7 @@ import type { Task } from "@szumworks/shared";
 import { criteriaFrom } from "@szumworks/shared";
 import { expect, test } from "vitest";
 
-import { matches, NO_FILTERS } from "./task-values.ts";
+import { matches, NO_FILTERS, newTask, taskResolver, toFields } from "./task-values.ts";
 
 test("reads one criterion per line without list markers", () => {
   expect(criteriaFrom("- pierwsze\n\n* [x] drugie\n  trzecie - z myślnikiem\n-5 stopni")).toEqual([
@@ -18,4 +18,15 @@ test("shows a task of the whole project under every module", () => {
 
   expect(matches(task, { ...NO_FILTERS, modulePath: "apps/a", projectId: "p" })).toBe(true);
   expect(matches(task, { ...NO_FILTERS, projectId: "other" })).toBe(false);
+});
+
+test("asks for criteria once work can start, and for a title", async () => {
+  const resolve = taskResolver([]);
+  function check(state: "idea" | "ready", title: string) {
+    const fields = { ...toFields(newTask("p1")), state, title };
+    return resolve(fields, undefined, { fields: {}, shouldUseNativeValidation: false });
+  }
+
+  expect(Object.keys((await check("ready", "")).errors)).toEqual(["title", "criteria"]);
+  expect((await check("idea", "Zadanie")).errors).toEqual({});
 });
