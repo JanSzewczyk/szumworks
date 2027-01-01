@@ -19,7 +19,8 @@ import {
   Origin,
   type Permission,
   type ResolvedMember,
-  ROLE_PERMISSIONS
+  ROLE_PERMISSIONS,
+  suggestNames
 } from "@szumworks/shared";
 import * as React from "react";
 
@@ -63,6 +64,11 @@ export function SettingsFields({ overrides, inherited, catalog, onChange }: Sett
   const names = [...new Set(entries.map((entry) => entry.name))];
   const chosen = entries.find((entry) => entry.name === values.base.ref);
   const missing = values.base.ref !== "" && !chosen;
+
+  const suggestions =
+    missing && (values.base.kind === BaseKind.AGENT || values.base.kind === BaseKind.SKILL)
+      ? suggestNames(values.base.ref, values.base.kind, catalog.entries)
+      : [];
 
   function set(changes: MemberOverrides): void {
     onChange({ ...overrides, ...changes });
@@ -129,7 +135,9 @@ export function SettingsFields({ overrides, inherited, catalog, onChange }: Sett
               value={values.base.ref}
             />
             <FieldDescription>
-              {missing ? "Tej nazwy nie ma w katalogu. Wybierz inną." : (chosen?.description.slice(0, 200) ?? "")}
+              {missing
+                ? `Tej nazwy nie ma w katalogu.${suggestions.length > 0 ? ` Może: ${suggestions.join(", ")}.` : ""}`
+                : (chosen?.description.slice(0, 200) ?? "")}
             </FieldDescription>
           </div>
         ) : null}

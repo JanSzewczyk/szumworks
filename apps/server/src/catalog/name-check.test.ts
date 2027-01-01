@@ -1,0 +1,79 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+import type { AgentCatalog, CatalogEntry, Project } from "@szumworks/shared";
+import { afterEach, beforeEach, expect, test } from "vitest";
+
+import { checkNames } from "./name-check.ts";
+
+let tmp: string;
+
+function entry(name: string, description = ""): CatalogEntry {
+  return {
+    kind: "agent",
+    name,
+    description,
+    tools: null,
+    model: null,
+    source: "plugin",
+    origin: "mkt",
+    projectId: null,
+    file: name
+  };
+}
+
+const CATALOG: AgentCatalog = {
+  entries: [
+    entry("frontend-team:frontend-reviewer", "Reviews React or Next.js apps"),
+    entry("python-team:python-reviewer", "Reviews Python"),
+    entry("qa-team:qa-engineer")
+  ],
+  sources: [{ source: "plugin", origin: "mkt", folder: "/mkt", plugins: ["frontend-team"] }],
+  unreadPlugins: ["impeccable"],
+  errors: []
+};
+
+function file(relative: string, content: string): void {
+  const target = path.join(tmp, relative);
+  mkdirSync(path.dirname(target), { recursive: true });
+  writeFileSync(target, content);
+}
+
+beforeEach(() => {
+  tmp = mkdtempSync(path.join(tmpdir(), "szumworks-names-"));
+});
+
+afterEach(() => {
+  rmSync(tmp, { recursive: true, force: true });
+});
+
+function check() {
+  return checkNames({ id: "p", name: "repo", path: tmp } as Project, [], CATALOG);
+}
+
+test("flags old names in capabilities.yml and suggests the new ones", () => {
+  file(
+    "specs/capabilities.yml",
+    [
+      "review:",
+      "  projects:",
+      "    api: agent:python:python-reviewer",
+      "    studio: agent:nextjs:code-reviewer",
+      "  checks: [agent:testing:qa-engineer, agent:qa-team:qa-engineer]",
+      "  other: [agent:general-purpose, agent:impeccable:documenter, command:npm test]"
+    ].join("\n")
+  );
+
+  expect(check().map((finding) => [finding.place, finding.name, finding.suggestions[0]])).toEqual([
+    ["specs/capabilities.yml: review.projects.api", "python:python-reviewer", "python-team:python-reviewer"],
+    ["specs/capabilities.yml: review.projects.studio", "nextjs:code-reviewer", "frontend-team:frontend-reviewer"],
+    ["specs/capabilities.yml: review.checks", "testing:qa-engineer", "qa-team:qa-engineer"]
+  ]);
+});
+
+test("flags an enabled plugin its marketplace no longer lists", () => {
+  file(".claude/settings.json", JSON.stringify({ enabledPlugins: { "performance@mkt": true, "x@elsewhere": true } }));
+
+  expect(check().map((finding) => finding.name)).toEqual(["performance@mkt"]);
+});
