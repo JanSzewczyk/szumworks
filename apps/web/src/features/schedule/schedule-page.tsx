@@ -32,7 +32,7 @@ import { Link } from "@tanstack/react-router";
 import { PlayIcon } from "lucide-react";
 
 import { configureCheck, runCheck } from "~/api/checks.ts";
-import { refresh, unwrap } from "~/api/queries.ts";
+import { queries, queryClient, unwrap } from "~/api/queries.ts";
 import { ui } from "~/i18n/index.ts";
 
 import { checkState, formatTime } from "./labels.ts";
@@ -49,10 +49,8 @@ function CheckRow({ check, projectName }: CheckRowProps) {
 
   const apply = useMutation({
     mutationFn: (request: () => Promise<Result<unknown>>) => unwrap(request()),
-    onError(error) {
-      toast.error(error.message);
-      return refresh();
-    }
+    onError: (error) => toast.error(error.message),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: queries.checks().queryKey })
   });
 
   function configure(patch: Partial<CheckSettings>): void {

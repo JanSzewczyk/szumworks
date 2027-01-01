@@ -9,8 +9,8 @@ import { ui } from "~/i18n/index.ts";
 
 export function LanguageCard() {
   const text = ui().settings.language;
+  // react-doctor-disable-next-line react-doctor/query-mutation-missing-invalidation -- the page reloads, which drops the cache
   const save = useMutation({
-    meta: { keepCache: true },
     mutationFn: (language: Language) => unwrap(saveLanguageSetting({ language })),
     onError: (error) => toast.error(error.message),
     /** Every text on the page, and what the server wrote into it, comes back in the new language. */

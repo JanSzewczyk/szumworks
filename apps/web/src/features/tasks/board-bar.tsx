@@ -4,7 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { CircleAlertIcon, ExternalLinkIcon, RefreshCwIcon } from "lucide-react";
 
 import { connectBoard, syncBoard } from "~/api/board.ts";
-import { refresh, unwrap } from "~/api/queries.ts";
+import { queries, queryClient, unwrap } from "~/api/queries.ts";
 import { ui } from "~/i18n/index.ts";
 
 /** The state of the GitHub board above the tasks, with what can be done about it. */
@@ -12,10 +12,13 @@ export function BoardBar({ board }: { board: BoardStatus }) {
   const text = ui().board;
   const run = useMutation({
     mutationFn: (action: () => Promise<Result<BoardStatus>>) => unwrap(action()),
-    onError(error) {
-      toast.error(error.message);
-      return refresh();
-    }
+    onError: (error) => toast.error(error.message),
+    /** A sync moves tasks too, also when it fails half way. */
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: queries.board().queryKey }),
+        queryClient.invalidateQueries({ queryKey: queries.tasks().queryKey })
+      ])
   });
 
   if (!board.connected) {

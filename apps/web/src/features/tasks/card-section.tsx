@@ -71,6 +71,10 @@ export function CardSection({ taskId, card }: CardSectionProps) {
     onSuccess(next) {
       toast.success(text.issueCreated);
       queryClient.setQueryData(queries.taskCard(taskId).queryKey, next);
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: queries.board().queryKey }),
+        queryClient.invalidateQueries({ queryKey: queries.tasks().queryKey })
+      ]);
     }
   });
 

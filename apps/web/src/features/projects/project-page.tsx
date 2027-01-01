@@ -29,7 +29,7 @@ import * as React from "react";
 
 import { removeProject, scanRepository, startGateRun, updateProject } from "~/api/projects.ts";
 
-import { refresh, unwrap } from "~/api/queries.ts";
+import { queries, queryClient, unwrap } from "~/api/queries.ts";
 import { ui } from "~/i18n/index.ts";
 
 import { GateRunCard } from "./gate-run-card.tsx";
@@ -63,16 +63,14 @@ export function ProjectPage({ details, profiles }: ProjectPageProps) {
 
   const gate = useMutation({
     mutationFn: () => unwrap(startGateRun(project.id)),
-    onError(failure) {
-      fail(failure);
-      return refresh();
-    },
-    onMutate: () => setError(null)
+    onError: fail,
+    onMutate: () => setError(null),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: queries.project(project.id).queryKey })
   });
 
   /** A fresh proposal replaces the form's modules and commands; the name, lines and variables stay. */
+  // react-doctor-disable-next-line react-doctor/query-mutation-missing-invalidation -- reads the repository, changes nothing
   const rescan = useMutation({
-    meta: { keepCache: true },
     mutationFn: () => unwrap(scanRepository(project.path, project.mainBranch)),
     onError: fail,
     onMutate: () => setError(null),
@@ -92,14 +90,19 @@ export function ProjectPage({ details, profiles }: ProjectPageProps) {
         scanned: false
       }));
       toast.success(ui().common.savedChanges);
+      /** The list's key also covers this project's details. */
+      return queryClient.invalidateQueries({ queryKey: queries.projects().queryKey });
     }
   });
 
   const remove = useMutation({
-    meta: { keepCache: true },
     mutationFn: () => unwrap(removeProject(project.id)),
     onError: fail,
-    onSuccess: () => navigate({ to: "/projekty" })
+    onSuccess() {
+      /** Only marked: asking again while this page is still up would ask for a removed project. */
+      void queryClient.invalidateQueries({ queryKey: queries.projects().queryKey, refetchType: "none" });
+      return navigate({ to: "/projekty" });
+    }
   });
 
   return (

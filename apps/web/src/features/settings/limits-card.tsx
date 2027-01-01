@@ -4,7 +4,7 @@ import { type Limits, LimitsSchema } from "@szumworks/shared";
 import { useMutation } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
 
-import { unwrap } from "~/api/queries.ts";
+import { queries, queryClient, unwrap } from "~/api/queries.ts";
 import { saveMemberDefaults } from "~/api/team.ts";
 import { FormNumberField } from "~/components/form-fields.tsx";
 import { SelectField } from "~/components/select-field.tsx";
@@ -21,7 +21,10 @@ export function LimitsCard({ limits }: LimitsCardProps) {
   const save = useMutation({
     mutationFn: (input: Limits) => unwrap(saveMemberDefaults(input)),
     onError: (error) => toast.error(error.message),
-    onSuccess: () => toast.success(text.saved)
+    onSuccess() {
+      toast.success(text.saved);
+      return queryClient.invalidateQueries({ queryKey: queries.memberDefaults().queryKey });
+    }
   });
 
   return (
