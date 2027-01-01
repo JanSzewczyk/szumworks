@@ -107,8 +107,8 @@ export function createGateRunner(options: {
     run.finishedAt = new Date().toISOString();
     repository.saveRun(run);
     if (run.status !== GateStatus.INTERRUPTED) {
-      repository.setStatus(
-        project.id,
+      repository.setGateStatus(
+        project,
         run.status === GateStatus.PASSED ? ProjectStatus.READY : ProjectStatus.NEEDS_FIX
       );
     }

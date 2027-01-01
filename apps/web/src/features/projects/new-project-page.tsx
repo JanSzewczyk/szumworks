@@ -8,7 +8,8 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  FieldGroup
+  FieldGroup,
+  toast
 } from "@szum-tech/design-system";
 import type { Profile, ProjectInput, Result, ScanResult } from "@szumworks/shared";
 import { useNavigate } from "@tanstack/react-router";
@@ -123,11 +124,12 @@ export function NewProjectPage({ profiles }: NewProjectPageProps) {
   const [scan, setScan] = React.useState<ScanResult | null>(null);
   const navigate = useNavigate();
 
-  /** Saves, then starts the trial run; the project page shows its progress and any refusal. */
+  /** Saves, then starts the trial run; the project page shows its progress. */
   async function add(input: ProjectInput): Promise<string | null> {
     const [error, project] = await createProject(input);
     if (error) return error.message;
-    await startGateRun(project.id);
+    const [gateError] = await startGateRun(project.id);
+    if (gateError) toast.error(gateError.message);
     await navigate({ to: "/projekty/$projectId", params: { projectId: project.id } });
     return null;
   }

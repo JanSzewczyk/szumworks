@@ -142,8 +142,11 @@ export function createCatalogRepository({ orm }: AppDatabase) {
       }
     },
 
-    setStatus(id: string, status: Project["status"]): void {
-      orm.update(projects).set({ status }).where(eq(projects.id, id)).run();
+    /** Keeps the status when the gate was edited while it ran: the result is about the old one. */
+    setGateStatus(ran: Project, status: Project["status"]): void {
+      const [error, current] = find(ran.id);
+      if (error || gateDefinition(current) !== gateDefinition(ran)) return;
+      orm.update(projects).set({ status }).where(eq(projects.id, ran.id)).run();
     },
 
     latestRun(projectId: string): Result<GateRun | null> {
