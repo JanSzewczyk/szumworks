@@ -7,6 +7,8 @@ export type SandboxPaths = {
   /** The user's repository the checkout belongs to. */
   project: string;
   dataDir: string;
+  /** Other folders it must not read, such as the repository a trial was made from. */
+  hidden?: ReadonlyArray<string>;
 };
 
 /** Package managers keep their caches here; the rest of the home folder is not written by a build. */
@@ -49,13 +51,24 @@ function subpaths(folders: ReadonlyArray<string>): string {
   return folders.map((folder) => `(subpath ${JSON.stringify(folder)})`).join(" ");
 }
 
+/** The folders from the data folder down to the checkout, without the checkout itself. */
+function foldersAbove(worktree: string, dataDir: string): Array<string> {
+  const between: Array<string> = [];
+  let current = path.dirname(worktree);
+  while (current.startsWith(`${dataDir}${path.sep}`)) {
+    between.push(current);
+    current = path.dirname(current);
+  }
+  return [dataDir, ...between];
+}
+
 /**
  * The gate runs code an agent has just written, so on macOS its commands run in the system's sandbox: no writing
  * outside the checkout, no reading of credentials or of the app's data, no calls to the app itself. Elsewhere the
  * commands run as they are; unattended work there belongs in a container. The last matching rule wins.
  */
 export function sandboxWrapper(
-  { worktree, project, dataDir }: SandboxPaths,
+  { worktree, project, dataDir, hidden = [] }: SandboxPaths,
   { port, platform = process.platform, home = homedir() }: { port: number; platform?: string; home?: string }
 ): Array<string> {
   if (platform !== "darwin") return [];
@@ -65,10 +78,12 @@ export function sandboxWrapper(
     `(deny file-write* ${subpaths([home, project, dataDir])})`,
     `(allow file-write* ${subpaths(WRITABLE_IN_HOME.map((name) => path.join(home, name)))})`,
     /** The user's checkout holds files git does not know, such as `.env`; its history is enough for a build. */
-    `(deny file-read-data ${subpaths([project, dataDir, ...secretFolders(home)])})`,
+    `(deny file-read-data ${subpaths([...hidden, project, dataDir, ...secretFolders(home)])})`,
     `(allow file-read-data ${subpaths([path.join(project, ".git")])})`,
     /** Listing the folders above the checkout is how a shell finds out where it is. */
-    `(allow file-read-data (literal ${JSON.stringify(dataDir)}) (literal ${JSON.stringify(path.dirname(worktree))}))`,
+    `(allow file-read-data ${foldersAbove(worktree, dataDir)
+      .map((folder) => `(literal ${JSON.stringify(folder)})`)
+      .join(" ")})`,
     `(allow file-read* file-read-data file-write* ${subpaths([worktree])})`,
     /** Points at the repository; another target would make the server's git read a configuration of the agent. */
     `(deny file-write* (literal ${JSON.stringify(path.join(worktree, ".git"))}))`,

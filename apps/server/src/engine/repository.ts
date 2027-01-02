@@ -364,6 +364,11 @@ export function createRunRepository({ orm }: AppDatabase, now: () => Date = () =
         .map(({ note: { runId: _, ...note }, role, round }) => ({ ...note, role: role ?? MemberRole.REVIEWER, round }));
     },
 
+    /** Runs of one task, oldest first. */
+    ofTask(taskId: string): Array<RunRow> {
+      return orm.select().from(runs).where(eq(runs.taskId, taskId)).orderBy(asc(runs.createdAt), sql`rowid`).all();
+    },
+
     /** What the limits are counted from. */
     open(): Array<OpenRun> {
       return orm
@@ -420,6 +425,17 @@ export function createRunRepository({ orm }: AppDatabase, now: () => Date = () =
       const days = new Map<string, number>();
       for (const { at, costUsd } of rows) days.set(dayOf(at), (days.get(dayOf(at)) ?? 0) + costUsd);
       return { days, runs: new Set(rows.map((row) => row.runId)).size };
+    },
+
+    /** Everything the runs of some tasks have cost. */
+    spentOn(taskIds: ReadonlyArray<string>): number {
+      const row = orm
+        .select({ total: sum(runCosts.costUsd) })
+        .from(runCosts)
+        .innerJoin(runs, eq(runs.id, runCosts.runId))
+        .where(inArray(runs.taskId, [...taskIds]))
+        .get();
+      return Number(row?.total ?? 0);
     },
 
     spentSince(from: Date): number {

@@ -234,6 +234,24 @@ function configOf(workers: Array<Worker>, plugins: Array<Plugin>, sdk: string): 
 }
 
 /**
+ * The whole team as it is set up now, whatever a run would need of it: what two moments are compared by. A member
+ * whose base cannot be read is there without one, so that losing it counts as a change.
+ */
+export function teamConfig(sources: Omit<TeamSources, "memberId" | "modulePath">): ConfigVersion {
+  const workers = sources.members
+    .filter((member) => member.enabled)
+    .map((member) => {
+      const [error, worker] = toWorker(member, { ...sources, memberId: null, modulePath: null });
+      if (!error) return worker;
+      const bare = { ...member, settings: { ...member.settings, base: { kind: BaseKind.NONE, ref: "" } } };
+      const [, known] = toWorker(bare, { ...sources, memberId: null, modulePath: null });
+      return known;
+    })
+    .filter((worker) => worker !== null);
+  return configOf(workers, uniquePlugins(workers.flatMap((worker) => worker.plugins)), sources.sdk);
+}
+
+/**
  * Who works on a module now. Names what is missing, so a run never starts without it. `skill` is the one a routine
  * gives its developer.
  */

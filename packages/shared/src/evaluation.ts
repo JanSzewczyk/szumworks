@@ -74,6 +74,9 @@ export const CaseInputSchema = z.strictObject({
 
 export type CaseInput = z.infer<typeof CaseInputSchema>;
 
+/** Hard cases become regression ones when the team has learned to do them. */
+export const CaseSetInputSchema = z.strictObject({ set: z.enum(CaseSet) });
+
 export const VariantKind = {
   CURRENT: "current",
   MEMBER: "member",
@@ -121,7 +124,8 @@ export const EvaluationInputSchema = z.strictObject({
   set: z.enum(CaseSet),
   /** How many times each variant does each case. */
   trials: z.number(trialsError).int(trialsError).min(1, trialsError).max(MAX_TRIALS, trialsError),
-  variants: z.array(VariantInputSchema).min(1, variantsError).max(MAX_VARIANTS, variantsError)
+  /** Besides the team as it is, which every evaluation begins with: a result means something only beside another. */
+  variants: z.array(VariantInputSchema).max(MAX_VARIANTS - 1, variantsError)
 });
 
 export type EvaluationInput = z.infer<typeof EvaluationInputSchema>;

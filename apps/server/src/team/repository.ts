@@ -26,6 +26,7 @@ import type { AppDatabase } from "#db/client";
 import { members, memberTemplates, memberVersions, projects, settings } from "#db/schema";
 import { missingCrew } from "#team/crew";
 import { proposeTeam } from "#team/proposal";
+import { inputWith, type Snapshot } from "#team/versions";
 
 const LIMITS_KEY = "member-defaults";
 
@@ -196,6 +197,11 @@ export function createTeamRepository({ orm }: AppDatabase) {
     return row;
   }
 
+  function snapshotOf(id: string, version: number): Snapshot {
+    const found = versionsOf(id).find((item) => item.version === version);
+    return found?.snapshot ?? refuse(ServiceErrorCode.NOT_FOUND, i18next.t("errors:noVersion"));
+  }
+
   function agentNames(catalog: AgentCatalog, project: Project): Set<string> {
     const { entries } = catalogFor(catalog, project.id);
     return new Set(entries.filter((entry) => entry.kind === BaseKind.AGENT).map((entry) => entry.name));
@@ -315,6 +321,15 @@ export function createTeamRepository({ orm }: AppDatabase) {
       });
     },
 
+    /** Goes back to an earlier version, which becomes the newest one: history is only added to. */
+    restoreVersion(id: string, version: number, project: Project, catalog: AgentCatalog): Result<Member> {
+      return attempt("Restore member version", () => {
+        const row = memberRow(id);
+        const input = inputWith(toMember(row, project, catalog), snapshotOf(id, version));
+        return toMember(write(id, project, input, row.createdAt), project, catalog);
+      });
+    },
+
     saveLimits(limits: Limits): Result<Limits> {
       return attempt("Save member defaults", () => {
         const updatedAt = new Date();
@@ -326,6 +341,11 @@ export function createTeamRepository({ orm }: AppDatabase) {
         refresh(orm.select().from(members).all());
         return limits;
       });
+    },
+
+    /** What the member worked with in one of its versions. */
+    snapshot(id: string, version: number): Result<Snapshot> {
+      return attempt("Read member version", () => snapshotOf(id, version));
     },
 
     team(project: Project, catalog: AgentCatalog): Result<Array<Member>> {

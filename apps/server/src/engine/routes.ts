@@ -9,22 +9,18 @@ import type { RunChange, RunRepository } from "#engine/repository";
 /** Keeps the connection of a quiet run open. */
 const HEARTBEAT_MS = 25_000;
 
-export function runRoutes({ engine, runs }: { engine: Engine; runs: RunRepository }): Hono {
+/** Everything about a run that can only be looked at. The runs of trials are read from a place of their own. */
+export type RunSource = Pick<Engine, "details" | "diff" | "screen" | "subscribe"> & Pick<RunRepository, "events">;
+
+export function runReadRoutes(root: string, source: RunSource): Hono {
   const app = new Hono();
 
-  app.get(ApiPath.RUNS, (c) => reply(c, engine.list()));
+  app.get(`${root}/:id`, (c) => reply(c, source.details(c.req.param("id"))));
 
-  app.post(ApiPath.RUNS, async (c) => {
-    const [bodyError, input] = await readBody(c, RunStartSchema);
-    return bodyError ? fail(c, bodyError) : reply(c, await engine.start(input.taskId));
-  });
+  app.get(`${root}/:id/diff`, async (c) => reply(c, await source.diff(c.req.param("id"))));
 
-  app.get(`${ApiPath.RUNS}/:id`, (c) => reply(c, engine.details(c.req.param("id"))));
-
-  app.get(`${ApiPath.RUNS}/:id/diff`, async (c) => reply(c, await engine.diff(c.req.param("id"))));
-
-  app.get(`${ApiPath.RUNS}/:id/evidence/:evidenceId`, (c) => {
-    const [error, image] = engine.screen(c.req.param("id"), Number(c.req.param("evidenceId")));
+  app.get(`${root}/:id/evidence/:evidenceId`, (c) => {
+    const [error, image] = source.screen(c.req.param("id"), Number(c.req.param("evidenceId")));
     if (error) return fail(c, error);
     return c.body(new Uint8Array(image), 200, {
       /** A picture never changes once it is taken. */
@@ -38,14 +34,14 @@ export function runRoutes({ engine, runs }: { engine: Engine; runs: RunRepositor
    * `log` events carry a line of the log; the same id again replaces the line. `change` says that the run itself
    * is to be read again. A new connection gets the whole log, so a line finished in between is never missed.
    */
-  app.get(`${ApiPath.RUNS}/:id/events`, (c) => {
+  app.get(`${root}/:id/events`, (c) => {
     const id = c.req.param("id");
-    const [error] = engine.details(id);
+    const [error] = source.details(id);
     if (error) return fail(c, error);
     return streamSSE(c, async (stream) => {
-      const queue: Array<RunChange> = runs.events(id).map((event) => ({ event, runId: id }));
+      const queue: Array<RunChange> = source.events(id).map((event) => ({ event, runId: id }));
       let wake: () => void = () => {};
-      const unsubscribe = engine.subscribe((change) => {
+      const unsubscribe = source.subscribe((change) => {
         if (change.runId !== id) return;
         queue.push(change);
         wake();
@@ -77,6 +73,21 @@ export function runRoutes({ engine, runs }: { engine: Engine; runs: RunRepositor
       }
     });
   });
+
+  return app;
+}
+
+export function runRoutes({ engine, runs }: { engine: Engine; runs: RunRepository }): Hono {
+  const app = new Hono();
+
+  app.get(ApiPath.RUNS, (c) => reply(c, engine.list()));
+
+  app.post(ApiPath.RUNS, async (c) => {
+    const [bodyError, input] = await readBody(c, RunStartSchema);
+    return bodyError ? fail(c, bodyError) : reply(c, await engine.start(input.taskId));
+  });
+
+  app.route("/", runReadRoutes(ApiPath.RUNS, { ...engine, events: runs.events }));
 
   app.post(`${ApiPath.RUNS}/:id/stop`, async (c) => reply(c, await engine.stop(c.req.param("id"))));
 
