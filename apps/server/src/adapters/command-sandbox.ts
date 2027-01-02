@@ -43,8 +43,10 @@ const SECRET_IN_HOME = [
   "Library/Keychains"
 ];
 
-export function secretFolders(home = homedir()): Array<string> {
-  return SECRET_IN_HOME.map((name) => path.join(home, name));
+/** `configDir` is where Claude Code keeps its sign-in and session logs when it was moved out of the home folder. */
+export function secretFolders(home = homedir(), configDir = process.env.CLAUDE_CONFIG_DIR): Array<string> {
+  const folders = SECRET_IN_HOME.map((name) => path.join(home, name));
+  return configDir ? [...folders, path.resolve(configDir)] : folders;
 }
 
 function subpaths(folders: ReadonlyArray<string>): string {
