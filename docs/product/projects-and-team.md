@@ -52,7 +52,10 @@ Project state: `unchecked` (gate not run), `ready` (gate passed), `needs-fix` (g
 | --- | --- |
 | Overview | What needs attention, runs in progress, a running gate, numbers of open tasks and enabled checks |
 | Gate | The last result, running the gate, its steps: preparation, whole repository, modules |
+| Schedule | Guard checks and recurring work with their last and next run; "Run now" |
 | Configuration | The settings form |
+
+"Change schedule" on the Schedule tab switches checks and recurring work, sets frequencies and who does the work; each change is saved at once. The tab is marked while a check runs, or when an enabled check found a problem or could not run.
 
 The header menu scans again, switches the project off or on, and removes it.
 

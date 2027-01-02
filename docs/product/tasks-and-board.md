@@ -17,7 +17,7 @@ A task becomes `ready` only after a user decision: moving it in the app or on Gi
 
 ## Guard
 
-Switched on per project on the Team page; frequencies are on the Schedule page. It reads GitHub through `gh` and writes nothing there.
+All checks of a project are switched on the Team page; single checks and their frequencies on the Schedule page or the project's [Schedule tab](projects-and-team.md#project-page). It reads GitHub through `gh` and writes nothing there.
 
 | Check | Default | Finds |
 | --- | --- | --- |
