@@ -41,6 +41,11 @@ export function formatDateTime(value: string, dateStyle: "short" | "medium"): st
   return new Intl.DateTimeFormat(LOCALES[getLanguage()], { dateStyle, timeStyle: "short" }).format(new Date(value));
 }
 
+/** "5 Oct", for the label of a week. */
+export function formatShortDay(value: string): string {
+  return new Intl.DateTimeFormat(LOCALES[getLanguage()], { day: "numeric", month: "short" }).format(new Date(value));
+}
+
 /** A day without the time: "today", or the date, with the year only when it is not this one. */
 export function formatDay(value: string, now = new Date()): string {
   const date = new Date(value);

@@ -21,6 +21,7 @@ import {
 import { factoryQueryOptions, routinesQueryOptions } from "~/features/factory";
 import { FlowsPage, flowsQueryOptions } from "~/features/flows";
 import {
+  activityQueryOptions,
   gateRunsQueryOptions,
   NewProjectPage,
   ProjectPage,
@@ -262,7 +263,7 @@ const flowsRoute = createRoute({
 const projectsRoute = createRoute({
   component: ProjectsPage,
   getParentRoute: () => rootRoute,
-  loader: () => load(projectsQueryOptions()),
+  loader: () => Promise.all([load(projectsQueryOptions()), load(activityQueryOptions()), load(runsQueryOptions())]),
   path: "/projects"
 });
 
@@ -272,6 +273,8 @@ const newProjectRoute = createRoute({
   loader: () =>
     Promise.all([
       load(projectsQueryOptions()),
+      load(activityQueryOptions()),
+      load(runsQueryOptions()),
       load(profilesQueryOptions()),
       /** The wizard says what went wrong itself, and still takes an address. */
       queryClient.prefetchQuery(projectsFolderQueryOptions())
@@ -296,6 +299,7 @@ const projectRoute = createRoute({
   loader: ({ params }) =>
     Promise.all([
       load(projectQueryOptions(params.projectId)),
+      load(activityQueryOptions()),
       load(gateRunsQueryOptions(params.projectId)),
       load(profilesQueryOptions()),
       load(tasksQueryOptions()),

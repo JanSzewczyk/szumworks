@@ -25,6 +25,7 @@ export const ApiPath = {
   PROJECT_SCAN: "/api/projects/scan",
   PROJECTS: "/api/projects",
   PROJECTS_FOLDER: "/api/projects-folder",
+  PROJECTS_OVERVIEW: "/api/projects-overview",
   ROUTINES: "/api/routines",
   RUNS: "/api/runs",
   STATISTICS: "/api/statistics",

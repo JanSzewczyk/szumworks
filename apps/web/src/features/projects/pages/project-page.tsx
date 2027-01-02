@@ -23,9 +23,11 @@ import { useRemoveProject } from "../mutations/use-remove-project";
 import { useRunGate } from "../mutations/use-run-gate";
 import { useScanRepository } from "../mutations/use-scan-repository";
 import { useUpdateProject } from "../mutations/use-update-project";
+import { useActivity } from "../queries/use-activity";
 import { useGateRuns } from "../queries/use-gate-runs";
 import { useProfiles } from "../queries/use-profiles";
 import { useWatchedProject } from "../queries/use-project";
+import { useRepositoryDetails } from "../queries/use-repository-details";
 import { type ProjectTab, parseProjectTab } from "../utils/project-tab";
 import { scheduleMark } from "../utils/schedule-mark";
 
@@ -43,6 +45,8 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
   const tasks = useTasks();
   const checks = useWatchedChecks();
   const runs = useRuns();
+  const overview = useActivity();
+  const details = useRepositoryDetails(project);
   const navigate = useNavigate();
   const [error, setError] = React.useState<string | null>(null);
   const [removing, setRemoving] = React.useState(false);
@@ -95,6 +99,7 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
     <>
       <ProjectHeader
         checking={gateRunning}
+        homepage={details.data?.homepage}
         menuRef={menuRef}
         onRemove={() => {
           remove.reset();
@@ -131,7 +136,9 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
         ) : null}
         <TabsContent value="overview">
           <ProjectOverview
+            activity={overview.projects.find((item) => item.projectId === project.id)}
             checks={ownChecks}
+            details={details.data}
             latestRun={latestRun}
             onPointFolder={pointFolder}
             onSwitchOn={() => switchProject(true)}
@@ -139,6 +146,7 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
             reasons={attention({ checks, projects: [project], runs, tasks })[0]?.reasons ?? []}
             switching={serve.isPending}
             tasks={tasks.filter((task) => task.projectId === project.id)}
+            weeks={overview.weeks}
             working={working(ownRuns)}
           />
         </TabsContent>

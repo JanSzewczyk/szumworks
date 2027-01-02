@@ -1,30 +1,16 @@
-import {
-  Button,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger
-} from "@szum-tech/design-system";
 import type { Project } from "@szumworks/shared/schemas/project";
-import { FolderState } from "@szumworks/shared/types/project";
-import {
-  EllipsisVerticalIcon,
-  FolderGit2Icon,
-  FolderIcon,
-  PowerIcon,
-  PowerOffIcon,
-  RefreshCwIcon,
-  Trash2Icon
-} from "lucide-react";
+import { FolderGit2Icon, FolderIcon, GlobeIcon } from "lucide-react";
 import type * as React from "react";
 import { useTranslation } from "react-i18next";
 
 import { repositoryLink } from "../utils/repository-link";
+import { ProjectMenu } from "./project-menu";
 import { StatusBadges } from "./status-badges";
 
 type ProjectHeaderProps = {
   project: Project;
+  /** The address GitHub names for the project. */
+  homepage?: string | null;
   checking: boolean;
   switching: boolean;
   /** The menu's button, where focus goes back after a dialog opened from the menu. */
@@ -36,6 +22,7 @@ type ProjectHeaderProps = {
 
 export function ProjectHeader({
   project,
+  homepage = null,
   checking,
   switching,
   menuRef,
@@ -54,28 +41,16 @@ export function ProjectHeader({
           <h1 className="text-heading-h1">{project.name}</h1>
           <StatusBadges checking={checking} project={project} />
         </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button aria-label={t("menu.label")} ref={menuRef} size="icon" variant="outline">
-              <EllipsisVerticalIcon />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-52">
-            <DropdownMenuItem disabled={project.folderState === FolderState.MISSING} onSelect={onRescan}>
-              <RefreshCwIcon />
-              {t("page.rescan")}
-            </DropdownMenuItem>
-            <DropdownMenuItem disabled={switching} onSelect={() => onSwitch(!project.enabled)}>
-              {project.enabled ? <PowerOffIcon /> : <PowerIcon />}
-              {project.enabled ? t("menu.switchOff") : t("menu.switchOn")}
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={onRemove} variant="error">
-              <Trash2Icon />
-              {t("page.remove")}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <ProjectMenu
+          label={t("menu.label")}
+          menuRef={menuRef}
+          onRemove={onRemove}
+          onRescan={onRescan}
+          onSwitch={onSwitch}
+          project={project}
+          switching={switching}
+          variant="outline"
+        />
       </div>
       <div className="text-mute flex flex-wrap items-center gap-x-5 gap-y-1">
         {repository ? (
@@ -88,6 +63,14 @@ export function ProjectHeader({
             ) : (
               <span className="break-all">{repository.label}</span>
             )}
+          </span>
+        ) : null}
+        {homepage ? (
+          <span className="flex min-w-0 items-center gap-2">
+            <GlobeIcon aria-hidden="true" className="size-4 shrink-0" />
+            <a className="hover:text-foreground break-all" href={homepage} rel="noreferrer" target="_blank">
+              {homepage.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+            </a>
           </span>
         ) : null}
         <span className="flex min-w-0 items-center gap-2">
