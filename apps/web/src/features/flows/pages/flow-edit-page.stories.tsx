@@ -275,6 +275,29 @@ GraphWithMissingStep.test("Only shows an earlier version", async ({ canvas, user
   await expect(canvas.getAllByRole("button", { name: /^Add a step/ })).toHaveLength(2);
 });
 
+/** Too little room next to the graph. */
+export const PanelBelow = GraphWithMissingStep.extend({
+  decorators: [
+    (Story) => (
+      <div className="w-200">
+        <Story />
+      </div>
+    )
+  ]
+});
+
+PanelBelow.test("Keeps an added step in sight", async ({ canvas, userEvent }) => {
+  await userEvent.click(await canvas.findByRole("button", { name: "Add a step after: Gate before the change" }));
+  const option = canvas.getByRole("button", { name: /^Tests Writes/ });
+  await waitFor(() => expect(option.getBoundingClientRect().bottom).toBeLessThan(window.innerHeight));
+  await userEvent.click(option);
+  await expect(await canvas.findByRole("heading", { name: "Tests" })).toBeInTheDocument();
+  const step = canvas.getByRole("button", { name: /^Tests/ });
+  await expect(step).toHaveFocus();
+  await expect(step.getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
+  await expect(step.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
+});
+
 /** The flow has nobody who checks the app. */
 export const UnknownStep = meta.story({ args: { step: RunStepKind.QA } });
 

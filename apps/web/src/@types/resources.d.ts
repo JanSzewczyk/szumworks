@@ -441,7 +441,7 @@ export default interface Resources {
       "task": "Gotowe zadanie z tablicy"
     },
     "stays": {
-      "checks": "Nie da się usunąć ani przenieść: tylko polecenia projektu dowodzą, że zmiana działa.",
+      "checks": "Nie da się usunąć ani przenieść: tylko polecenia projektu dowodzą, że kod działa.",
       "user": "Nie da się usunąć ani przenieść: bez Twojej decyzji nic nie idzie dalej.",
       "work": "Nie da się usunąć ani przenieść: bez tego kroku przepływ nie działa."
     },

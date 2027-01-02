@@ -126,7 +126,7 @@
     "task": "A ready task from the board"
   },
   "stays": {
-    "checks": "Cannot be removed or moved: only the project's own commands prove that the change works.",
+    "checks": "Cannot be removed or moved: only the project's own commands prove that the code works.",
     "user": "Cannot be removed or moved: nothing goes on without your decision.",
     "work": "Cannot be removed or moved: the flow does not work without it."
   },

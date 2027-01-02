@@ -13,12 +13,19 @@ import { LazyFlowGraph } from "./lazy-flow-graph";
 import { StepDetails } from "./step-details";
 import { StepEditor } from "./step-editor";
 
+type PanelPlaceProps = {
+  /** The focus is on the graph and has to stay in sight. */
+  isQuiet?: boolean;
+  children: React.ReactNode;
+};
+
 /** Under the graph a panel can be out of sight when it opens. */
-function PanelPlace({ children }: { children: React.ReactNode }) {
+function PanelPlace({ isQuiet = false, children }: PanelPlaceProps) {
   const place = React.useRef<HTMLDivElement>(null);
+  const [isScrolled] = React.useState(!isQuiet);
   React.useEffect(() => {
-    place.current?.scrollIntoView({ block: "nearest" });
-  }, []);
+    if (isScrolled) place.current?.scrollIntoView({ block: "nearest" });
+  }, [isScrolled]);
 
   return (
     <div className="scroll-my-18 @5xl:sticky @5xl:top-18 @5xl:w-75 @5xl:shrink-0" ref={place}>
@@ -45,6 +52,8 @@ export function FlowGraphView({ flow, content, step: asked, onStepChange, onChan
   const graph = React.useRef<HTMLDivElement>(null);
   /** The step before the "+" that is open. */
   const [adding, setAdding] = React.useState<RunStepKind>();
+  /** The step that was added last, until something else is selected. */
+  const [added, setAdded] = React.useState<RunStepKind>();
   const places = onChange ? stepPlaces(flow, content, missingSteps(flow, content)) : [];
   const place = places.find(({ after }) => after === adding);
   const steps = stepsOfContent(flow, content);
@@ -52,6 +61,7 @@ export function FlowGraphView({ flow, content, step: asked, onStepChange, onChan
 
   function select(kind: RunStepKind | undefined): void {
     setAdding(undefined);
+    setAdded(undefined);
     onStepChange(kind);
   }
 
@@ -70,6 +80,7 @@ export function FlowGraphView({ flow, content, step: asked, onStepChange, onChan
     flushSync(() => {
       onChange?.(next, t("added", { before: t(`runs:steps.${after}`), step: t(`runs:steps.${kind}`) }));
       setAdding(undefined);
+      setAdded(kind);
     });
     onStepChange(kind);
     focusStep(graph.current, kind);
@@ -88,7 +99,7 @@ export function FlowGraphView({ flow, content, step: asked, onStepChange, onChan
       const { kind } = step;
       const before = stepBefore(flow, content, kind);
       return (
-        <PanelPlace key={kind}>
+        <PanelPlace isQuiet={kind === added} key={kind}>
           {onChange ? (
             <StepEditor
               draft={content}
@@ -129,6 +140,7 @@ export function FlowGraphView({ flow, content, step: asked, onStepChange, onChan
             onAdd={(after) => {
               if (after === place?.after) return closePlace(after);
               setAdding(after);
+              setAdded(undefined);
               if (asked) onStepChange(undefined);
             }}
             onSelect={select}

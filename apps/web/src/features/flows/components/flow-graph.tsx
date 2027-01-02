@@ -54,7 +54,7 @@ function nodeOf(
       return {
         ...box,
         ariaRole: "button",
-        className: "outline-ring rounded outline-offset-4 focus-visible:outline-2",
+        className: "outline-ring scroll-my-18 rounded outline-offset-4 focus-visible:outline-2",
         data: { flow, step: item.step },
         domAttributes: { "aria-pressed": isSelected, "aria-roledescription": undefined },
         selected: isSelected,
