@@ -44,10 +44,10 @@ A project sets each line on or off with a level: 0 read and report, 1 prepare a 
 | Evaluations | `/evaluations` | Compares team variants on saved cases |
 | Flows | `/flows`, `/flows/$flowId`, `/flows/$flowId/edit` | Sees every flow and which ones differ from the built-in; reads a flow as a graph or a list; edits its steps on either of them, restores a version |
 | Projects | `/projects`, `/projects/$projectId` and its `/gate`, `/schedule`, `/config` | Adds repositories; sees a project's state, activity, gate and schedule; sets modules, gate commands, the levels of lines, automatic merging and the notes folder; switches a project off or removes it |
-| Team | `/team`, `/projects/$projectId/team` | Manages members, templates, the agent catalog |
+| Team | `/team`, `/projects/$projectId/team` | Sees the foreman, the guard and every agent, what they do and where they work; manages agents, the members of a project and the agent catalog |
 | Guard | `/team/guard` | Sees problems, the next check and how every guarded project stands; sets the checks per project |
 | Foreman | `/team/foreman` | Switches the factory; sees what runs, what is on hold and why; sets the limits, lines and recurring work per project, and unattended work |
-| Settings | `/settings` | Language, theme, projects folder, automatic merging, default member limits, data |
+| Settings | `/settings` | Language, theme, projects folder, automatic merging, agent defaults, data |
 
 The interface is Polish or English; it follows the browser until a language is chosen.
 

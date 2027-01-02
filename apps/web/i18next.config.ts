@@ -72,6 +72,7 @@ export default defineConfig({
       "tasks:states.*",
       "team:baseKinds.*",
       "team:coverage.missing_*",
+      "team:facts.*",
       "team:origins.*",
       "team:permissions.*",
       "team:roles.*",

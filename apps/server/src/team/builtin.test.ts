@@ -284,7 +284,7 @@ test("a built-in agent is not removed, even when no project uses it", () => {
 
   expect(error).toMatchObject({
     code: "permission-denied",
-    message: "Wbudowanego wzorca nie można usunąć, można go tylko zmienić"
+    message: "Tego agenta nie można usunąć, można go tylko zmienić"
   });
   expect(builtin("triage").settings.name).toBe("Selekcjoner zgłoszeń");
   expect(ok(team.removeTemplate(own.id)).map(({ id }) => id)).not.toContain(own.id);

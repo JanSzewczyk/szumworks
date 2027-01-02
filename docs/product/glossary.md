@@ -5,9 +5,9 @@
 | Project | A repository registered in the app |
 | Module | A part of a repository with its own technology and gate; a plain repository has one (`.`) |
 | Gate | The commands that must pass: of the whole repository, then of each module |
-| Member | A team member of a project: name, role, description, base, scope, model, limits |
-| Base | What a member is built on: an agent, a skill, a shell command or only its description |
-| Template | A reusable member; a project stores only what differs. Some are [built in](projects-and-team.md#ready-made-additions) |
+| Agent | Defined once for the whole app: name, role, description, base, model, limits. `Template` in the code. Some are [built in](projects-and-team.md#ready-made-additions) |
+| Member | An agent in the team of a project, which stores only its scope and what differs |
+| Base | What an agent is built on: a Claude subagent, a Claude skill, a shell command or only its description |
 | Line | Maintenance, features or discovery |
 | Task | A card: title, description, criteria, modules, line, priority, state |
 | Feature | A task that goes through specification and plan before code |

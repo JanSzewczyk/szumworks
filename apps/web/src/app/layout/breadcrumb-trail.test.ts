@@ -36,10 +36,10 @@ test.each([
   expect(breadcrumbTrail(path, { flowId: "task", projectId: "p1", templateId: "t1" }, NAMES)).toEqual(trail);
 });
 
-test("a template that does not exist yet has a name of its own", () => {
+test("an agent that does not exist yet has a name of its own", () => {
   const trail = breadcrumbTrail("/team/templates/$templateId", { templateId: "new" }, {});
 
-  expect(trail).toEqual([TEAM, { label: "Nowy wzorzec" }]);
+  expect(trail).toEqual([TEAM, { label: "Nowy agent" }]);
 });
 
 test("a flow that does not exist leaves only the way back to the list", () => {

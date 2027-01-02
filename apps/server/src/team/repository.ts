@@ -13,14 +13,13 @@ import {
   type Limits,
   LimitsSchema,
   type Member,
-  type MemberBase,
   type MemberInput,
   type Scope,
   type Template,
   type TemplateInput
 } from "@szumworks/shared/schemas/team";
 import { BaseKind, BuiltinAgent, MemberRole } from "@szumworks/shared/types/team";
-import { catalogFor } from "@szumworks/shared/utils/agent-catalog";
+import { catalogFor, isBaseMissing } from "@szumworks/shared/utils/agent-catalog";
 import { resolveMember, settingsProblems } from "@szumworks/shared/utils/member";
 import { asc, desc, eq } from "drizzle-orm";
 import i18next from "i18next";
@@ -125,11 +124,6 @@ export function createTeamRepository({ orm }: AppDatabase) {
       }
       recordVersion(row);
     }
-  }
-
-  function isBaseMissing({ kind, ref }: MemberBase, catalog: AgentCatalog, projectId: string | null): boolean {
-    if (kind !== BaseKind.AGENT && kind !== BaseKind.SKILL) return false;
-    return !catalogFor(catalog, projectId).entries.some((entry) => entry.kind === kind && entry.name === ref);
   }
 
   function toMember(row: MemberRow, project: Project, catalog: AgentCatalog): Member {

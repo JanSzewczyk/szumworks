@@ -21,7 +21,7 @@ Modules in [apps/server/src](../../apps/server/src/). Each owns its repository a
 | `specs` | Feature documents and the plan check |
 | `statistics` | Run facts, measures, member results, outcomes after merge |
 | `system` | Data folder, settings, language, identity, Claude usage |
-| `team` | Members, templates, versions, proposals |
+| `team` | Agents (`templates`), members, versions, proposals |
 
 ## Conventions
 

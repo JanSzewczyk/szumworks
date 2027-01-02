@@ -42,11 +42,11 @@
   },
   "limits": {
     "cost": "Limit kosztu (USD)",
-    "hint": "Obowiązują, gdy ani wzorzec, ani projekt nie mówi inaczej.",
+    "hint": "Obowiązują, gdy ani agent, ani projekt nie mówi inaczej.",
     "minutes": "Limit czasu (min)",
     "save": "Zapisz wartości domyślne",
     "saved": "Zapisano wartości domyślne",
-    "title": "Wartości domyślne członków",
+    "title": "Wartości domyślne agentów",
     "turns": "Limit tur"
   },
   "sources": {
