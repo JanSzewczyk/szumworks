@@ -8,9 +8,8 @@ import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { useSetService } from "~/features/factory";
 import { useRuns } from "~/features/runs";
-import { useChecks } from "~/features/schedule";
+import { ScheduleTab, useWatchedChecks } from "~/features/schedule";
 import { useTasks } from "~/features/tasks";
-import { live, REFRESH_MS } from "~/lib/query-client";
 import { attention, working } from "~/utils/attention";
 import { GateTab } from "../components/gate-tab";
 import { ProjectForm } from "../components/project-form";
@@ -26,6 +25,7 @@ import { useProfiles } from "../queries/use-profiles";
 import { useWatchedProject } from "../queries/use-project";
 import { type ProjectTab, parseProjectTab } from "../utils/project-tab";
 import { rescanInput } from "../utils/rescan";
+import { scheduleMark } from "../utils/schedule-mark";
 
 type ProjectPageProps = {
   projectId: string;
@@ -38,7 +38,7 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
   const { project, latestRun } = useWatchedProject(projectId);
   const profiles = useProfiles();
   const tasks = useTasks();
-  const checks = useChecks(live(REFRESH_MS));
+  const checks = useWatchedChecks();
   const runs = useRuns();
   const navigate = useNavigate();
   const [error, setError] = React.useState<string | null>(null);
@@ -107,6 +107,7 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
   }
 
   const ownRuns = runs.filter((run) => run.projectId === project.id);
+  const ownChecks = checks.filter((check) => check.projectId === project.id);
   const gateRunning = latestRun?.status === GateStatus.RUNNING;
   const missing = project.folderState === FolderState.MISSING;
 
@@ -134,7 +135,7 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
       ) : null}
 
       <Tabs className="gap-8" onValueChange={(next) => onTabChange(parseProjectTab(next))} value={tab}>
-        <ProjectTabs gate={latestRun?.status ?? null} />
+        <ProjectTabs gate={latestRun?.status ?? null} schedule={scheduleMark(ownChecks)} />
         {/* The overview of a project that is on lists the missing folder among what needs attention. */}
         {missing && (tab !== "overview" || !project.enabled) ? (
           <Alert variant="destructive">
@@ -145,7 +146,7 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
         ) : null}
         <TabsContent value="overview">
           <ProjectOverview
-            checks={checks.filter((check) => check.projectId === project.id)}
+            checks={ownChecks}
             latestRun={latestRun}
             onSwitchOn={() => switchProject(true)}
             project={project}
@@ -157,6 +158,9 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
         </TabsContent>
         <TabsContent value="gate">
           <GateTab onRun={() => gate.mutate()} project={project} run={latestRun} />
+        </TabsContent>
+        <TabsContent value="schedule">
+          <ScheduleTab checks={ownChecks} project={project} />
         </TabsContent>
         {/* Stays mounted, so that switching tabs does not drop what was typed into the form. */}
         <TabsContent className="flex flex-col gap-4 data-[state=inactive]:hidden" forceMount value="config">

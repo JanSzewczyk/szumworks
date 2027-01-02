@@ -1,4 +1,4 @@
-export const PROJECT_TABS = ["overview", "gate", "config"] as const;
+export const PROJECT_TABS = ["overview", "gate", "schedule", "config"] as const;
 
 export type ProjectTab = (typeof PROJECT_TABS)[number];
 

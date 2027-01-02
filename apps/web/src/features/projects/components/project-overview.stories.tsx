@@ -48,7 +48,7 @@ export const NothingWaits = meta.story({});
 
 NothingWaits.test("Shows the counts and the open tasks only", async ({ canvas }) => {
   await expect(canvas.queryByRole("heading", { name: "Needs attention" })).not.toBeInTheDocument();
-  await expect(canvas.getByRole("link", { name: "2 of 3" })).toBeVisible();
+  await expect(canvas.getByRole("link", { name: "2 of 3" })).toHaveAttribute("href", "/projects/store?tab=schedule");
   await expect(canvas.getByRole("link", { name: "Describe the templates in the README" })).toBeVisible();
   await expect(canvas.queryByText("Something finished")).not.toBeInTheDocument();
 });
@@ -100,7 +100,10 @@ Runs.test("Lists what waits and what is under way", async ({ canvas }) => {
   await expect(canvas.getByText("Question from the team")).toBeVisible();
   await expect(canvas.getByText("Urgent")).toBeVisible();
   await expect(canvas.getByRole("link", { name: "Answer" })).toBeVisible();
-  await expect(canvas.getByRole("link", { name: "View schedule" })).toBeVisible();
+  await expect(canvas.getByRole("link", { name: "View schedule" })).toHaveAttribute(
+    "href",
+    "/projects/store?tab=schedule"
+  );
   await expect(canvas.getByRole("link", { name: "Filter clients by status" })).toBeVisible();
   await expect(canvas.getByRole("link", { name: "Export the timeline to PDF" })).toBeVisible();
 });

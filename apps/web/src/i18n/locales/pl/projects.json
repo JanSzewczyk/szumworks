@@ -129,7 +129,9 @@
   "marks": {
     "failed": "Nie przeszła",
     "interrupted": "Przerwana",
-    "running": "Trwa"
+    "problem": "Problem",
+    "running": "Trwa",
+    "unchecked": "Nie udało się sprawdzić"
   },
   "menu": {
     "label": "Więcej działań",
@@ -203,7 +205,8 @@
   "tabs": {
     "config": "Konfiguracja",
     "gate": "Bramka",
-    "overview": "Przegląd"
+    "overview": "Przegląd",
+    "schedule": "Harmonogram"
   },
   "tiles": {
     "checks": "Włączone kontrole",

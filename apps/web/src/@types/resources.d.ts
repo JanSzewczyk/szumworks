@@ -533,7 +533,9 @@ export default interface Resources {
     "marks": {
       "failed": "Nie przeszła",
       "interrupted": "Przerwana",
-      "running": "Trwa"
+      "problem": "Problem",
+      "running": "Trwa",
+      "unchecked": "Nie udało się sprawdzić"
     },
     "menu": {
       "label": "Więcej działań",
@@ -607,7 +609,8 @@ export default interface Resources {
     "tabs": {
       "config": "Konfiguracja",
       "gate": "Bramka",
-      "overview": "Przegląd"
+      "overview": "Przegląd",
+      "schedule": "Harmonogram"
     },
     "tiles": {
       "checks": "Włączone kontrole",
@@ -950,25 +953,41 @@ export default interface Resources {
       "7": "Co tydzień",
       "91": "Co kwartał"
     },
+    "dialog": {
+      "checks": "Kontrole",
+      "done": "Gotowe",
+      "open": "Zmień harmonogram",
+      "saved": "Zmiany zapisują się od razu.",
+      "title": "Harmonogram projektu {{name}}"
+    },
+    "disabled": "Wyłączona",
     "emptyHint": "Kontrole pojawią się po dodaniu projektu.",
     "enabled": "Włączona",
     "enabledLabel": "Włączona: {{label}}",
     "factoryOff": "Fabryka jest wyłączona na pulpicie, więc prace cykliczne nie ruszą same.",
     "frequency": "Częstotliwość",
     "frequencyLabel": "Częstotliwość: {{label}}",
+    "headline": {
+      "none": "Kontrole są wyłączone",
+      "some": "Włączone kontrole: {{enabled}} z {{total}}"
+    },
     "intervals": {
       "10080": "Raz w tygodniu",
       "1440": "Codziennie",
       "360": "Co 6 godzin",
       "60": "Co godzinę"
     },
+    "lastResult": "Ostatni wynik",
     "lastRun": "Ostatni start",
+    "lastStart": "Ostatni start",
     "member": "Kto",
     "memberGone": "Brak tej osoby",
     "memberLabel": "Kto: {{label}}",
     "memberUnfit": "{{name}} (nie może tego robić)",
     "never": "Jeszcze nie było",
     "next": "następny {{time}}",
+    "nextCheck": "Następna",
+    "nextRoutine": "Następny",
     "noModel": "Szumworks, bez modelu",
     "off": "wyłączona",
     "openTask": "Otwórz zadanie",
@@ -1010,9 +1029,11 @@ export default interface Resources {
         "title": "Selekcja zgłoszeń"
       }
     },
+    "routinesTitle": "Prace cykliczne",
     "runNow": "Uruchom teraz",
     "runNowLabel": "Uruchom teraz: {{label}}",
-    "title": "Harmonogram"
+    "title": "Harmonogram",
+    "viewProject": "Zobacz projekt"
   },
   "settings": {
     "autonomy": {

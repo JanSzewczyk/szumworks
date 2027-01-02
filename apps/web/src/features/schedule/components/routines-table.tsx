@@ -9,79 +9,17 @@ import {
   TableCell,
   TableRow
 } from "@szum-tech/design-system";
-import { ROUTINE_INTERVALS, ROUTINE_ROLES } from "@szumworks/shared/constants/routine";
+import { ROUTINE_INTERVALS } from "@szumworks/shared/constants/routine";
 import type { Project } from "@szumworks/shared/schemas/project";
 import type { Routine, RoutineSettings } from "@szumworks/shared/schemas/routine";
 import type { Member } from "@szumworks/shared/schemas/team";
-import { RoutineKind } from "@szumworks/shared/types/routine";
 import { Link } from "@tanstack/react-router";
 import { PlayIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { formatTime } from "../utils/labels";
+import { RoutineMember } from "./routine-member";
 import { ScheduleHeader } from "./schedule-header";
-
-/** A select cannot hold an empty value. */
-const AUTOMATIC = "auto";
-
-type MemberCellProps = {
-  routine: Routine;
-  members: Array<Member>;
-  label: string;
-  onAddHunter(): void;
-  onChange(memberId: string | null): void;
-};
-
-/** Who does it: a member whose role fits, or Szumworks itself. */
-function MemberCell({ routine, members, label, onAddHunter, onChange }: MemberCellProps) {
-  const { t } = useTranslation("schedule");
-  const roles = new Set(ROUTINE_ROLES[routine.kind]);
-  if (roles.size === 0) return <span className="text-mute">{t("noModel")}</span>;
-
-  const fitting = members.filter((member) => member.enabled && roles.has(member.settings.role));
-  /** Whoever was chosen stays on the list, or the reason for a refusal would not be seen and could not be changed. */
-  const assigned =
-    routine.memberId === null || fitting.some((member) => member.id === routine.memberId) ? null : routine.memberId;
-  const assignedName = members.find((member) => member.id === assigned)?.settings.name;
-  if (fitting.length === 0 && assigned === null && routine.kind === RoutineKind.DISCOVERY) {
-    return (
-      <Button onClick={onAddHunter} size="sm" variant="outline">
-        {t("addHunter")}
-      </Button>
-    );
-  }
-  if (fitting.length === 0 && assigned === null) {
-    return (
-      <Button asChild className="text-primary-text px-0" size="sm" variant="link">
-        <Link params={{ projectId: routine.projectId }} to="/team/$projectId">
-          {t("addMember")}
-        </Link>
-      </Button>
-    );
-  }
-  return (
-    <Select
-      aria-label={t("memberLabel", { label })}
-      className="w-48"
-      onValueChange={(value) => onChange(value === AUTOMATIC ? null : value)}
-      value={routine.memberId ?? AUTOMATIC}
-    >
-      <SelectContent>
-        <SelectItem value={AUTOMATIC}>{t("byRole")}</SelectItem>
-        {fitting.map((member) => (
-          <SelectItem key={member.id} value={member.id}>
-            {member.settings.name}
-          </SelectItem>
-        ))}
-        {assigned === null ? null : (
-          <SelectItem value={assigned}>
-            {assignedName ? t("memberUnfit", { name: assignedName }) : t("memberGone")}
-          </SelectItem>
-        )}
-      </SelectContent>
-    </Select>
-  );
-}
 
 type RoutinesTableProps = {
   project: Pick<Project, "name">;
@@ -149,11 +87,12 @@ export function RoutinesTable({
                 </Select>
               </TableCell>
               <TableCell>
-                <MemberCell
+                <RoutineMember
                   label={label}
                   members={members}
                   onAddHunter={onAddHunter}
                   onChange={(memberId) => configure(routine, { memberId })}
+                  pending={pending}
                   routine={routine}
                 />
               </TableCell>
