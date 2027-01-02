@@ -1,4 +1,34 @@
 {
+  "crew": {
+    "architect": {
+      "description": "Writes the specification of a feature with you, then a plan split into small slices. Changes no code.",
+      "name": "Architect"
+    },
+    "codebase-surveyor": {
+      "description": "Finds where in the code a feature belongs, the patterns to follow and what can be reused.",
+      "name": "Codebase surveyor"
+    },
+    "docs-researcher": {
+      "description": "Checks library versions and documentation, and the documents in the repository.",
+      "name": "Docs researcher"
+    },
+    "history-analyst": {
+      "description": "Looks in the history for similar changes and the reasons for the code as it is.",
+      "name": "History analyst"
+    },
+    "plan-reviewer": {
+      "description": "Judges a plan before any code: coverage of the criteria, contracts between modules, missing work and the size of slices.",
+      "name": "Plan reviewer"
+    },
+    "risk-analyst": {
+      "description": "Looks for what a feature can break or forget: tests, migrations, configuration and permissions.",
+      "name": "Risk analyst"
+    },
+    "spec-verifier": {
+      "description": "Compares a change with its specification and checks every criterion.",
+      "name": "Spec verifier"
+    }
+  },
   "describe": "A member without a base needs a description",
   "limits": "Limits must be positive numbers, and turns and minutes whole ones",
   "name": "Enter a name",

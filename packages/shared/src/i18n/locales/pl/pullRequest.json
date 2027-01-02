@@ -4,5 +4,11 @@
   "neutralBody": "Szczegóły tej zmiany są poza GitHubem.",
   "neutralTitle": "Zmiana utrzymaniowa",
   "notes": "Uwagi z przeglądu",
-  "notJudged": "nieocenione"
+  "notJudged": "nieocenione",
+  "proof": {
+    "command": "Polecenie: `{{ref}}`",
+    "screenshot": "Zrzut ekranu w Szumworks: {{name}}",
+    "test": "Test: „{{name}}” w `{{ref}}`"
+  },
+  "unproven": "**Bez dowodu**"
 }

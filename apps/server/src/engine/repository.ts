@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import type { RunFlow, RunStepKind } from "@szumworks/shared/flow";
 import {
   type AgentResult,
   type ConfigVersion,
@@ -9,16 +10,15 @@ import {
   type Run,
   type RunDecision,
   type RunEvent,
-  type RunFlow,
+  RunEventKind,
   type RunQuestion,
   type RunStep,
-  type RunStepKind,
   RunStepStatus,
   type RunSummary,
   type RunTask
 } from "@szumworks/shared/run";
 import { MemberRole } from "@szumworks/shared/team";
-import { and, asc, desc, eq, gte, inArray, isNull, sum } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, sql, sum } from "drizzle-orm";
 import type { AppDatabase } from "#db/client";
 import { OPEN_STATUSES } from "#db/open-runs";
 import {
@@ -27,6 +27,7 @@ import {
   runCosts,
   runDecisions,
   runEvents,
+  runEvidence,
   runQuestions,
   runSteps,
   runs
@@ -96,6 +97,7 @@ export type NewRun = {
   configVersionId: string;
   flow: RunFlow;
   modulePath: string | null;
+  modulePaths: Array<string>;
   projectId: string;
   projectName: string;
   task: RunTask;
@@ -103,6 +105,29 @@ export type NewRun = {
 };
 
 export type NewStep = Pick<StepRow, "kind" | "round" | "runId" | "startCommit" | "status"> & Partial<StepRow>;
+
+export type EvidenceRow = typeof runEvidence.$inferSelect;
+
+/** One of the steps with the same kind, module and member in the same round; the others are its earlier attempts. */
+function isSameStep(
+  step: Pick<StepRow, "kind" | "modulePath" | "part" | "round">,
+  other: { kind: RunStepKind; modulePath?: string | null; part?: string | null; round: number }
+): boolean {
+  return (
+    step.kind === other.kind &&
+    step.round === other.round &&
+    step.modulePath === (other.modulePath ?? null) &&
+    step.part === (other.part ?? null)
+  );
+}
+
+/** What the run is at: a step that goes on or waits, or else the last one. */
+function currentOf(steps: ReadonlyArray<StepRow>): StepRow | undefined {
+  return (
+    steps.findLast((step) => step.status === RunStepStatus.RUNNING || step.status === RunStepStatus.WAITING) ??
+    steps.at(-1)
+  );
+}
 
 export type RunChange = { runId: string; event?: RunEvent };
 
@@ -125,7 +150,10 @@ export function createRunRepository({ orm }: AppDatabase, now: () => Date = () =
   }
 
   return {
-    addDecision(runId: string, decision: { kind: DecisionKind; reason: string; reviewMs: number; waitingMs: number }) {
+    addDecision(
+      runId: string,
+      decision: { kind: DecisionKind; reason: string; reviewMs: number; stepId: string | null; waitingMs: number }
+    ) {
       orm
         .insert(runDecisions)
         .values({ ...decision, at: now(), runId })
@@ -141,6 +169,14 @@ export function createRunRepository({ orm }: AppDatabase, now: () => Date = () =
         .get();
       tell({ event: toEvent(row), runId: row.runId });
       return row.id;
+    },
+
+    addEvidence(values: ReadonlyArray<Omit<typeof runEvidence.$inferInsert, "at" | "id">>): void {
+      if (values.length === 0) return;
+      orm
+        .insert(runEvidence)
+        .values(values.map((value) => ({ ...value, at: now() })))
+        .run();
     },
 
     addFindings(step: StepRow, findings: ReadonlyArray<Finding>): void {
@@ -159,7 +195,7 @@ export function createRunRepository({ orm }: AppDatabase, now: () => Date = () =
 
     addStep(values: NewStep): StepRow {
       const existing = steps(values.runId);
-      const same = existing.filter((step) => step.kind === values.kind && step.round === values.round);
+      const same = existing.filter((step) => isSameStep(step, values));
       const row = orm
         .insert(runSteps)
         .values({
@@ -188,6 +224,16 @@ export function createRunRepository({ orm }: AppDatabase, now: () => Date = () =
       return changes > 0;
     },
 
+    /** Commands a step ran to the end without an error, newest last. */
+    commandsOf(stepId: string): Array<EventRow> {
+      return orm
+        .select()
+        .from(runEvents)
+        .where(and(eq(runEvents.stepId, stepId), eq(runEvents.kind, RunEventKind.COMMAND), eq(runEvents.exitCode, 0)))
+        .orderBy(asc(runEvents.id))
+        .all();
+    },
+
     create(values: NewRun & Pick<RunRow, "status">): RunRow {
       const id = randomUUID();
       const time = now();
@@ -212,11 +258,12 @@ export function createRunRepository({ orm }: AppDatabase, now: () => Date = () =
         .where(eq(runDecisions.runId, runId))
         .orderBy(asc(runDecisions.id))
         .all()
-        .map(({ at, kind, reason, reviewMs, waitingMs }) => ({
+        .map(({ at, kind, reason, reviewMs, stepId, waitingMs }) => ({
           at: at.toISOString(),
           kind,
           reason,
           reviewMs,
+          stepId,
           waitingMs
         }));
     },
@@ -232,6 +279,10 @@ export function createRunRepository({ orm }: AppDatabase, now: () => Date = () =
         .all()
         .reverse()
         .map(toEvent);
+    },
+
+    evidence(runId: string): Array<EvidenceRow> {
+      return orm.select().from(runEvidence).where(eq(runEvidence.runId, runId)).orderBy(asc(runEvidence.id)).all();
     },
 
     find,
@@ -267,7 +318,7 @@ export function createRunRepository({ orm }: AppDatabase, now: () => Date = () =
         .slice(0, LISTED_FINISHED);
       return [...open, ...finished].map((row) => {
         const rows = steps(row.id);
-        const last = rows.at(-1);
+        const last = currentOf(rows);
         const question = orm
           .select()
           .from(runQuestions)
@@ -278,7 +329,14 @@ export function createRunRepository({ orm }: AppDatabase, now: () => Date = () =
           last && isRunOpen(row.status)
             ? { kind: last.kind, memberId: last.memberId, memberName: last.memberName }
             : null;
-        return { ...toRun(row, rows), currentStep: current, question: question?.question ?? null };
+        const working = rows.filter((step) => step.status === RunStepStatus.RUNNING).map((step) => step.memberId);
+        return {
+          ...toRun(row, rows),
+          crew: [...new Set(rows.flatMap((step) => (step.memberId === null ? [] : [step.memberId])))],
+          currentStep: current,
+          question: question?.question ?? null,
+          workingIds: working.filter((id) => id !== null)
+        };
       });
     },
 
@@ -317,7 +375,7 @@ export function createRunRepository({ orm }: AppDatabase, now: () => Date = () =
         .select()
         .from(runQuestions)
         .where(eq(runQuestions.runId, runId))
-        .orderBy(asc(runQuestions.askedAt))
+        .orderBy(asc(runQuestions.askedAt), sql`rowid`)
         .all()
         .map(toQuestion);
     },

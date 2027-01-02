@@ -1,8 +1,9 @@
-import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import type { AgentCatalog } from "@szumworks/shared/agent-catalog";
+import { flowStep, RunFlow, RunStepKind, StepEach, StepGate } from "@szumworks/shared/flow";
 import { type GateStep, type Project, StepStatus } from "@szumworks/shared/project";
 import { ROUTINE_ROLES, ROUTINE_SKILLS, type RoutineKind } from "@szumworks/shared/routine";
 import {
@@ -12,18 +13,23 @@ import {
   type Failure,
   FailureCode,
   FindingSeverity,
-  FLOW_STEPS,
   RunEventKind,
-  RunFlow,
   RunStatus,
-  RunStepKind,
   RunStepStatus
 } from "@szumworks/shared/run";
 import type { Result, ServiceError } from "@szumworks/shared/service-error";
 import { redactSecrets } from "@szumworks/shared/task-prompt";
+import { Permission } from "@szumworks/shared/team";
 import i18next from "i18next";
 import { z } from "zod";
-import type { AgentEvent, AgentOutcome, AgentRunner, AgentSpend } from "#adapters/agent-runner";
+import {
+  type AgentEvent,
+  type AgentOutcome,
+  type AgentRunner,
+  type AgentSpend,
+  type AgentTool,
+  appTool
+} from "#adapters/agent-runner";
 import type { CodeHost } from "#adapters/code-host";
 import { sandboxWrapper, secretFolders } from "#adapters/command-sandbox";
 import type { ProcessRegistry } from "#adapters/processes";
@@ -33,9 +39,22 @@ import { gateSteps, prepareSteps, runSteps } from "#catalog/gate";
 import { git, resolveBranch } from "#catalog/git";
 import type { CatalogRepository } from "#catalog/repository";
 import { createAccess, mayChange, toolsFor } from "#engine/access";
+import { type RunningApp, startApp } from "#engine/app-browser";
 import { auditRepository } from "#engine/audit";
 import { agentEnv, emptyConfigDir, gateEnv } from "#engine/environment";
-import { type Reporter, resolveReporter, resolveTeam, type Team, type TeamSources, type Worker } from "#engine/members";
+import { collectEvidence, evidenceNow, screenFile } from "#engine/evidence";
+import { createFeatureSteps } from "#engine/feature-steps";
+import {
+  type Reporter,
+  resolveFeatureStaff,
+  resolveModulesStaff,
+  resolveReporter,
+  resolveTeam,
+  type Staff,
+  staffOfTeam,
+  type TeamSources,
+  type Worker
+} from "#engine/members";
 import {
   answerPrompt,
   answersText,
@@ -43,18 +62,23 @@ import {
   CONTINUE_PROMPT,
   fixesPrompt,
   instructionsFor,
+  placeText,
+  qaPrompt,
   RESULT_PROMPT,
   reviewPrompt,
   taskText,
-  testsPrompt
+  testsPrompt,
+  verifyPrompt
 } from "#engine/prompts";
 import { pullRequestText } from "#engine/pull-request-text";
 import { createReports, ReportResultSchema } from "#engine/reports";
 import { lastOf, type RunRepository, type RunRow, type StepRow } from "#engine/repository";
 import { dependenciesPrompt } from "#engine/routine-prompts";
+import { createSliceDocuments } from "#engine/slice-documents";
 import {
   createWorktree,
   openWorktree,
+  ownerOf,
   readPatch,
   readProjectRules,
   removeWorktree,
@@ -66,6 +90,8 @@ import {
 } from "#engine/worktree";
 import type { RoutineRepository } from "#foreman/repository";
 import { type Gh, repositorySlug } from "#scheduler/github";
+import { DocumentName } from "#specs/documents";
+import type { SpecRepository } from "#specs/repository";
 import type { TeamRepository } from "#team/repository";
 
 const FETCH_TIMEOUT_MS = 60_000;
@@ -114,6 +140,7 @@ export type StepOptions = {
   projects: CatalogRepository;
   routines: RoutineRepository;
   runs: RunRepository;
+  specs: SpecRepository;
   tasks: TaskRepository;
   team: TeamRepository;
   transcriptsDir: string;
@@ -136,10 +163,30 @@ function blocked(code: FailureCode, detail = "", values?: Partial<StepRow>): Ste
   return { failure: { code, detail: detail.slice(-MAX_DETAIL) }, kind: "blocked", ...(values ? { values } : {}) };
 }
 
-/** Folders a run may change. */
-function foldersOf(run: RunRow): Array<string> {
-  return [run.modulePath ?? "."];
+/** The module a step works in, or `null` for the whole project or all modules of the run. */
+function moduleOf({ run, step }: Pick<StepContext, "run" | "step">): string | null {
+  return step.modulePath ?? run.modulePath;
 }
+
+/** Folders a step may change. */
+function foldersOf(context: Pick<StepContext, "run" | "step">): Array<string> {
+  const modulePath = moduleOf(context);
+  if (modulePath !== null) return [modulePath];
+  return context.run.modulePaths.length > 0 ? context.run.modulePaths : ["."];
+}
+
+/** Found something to repair, and was not just cut short. */
+function hasObjected({ failure, status }: StepRow): boolean {
+  return status === RunStepStatus.FAILED && !failure;
+}
+
+/** Kinds whose verdicts are heard out together. */
+const VERDICTS: ReadonlyArray<RunStepKind> = [RunStepKind.VERIFY, RunStepKind.REVIEW, RunStepKind.QA];
+
+const UNKNOWN_PART = "unknown";
+
+/** Who claims something about a criterion without having written the change. */
+const WITNESSES = new Set<RunStepKind>([RunStepKind.TESTS, ...VERDICTS]);
 
 function spendOf(step: StepRow): AgentSpend {
   return {
@@ -187,10 +234,13 @@ function isAccepted(result: AgentResult): boolean {
 
 /** Carries out one step of a run at a time. What comes next is not decided here. */
 export function createStepRunner(options: StepOptions) {
-  const { agents, codeHost, dataDir, projects, runs, transcriptsDir, worktreesDir } = options;
+  const { agents, codeHost, dataDir, projects, runs, specs, tasks, transcriptsDir, worktreesDir } = options;
   const { now = () => new Date(), processes, retryDelayMs = 10_000 } = options;
   const emptyDir = emptyConfigDir(dataDir);
   const reports = createReports(options);
+  const documents = createSliceDocuments({ runs, specs, tasks });
+  /** Steps that run at the same time share the checkout, which is made once. */
+  const checkouts = new Map<string, ReturnType<typeof checkout>>();
 
   function projectOf(run: RunRow): Project {
     const [error, project] = projects.find(run.projectId);
@@ -208,13 +258,25 @@ export function createStepRunner(options: StepOptions) {
 
   function teamFor(
     project: Project,
-    { flow, memberId, modulePath }: { flow: RunFlow; memberId: string | null; modulePath: string | null }
-  ): Result<Team> {
+    {
+      flow,
+      memberId,
+      modulePath,
+      modulePaths
+    }: { flow: RunFlow; memberId: string | null; modulePath: string | null; modulePaths: ReadonlyArray<string> }
+  ): Result<Staff> {
     const [error, sources] = sourcesFor(project, modulePath, memberId);
     if (error) return [error, null];
-    return flow === RunFlow.TASK
-      ? resolveTeam(sources)
-      : resolveTeam({ ...sources, isRoutine: true }, ROUTINE_SKILLS[flow]);
+    if (flow === RunFlow.FEATURE) return resolveFeatureStaff(sources);
+    if (flow === RunFlow.MODULES) return resolveModulesStaff(sources, modulePaths);
+    const [teamError, team] =
+      flow === RunFlow.TASK ? resolveTeam(sources) : resolveTeam({ ...sources, isRoutine: true }, ROUTINE_SKILLS[flow]);
+    return teamError ? [teamError, null] : [null, staffOfTeam(team)];
+  }
+
+  function staffOf(run: RunRow, project: Project): Result<Staff> {
+    const { flow, modulePath, modulePaths } = run;
+    return teamFor(project, { flow, memberId: run.task.memberId ?? null, modulePath, modulePaths });
   }
 
   function reporterFor(project: Project, kind: RoutineKind, memberId: string | null): Result<Reporter> {
@@ -266,6 +328,10 @@ export function createStepRunner(options: StepOptions) {
     report();
   }
 
+  function installsNothing(flow: RunFlow): boolean {
+    return flow === RunFlow.FEATURE || !flowStep(flow, RunStepKind.PREPARE);
+  }
+
   function failureOf(steps: ReadonlyArray<GateStep>): GateStep | undefined {
     return steps.find((item) => item.status === StepStatus.FAILED);
   }
@@ -282,7 +348,7 @@ export function createStepRunner(options: StepOptions) {
     const [error, tree] = await createWorktree(project.path, folder, { branch: run.branch, commit: run.headCommit });
     if (error) return blocked(FailureCode.WORKTREE_FAILED, error.message);
     /** A flow that only reads needs nothing installed. */
-    const steps = FLOW_STEPS[run.flow].includes(RunStepKind.PREPARE) ? prepareSteps(project) : [];
+    const steps = installsNothing(run.flow) ? [] : prepareSteps(project);
     await runCommands(context, project, tree, steps, true);
     if (context.signal.aborted) {
       /** Left as it is, it would look ready the next time. */
@@ -305,7 +371,7 @@ export function createStepRunner(options: StepOptions) {
     const folder = worktreeFolder(worktreesDir, run.id);
     const [error, tree] = await createWorktree(project.path, folder, { branch: run.branch, commit });
     if (error) return blocked(FailureCode.WORKTREE_FAILED, error.message);
-    const steps = prepareSteps(project);
+    const steps = installsNothing(run.flow) ? [] : prepareSteps(project);
     await runCommands({ ...context, run: saved }, project, tree, steps, true);
     /** Commands that were skipped have prepared nothing. */
     if (context.signal.aborted) return { kind: "interrupted" };
@@ -318,59 +384,139 @@ export function createStepRunner(options: StepOptions) {
   async function check(context: StepContext, project: Project, tree: Worktree): Promise<StepEnd> {
     const { run, step } = context;
     const isBaseline = step.kind === RunStepKind.BASELINE;
-    /** Ignored files are not in the diff the user approves, so the change must pass without what was left in them. */
-    const preparation = isBaseline ? [] : prepareSteps(project);
-    const [resetError] = await resetWorktree(tree, run.headCommit, { all: !isBaseline });
+    const isWhole = step.kind === RunStepKind.GATE;
+    /**
+     * Ignored files are not in the diff the user approves, so the whole change must pass without what was left in
+     * them. The checks of one module only say whether the next one may start.
+     */
+    const preparation = isWhole ? prepareSteps(project) : [];
+    const [resetError] = await resetWorktree(tree, run.headCommit, { all: isWhole });
     if (resetError) return blocked(FailureCode.WORKTREE_FAILED, resetError.message);
-    const steps = [...preparation, ...gateSteps(project)];
+    const own = gateSteps(project).filter((item) => step.modulePath === null || item.module === step.modulePath);
+    if (step.modulePath !== null && own.length === 0) {
+      return { kind: "skipped", values: { endCommit: run.headCommit } };
+    }
+    const steps = [...preparation, ...own];
     await runCommands(context, project, tree, steps, preparation.length > 0);
     const isGreen = steps.length > preparation.length && steps.every((item) => item.status === StepStatus.PASSED);
     const values = { endCommit: run.headCommit };
+    if (isGreen && isBaseline) {
+      const [writeError, commit] = await documents.write(run, tree);
+      return writeError
+        ? blocked(FailureCode.WORKTREE_FAILED, writeError.message)
+        : { kind: "passed", values: { endCommit: commit } };
+    }
     if (isGreen) return { kind: "passed", values };
     const failed = failureOf(steps);
     return isBaseline ? blocked(FailureCode.BASELINE_RED, failed?.output, values) : { kind: "failed", values };
   }
 
-  async function promptFor({ run, step, history }: StepContext, project: Project, tree: Worktree): Promise<string> {
-    const work = { baseCommit: run.baseCommit, questions: runs.questions(run.id), task: run.task };
-    const gate = lastOf(history, RunStepKind.GATE);
-    const tests = lastOf(history, RunStepKind.TESTS);
-    const review = lastOf(history, RunStepKind.REVIEW);
-    if (step.kind === RunStepKind.BUILD) {
-      return run.flow === RunFlow.DEPENDENCIES
-        ? dependenciesPrompt(taskText(run.task), answersText(work.questions))
-        : buildPrompt(work);
-    }
-    if (step.kind === RunStepKind.TESTS) {
-      const [, files] = await tree.git(["diff", "--name-only", run.baseCommit, "HEAD"]);
-      return testsPrompt(work, files?.split("\n").filter(Boolean) ?? []);
-    }
-    if (step.kind === RunStepKind.REVIEW) {
-      const [error, diff] = await readPatch(tree, run.baseCommit, run.headCommit);
-      if (error) throw error;
-      const findings = tests?.result?.findings ?? [];
-      return reviewPrompt(work, { diff, env: project.env, findings, gate: gate?.gate ?? [] });
-    }
-    /** What sent the change back: the gate, the review or the user. */
-    const cause = history.findLast((item) => item.kind !== RunStepKind.FIXES);
-    const isGateRed = gate?.status === RunStepStatus.FAILED;
-    const reviewed = cause?.kind === RunStepKind.GATE ? null : review?.result;
-    return fixesPrompt(work, {
-      env: project.env,
-      findings: reviewed?.findings ?? (step.round === 1 ? (tests?.result?.findings ?? []) : []),
-      gate: isGateRed ? (gate.gate ?? []) : null,
-      note: cause?.kind === RunStepKind.DECISION ? (runs.decisions(run.id).at(-1)?.reason ?? null) : null,
-      unmet: (reviewed?.criteria ?? []).filter((item) => !item.met)
+  /** What a step of a change in several modules knows besides the task. */
+  function placeOf({ run, step }: StepContext): string {
+    if (run.flow !== RunFlow.MODULES) return "";
+    const { parentId, parts } = run.task;
+    const wanted = new Set<string>([
+      DocumentName.SPEC,
+      DocumentName.PLAN,
+      ...(step.kind === RunStepKind.VERIFY ? [DocumentName.TASKS] : [])
+    ]);
+    return placeText({
+      brief: parts?.find((part) => part.modulePath === step.modulePath)?.brief ?? "",
+      documents: parentId ? specs.latest(parentId).filter((document) => wanted.has(document.name)) : [],
+      modulePath: step.modulePath,
+      modulePaths: run.modulePaths
     });
+  }
+
+  /** What has to be repaired: everything that was found together with what sent the change back. */
+  function fixesFor(context: StepContext, project: Project): string {
+    const { history, run, step } = context;
+    const { modulePath } = step;
+    function isHere(path: string | null): boolean {
+      if (path === null || modulePath === null) return true;
+      const owner = ownerOf(path, run.modulePaths);
+      return owner === null || owner === modulePath;
+    }
+    const cause = history.findLast(
+      (item) => hasObjected(item) && (item.modulePath === null || item.modulePath === modulePath)
+    );
+    const isGate = cause?.kind === RunStepKind.GATE || cause?.kind === RunStepKind.MODULE_GATE;
+    const gates = history.filter((item) => item.gate && (item.modulePath === null || item.modulePath === modulePath));
+    const red = isGate ? cause : gates.findLast((item) => item.kind !== RunStepKind.BASELINE);
+    /** The last round of verdicts, which is the one the user saw when it is them who sent it back. */
+    const judged = isGate ? [] : history.filter((item) => VERDICTS.includes(item.kind) && item.result);
+    const reviewed = judged.filter((item) => item.round === judged.at(-1)?.round).flatMap((item) => item.result ?? []);
+    const tests = history.findLast((item) => item.kind === RunStepKind.TESTS && item.modulePath === modulePath);
+    const findings =
+      reviewed.length > 0
+        ? reviewed.flatMap((result) => result.findings)
+        : step.round === 1
+          ? (tests?.result?.findings ?? [])
+          : [];
+    return fixesPrompt(
+      { baseCommit: run.baseCommit, place: placeOf(context), questions: runs.questions(run.id), task: run.task },
+      {
+        env: project.env,
+        findings: findings.filter((finding) => isHere(finding.file)),
+        gate: red && hasObjected(red) ? (red.gate ?? []) : null,
+        note: cause?.kind === RunStepKind.DECISION ? (runs.decisions(run.id).at(-1)?.reason ?? null) : null,
+        unmet: reviewed.flatMap((result) => result.criteria).filter((item) => !item.met)
+      }
+    );
+  }
+
+  async function promptFor(
+    context: StepContext,
+    project: Project,
+    tree: Worktree,
+    app: RunningApp | { reason: string } | null
+  ): Promise<string> {
+    const { history, run, step } = context;
+    const { baseCommit } = run;
+    const work = { baseCommit, place: placeOf(context), questions: runs.questions(run.id), task: run.task };
+    const gate = lastOf(history, RunStepKind.GATE)?.gate ?? [];
+    async function changed(): Promise<Array<string>> {
+      const [, files] = await tree.git(["diff", "--name-only", baseCommit, "HEAD"]);
+      const all = files?.split("\n").filter(Boolean) ?? [];
+      const { modulePath } = step;
+      return modulePath === null ? all : all.filter((file) => ownerOf(file, run.modulePaths) === modulePath);
+    }
+    async function diff(): Promise<string> {
+      const [error, patch] = await readPatch(tree, baseCommit, run.headCommit);
+      if (error) throw error;
+      return patch;
+    }
+    switch (step.kind) {
+      case RunStepKind.BUILD:
+        return run.flow === RunFlow.DEPENDENCIES
+          ? dependenciesPrompt(taskText(run.task), answersText(work.questions))
+          : buildPrompt(work);
+      case RunStepKind.TESTS:
+        return testsPrompt(work, await changed());
+      case RunStepKind.VERIFY:
+        return verifyPrompt(work, { diff: await diff(), env: project.env, gate });
+      case RunStepKind.QA:
+        return qaPrompt(work, { app: app ?? { reason: "" }, changedFiles: await changed() });
+      case RunStepKind.REVIEW: {
+        const findings = history
+          .filter((item) => item.kind === RunStepKind.TESTS)
+          .flatMap((item) => item.result?.findings ?? []);
+        return reviewPrompt(work, { diff: await diff(), env: project.env, findings, gate });
+      }
+      default:
+        return fixesFor(context, project);
+    }
+  }
+
+  /** A text as it goes into the log: paths as the project knows them, and no secrets. */
+  function cleaner(project: Project, tree: Worktree): (text: string) => string {
+    return (text) => redactSecrets(text.replaceAll(`${tree.folder}/`, ""), project.env).slice(0, MAX_EVENT_TEXT);
   }
 
   /** Writes what a session does into the log while it does it. */
   function eventWriter({ run, step }: StepContext, project: Project, tree: Worktree) {
     const open = new Map<string, { id: number; startedAt: number; isCommand: boolean }>();
-    function clean(text: string): string {
-      /** Paths as the project knows them, without the folder of the checkout. */
-      return redactSecrets(text.replaceAll(`${tree.folder}/`, ""), project.env).slice(0, MAX_EVENT_TEXT);
-    }
+    const clean = cleaner(project, tree);
     return (event: AgentEvent): void => {
       const common = { runId: run.id, stepId: step.id };
       if (event.type === "text") {
@@ -414,7 +560,7 @@ export function createStepRunner(options: StepOptions) {
       const file = path.join(folder, "task.md");
       writeFileSync(file, prompt, { mode: 0o600 });
       const { durationMs, exitCode, output } = await runCommand(command, {
-        cwd: path.join(tree.folder, run.modulePath ?? "."),
+        cwd: path.join(tree.folder, moduleOf({ run, step }) ?? "."),
         env: { ...gateEnv(process.env, project.env, emptyDir), SZUMWORKS_STEP: step.kind, SZUMWORKS_TASK_FILE: file },
         processes,
         signal,
@@ -441,7 +587,7 @@ export function createStepRunner(options: StepOptions) {
       };
       if (exitCode === 0) return { result };
       /** A review that exits with an error has an objection; any other work has failed. */
-      return step.kind === RunStepKind.REVIEW && exitCode !== null
+      return VERDICTS.includes(step.kind) && exitCode !== null
         ? {
             result: {
               ...result,
@@ -485,7 +631,7 @@ export function createStepRunner(options: StepOptions) {
     context: StepContext,
     project: Project,
     tree: Worktree,
-    work: { prompt: string; schema: z.ZodType<T>; worker: Worker }
+    work: { appTools?: ReadonlyArray<AgentTool>; prompt: string; schema: z.ZodType<T>; worker: Worker }
   ): Promise<Ended<T>> {
     /** The sandbox keeps the user's own npm cache read-only, and without one npm fails. */
     const npmCache = realpathSync(mkdtempSync(path.join(tmpdir(), "szumworks-npm-")));
@@ -501,18 +647,29 @@ export function createStepRunner(options: StepOptions) {
     project: Project,
     tree: Worktree,
     {
+      appTools = [],
       npmCache,
       prompt: firstPrompt,
       schema,
       worker
-    }: { npmCache: string; prompt: string; schema: z.ZodType<T>; worker: Worker }
+    }: {
+      appTools?: ReadonlyArray<AgentTool>;
+      npmCache: string;
+      prompt: string;
+      schema: z.ZodType<T>;
+      worker: Worker;
+    }
   ): Promise<Ended<T>> {
     const { run, signal, step } = context;
-    const folders = foldersOf(run);
-    const rules = await readProjectRules(tree, run.baseCommit, run.modulePath);
+    const folders = foldersOf(context);
+    const modulePath = moduleOf(context);
+    const rules = await readProjectRules(tree, run.baseCommit, modulePath === null ? run.modulePaths : [modulePath]);
+    const closed = documents.folderOf(run);
     const isReport = step.kind === RunStepKind.REPORT;
     const instructions = instructionsFor(worker, { folders, isReport, language: i18next.language, project, rules });
     const access = createAccess({
+      appTools: appTools.map((tool) => appTool(tool.name)),
+      closed: closed === null ? [] : [closed],
       folders,
       permissions: worker.permissions,
       readable: worker.readable,
@@ -530,6 +687,7 @@ export function createStepRunner(options: StepOptions) {
     let isResultAsked = false;
     for (let tries = 1; ; tries += 1) {
       const outcome = await agents.run({
+        appTools,
         cwd: tree.folder,
         decide: access,
         env: { ...agentEnv(process.env, project.env, emptyDir), npm_config_cache: npmCache },
@@ -585,11 +743,6 @@ export function createStepRunner(options: StepOptions) {
       }
       return { end: endOf(outcome) };
     }
-  }
-
-  function workerFor(kind: RunStepKind, team: Team): Worker | null {
-    if (kind === RunStepKind.TESTS) return team.tester;
-    return kind === RunStepKind.REVIEW ? team.reviewer : team.developer;
   }
 
   /** Who works on the step, written down before the work starts. */
@@ -677,35 +830,116 @@ export function createStepRunner(options: StepOptions) {
     return error ? blocked(FailureCode.GITHUB_FAILED, error.message) : reported(run, step, result);
   }
 
+  const feature = createFeatureSteps({
+    async converse(context, { first, schema, worker }) {
+      const project = projectOf(context.run);
+      const place = await openCheckout(context, project);
+      if (!("tree" in place)) return { end: place };
+      const ended = await runSession(context, project, place.tree, {
+        prompt: await openingOf(context, first),
+        schema,
+        worker
+      });
+      if ("end" in ended) return ended;
+      const result = redacted(schema, ended.result, project);
+      const interruption = interruptionOf(context.step, AgentResultSchema.parse(result));
+      return interruption ? { end: interruption } : { result };
+    },
+    now,
+    runs,
+    specs,
+    tasks
+  });
+
+  async function prepareFeature(context: StepContext, project: Project, tree: Worktree): Promise<StepEnd> {
+    const [staffError, staff] = staffOf(context.run, project);
+    if (staffError) return blocked(FailureCode.TEAM_CHANGED, staffError.message);
+    const worker = staff.workerFor(context.step);
+    const isMembers = flowStep(context.run.flow, context.step.kind)?.role !== null;
+    if (worker && isMembers) assign(context, worker, runs.saveConfig(staff.config));
+    return feature.perform(context, project, tree, staff);
+  }
+
+  /** The app for a QA member who may run it, or why there is none. The reason is kept in the log for the user. */
+  async function appFor(
+    { run, signal, step }: StepContext,
+    project: Project,
+    tree: Worktree,
+    worker: Worker
+  ): Promise<RunningApp | { reason: string }> {
+    const folder = path.dirname(screenFile(transcriptsDir, run.id, ""));
+    function nextScreen(): { id: string; file: string } {
+      const own = existsSync(folder) ? readdirSync(folder).filter((name) => name.startsWith(`${step.position}-`)) : [];
+      const id = `${step.position}-${own.length + 1}`;
+      return { file: screenFile(transcriptsDir, run.id, id), id };
+    }
+    const app = worker.permissions.includes(Permission.RUN_APP)
+      ? await startApp({
+          env: gateEnv(process.env, project.env, emptyDir),
+          folder: tree.folder,
+          nextScreen,
+          processes,
+          project,
+          signal,
+          timeoutMs: worker.limits.timeoutMinutes * 60_000,
+          wrapper: wrapperFor(project, tree.folder)
+        })
+      : { reason: i18next.t("errors:mayNotRunApp") };
+    if ("url" in app) return app;
+    const reason = redactSecrets(app.reason, project.env);
+    runs.addEvent({ kind: RunEventKind.MESSAGE, runId: run.id, stepId: step.id, text: reason });
+    return { reason };
+  }
+
+  /** Nothing has changed in any module, and this was the last one that could. */
+  function isUnchanged({ history, run, step }: StepContext, changed: ReadonlyArray<string>): boolean {
+    if (step.kind !== RunStepKind.BUILD || changed.length > 0) return false;
+    if (run.flow === RunFlow.TASK) return true;
+    const isLast = step.modulePath === run.modulePaths.at(-1);
+    return run.flow === RunFlow.MODULES && isLast && history.every((item) => item.changedFiles.length === 0);
+  }
+
   async function work(context: StepContext, project: Project, tree: Worktree): Promise<StepEnd> {
-    const { isContinued, run, step } = context;
-    const [teamError, team] = teamFor(project, {
-      flow: run.flow,
-      memberId: run.task.memberId ?? null,
-      modulePath: run.modulePath
-    });
-    if (teamError) return blocked(FailureCode.TEAM_CHANGED, teamError.message);
-    const worker = workerFor(step.kind, team);
-    if (!worker) return { kind: "skipped", values: { endCommit: run.headCommit } };
-    assign(context, worker, runs.saveConfig(team.config));
+    const { history, isContinued, run, step } = context;
+    const [staffError, staff] = staffOf(run, project);
+    if (staffError) return blocked(FailureCode.TEAM_CHANGED, staffError.message);
+    const worker = staff.workerFor(step);
+    const isForMember = flowStep(run.flow, step.kind)?.each === StepEach.MEMBER;
+    if (!worker && isForMember) return blocked(FailureCode.TEAM_CHANGED, i18next.t("errors:noReviewer"));
+    /** There is nothing to test in a module the change left alone. */
+    const build = history.findLast((item) => item.kind === RunStepKind.BUILD && item.modulePath === step.modulePath);
+    const isIdle = step.kind === RunStepKind.TESTS && step.modulePath !== null && build?.changedFiles.length === 0;
+    if (!worker || isIdle) return { kind: "skipped", values: { endCommit: run.headCommit } };
+    assign(context, worker, runs.saveConfig(staff.config));
 
     if (!(isContinued && step.sessionId !== null)) {
       const [resetError] = await resetWorktree(tree, run.headCommit, { all: false });
       if (resetError) return blocked(FailureCode.WORKTREE_FAILED, resetError.message);
     }
-    const prompt = await openingOf(context, () => promptFor(context, project, tree));
-
-    const ended =
-      worker.command === null
-        ? await runSession(context, project, tree, { prompt, schema: AgentResultSchema, worker })
-        : await runShellMember(context, project, tree, { command: worker.command, prompt, worker });
+    const app = step.kind === RunStepKind.QA ? await appFor(context, project, tree, worker) : null;
+    const appTools = app && "tools" in app ? app.tools : [];
+    let ended: Ended;
+    try {
+      const prompt = await openingOf(context, () => promptFor(context, project, tree, app));
+      ended =
+        worker.command === null
+          ? await runSession(context, project, tree, { appTools, prompt, schema: AgentResultSchema, worker })
+          : await runShellMember(context, project, tree, { command: worker.command, prompt, worker });
+    } finally {
+      if (app && "close" in app) await app.close();
+    }
     if ("end" in ended) return ended.end;
 
     const result = redacted(AgentResultSchema, ended.result, project);
     const interruption = interruptionOf(step, result);
     if (interruption) return interruption;
 
-    const rules = { folders: foldersOf(run), permissions: worker.permissions };
+    const closed = documents.folderOf(run);
+    const rules = {
+      closed: closed === null ? [] : [closed],
+      folders: foldersOf(context),
+      permissions: worker.permissions
+    };
     const [settleError, settled] = await settleWorktree(tree, {
       allows: (file) => mayChange(file, rules),
       message: `${step.kind}: ${run.branch}`,
@@ -719,12 +953,23 @@ export function createStepRunner(options: StepOptions) {
       revertedFiles: settled.reverted
     };
     /** A routine that finds everything up to date has done its work; a task has not. */
-    if (run.flow === RunFlow.TASK && step.kind === RunStepKind.BUILD && settled.changed.length === 0) {
+    if (isUnchanged(context, settled.changed)) {
       return blocked(FailureCode.NO_CHANGES, result.notes, { result, revertedFiles: settled.reverted });
     }
-    if (step.kind !== RunStepKind.TESTS && step.kind !== RunStepKind.REVIEW) return { kind: "passed", values };
+    if (!WITNESSES.has(step.kind)) return { kind: "passed", values };
+    await collectEvidence({
+      clean: cleaner(project, tree),
+      commit: settled.commit,
+      criteria: run.task.criteria.length,
+      result,
+      runs,
+      step,
+      transcriptsDir,
+      tree
+    });
     runs.addFindings(step, result.findings);
-    return { kind: step.kind === RunStepKind.TESTS || isAccepted(result) ? "passed" : "failed", values };
+    const isVerdict = flowStep(run.flow, step.kind)?.gate === StepGate.REVIEW;
+    return { kind: isVerdict && !isAccepted(result) ? "failed" : "passed", values };
   }
 
   function awayOr(error: ServiceError): StepEnd {
@@ -742,18 +987,23 @@ export function createStepRunner(options: StepOptions) {
   async function publish({ run, history }: StepContext, project: Project, tree: Worktree): Promise<StepEnd> {
     const repository = repositorySlug(project.remoteUrl);
     if (!repository) return blocked(FailureCode.PUBLISH_FAILED, i18next.t("errors:noGithubRepository"));
+    const evidence = evidenceNow(runs.evidence(run.id), { headCommit: run.headCommit, steps: history });
+    const judged = history.filter((item) => VERDICTS.includes(item.kind) && item.result);
     const { body, title } = pullRequestText(run.task, {
       env: project.env,
+      evidence,
       gate: lastOf(history, RunStepKind.GATE)?.gate ?? [],
-      review: lastOf(history, RunStepKind.REVIEW)?.result ?? null
+      reviews: judged.filter((item) => item.round === judged.at(-1)?.round).flatMap((item) => item.result ?? [])
     });
+    const [documentsError, head] = await documents.conclude(run, tree, { evidence, history });
+    if (documentsError) return blocked(FailureCode.PUBLISH_FAILED, documentsError.message);
 
     let commit = run.publishedCommit;
-    const isSame = commit !== null && !(await tree.git(["diff", "--quiet", commit, run.headCommit]))[0];
+    const isSame = commit !== null && !(await tree.git(["diff", "--quiet", commit, head]))[0];
     if (commit === null || !isSame) {
       /** A change sent back after publishing becomes a second commit, so nothing published is rewritten. */
       const base = commit ?? run.baseCommit;
-      const [squashError, made] = await squash(tree, { base, head: run.headCommit, message: title });
+      const [squashError, made] = await squash(tree, { base, head, message: title });
       if (squashError) return blocked(FailureCode.PUBLISH_FAILED, squashError.message);
       commit = made;
       runs.update(run.id, { publishedCommit: commit });
@@ -772,22 +1022,68 @@ export function createStepRunner(options: StepOptions) {
     return { kind: "waiting", status: RunStatus.PUBLISHED, values: { endCommit: run.headCommit, failure: null } };
   }
 
+  function openCheckout(context: StepContext, project: Project): ReturnType<typeof checkout> {
+    const { id } = context.run;
+    const known = checkouts.get(id);
+    if (known) return known;
+    const made = checkout(context, project).finally(() => checkouts.delete(id));
+    checkouts.set(id, made);
+    return made;
+  }
+
   async function perform(context: StepContext): Promise<StepEnd> {
     const project = projectOf(context.run);
     const { kind } = context.step;
     const { flow } = context.run;
     if (kind === RunStepKind.PREPARE) return prepare(context, project);
     if (flow === RunFlow.REPOSITORY) return audit(context, project);
-    const place = await checkout(context, project);
+    const place = await openCheckout(context, project);
     if (!("tree" in place)) return place;
     if (kind === RunStepKind.PUBLISH) return publish(context, project, place.tree);
-    if (kind === RunStepKind.BASELINE || kind === RunStepKind.GATE) return check(context, project, place.tree);
+    if (flowStep(flow, kind)?.gate === StepGate.CHECKS) return check(context, project, place.tree);
     /** The session remembers changes that went with the old checkout, so the step starts over. */
     const isContinued = context.isContinued && !place.isNew;
-    return kind === RunStepKind.REPORT && flow !== RunFlow.TASK
+    if (flow === RunFlow.FEATURE) return prepareFeature({ ...context, isContinued }, project, place.tree);
+    return kind === RunStepKind.REPORT && flow !== RunFlow.TASK && flow !== RunFlow.MODULES
       ? report({ ...context, isContinued }, project, place.tree, flow)
       : work({ ...context, isContinued }, project, place.tree);
   }
 
-  return { perform, reporterFor, teamFor };
+  /** Members who share a step. When the team cannot do it, one share stands for that and says why. */
+  function partsOf(run: RunRow, kind: RunStepKind): Array<string> {
+    const [error, staff] = staffOf(run, projectOf(run));
+    return error ? [UNKNOWN_PART] : staff.partsOf(kind);
+  }
+
+  /**
+   * Modules the objections are about: the ones whose checks failed or whose files were named. An objection that
+   * names nothing is about all of them. Modules a command makes from a changed one are made again.
+   */
+  function affectedBy(
+    run: RunRow,
+    objections: ReadonlyArray<Pick<StepRow, "gate" | "kind" | "result">>
+  ): Array<string> {
+    const project = projectOf(run);
+    const [, staff] = staffOf(run, project);
+    const places = objections.flatMap(({ gate, kind, result }) => {
+      if (kind === RunStepKind.GATE) {
+        const failed = gate?.filter((item) => item.status === StepStatus.FAILED) ?? [];
+        return failed.length > 0 ? failed.map((item) => item.module) : [null];
+      }
+      const named = (result?.findings ?? [])
+        .filter((finding) => finding.severity === FindingSeverity.BLOCKING)
+        .map((finding) => (finding.file === null ? null : ownerOf(finding.file, run.modulePaths)));
+      return named.length > 0 ? named : [null];
+    });
+    if (places.includes(null)) return [];
+    const affected = new Set(places.filter((place) => place !== null));
+    for (const path of run.modulePaths) {
+      const needs = project.modules.find((module) => module.path === path)?.dependsOn ?? [];
+      const developer = staff?.workerFor({ kind: RunStepKind.BUILD, modulePath: path, part: null });
+      if (developer?.command && needs.some((item) => affected.has(item))) affected.add(path);
+    }
+    return [...affected];
+  }
+
+  return { affectedBy, partsOf, perform, reporterFor, teamFor };
 }

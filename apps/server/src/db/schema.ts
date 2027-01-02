@@ -1,5 +1,6 @@
 import type { CheckOutcome } from "@szumworks/shared/check";
 import type { CheckKind } from "@szumworks/shared/check-kind";
+import type { RunFlow, RunStepKind } from "@szumworks/shared/flow";
 import type { GateRun, GateStep, LineKind, ModuleInput, Project, ProjectInput } from "@szumworks/shared/project";
 import type { RoutineKind } from "@szumworks/shared/routine";
 import type {
@@ -7,16 +8,15 @@ import type {
   CiState,
   ConfigVersion,
   DecisionKind,
+  EvidenceKind,
   Failure,
   FindingSeverity,
   RunEventKind,
-  RunFlow,
   RunStatus,
-  RunStepKind,
   RunStepStatus,
   RunTask
 } from "@szumworks/shared/run";
-import type { TaskPriority, TaskState } from "@szumworks/shared/task";
+import type { SlicePart, TaskKind, TaskPriority, TaskState } from "@szumworks/shared/task";
 import type { MemberOverrides, MemberRole, MemberSettings, Scope, TemplateInput } from "@szumworks/shared/team";
 import { index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
@@ -40,6 +40,8 @@ export const projects = sqliteTable("projects", {
   path: text().notNull().unique(),
   prepareCommand: text("prepare_command").notNull(),
   remoteUrl: text("remote_url"),
+  startCommand: text("start_command").notNull().default(""),
+  startUrl: text("start_url").notNull().default(""),
   status: text().$type<Project["status"]>().notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull()
 });
@@ -124,14 +126,21 @@ export const tasks = sqliteTable(
     checkKind: text("check_kind").$type<CheckKind>(),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
     criteria: text({ mode: "json" }).$type<Array<string>>().notNull(),
+    /** Ids of other slices. */
+    dependsOn: text("depends_on", { mode: "json" }).$type<Array<string>>().notNull().default([]),
     description: text().notNull(),
     id: text().primaryKey(),
+    kind: text().$type<TaskKind>().notNull().default("task"),
     line: text().$type<LineKind>().notNull(),
     localOnly: integer("local_only", { mode: "boolean" }).notNull(),
     /** Who does it. A member that is removed leaves the task to the one responsible for its module. */
     memberId: text("member_id").references(() => members.id, { onDelete: "set null" }),
     /** Plain values, not references: a project save rewrites its module rows. */
     modulePaths: text("module_paths", { mode: "json" }).$type<Array<string>>().notNull(),
+    /** The feature of a slice. Removing it leaves the slices, which have their own history. */
+    parentId: text("parent_id"),
+    parts: text({ mode: "json" }).$type<Array<SlicePart>>().notNull().default([]),
+    position: integer().notNull().default(0),
     priority: text().$type<TaskPriority>().notNull(),
     projectId: text("project_id")
       .notNull()
@@ -140,7 +149,32 @@ export const tasks = sqliteTable(
     title: text().notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull()
   },
-  (table) => [index("tasks_project").on(table.projectId)]
+  (table) => [index("tasks_project").on(table.projectId), index("tasks_parent").on(table.parentId)]
+);
+
+/** What is known about a feature besides its card. The approvals are what its slices may start from. */
+export const features = sqliteTable("features", {
+  planApprovedAt: integer("plan_approved_at", { mode: "timestamp_ms" }),
+  /** Folder of its documents under `specs/`. */
+  slug: text().notNull(),
+  specApprovedAt: integer("spec_approved_at", { mode: "timestamp_ms" }),
+  taskId: text("task_id").primaryKey()
+});
+
+/** Every version of a feature's documents. Plain ids: they outlive the card, like the runs. */
+export const documents = sqliteTable(
+  "documents",
+  {
+    content: text().notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    id: integer().primaryKey({ autoIncrement: true }),
+    name: text().notNull(),
+    runId: text("run_id").notNull(),
+    stepId: text("step_id"),
+    taskId: text("task_id").notNull(),
+    version: integer().notNull()
+  },
+  (table) => [uniqueIndex("documents_version").on(table.taskId, table.name, table.version)]
 );
 
 /** One row per check of a project, created when it is first switched on or run. */
@@ -278,6 +312,7 @@ export const runs = sqliteTable(
     headCommit: text("head_commit").notNull(),
     id: text().primaryKey(),
     modulePath: text("module_path"),
+    modulePaths: text("module_paths", { mode: "json" }).$type<Array<string>>().notNull().default([]),
     projectId: text("project_id").notNull(),
     projectName: text("project_name").notNull(),
     prUrl: text("pr_url"),
@@ -315,7 +350,9 @@ export const runSteps = sqliteTable(
     memberName: text("member_name"),
     memberVersion: integer("member_version"),
     model: text(),
+    modulePath: text("module_path"),
     outputTokens: integer("output_tokens").notNull().default(0),
+    part: text(),
     /** Order of the steps in the run, from 1. */
     position: integer().notNull(),
     result: text({ mode: "json" }).$type<AgentResult>(),
@@ -395,6 +432,30 @@ export const reviewNotes = sqliteTable(
   (table) => [index("review_notes_run").on(table.runId)]
 );
 
+/** What was offered as proof of a criterion, with what the server found. Refused proofs are kept too. */
+export const runEvidence = sqliteTable(
+  "run_evidence",
+  {
+    at: integer({ mode: "timestamp_ms" }).notNull(),
+    /** The change it is about. A later commit makes it out of date. */
+    commit: text("commit_sha").notNull(),
+    criterion: integer().notNull(),
+    id: integer().primaryKey({ autoIncrement: true }),
+    isVerified: integer("is_verified", { mode: "boolean" }).notNull(),
+    kind: text().$type<EvidenceKind>().notNull(),
+    name: text().notNull(),
+    ref: text().notNull(),
+    runId: text("run_id")
+      .notNull()
+      .references(() => runs.id, { onDelete: "cascade" }),
+    stepId: text("step_id")
+      .notNull()
+      .references(() => runSteps.id, { onDelete: "cascade" }),
+    text: text().notNull()
+  },
+  (table) => [index("run_evidence_run").on(table.runId)]
+);
+
 export const runQuestions = sqliteTable(
   "run_questions",
   {
@@ -424,6 +485,7 @@ export const runDecisions = sqliteTable(
     runId: text("run_id")
       .notNull()
       .references(() => runs.id, { onDelete: "cascade" }),
+    stepId: text("step_id"),
     waitingMs: integer("waiting_ms").notNull()
   },
   (table) => [index("run_decisions_run").on(table.runId)]

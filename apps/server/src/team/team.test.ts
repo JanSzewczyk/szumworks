@@ -58,7 +58,9 @@ function addProject(name: string, modules: ProjectInput["modules"]): Project {
       modules,
       name,
       path: path.join(tmp, name),
-      prepareCommand: ""
+      prepareCommand: "",
+      startCommand: "",
+      startUrl: ""
     },
     null
   );
@@ -250,4 +252,35 @@ test("drops the default mark when a template stops being a developer", () => {
   ok(team.updateTemplate(template.id, { ...template.settings, role: "reviewer" }));
 
   expect(find(ok(team.team(project, CATALOG)), "Programista Next.js").isDefault).toBe(false);
+});
+
+test("the feature crew is added once, from the plugin's agents or from a description without them", () => {
+  const project = addProject("shop", [moduleAt("app", "react")]);
+  const names = [
+    "plan-reviewer",
+    "codebase-surveyor",
+    "history-analyst",
+    "docs-researcher",
+    "risk-analyst",
+    "spec-verifier"
+  ];
+  const [known] = CATALOG.entries;
+  if (!known) throw new Error("No entry");
+  const withPlugin = { ...CATALOG, entries: names.map((name) => ({ ...known, file: name, name: `sdd:${name}` })) };
+
+  const [, plain] = team.addCrew(project, CATALOG);
+  expect(plain?.map((member) => [member.settings.role, member.settings.base.kind])).toEqual([
+    ["architect", "none"],
+    ["architect", "none"],
+    ["researcher", "none"],
+    ["researcher", "none"],
+    ["researcher", "none"],
+    ["researcher", "none"]
+  ]);
+  const [, other] = team.addCrew(addProject("blog", [moduleAt("app", "react")]), withPlugin);
+  expect(other?.map((member) => member.settings.base.ref)).toEqual(["", ...names.map((name) => `sdd:${name}`)]);
+  expect(other?.[0]?.settings).toMatchObject({ model: "opus", name: "Architekt" });
+
+  const [error] = team.addCrew(project, CATALOG);
+  expect(error?.message).toContain("ma już wszystkich");
 });

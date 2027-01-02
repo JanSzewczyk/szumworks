@@ -1,4 +1,34 @@
 {
+  "crew": {
+    "architect": {
+      "description": "Pisze z Tobą specyfikację funkcji, a potem plan podzielony na małe części. Nie zmienia kodu.",
+      "name": "Architekt"
+    },
+    "codebase-surveyor": {
+      "description": "Szuka miejsc w kodzie, których dotknie funkcja, wzorców i gotowych elementów do użycia.",
+      "name": "Badacz kodu"
+    },
+    "docs-researcher": {
+      "description": "Sprawdza wersje i dokumentację bibliotek oraz dokumenty w repozytorium.",
+      "name": "Badacz dokumentacji"
+    },
+    "history-analyst": {
+      "description": "Sprawdza w historii podobne zmiany i powody obecnego kształtu kodu.",
+      "name": "Badacz historii"
+    },
+    "plan-reviewer": {
+      "description": "Ocenia plan, zanim powstanie kod: pokrycie kryteriów, kontrakty między modułami, brakującą pracę i wielkość części.",
+      "name": "Recenzent planu"
+    },
+    "risk-analyst": {
+      "description": "Szuka tego, co funkcja może zepsuć albo pominąć: testów, migracji, konfiguracji i uprawnień.",
+      "name": "Analityk ryzyka"
+    },
+    "spec-verifier": {
+      "description": "Porównuje zmianę ze specyfikacją i sprawdza każde kryterium.",
+      "name": "Weryfikator specyfikacji"
+    }
+  },
   "describe": "Członek bez podstawy potrzebuje opisu",
   "limits": "Limity muszą być dodatnimi liczbami, a tury i minuty całkowitymi",
   "name": "Podaj nazwę",

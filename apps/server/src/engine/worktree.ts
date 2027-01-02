@@ -1,4 +1,4 @@
-import { existsSync, realpathSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { ChangeKind, type FileChange } from "@szumworks/shared/run";
 import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
@@ -75,6 +75,16 @@ export async function resetWorktree(tree: Worktree, commit: string, { all }: { a
   return cleanError ? [cleanError, null] : [null, true];
 }
 
+/** The module a file belongs to: the deepest of the folders it is in. */
+export function ownerOf(file: string, modulePaths: ReadonlyArray<string>): string | null {
+  const clean = path.posix.normalize(file);
+  return (
+    modulePaths
+      .filter((folder) => folder === "." || clean.startsWith(`${folder}/`))
+      .sort((a, b) => (b === "." ? 0 : b.length) - (a === "." ? 0 : a.length))[0] ?? null
+  );
+}
+
 function lines(output: string): Array<string> {
   return output.split("\0").filter(Boolean);
 }
@@ -117,6 +127,27 @@ export async function settleWorktree(
   } catch (error) {
     return [error instanceof ServiceError ? error : new ServiceError(ServiceErrorCode.INTERNAL, String(error)), null];
   }
+}
+
+/** Files the server itself writes into the change, as one commit. Without a difference nothing is committed. */
+export async function commitFiles(
+  tree: Worktree,
+  { files, message, start }: { files: ReadonlyArray<{ path: string; content: string }>; message: string; start: string }
+): Promise<Result<string>> {
+  const [resetError] = await resetWorktree(tree, start, { all: false });
+  if (resetError) return [resetError, null];
+  const root = realpathSync(tree.folder);
+  for (const file of files) {
+    const target = path.join(root, file.path);
+    const parent = path.dirname(target);
+    mkdirSync(parent, { recursive: true });
+    /** A link left there by the change would lead the server out of the checkout. */
+    if (realpathSync(parent) !== parent) return [new ServiceError(ServiceErrorCode.VALIDATION, file.path), null];
+    rmSync(target, { force: true });
+    writeFileSync(target, file.content);
+  }
+  const [error, settled] = await settleWorktree(tree, { allows: () => true, message, start });
+  return error ? [error, null] : [null, settled.commit];
 }
 
 /** One commit with the whole change, as the user publishes it. Nothing in the checkout moves. */
@@ -172,7 +203,11 @@ export function parsePatch(patch: string): Array<FileChange> {
  * The project's rules for its contributors, with the files they include. Read from the commit the run started
  * from, so that no step can rewrite the rules of the next one.
  */
-export async function readProjectRules(tree: Worktree, commit: string, modulePath: string | null): Promise<string> {
+export async function readProjectRules(
+  tree: Worktree,
+  commit: string,
+  modulePaths: ReadonlyArray<string>
+): Promise<string> {
   const seen = new Set<string>();
   async function read(file: string, depth: number): Promise<string> {
     if (seen.has(file) || depth > 4) return "";
@@ -186,7 +221,7 @@ export async function readProjectRules(tree: Worktree, commit: string, modulePat
     for (const name of included) if (!name.startsWith("..")) parts.push(await read(name, depth + 1));
     return parts.filter(Boolean).join("\n");
   }
-  const folders = ["", ...(modulePath && modulePath !== "." ? [`${modulePath}/`] : [])];
+  const folders = ["", ...modulePaths.filter((item) => item !== ".").map((item) => `${item}/`)];
   const rules: Array<string> = [];
   for (const folder of folders) {
     for (const name of ["CLAUDE.md", "AGENTS.md"]) rules.push(await read(`${folder}${name}`, 0));

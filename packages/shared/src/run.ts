@@ -1,58 +1,10 @@
 import { HoldReason } from "@szumworks/shared/factory";
+import { RunFlow, RunStepKind } from "@szumworks/shared/flow";
 import { GateStepSchema, LineKind } from "@szumworks/shared/project";
-import { RoutineKind } from "@szumworks/shared/routine";
+import { SlicePartSchema, TaskKind } from "@szumworks/shared/task";
 import { MemberModel, MemberRole } from "@szumworks/shared/team";
 import i18next from "i18next";
 import { z } from "zod";
-
-/** Which steps a run goes through: a task of the board, or one of the routines. Stage 5 adds the flow of a feature. */
-export const RunFlow = { ...RoutineKind, TASK: "task" } as const;
-
-export type RunFlow = (typeof RunFlow)[keyof typeof RunFlow];
-
-export const RunStepKind = {
-  BASELINE: "baseline",
-  BUILD: "build",
-  DECISION: "decision",
-  FIXES: "fixes",
-  GATE: "gate",
-  PREPARE: "prepare",
-  PUBLISH: "publish",
-  /** A routine that changes nothing: what was found, and the cards made from it. */
-  REPORT: "report",
-  REVIEW: "review",
-  TESTS: "tests"
-} as const;
-
-export type RunStepKind = (typeof RunStepKind)[keyof typeof RunStepKind];
-
-const TASK_STEPS: ReadonlyArray<RunStepKind> = [
-  RunStepKind.PREPARE,
-  RunStepKind.BASELINE,
-  RunStepKind.BUILD,
-  RunStepKind.TESTS,
-  RunStepKind.GATE,
-  RunStepKind.REVIEW,
-  RunStepKind.FIXES,
-  RunStepKind.DECISION,
-  RunStepKind.PUBLISH
-];
-
-/** The steps of each flow in the order a run meets them. */
-export const FLOW_STEPS: Record<RunFlow, ReadonlyArray<RunStepKind>> = {
-  [RunFlow.COVERAGE]: [RunStepKind.PREPARE, RunStepKind.REPORT],
-  [RunFlow.DEAD_CODE]: [RunStepKind.PREPARE, RunStepKind.REPORT],
-  /** New versions are proved by the project's own checks; there is no new behaviour to write tests for. */
-  [RunFlow.DEPENDENCIES]: TASK_STEPS.filter((kind) => kind !== RunStepKind.TESTS),
-  [RunFlow.REPOSITORY]: [RunStepKind.REPORT],
-  [RunFlow.TASK]: TASK_STEPS,
-  [RunFlow.TRIAGE]: [RunStepKind.REPORT]
-};
-
-/** Whether a run of this flow ends with a change for the user to approve. */
-export function makesChange(flow: RunFlow): boolean {
-  return FLOW_STEPS[flow].includes(RunStepKind.DECISION);
-}
 
 export const RunStatus = {
   BLOCKED: "blocked",
@@ -60,6 +12,8 @@ export const RunStatus = {
   CLOSED: "closed",
   DISCARDED: "discarded",
   MERGED: "merged",
+  /** A feature whose approved plan has become slices. */
+  PLANNED: "planned",
   /** The pull request is open and waits for CI and for the user. */
   PUBLISHED: "published",
   /** A routine that ended with a report and no change. */
@@ -78,7 +32,13 @@ export const RunStatus = {
 
 export type RunStatus = (typeof RunStatus)[keyof typeof RunStatus];
 
-const FINISHED = new Set<RunStatus>([RunStatus.MERGED, RunStatus.DISCARDED, RunStatus.CLOSED, RunStatus.REPORTED]);
+const FINISHED = new Set<RunStatus>([
+  RunStatus.MERGED,
+  RunStatus.DISCARDED,
+  RunStatus.CLOSED,
+  RunStatus.PLANNED,
+  RunStatus.REPORTED
+]);
 
 /** An open run holds its task, its worktree and its branch. */
 export function isRunOpen(status: RunStatus): boolean {
@@ -142,11 +102,31 @@ export const FindingSchema = z.object({
 
 export type Finding = z.infer<typeof FindingSchema>;
 
+/** What a claim can be proved with. The server looks for it itself and drops what it does not find. */
+export const EvidenceKind = { COMMAND: "command", SCREENSHOT: "screenshot", TEST: "test" } as const;
+
+export type EvidenceKind = (typeof EvidenceKind)[keyof typeof EvidenceKind];
+
+const ProofSchema = z.object({
+  kind: z.enum(EvidenceKind),
+  name: z.string().describe("For a test its title as written in the file, otherwise what the proof shows."),
+  ref: z
+    .string()
+    .describe("For a test its file, for a command the exact command you ran in this step, for a screenshot its id.")
+});
+
+export type Proof = z.infer<typeof ProofSchema>;
+
 export const CriterionEvidenceSchema = z.object({
   /** Number of the criterion in the task, from 1. */
   criterion: z.number().int(),
   evidence: z.string(),
-  met: z.boolean()
+  met: z.boolean(),
+  /** Steps made before stage 5 have none. */
+  proofs: z
+    .array(ProofSchema)
+    .default([])
+    .describe("What proves it. The server checks each one; a claim without a proof counts as unproven.")
 });
 
 export type CriterionEvidence = z.infer<typeof CriterionEvidenceSchema>;
@@ -197,6 +177,10 @@ export const RunStepSchema = z.object({
   memberName: z.string().nullable(),
   memberVersion: z.number().int().nullable(),
   model: z.string().nullable(),
+  /** The module the step is for, or `null` for the whole run. */
+  modulePath: z.string().nullable(),
+  /** The member whose share of the step it is, when several take part in it. */
+  part: z.string().nullable(),
   result: AgentResultSchema.nullable(),
   /** Files the member changed outside what it may change; the server put them back. */
   revertedFiles: z.array(z.string()),
@@ -260,6 +244,8 @@ export const RunDecisionSchema = z.object({
   reason: z.string(),
   /** From opening the run to deciding. */
   reviewMs: z.number(),
+  /** What was decided on: a specification, a plan or the change. Decisions made before stage 5 have none. */
+  stepId: z.string().nullable(),
   /** From the run being ready for a decision to the decision. */
   waitingMs: z.number()
 });
@@ -270,10 +256,13 @@ export type RunDecision = z.infer<typeof RunDecisionSchema>;
 export const RunTaskSchema = z.object({
   criteria: z.array(z.string()),
   description: z.string(),
+  kind: z.enum(TaskKind).default(TaskKind.TASK),
   line: z.enum(LineKind),
   localOnly: z.boolean(),
   /** The member the task or the routine names. Runs made before stage 4 have none. */
   memberId: z.string().nullable().default(null),
+  parentId: z.string().nullable().default(null),
+  parts: z.array(SlicePartSchema).default([]),
   title: z.string()
 });
 
@@ -301,6 +290,8 @@ export const RunSchema = z.object({
   id: z.string(),
   /** Module the run may change, or `null` for the whole project. */
   modulePath: z.string().nullable(),
+  /** Every module of the run, in the order they are worked on. Empty for the whole project. */
+  modulePaths: z.array(z.string()),
   projectId: z.string(),
   projectName: z.string(),
   prUrl: z.string().nullable(),
@@ -316,10 +307,14 @@ export type Run = z.infer<typeof RunSchema>;
 
 /** A run on a list, with who works on it now. */
 export const RunSummarySchema = RunSchema.extend({
+  /** Members who have worked on it. */
+  crew: z.array(z.string()),
   currentStep: z
     .object({ kind: z.enum(RunStepKind), memberId: z.string().nullable(), memberName: z.string().nullable() })
     .nullable(),
-  question: z.string().nullable()
+  question: z.string().nullable(),
+  /** Members who work at this moment; the research has several. */
+  workingIds: z.array(z.string())
 });
 
 export type RunSummary = z.infer<typeof RunSummarySchema>;
@@ -331,11 +326,45 @@ export const RunCardSchema = z.object({ exists: z.boolean(), taskId: z.string(),
 
 export type RunCard = z.infer<typeof RunCardSchema>;
 
+/** A document of a feature as it is now. */
+export const RunDocumentSchema = z.object({
+  content: z.string(),
+  createdAt: z.iso.datetime(),
+  /** Relative to the feature's folder, such as `spec.md`. */
+  name: z.string(),
+  stepId: z.string().nullable(),
+  version: z.number().int()
+});
+
+export type RunDocument = z.infer<typeof RunDocumentSchema>;
+
+export const RunEvidenceSchema = z.object({
+  /** Number of the criterion in the task, from 1. */
+  criterion: z.number().int(),
+  id: z.number().int(),
+  /** Found by the server, and about the change as it is now. Anything else proves nothing. */
+  isValid: z.boolean(),
+  kind: z.enum(EvidenceKind),
+  name: z.string(),
+  ref: z.string(),
+  stepId: z.string(),
+  /** Output of the command. */
+  text: z.string()
+});
+
+export type RunEvidence = z.infer<typeof RunEvidenceSchema>;
+
 export const RunDetailsSchema = z.object({
-  /** Whether the last gate is green on the last commit, without which nothing is published. */
+  /**
+   * Whether what waits for the user can be accepted: a change needs a green gate on its last commit, a document has
+   * to hold together.
+   */
   canApprove: z.boolean(),
   cards: z.array(RunCardSchema),
   decisions: z.array(RunDecisionSchema),
+  /** Of the feature, also in the runs of its slices. */
+  documents: z.array(RunDocumentSchema),
+  evidence: z.array(RunEvidenceSchema),
   /** What a run that waits for room waits for. */
   hold: z.enum(HoldReason).nullable(),
   notes: z.array(ReviewNoteSchema),
@@ -382,7 +411,9 @@ export const DecisionInputSchema = z
     kind: z.enum([DecisionKind.APPROVE, DecisionKind.SEND_BACK, DecisionKind.DISCARD]),
     /** When the user first saw the finished run. */
     openedAt: z.iso.datetime(),
-    reason: z.string().trim()
+    reason: z.string().trim(),
+    /** The step the user saw. Another one waiting by now refuses the decision. */
+    stepId: z.string().optional()
   })
   .refine(({ kind, reason }) => kind !== DecisionKind.SEND_BACK || reason !== "", {
     error: () => i18next.t("validation:sendBackNote"),

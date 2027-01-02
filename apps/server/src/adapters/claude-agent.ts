@@ -2,12 +2,14 @@ import { spawn } from "node:child_process";
 import { createWriteStream, mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import {
+  createSdkMcpServer,
   type Options,
   query,
   type SDKMessage,
   type SDKResultMessage,
   type SDKSystemMessage,
-  type SDKUserMessage
+  type SDKUserMessage,
+  tool
 } from "@anthropic-ai/claude-agent-sdk";
 import { getLogger } from "@logtape/logtape";
 import type {
@@ -16,9 +18,10 @@ import type {
   AgentPlugin,
   AgentRequest,
   AgentRunner,
-  AgentSpend
+  AgentSpend,
+  AgentTool
 } from "#adapters/agent-runner";
-import { NOTHING_SPENT } from "#adapters/agent-runner";
+import { appTool, NOTHING_SPENT, TOOL_SERVER } from "#adapters/agent-runner";
 import { killGroup, type ProcessRegistry } from "#adapters/processes";
 
 const log = getLogger(["app", "agent"]);
@@ -167,6 +170,25 @@ function userMessage(text: string): SDKUserMessage {
   return { message: { content: text, role: "user" }, parent_tool_use_id: null, type: "user" };
 }
 
+/** The server's tools, in its own process: they are not in the sandbox and take nothing but their input. */
+function toolServer(tools: ReadonlyArray<AgentTool>): NonNullable<Options["mcpServers"]> {
+  if (tools.length === 0) return {};
+  return {
+    [TOOL_SERVER]: createSdkMcpServer({
+      name: TOOL_SERVER,
+      tools: tools.map(({ description, input, name, run }) =>
+        tool(name, description, input, async (values) => {
+          const { image, isError = false, text } = await run(values);
+          const picture = image
+            ? [{ data: image.toString("base64"), mimeType: "image/png", type: "image" as const }]
+            : [];
+          return { content: [{ text, type: "text" as const }, ...picture], isError };
+        })
+      )
+    })
+  };
+}
+
 /** A prompt that keeps the session's input open, which is what makes it possible to interrupt it. */
 function openPrompt(text: string) {
   const ended = Promise.withResolvers<void>();
@@ -207,7 +229,7 @@ export function createClaudeAgent({ processes }: { processes: ProcessRegistry })
             model: request.model,
             prompt: request.instructions,
             skills: [...request.skills],
-            tools: [...request.tools]
+            tools: [...request.tools, ...request.appTools.map(({ name }) => appTool(name))]
           }
         },
         cwd: request.cwd,
@@ -237,6 +259,7 @@ export function createClaudeAgent({ processes }: { processes: ProcessRegistry })
         },
         maxBudgetUsd: Math.max(0.01, limits.maxCostUsd - before.costUsd),
         maxTurns: Math.max(1, limits.maxTurns - before.turns),
+        mcpServers: toolServer(request.appTools),
         model: request.model,
         outputFormat: { schema: request.outputSchema, type: "json_schema" },
         plugins: pluginOptions(request.plugins),

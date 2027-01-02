@@ -56,7 +56,9 @@ export const HoldReason = {
   /** The engine refused it for another reason, which `detail` gives. */
   REFUSED: "refused",
   REVIEWS: "reviews",
-  RUNS: "runs"
+  RUNS: "runs",
+  /** A slice waits until the ones before it are merged. */
+  SLICE: "slice"
 } as const;
 
 export type HoldReason = (typeof HoldReason)[keyof typeof HoldReason];

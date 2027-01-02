@@ -28,6 +28,7 @@
     "guardTaskStays": "zadanie Strażnika zostaje w projekcie",
     "noModule": "nie ma takiego modułu",
     "noProject": "nie ma takiego projektu",
+    "sliceFixed": "zakres części funkcji wynika z zatwierdzonego planu",
     "unknownColumn": "nieznana kolumna",
     "unknownValue": "nieznana wartość"
   },

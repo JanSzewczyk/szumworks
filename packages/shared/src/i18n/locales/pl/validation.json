@@ -21,6 +21,7 @@
   "projectName": "Podaj nazwę projektu",
   "routineInterval": "Częstotliwość to od 1 do 366 dni",
   "sendBackNote": "Napisz, co trzeba zmienić",
+  "startUrl": "Podaj adres na tym komputerze, np. http://localhost:{port}",
   "targetFolder": "Podaj folder docelowy",
   "timePositive": "Limit czasu musi być dodatnią liczbą całkowitą",
   "title": "Podaj tytuł",

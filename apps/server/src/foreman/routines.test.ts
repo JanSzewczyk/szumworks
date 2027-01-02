@@ -5,6 +5,7 @@ import type { RoutineKind } from "@szumworks/shared/routine";
 import { RunStatus } from "@szumworks/shared/run";
 import { ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
 import type { Task } from "@szumworks/shared/task";
+import { inputOf } from "@szumworks/shared/task";
 import { expect, test } from "vitest";
 import {
   addMember,
@@ -37,8 +38,8 @@ function projectId(): string {
 /** The factory is on and the board holds nothing ready, so only routines can start. */
 function switchOn(): void {
   openProject();
-  const { checkKind, createdAt, id, updatedAt, ...input } = world.task;
-  ok(world.tasks.update(id, { ...input, state: "idea" }));
+  const input = inputOf(world.task);
+  ok(world.tasks.update(world.task.id, { ...input, state: "idea" }));
   ok(world.foreman.switchTo(true));
 }
 
@@ -275,8 +276,8 @@ test("a limit, a switch or the budget postpones a routine without losing its tur
 });
 
 function readyTask(): string {
-  const { checkKind, createdAt, id, updatedAt, ...input } = world.task;
-  return ok(world.tasks.update(id, { ...input, state: "ready" })).id;
+  const input = inputOf(world.task);
+  return ok(world.tasks.update(world.task.id, { ...input, state: "ready" })).id;
 }
 
 test("reports that change nothing do not wait for a place among the reviews", async () => {
@@ -416,7 +417,7 @@ test("an issue is triaged once, also after its card was removed, and nothing new
 test("a security alert of the guard stays on this machine when it is triaged", async () => {
   switchOn();
   addMember("specialist");
-  const { checkKind, createdAt, id, updatedAt, ...input } = world.task;
+  const input = inputOf(world.task);
   ok(
     world.tasks.createFromCheck(
       { ...input, description: "- [high] lodash", state: "idea", title: "Alerts: 1" },

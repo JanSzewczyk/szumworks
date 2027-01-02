@@ -28,6 +28,7 @@
     "guardTaskStays": "a Guard task stays in its project",
     "noModule": "there is no such module",
     "noProject": "there is no such project",
+    "sliceFixed": "the approved plan sets the scope of a slice",
     "unknownColumn": "unknown column",
     "unknownValue": "unknown value"
   },

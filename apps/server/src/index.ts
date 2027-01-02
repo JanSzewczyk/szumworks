@@ -35,6 +35,7 @@ import { gh } from "#scheduler/github";
 import { createProbes } from "#scheduler/probes";
 import { checkRoutes } from "#scheduler/routes";
 import { createScheduler } from "#scheduler/scheduler";
+import { createSpecRepository } from "#specs/repository";
 import { accountRoutes } from "#system/account-routes";
 import { createClaudeCli } from "#system/claude-cli";
 import { createClaudeUsageReader } from "#system/claude-usage";
@@ -97,6 +98,7 @@ board = createBoardSync({
 const runs = createRunRepository(storage.database);
 const factory = createFactorySettings(storage.database);
 const routines = createRoutineRepository(storage.database, { tasks });
+const specs = createSpecRepository(storage.database);
 const engine = createEngine({
   agents: createClaudeAgent({ processes }),
   catalog: agentCatalog,
@@ -110,6 +112,7 @@ const engine = createEngine({
   projects: repository,
   routines,
   runs,
+  specs,
   tasks,
   team,
   transcriptsDir: storage.transcriptsDir,

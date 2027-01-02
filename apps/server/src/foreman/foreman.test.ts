@@ -1,5 +1,6 @@
 import { DEFAULT_FACTORY_LIMITS, type FactoryLimits } from "@szumworks/shared/factory";
 import { RunStatus } from "@szumworks/shared/run";
+import { inputOf } from "@szumworks/shared/task";
 import { expect, test } from "vitest";
 import { runCosts } from "#db/schema";
 import {
@@ -392,7 +393,8 @@ test("a task goes to the developer it names, and to no one else when they are sw
 
 test("the column of a task with an open run cannot be changed by hand", async () => {
   const id = await run();
-  const { checkKind, createdAt, id: taskId, updatedAt, ...input } = world.task;
+  const { id: taskId } = world.task;
+  const input = inputOf(world.task);
 
   expect(world.tasks.update(taskId, { ...input, state: "done" })[0]?.message).toContain("otwarty przebieg");
   expect(ok(world.tasks.update(taskId, { ...input, priority: "high", state: "review" })).priority).toBe("high");

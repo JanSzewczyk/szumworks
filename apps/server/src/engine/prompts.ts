@@ -10,6 +10,7 @@ import type { Worker } from "#engine/members";
 export const PROMPTS_DIGEST = createHash("sha256")
   .update(readFileSync(import.meta.filename))
   .update(readFileSync(new URL("./routine-prompts.ts", import.meta.url)))
+  .update(readFileSync(new URL("./feature-prompts.ts", import.meta.url)))
   .digest("hex")
   .slice(0, 16);
 
@@ -23,6 +24,12 @@ type Who = Pick<Worker, "name" | "role" | "description" | "basePrompt">;
 const LANGUAGES: Record<string, string> = { en: "English", pl: "Polish" };
 
 const DUTIES: Partial<Record<MemberRole, string>> = {
+  [MemberRole.ARCHITECT]:
+    "You are the architect. You work out what is to be built and how, before any code is written, and you change no files: your documents are part of your result.",
+  [MemberRole.QA]:
+    "You are the qa engineer, independent of the developers. You check the change from the outside, as its user would, and you change nothing.",
+  [MemberRole.RESEARCHER]:
+    "You are the researcher. You look into one side of a planned feature and return facts with their places. You judge nothing and change nothing.",
   [MemberRole.DEVELOPER]:
     "You are the developer. You change the code so that the task's acceptance criteria are met, with the tests that belong to the change.",
   [MemberRole.TESTER]:
@@ -30,6 +37,8 @@ const DUTIES: Partial<Record<MemberRole, string>> = {
   [MemberRole.REVIEWER]:
     "You are the reviewer, independent of the developer. You judge the change against the acceptance criteria and the project's rules, and you change nothing."
 };
+
+const EDITORS = new Set<MemberRole>([MemberRole.DEVELOPER, MemberRole.TESTER]);
 
 /** In a routine that only reports, whatever the member does otherwise. */
 const REPORT_DUTY =
@@ -60,7 +69,7 @@ function gateList(project: Project): string {
 /** What stands in the place of a session's system prompt. The member's own text comes first, the run's rules last. */
 export function instructionsFor(worker: Who, { isReport, project, folders, rules, language }: PromptContext): string {
   const variables = Object.entries(shareableEnv(project.env)).map(([name, value]) => `- ${name}=${value}`);
-  const isReadOnly = isReport || worker.role === MemberRole.REVIEWER;
+  const isReadOnly = isReport || !EDITORS.has(worker.role);
   const scope = folders.includes(".") ? "the whole repository" : folders.map((folder) => `\`${folder}\``).join(", ");
   return [
     `You are ${worker.name}, working on the project ${project.name} in one step of an automated run.`,
@@ -124,28 +133,125 @@ function gateText(steps: ReadonlyArray<GateStep>, env: Record<string, string>): 
     .join("\n");
 }
 
-export type WorkContext = { task: RunTask; baseCommit: string; questions: ReadonlyArray<RunQuestion> };
+export type WorkContext = {
+  task: RunTask;
+  baseCommit: string;
+  questions: ReadonlyArray<RunQuestion>;
+  /** Where the step stands in a change of several modules, or nothing. */
+  place?: string;
+};
 
-export function buildPrompt({ task, questions }: WorkContext): string {
+/** What a step of a change in several modules has to know besides the task. */
+export function placeText({
+  brief,
+  documents,
+  modulePath,
+  modulePaths
+}: {
+  /** What the plan says about this module. */
+  brief: string;
+  documents: ReadonlyArray<{ name: string; content: string }>;
+  modulePath: string | null;
+  modulePaths: ReadonlyArray<string>;
+}): string {
+  const list = modulePaths.map((path) => `\`${path}\``).join(", ");
+  const index = modulePath === null ? -1 : modulePaths.indexOf(modulePath);
+  const before = modulePaths.slice(0, Math.max(0, index));
+  const after = modulePaths.slice(index + 1);
+  return [
+    ...documents.map(
+      ({ content, name }) =>
+        `<document name="${name}">\n${content.trim().replaceAll("</document", "< /document")}\n</document>`
+    ),
+    ...(modulePath === null
+      ? part("Modules of this change", `The change covers ${list}, made one after another in this order.`)
+      : part(
+          "Your module",
+          [
+            `The change covers ${list}, one after another in this order. Your part is \`${modulePath}\` and nothing else.`,
+            before.length > 0 ? "The modules before yours are finished; build on what is in them now." : "",
+            after.length > 0
+              ? "Others do the modules after yours. Leave them what they need, and do not mind that they do not use it yet."
+              : "",
+            "When your module needs no change for this task, change nothing and say so in `notes`."
+          ]
+            .filter(Boolean)
+            .join(" ")
+        )),
+    ...part("What the plan says about your module", brief)
+  ].join("\n\n");
+}
+
+/** How to hand in something the server can check. */
+const PROOFS =
+  "Prove each criterion in `proofs`: a test with its file and its title exactly as written there, or a command you ran in this step exactly as you ran it, whose output shows the behaviour. The server looks for each proof itself and throws away what it does not find, so a criterion without one counts as unproven.";
+
+export function buildPrompt({ task, questions, place = "" }: WorkContext): string {
   return [
     taskText(task),
+    ...(place ? [place] : []),
     ...answersText(questions),
     "Implement this task. Before you finish, run the checks that concern your change."
   ].join("\n\n");
 }
 
-export function testsPrompt({ task, baseCommit, questions }: WorkContext, changedFiles: ReadonlyArray<string>): string {
+export function testsPrompt(
+  { task, baseCommit, place = "", questions }: WorkContext,
+  changedFiles: ReadonlyArray<string>
+): string {
   return [
     taskText(task),
+    ...(place ? [place] : []),
     ...answersText(questions),
     ...part("Files the developer changed", changedFiles.map((file) => `- ${file}`).join("\n")),
     `The change is committed; \`git diff ${baseCommit} HEAD\` shows it.`,
-    "Check each acceptance criterion with a test: use the existing ones where they already prove it and add the missing ones, including edge cases the developer may have overlooked. In `criteria` name the test that proves each criterion."
+    "Check each acceptance criterion with a test: use the existing ones where they already prove it and add the missing ones, including edge cases the developer may have overlooked. In `criteria` name the test that proves each criterion.",
+    PROOFS
+  ].join("\n\n");
+}
+
+function diffText(diff: string, baseCommit: string): string {
+  const more = `The diff is long, so this is only its beginning. See all of it with \`git diff ${baseCommit} HEAD\`.\n\n`;
+  return `## The change\n\n${diff.length > MAX_DIFF ? more : ""}<diff>\n${diff.slice(0, MAX_DIFF)}\n</diff>`;
+}
+
+/** The change against its documents, not against taste. */
+export function verifyPrompt(
+  { baseCommit, place = "", questions, task }: WorkContext,
+  { diff, env, gate }: { diff: string; gate: ReadonlyArray<GateStep>; env: Record<string, string> }
+): string {
+  return [
+    taskText(task),
+    ...(place ? [place] : []),
+    ...answersText(questions),
+    ...part("Results of the project's checks on this change", gateText(gate, env)),
+    diffText(diff, baseCommit),
+    "Compare this change with the criteria and the documents above, and with nothing else: the quality of the code is judged by others. Give one entry in `criteria` for every acceptance criterion. Put into `findings` a criterion that is not met, a change that goes against a non-goal or beyond the specification, and a part of the plan that is missing; they are `blocking`. A criterion is met only when you can name the code and the test or command that shows it.",
+    PROOFS
+  ].join("\n\n");
+}
+
+export function qaPrompt(
+  { baseCommit, place = "", questions, task }: WorkContext,
+  { app, changedFiles }: { app: { url: string } | { reason: string }; changedFiles: ReadonlyArray<string> }
+): string {
+  const running = "url" in app;
+  return [
+    taskText(task),
+    ...(place ? [place] : []),
+    ...answersText(questions),
+    ...part("Files that changed", changedFiles.map((file) => `- ${file}`).join("\n")),
+    `\`git diff ${baseCommit} HEAD\` shows the change.`,
+    running
+      ? `The app is running at ${app.url}. Look at it only with the \`mcp__app__*\` tools: commands cannot reach it. Go through each criterion as a user would, including what goes wrong, and take a screenshot where the criterion can be seen. Hand it in as a proof of the kind \`screenshot\` with the id the tool gave you. A page that cannot be opened is a \`blocking\` finding.`
+      : `There is no running app to look at: ${app.reason} Check the criteria from the outside with commands instead, such as running the program or a script against it, and say in \`evidence\` what could not be seen.`,
+    "Give one entry in `criteria` for every criterion you could check. Put every defect into `findings`, `blocking` when a criterion is not met or something that worked before is broken, with the steps that show it.",
+    PROOFS
   ].join("\n\n");
 }
 
 export function reviewPrompt(
-  { task, baseCommit, questions }: WorkContext,
+  { task, baseCommit, place = "", questions }: WorkContext,
   {
     diff,
     gate,
@@ -159,19 +265,20 @@ export function reviewPrompt(
     env: Record<string, string>;
   }
 ): string {
-  const isCut = diff.length > MAX_DIFF;
   return [
     taskText(task),
+    ...(place ? [place] : []),
     ...answersText(questions),
     ...part("Results of the project's checks on this change", gateText(gate, env)),
     ...part("Reported by the tester", findingsText(findings)),
-    `## The change\n\n${isCut ? `The diff is long, so this is only its beginning. See all of it with \`git diff ${baseCommit} HEAD\`.\n\n` : ""}<diff>\n${diff.slice(0, MAX_DIFF)}\n</diff>`,
-    "Review this change. Give one entry in `criteria` for every acceptance criterion, with evidence from the code or a test, and put every problem in `findings`. A problem is `blocking` when the change must not be merged with it: an unmet criterion, a bug, a security problem or a broken rule of the project. Matters of taste are `minor`."
+    diffText(diff, baseCommit),
+    "Review this change. Give one entry in `criteria` for every acceptance criterion, with evidence from the code or a test, and put every problem in `findings`. A problem is `blocking` when the change must not be merged with it: an unmet criterion, a bug, a security problem or a broken rule of the project. Matters of taste are `minor`.",
+    PROOFS
   ].join("\n\n");
 }
 
 export function fixesPrompt(
-  { task, baseCommit, questions }: WorkContext,
+  { task, baseCommit, place = "", questions }: WorkContext,
   {
     gate,
     findings,
@@ -191,6 +298,7 @@ export function fixesPrompt(
 ): string {
   return [
     taskText(task),
+    ...(place ? [place] : []),
     ...answersText(questions),
     `The task is already implemented; \`git diff ${baseCommit} HEAD\` shows the change. It was not accepted yet.`,
     ...part("What the user wants changed", note ?? ""),

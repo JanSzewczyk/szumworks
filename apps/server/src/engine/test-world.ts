@@ -6,7 +6,7 @@ import type { AgentCatalog } from "@szumworks/shared/agent-catalog";
 import { DEFAULT_LINES, ProjectStatus } from "@szumworks/shared/project";
 import { type AgentResult, CiState, type RunDetails } from "@szumworks/shared/run";
 import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
-import { type Task, type TaskInput, TaskState } from "@szumworks/shared/task";
+import { inputOf, type Task, type TaskInput, TaskState } from "@szumworks/shared/task";
 import { type Member, MemberRole, type Scope } from "@szumworks/shared/team";
 import { afterEach, beforeEach } from "vitest";
 import {
@@ -25,6 +25,7 @@ import { createForeman, type Foreman } from "#foreman/foreman";
 import { createRoutineRepository, type RoutineRepository } from "#foreman/repository";
 import { createFactorySettings, type FactorySettings } from "#foreman/settings";
 import type { Gh } from "#scheduler/github";
+import { createSpecRepository, type SpecRepository } from "#specs/repository";
 import { openStorage, type Storage } from "#system/storage";
 import { createTeamRepository, type TeamRepository } from "#team/repository";
 
@@ -43,15 +44,24 @@ type World = {
   task: Task;
   time: number;
   /** What each role does, one entry per session; the last one repeats. */
-  script: Record<"developer" | "tester" | "reviewer" | "reporter", Array<Work>>;
+  script: Record<"architect" | "developer" | "qa" | "reporter" | "researcher" | "reviewer" | "tester", Array<Work>>;
   requests: Array<{ role: string; request: AgentRequest }>;
   missing: Array<string>;
   factory: FactorySettings;
   routines: RoutineRepository;
+  specs: SpecRepository;
   foreman: Foreman;
   /** Answers of `gh` by the path that was asked for; anything else is not found. */
   gh: Record<string, unknown>;
-  github: { isDown: boolean; ci: CiState; state: PullRequest["state"]; merged: Array<string>; opened: Array<string> };
+  github: {
+    isDown: boolean;
+    ci: CiState;
+    state: PullRequest["state"];
+    merged: Array<string>;
+    opened: Array<string>;
+    /** Address of the pull request of each branch. */
+    pulls: Record<string, string>;
+  };
 };
 
 /** Made anew for every test. */
@@ -93,7 +103,8 @@ export function writes(file: string, content: string, values?: Partial<AgentResu
   };
 }
 
-export const approves: Work = () => result({ criteria: [{ criterion: 1, evidence: "app/a.txt", met: true }] });
+export const approves: Work = () =>
+  result({ criteria: [{ criterion: 1, evidence: "app/a.txt", met: true, proofs: [] }] });
 
 function fakeAgents(): AgentRunner {
   return {
@@ -127,9 +138,15 @@ function fakeGithub(): CodeHost {
       world.github.state = "merged";
       return Promise.resolve([null, true]);
     },
-    openPullRequest({ body, title }) {
-      world.github.opened.push(`${title}\n${body}`);
-      return Promise.resolve(pull("https://github.com/acme/shop/pull/1"));
+    openPullRequest({ body, branch, title }) {
+      const { opened, pulls } = world.github;
+      opened.push(`${title}\n${body}`);
+      const known = pulls[branch];
+      /** Another pull request is open, whatever happened to the one before it. */
+      if (!known && Object.keys(pulls).length > 0) world.github.state = "open";
+      const url = known ?? `https://github.com/acme/shop/pull/${Object.keys(pulls).length + 1}`;
+      pulls[branch] = url;
+      return Promise.resolve(pull(url));
     },
     pullRequest: (url) => Promise.resolve(pull(url)),
     push(folder, commit, branch) {
@@ -157,6 +174,7 @@ export function newEngine(): Engine {
     retryDelayMs: 1,
     routines: world.routines,
     runs: world.runs,
+    specs: world.specs,
     tasks: world.tasks,
     team: world.team,
     transcriptsDir: world.storage.transcriptsDir,
@@ -194,7 +212,7 @@ export function addMember(role: MemberRole, name: string = role, scope: Scope = 
 
 /** One more task that is ready to run. */
 export function addTask(title: string, values: Partial<TaskInput> = {}): Task {
-  const { checkKind, createdAt, id, updatedAt, ...input } = world.task;
+  const input = inputOf(world.task);
   return ok(world.tasks.create({ ...input, state: TaskState.READY, title, ...values }));
 }
 
@@ -249,7 +267,8 @@ export function held(then: Work): { work: Work; release(): void } {
   return {
     release: () => resolve(),
     work: async (request) => {
-      await Promise.race([promise, new Promise((done) => request.signal.addEventListener("abort", done))]);
+      const { signal } = request;
+      if (!signal.aborted) await Promise.race([promise, new Promise((done) => signal.addEventListener("abort", done))]);
       return request.signal.aborted ? { kind: "stopped" } : then(request);
     }
   };
@@ -309,6 +328,7 @@ export function startWorld(): void {
       now: () => new Date(world.time),
       tasks: world.tasks
     });
+    world.specs = createSpecRepository(world.storage.database, () => new Date(world.time));
     world.gh = {};
     const project = ok(
       world.projects.create(
@@ -331,7 +351,9 @@ export function startWorld(): void {
           ],
           name: "Shop",
           path: world.repo,
-          prepareCommand: "touch deps"
+          prepareCommand: "touch deps",
+          startCommand: "",
+          startUrl: ""
         },
         "https://github.com/acme/shop.git"
       )
@@ -340,6 +362,7 @@ export function startWorld(): void {
       world.tasks.create({
         criteria: ["The greeting is polite"],
         description: "",
+        kind: "task",
         line: "features",
         localOnly: false,
         memberId: null,
@@ -356,12 +379,15 @@ export function startWorld(): void {
     world.requests = [];
     world.missing = [];
     world.script = {
+      architect: [() => result()],
       developer: [writes("app/a.txt", "good morning\n")],
+      qa: [() => result()],
       reporter: [() => result()],
+      researcher: [() => result()],
       reviewer: [approves],
       tester: [() => result()]
     };
-    world.github = { ci: CiState.PENDING, isDown: false, merged: [], opened: [], state: "open" };
+    world.github = { ci: CiState.PENDING, isDown: false, merged: [], opened: [], pulls: {}, state: "open" };
     world.engine = newEngine();
   });
 

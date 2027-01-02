@@ -46,7 +46,9 @@ beforeEach(async () => {
         ],
         name: "app",
         path: path.join(tmp, "app"),
-        prepareCommand: ""
+        prepareCommand: "",
+        startCommand: "",
+        startUrl: ""
       },
       null
     )
@@ -54,6 +56,7 @@ beforeEach(async () => {
   input = {
     criteria: [],
     description: "",
+    kind: "task",
     line: "features",
     localOnly: false,
     memberId: null,

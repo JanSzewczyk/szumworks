@@ -6,7 +6,7 @@ import { LineKind, type Project } from "@szumworks/shared/project";
 import { RoutineKind } from "@szumworks/shared/routine";
 import { AgentResultSchema } from "@szumworks/shared/run";
 import { categorizeServiceError, type Result } from "@szumworks/shared/service-error";
-import { type Task, type TaskInput, TaskPriority, TaskState } from "@szumworks/shared/task";
+import { type Task, type TaskInput, TaskKind, TaskPriority, TaskState } from "@szumworks/shared/task";
 import i18next from "i18next";
 import { z } from "zod";
 import type { TaskRepository } from "#board/repository";
@@ -112,6 +112,7 @@ export function createReports({ gh, routines, tasks }: { gh: Gh; routines: Routi
         .filter(Boolean)
         .slice(0, MAX_CRITERIA),
       description: visibleText(draft.description, MAX_DESCRIPTION),
+      kind: TaskKind.TASK,
       line: LineKind.MAINTENANCE,
       localOnly: false,
       memberId: null,
