@@ -8,6 +8,7 @@ export {
 export { MODEL_ORDER } from "./constants/labels";
 export { useAddHunter } from "./mutations/use-add-hunter";
 export { useSaveMemberDefaults } from "./mutations/use-save-member-defaults";
+export { AgentPage } from "./pages/agent-page";
 export { AgentsPage } from "./pages/agents-page";
 export { CatalogPage } from "./pages/catalog-page";
 export { MemberPage, NewMemberPage } from "./pages/member-page";

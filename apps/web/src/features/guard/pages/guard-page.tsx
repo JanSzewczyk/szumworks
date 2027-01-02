@@ -3,7 +3,7 @@ import type { Project } from "@szumworks/shared/schemas/project";
 import { ShieldCheckIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { BuiltInHeader } from "~/components/ui/built-in-header";
+import { AgentHeader } from "~/components/ui/agent-header";
 import { BuiltInTabs } from "~/components/ui/built-in-tabs";
 import { useProjects } from "~/features/projects";
 import { useWatchedChecks } from "~/features/schedule";
@@ -46,7 +46,7 @@ export function GuardPage({ tab, onTabChange, projectId, onProjectClose }: Guard
 
   return (
     <>
-      <BuiltInHeader hint={t("hint")} icon={ShieldCheckIcon} title={t("title")} />
+      <AgentHeader hint={t("hint")} icon={ShieldCheckIcon} isBuiltIn title={t("title")} />
       <BuiltInTabs
         config={
           <GuardProjects

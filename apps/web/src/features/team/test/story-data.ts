@@ -25,6 +25,7 @@ export function member(templateId: string, projectId: string, values: Partial<Me
     id: `${templateId}@${projectId}`,
     overrides: {},
     projectId,
+    scope: { kind: "project" },
     settings: { role: "developer" },
     templateId,
     ...values

@@ -327,6 +327,8 @@ Data:
   the member page creates a template from them.
 - Agent page: settings read-only, table of projects with scope, differences and state, "Add to project": a small
   dialog with the project, scope and, for a developer, "default" (no board yet). It creates a member without overrides.
+  A project with one module is not asked about the scope; one that has the agent can be chosen again. The page marks a
+  missing base at the base too: an agent in no project has no row to show it.
 - Until steps 16 and 17, "Edit" and "Add agent" open today's `/team/templates/$templateId`.
 - "Base missing" exists only on `Member` (`baseMissing`). For an agent without projects compare its base with the catalog.
   A member that overrides the base says nothing about the agent's.
@@ -367,7 +369,7 @@ Data:
 ## 6. Guard page
 
 - The same two tabs. Includes the state "waiting" of a check. New slice `features/guard`; the header and the tiles are shared with
-  the foreman's page (`components/ui/built-in-header.tsx`, `stats.tsx`).
+  the foreman's page (`components/ui/agent-header.tsx`, `stats.tsx`).
 - Checks become read-only on `/schedule` and on the project's schedule tab, with "Run now" and "Change" (opens the project
   dialog).
 - Checks are off in a new project; the dialog starts from `DEFAULT_INTERVALS`, which the server gives for a check that was never set.

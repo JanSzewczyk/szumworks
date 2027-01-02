@@ -128,6 +128,12 @@ An agent is defined once for the whole app; a member is that agent in one projec
 - Its state comes from the members made from it. Shown is the first that holds: the base is missing, it waits for the user, it works. A member with a base of its own does not count for the first; an agent no member takes its base from is compared with the catalog.
 - The search looks in the name, the role, and the base or the description. "From Claude" are the agents built on a subagent or a skill, "Own" the others.
 
+`/team/$agentId` shows what an agent is set to, with the defaults filled in, and the projects it works in. "Edit" opens `/team/templates/$templateId`.
+
+- A missing base is marked at the base, by the same rule as on the list, and at each member that has it.
+- The table has a row for each member made from the agent, so a project that has it twice has two. A row shows the scope, what the member has different from the agent, and one state: the base is missing, off, waiting for the user or working. A member set to a value the agent has anyway shows no difference. The row leads to the team of the project.
+- "Add to project" asks for the project, the scope and, for a developer, whether it is the default one. It creates a member with no settings of its own. First comes a project that does not have the agent; one that has it can be chosen again, for other modules. The scope is not asked for in a project with one module: the member gets the whole project. When the server refuses, the dialog stays open and says why.
+
 ## Members
 
 | Field | Notes |

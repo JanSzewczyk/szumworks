@@ -10,11 +10,8 @@ import {
   EmptyTitle,
   toast
 } from "@szum-tech/design-system";
-import type { Project } from "@szumworks/shared/schemas/project";
-import type { Member } from "@szumworks/shared/schemas/team";
 import { MemberRole } from "@szumworks/shared/types/team";
 import { Link } from "@tanstack/react-router";
-import i18next from "i18next";
 import { CircleAlertIcon, PlusIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useProjects } from "~/features/projects";
@@ -25,13 +22,7 @@ import { useProposeTeam } from "../mutations/use-propose-team";
 import { useTeam } from "../queries/use-team";
 import { coverageProblems } from "../utils/coverage";
 import { memberStatus } from "../utils/member-state";
-
-function scopeLabel(project: Project, member: Member): string {
-  if (member.scope.kind === "project") return i18next.t("team:wholeProject");
-  return member.scope.paths
-    .map((path) => project.modules.find((module) => module.path === path)?.name ?? path)
-    .join(", ");
-}
+import { scopeLabel } from "../utils/scope-label";
 
 type TeamPageProps = {
   projectId: string;
@@ -114,7 +105,7 @@ export function TeamPage({ projectId, fallback }: TeamPageProps) {
               <MemberCard
                 key={member.id}
                 member={member}
-                scope={scopeLabel(project, member)}
+                scope={scopeLabel(member.scope, project.modules)}
                 status={memberStatus(member, runs)}
               />
             ))}

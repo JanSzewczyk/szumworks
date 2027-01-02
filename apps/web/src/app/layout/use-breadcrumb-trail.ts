@@ -8,10 +8,11 @@ import { breadcrumbTrail, type Crumb, type TrailNames } from "./breadcrumb-trail
 
 /** Reads what the page's loader has fetched and never asks the server itself. */
 function useTrailNames({
+  agentId,
   memberId,
   projectId = "",
   runId = "",
-  templateId
+  templateId = agentId
 }: Record<string, string | undefined>): TrailNames {
   /** Not `skipToken`: the query is shared, and a page's own refetch would then have no function to call. */
   const cached = { enabled: false };

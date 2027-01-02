@@ -39,7 +39,7 @@ Agents.test("Shows what an agent is, where it works and how it is", async ({ can
 });
 
 Agents.test("A row opens its agent", async ({ canvas }) => {
-  await expect(canvas.getByRole("link", { name: "Architect" })).toHaveAttribute("href", "/team/templates/Architect");
+  await expect(canvas.getByRole("link", { name: "Architect" })).toHaveAttribute("href", "/team/Architect");
 });
 
 Agents.test("Keeps one filter on", async ({ canvas, userEvent }) => {
