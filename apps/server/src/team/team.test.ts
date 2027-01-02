@@ -117,7 +117,13 @@ test("proposes one member per base and shares templates between projects", () =>
   /** The catalog of this test has no reviewer, as after a rename. */
   expect(find(second, "Recenzent Next.js").baseMissing).toBe(true);
   expect(find(second, "QA").baseMissing).toBe(false);
-  expect(ok(team.templates()).map((template) => template.usedIn.toSorted())).toContainEqual(["mono", "plain"]);
+
+  const developer = find(first, "Programista Next.js");
+  const shared = ok(team.templates()).find((template) => template.id === developer.templateId);
+  expect(shared?.usedIn.toSorted((a, b) => a.projectName.localeCompare(b.projectName))).toEqual([
+    { memberId: find(second, "Programista Next.js").id, projectId: mono.id, projectName: "mono" },
+    { memberId: developer.id, projectId: plain.id, projectName: "plain" }
+  ]);
 });
 
 test("never replaces a team the project already has", () => {

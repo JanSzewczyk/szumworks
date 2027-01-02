@@ -37,6 +37,7 @@ import { useTeam } from "../queries/use-team";
 import { useTemplates } from "../queries/use-templates";
 import { coverageProblems } from "../utils/coverage";
 import { memberStatus } from "../utils/member-state";
+import { projectNames } from "../utils/project-names";
 
 function scopeLabel(project: Project, member: Member): string {
   if (member.scope.kind === "project") return i18next.t("team:wholeProject");
@@ -72,9 +73,7 @@ function Templates({ templates }: TemplatesProps) {
                 <ItemTitle>{template.settings.name}</ItemTitle>
                 <ItemDescription>
                   {t(`roles.${template.settings.role}`)}
-                  {template.usedIn.length > 0
-                    ? t("usedIn", { projects: [...new Set(template.usedIn)].join(", ") })
-                    : ""}
+                  {template.usedIn.length > 0 ? t("usedIn", { projects: projectNames(template).join(", ") }) : ""}
                 </ItemDescription>
               </ItemContent>
               <ItemActions>
