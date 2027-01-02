@@ -42,7 +42,8 @@ function ActorIcon({ actor, isParallel }: Pick<FlowStep, "actor" | "isParallel">
 function StepCard({ data: { flow, step }, selected }: NodeProps<StepNode>) {
   const { t } = useTranslation(["flows", "runs"]);
   const isUser = step.actor === StepActor.USER;
-  const wayBack = wayBackText(step);
+  /** What the lines show. */
+  const ways = [wayBackText(step), step.endsUnchanged ? t("unchanged") : null].filter((way) => way !== null);
 
   function summary(): string {
     if (step.gate === StepGate.USER) return t("waits");
@@ -79,7 +80,7 @@ function StepCard({ data: { flow, step }, selected }: NodeProps<StepNode>) {
       <ItemContent className="min-w-0">
         <ItemTitle className="line-clamp-2 leading-tight">{t(`runs:steps.${step.kind}`)}</ItemTitle>
         <ItemDescription>{summary()}</ItemDescription>
-        {wayBack ? <span className="sr-only">{wayBack}</span> : null}
+        {ways.length > 0 ? <span className="sr-only">{ways.join(", ")}</span> : null}
       </ItemContent>
       {step.returnsTo === step.kind ? (
         <ItemActions>

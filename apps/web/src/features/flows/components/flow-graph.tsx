@@ -53,7 +53,7 @@ function edgeOf(line: GraphLine): LineEdge {
   const { id, source, sourceSide, target, targetSide } = line;
   return {
     data: { line },
-    /** Each step says by itself where it sends the run back. */
+    /** Each step says by itself where it sends the run back and whether it can end it. */
     domAttributes: { "aria-hidden": true },
     focusable: false,
     id,
@@ -105,9 +105,16 @@ export function FlowGraph({ flow, steps, atOnce, selected, onSelect }: FlowGraph
           nodesConnectable={false}
           nodesDraggable={false}
           nodeTypes={nodeTypes}
-          onKeyDown={(event) => {
+          onKeyDownCapture={(event) => {
+            /** Only the steps: what else stands in the graph keeps its keys. */
+            if (!(event.target instanceof Element && event.target.matches(".react-flow__node"))) return;
             /** Space selects a step; without this it also scrolls the page. */
             if (event.key === " ") event.preventDefault();
+            /** The library would select the step that has the focus when another one is selected. */
+            if (event.key === "Escape") {
+              event.stopPropagation();
+              if (selected) onSelect(undefined);
+            }
           }}
           onNodesChange={(changes) => {
             const selections = changes.getByType("select");
