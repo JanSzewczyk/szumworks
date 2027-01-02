@@ -12,7 +12,7 @@ import type { Project } from "@szumworks/shared/schemas/project";
 import type * as React from "react";
 import { useTranslation } from "react-i18next";
 
-import { changeButtonId } from "./built-in-projects";
+import { changeButtonId } from "~/utils/change-button-id";
 
 type BuiltInProjectDialogProps = {
   project: Pick<Project, "id" | "name">;

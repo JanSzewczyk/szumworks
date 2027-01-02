@@ -12,15 +12,11 @@ import type { Project } from "@szumworks/shared/schemas/project";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
+import { changeButtonId } from "~/utils/change-button-id";
 import { Section } from "./section";
 
 /** A phone has room only for what is changed here. */
 const WIDE = "max-md:hidden";
-
-/** The button that opens the dialog of a project, where focus goes back to. */
-export function changeButtonId(projectId: string): string {
-  return `built-in-project-${projectId}`;
-}
 
 type BuiltInProjectsProps = {
   projects: Array<Project>;
