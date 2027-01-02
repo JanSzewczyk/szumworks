@@ -96,11 +96,11 @@ test("the highest priority goes first, then the oldest", async () => {
   world.time += MINUTE;
   addTask("Urgent", { priority: "high" });
 
-  expect(ok(world.foreman.state()).waiting.map((item) => item.title)).toEqual([
-    "Urgent",
-    "Polite greeting",
-    "Newer",
-    "Low"
+  expect(ok(world.foreman.state()).waiting).toMatchObject([
+    { priority: "high", title: "Urgent" },
+    { priority: "medium", title: "Polite greeting" },
+    { priority: "medium", title: "Newer" },
+    { priority: "low", title: "Low" }
   ]);
   expect(titles(await look())).toEqual(["Urgent", "Polite greeting", "Newer", "Low"]);
   await settle();

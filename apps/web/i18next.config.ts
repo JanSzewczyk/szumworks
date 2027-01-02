@@ -62,6 +62,7 @@ export default defineConfig({
       "tasks:kinds.*",
       "tasks:lines.*",
       "tasks:priorities.*",
+      "tasks:priorityNames.*",
       "tasks:proposal.sizes.*",
       "tasks:proposal.sources.*",
       "tasks:states.*",

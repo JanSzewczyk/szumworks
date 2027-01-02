@@ -187,11 +187,12 @@ a routine or a check), agent, project, state, time or action. A click on a row o
 | Priority | Icon (`lucide-react`) | Color |
 | --- | --- | --- |
 | High | `ChevronsUpIcon` | `text-error` |
-| Medium | `EqualIcon` | `text-warning` |
+| Medium | `EqualIcon` | `text-warning-text` |
 | Low | `ChevronDownIcon` | `text-muted-foreground` |
 | None: a routine | `RepeatIcon` | `text-muted-foreground` |
 
-- It has an `aria-label` and a `Tooltip` with the name (`tasks:priorities.*`). No text next to it.
+- It has an `aria-label` and a `Tooltip` with the full name (`tasks:priorityNames.*`: "High priority", "Recurring work"; `priorities.*` are the
+  short names for lists under a "Priority" label). No text next to it. It takes focus, so the keyboard shows the name too.
 - A check has the priority of the task it reports: CI, security and gate high, Dependabot medium, names low. These values are
   in `probes.ts` today: move them to one constant in `shared` used by the probes and the page. They do not change the
   guard's automatic order.

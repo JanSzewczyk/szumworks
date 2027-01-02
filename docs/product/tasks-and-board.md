@@ -15,19 +15,21 @@ Fields: project, modules, line, kind (`task`, `feature`, `slice`), title, descri
 
 A task becomes `ready` only after a user decision: moving it in the app or on GitHub, accepting a proposal, or approving the plan it was cut from. A task without criteria cannot be ready, in progress or in review. While a run is open, it decides the column; a discarded run or a pull request closed without merge returns the task to `idea`. "Copy prompt" builds a description for a manual Claude Code session: goal, criteria, modules, gate and developer.
 
+A card shows its priority as an icon; its name is in the tooltip. The dashboard marks the ready tasks the same way.
+
 The board filters by project, module, line and priority. The project is kept in the address (`?projectId=`).
 
 ## Guard
 
 All checks of a project are switched on the Team page; single checks and their frequencies on the Schedule page or the project's [Schedule tab](projects-and-team.md#project-page). It reads GitHub through `gh` and writes nothing there.
 
-| Check | Default | Finds |
-| --- | --- | --- |
-| `dependabot` | daily | Open Dependabot pull requests |
-| `ci` | hourly | Red CI on the main branch |
-| `security` | daily | Security alerts; the task is always local only |
-| `gate` | weekly | A failing gate on a fresh main branch |
-| `names` | daily, and when plugins change | Agent names that no longer exist |
+| Check | Default | Priority | Finds |
+| --- | --- | --- | --- |
+| `dependabot` | daily | medium | Open Dependabot pull requests |
+| `ci` | hourly | high | Red CI on the main branch |
+| `security` | daily | high | Security alerts; the task is always local only |
+| `gate` | weekly | high | A failing gate on a fresh main branch |
+| `names` | daily, and when plugins change | low | Agent names that no longer exist |
 
 - One open task per problem; it is closed when the problem is gone.
 - A task the user has taken on keeps the user's text.

@@ -34,9 +34,10 @@ import { FirstProject, useProjects } from "~/features/projects";
 import { useRuns } from "~/features/runs";
 import { useTeams } from "~/features/team";
 import { live, REFRESH_MS } from "~/lib/query-client";
+import { PriorityIcon } from "../components/priority-icon";
 import { ProposalActions } from "../components/proposal-section";
 import { TaskSheet } from "../components/task-sheet";
-import { LINE_ORDER, PRIORITY_ORDER, PRIORITY_VARIANTS } from "../constants/labels";
+import { LINE_ORDER, PRIORITY_ORDER } from "../constants/labels";
 import { useTasks } from "../queries/use-tasks";
 import { ALL, matches, NO_FILTERS, type TaskFilters } from "../schemas/task-values";
 import { copyPrompt } from "../utils/copy-prompt";
@@ -72,8 +73,8 @@ function TaskCard({ task, family, proposal, project, members, run, onOpen }: Tas
       <CardContent className="flex flex-col gap-2">
         <span className="text-mute">{project.name}</span>
         {family ? <span className="text-body-sm wrap-anywhere">{family}</span> : null}
-        <span className="flex flex-wrap gap-2">
-          <Badge variant={PRIORITY_VARIANTS[task.priority]}>{t(`priorities.${task.priority}`)}</Badge>
+        <span className="flex flex-wrap items-center gap-2">
+          <PriorityIcon priority={task.priority} />
           <Badge variant="outline">{t(`lines.${task.line}`)}</Badge>
           {task.kind === TaskKind.TASK ? null : <Badge variant="secondary">{t(`kinds.${task.kind}`)}</Badge>}
           {task.checkKind ? <Badge variant="secondary">{t("guard")}</Badge> : null}
