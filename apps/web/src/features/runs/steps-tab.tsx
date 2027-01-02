@@ -16,7 +16,7 @@ import {
 } from "@szum-tech/design-system";
 import { cn } from "@szum-tech/design-system/utils";
 import { formatDateTime } from "@szumworks/shared/i18n/language";
-import { type RunEvent, type RunFlow, type RunStep, RunStepKind, RunStepStatus } from "@szumworks/shared/run";
+import { type Run, type RunEvent, type RunStep, RunStepStatus } from "@szumworks/shared/run";
 import { CheckIcon, CircleAlertIcon, ClockIcon, MinusIcon, PauseIcon, XIcon } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
@@ -27,7 +27,7 @@ import { GateSteps } from "~/components/gate-steps";
 import { FailureAlert } from "./failure-alert";
 import { STEP_CLASSES } from "./labels";
 import { RunLog } from "./run-log";
-import { type StepView, stepViews } from "./run-view";
+import { isUserStep, type StepView, stepViews } from "./run-view";
 
 type StepIconProps = {
   status: StepView["status"];
@@ -59,8 +59,13 @@ type AttemptProps = {
 
 function Attempt({ step, events, numbered }: AttemptProps) {
   const { t } = useTranslation("runs");
+  const round = t("attempt", { attempt: step.attempt, round: step.round + 1 });
+  /** Members who share the step are told apart by their names. */
+  const isShared = step.part !== null && step.memberName !== null;
+  const title = step.part !== null && step.memberName !== null ? step.memberName : round;
   const facts = [
-    step.memberName,
+    isShared ? null : step.memberName,
+    isShared && step.round + step.attempt > 1 ? round : null,
     step.model,
     formatDateTime(step.startedAt, "short"),
     step.durationMs === null ? null : formatDuration(step.durationMs),
@@ -72,9 +77,7 @@ function Attempt({ step, events, numbered }: AttemptProps) {
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        {numbered ? (
-          <h3 className="text-heading-h4">{t("attempt", { attempt: step.attempt, round: step.round + 1 })}</h3>
-        ) : null}
+        {numbered ? <h3 className="text-heading-h4">{title}</h3> : null}
         <ul className="text-mute flex flex-wrap gap-x-4">
           {facts.map((fact) => (
             <li key={fact}>{fact}</li>
@@ -99,18 +102,18 @@ function Attempt({ step, events, numbered }: AttemptProps) {
 }
 
 type StepsTabProps = {
-  flow: RunFlow;
+  run: Pick<Run, "flow" | "modulePaths">;
   steps: Array<RunStep>;
   log: Array<RunEvent>;
 };
 
 /** What happened step by step. It shows the step that runs now until the user picks another one. */
-export function StepsTab({ flow, steps, log }: StepsTabProps) {
+export function StepsTab({ run, steps, log }: StepsTabProps) {
   const { t } = useTranslation("runs");
   const [picked, setPicked] = React.useState<string | null>(null);
-  const views = stepViews(steps, flow);
-  /** A decision has nothing to show here. */
-  const latest = steps.findLast((step) => step.kind !== RunStepKind.DECISION);
+  const views = stepViews(steps, run);
+  const latest = steps.findLast((step) => !isUserStep(run.flow, step.kind));
+  const open = views.find(({ attempts }) => latest !== undefined && attempts.includes(latest));
 
   return (
     <Stepper
@@ -118,11 +121,11 @@ export function StepsTab({ flow, steps, log }: StepsTabProps) {
       className="flex-col md:flex-row md:items-start"
       onValueChange={setPicked}
       orientation="vertical"
-      value={picked ?? latest?.kind ?? ""}
+      value={picked ?? open?.key ?? ""}
     >
       <StepperList className="shrink-0 md:w-56">
-        {views.map(({ kind, status, attempts }) => (
-          <StepperItem disabled={attempts.length === 0} key={kind} value={kind}>
+        {views.map(({ key, kind, modulePath, status, attempts }) => (
+          <StepperItem disabled={attempts.length === 0} key={key} value={key}>
             <StepperTrigger className="not-last:pb-4">
               <StepperIndicator
                 className={cn(
@@ -134,6 +137,7 @@ export function StepsTab({ flow, steps, log }: StepsTabProps) {
               </StepperIndicator>
               <div className="flex flex-col gap-1 text-left">
                 <StepperTitle>{t(`steps.${kind}`)}</StepperTitle>
+                {modulePath ? <span className="text-small wrap-anywhere">{modulePath}</span> : null}
                 <StepperDescription>{t(`stepStatus.${status}`)}</StepperDescription>
               </div>
             </StepperTrigger>
@@ -141,9 +145,12 @@ export function StepsTab({ flow, steps, log }: StepsTabProps) {
           </StepperItem>
         ))}
       </StepperList>
-      {views.map(({ kind, attempts }) => (
-        <StepperContent className="flex min-w-0 flex-1 flex-col gap-6" key={kind} value={kind}>
-          <h2 className="text-heading-h3">{t(`steps.${kind}`)}</h2>
+      {views.map(({ key, kind, modulePath, attempts }) => (
+        <StepperContent className="flex min-w-0 flex-1 flex-col gap-6" key={key} value={key}>
+          <div className="flex flex-col gap-1">
+            <h2 className="text-heading-h3">{t(`steps.${kind}`)}</h2>
+            {modulePath ? <p className="text-mute wrap-anywhere">{modulePath}</p> : null}
+          </div>
           {attempts.toReversed().map((step, index) => (
             <React.Fragment key={step.id}>
               {index > 0 ? <Separator /> : null}

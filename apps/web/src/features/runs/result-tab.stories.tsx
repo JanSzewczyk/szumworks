@@ -2,7 +2,7 @@ import { expect } from "storybook/test";
 import preview from "#.storybook/preview";
 
 import { ResultTab } from "./result-tab";
-import { runDetails } from "./story-data";
+import { proof, runDetails, runStep } from "./story-data";
 
 const meta = preview.meta({
   args: {
@@ -15,6 +15,7 @@ export const CriteriaMet = meta.story({});
 
 CriteriaMet.test("Gives the evidence for each criterion", async ({ canvas }) => {
   await expect(canvas.getByText("Met")).toBeVisible();
+  await expect(canvas.getByText("src/cart/total.test.js")).toBeVisible();
   await expect(canvas.getByText("total.test.js multiplies two prices and passes.")).toBeVisible();
 });
 
@@ -27,6 +28,7 @@ export const WithNotesAndDecisions = meta.story({
           kind: "send-back",
           reason: "Cover a missing quantity.",
           reviewMs: 60_000,
+          stepId: null,
           waitingMs: 120_000
         }
       ],
@@ -54,10 +56,51 @@ WithNotesAndDecisions.test("Lists the note with its place and what the user said
 
 export const NotJudged = meta.story({
   args: {
-    details: runDetails({ steps: [] })
+    details: runDetails({ evidence: [], steps: [] })
   }
 });
 
 NotJudged.test("Does not call an unjudged criterion met", async ({ canvas }) => {
-  await expect(canvas.getByText("Not judged")).toBeVisible();
+  await expect(canvas.getByText("Unproven")).toBeVisible();
+});
+
+export const OnlyAClaim = meta.story({
+  args: {
+    details: runDetails({ evidence: [] })
+  }
+});
+
+OnlyAClaim.test("Does not take a member's word for a proof", async ({ canvas }) => {
+  await expect(canvas.getByText("Unproven")).toBeVisible();
+  await expect(canvas.queryByText("Met")).not.toBeInTheDocument();
+});
+
+export const OutdatedProof = meta.story({
+  args: {
+    details: runDetails({
+      evidence: [
+        proof({ isValid: false, kind: "command", name: "Prints the total", ref: "node total.mjs", text: "42\n" })
+      ]
+    })
+  }
+});
+
+OutdatedProof.test("Keeps an old proof but does not count it", async ({ canvas }) => {
+  await expect(canvas.getByText("Unproven")).toBeVisible();
+  await expect(canvas.getByText("Does not prove the change as it is now")).toBeVisible();
+});
+
+export const AcrossModules = meta.story({
+  args: {
+    details: runDetails({
+      steps: ["apps/api", "apps/web"].map((modulePath) =>
+        runStep({ memberId: modulePath, memberName: "Developer", modulePath, role: "developer" })
+      )
+    })
+  }
+});
+
+AcrossModules.test("Names the module of each piece of work", async ({ canvas }) => {
+  await expect(canvas.getByText("apps/api")).toBeVisible();
+  await expect(canvas.getByText("apps/web")).toBeVisible();
 });

@@ -139,7 +139,9 @@ export default interface Resources {
       "ciFailed": "CI nie przeszło: {{title}}",
       "decision": "Zmiana do decyzji: {{title}}",
       "merge": "PR gotowy do scalenia: {{title}}",
+      "plan": "Plan do zatwierdzenia: {{title}}",
       "question": "Pytanie zespołu: {{title}}",
+      "spec": "Specyfikacja do zatwierdzenia: {{title}}",
       "stopped": "Przebieg zatrzymany: {{title}}"
     },
     "title": "Pulpit",
@@ -147,8 +149,54 @@ export default interface Resources {
     "urgent": "Pilne",
     "working": "W toku"
   },
+  "flows": {
+    "about": {
+      "coverage": "Według harmonogramu. Kończy się propozycjami w Pomysłach.",
+      "dead-code": "Według harmonogramu. Kończy się propozycją usunięcia w Pomysłach.",
+      "dependencies": "Według harmonogramu. Kończy się pull requestem, a gdy nie ma nic nowego, raportem.",
+      "feature": "Zaczynasz ją sam na tablicy. Kończy się zatwierdzonym planem podzielonym na części.",
+      "modules": "Część zatwierdzonej funkcji albo zadanie z kilkoma modułami. Kończy się pull requestem z dowodem dla każdego kryterium.",
+      "repository": "Według harmonogramu, bez modelu. Kończy się raportem.",
+      "task": "Gotowe zadanie z tablicy, w jednym module albo w całym projekcie. Kończy się pull requestem.",
+      "triage": "Według harmonogramu. Zgłoszenia i wyniki kontroli trafiają do Pomysłów."
+    },
+    "backTo": "Wraca do: {{step}}",
+    "columns": {
+      "back": "Gdy nie przejdzie",
+      "gate": "Bramka",
+      "step": "Krok",
+      "when": "Kiedy",
+      "who": "Kto"
+    },
+    "engine": "Silnik",
+    "gates": {
+      "checks": "Polecenia projektu",
+      "document": "Spójność dokumentu",
+      "review": "Ocena członka zespołu",
+      "user": "Twoja decyzja"
+    },
+    "hint": "Silnik prowadzi każdy przebieg dokładnie w tej kolejności. Żaden model jej nie zmienia.",
+    "names": {
+      "feature": "Przygotowanie funkcji",
+      "modules": "Zmiana w kilku modułach",
+      "task": "Zadanie"
+    },
+    "stops": "Przebieg staje",
+    "title": "Przepływy",
+    "user": "Ty",
+    "when": {
+      "always": "W każdej rundzie",
+      "member": "Każdy członek po kolei",
+      "module": "W każdym module po kolei",
+      "once": "Raz",
+      "repair": "Po zastrzeżeniach",
+      "repairModule": "Po zastrzeżeniach, w modułach, których dotyczą",
+      "together": "Wszyscy naraz"
+    }
+  },
   "nav": {
     "dashboard": "Pulpit",
+    "flows": "Przepływy",
     "label": "Menu główne",
     "projects": "Projekty",
     "runs": "Przebiegi",
@@ -169,7 +217,11 @@ export default interface Resources {
       "mainBranch": "Gałąź główna",
       "mainBranchHint": "Bramka działa na tej gałęzi: w wersji z origin, a bez niej lokalnej.",
       "prepare": "Polecenie przygotowania",
-      "prepareHint": "Uruchamiane raz w korzeniu świeżej kopii, np. instalacja zależności."
+      "prepareHint": "Uruchamiane raz w korzeniu świeżej kopii, np. instalacja zależności.",
+      "start": "Polecenie uruchomienia aplikacji",
+      "startHint": "Dla QA, np. npm run dev. Bez niego nie będzie zrzutów ekranu. {port} zastąpi wolny port.",
+      "startUrl": "Adres uruchomionej aplikacji",
+      "startUrlHint": "Tylko ten komputer, np. http://localhost:{port}."
     },
     "gate": {
       "exitCode": "kod {{code}}",
@@ -272,10 +324,11 @@ export default interface Resources {
       "met": "Spełnione",
       "notMet": "Niespełnione",
       "title": "Zadanie i kryteria akceptacji",
-      "unjudged": "Bez oceny"
+      "unproven": "Bez dowodu"
     },
     "decision": {
       "approve": "Zatwierdź i opublikuj",
+      "documentBroken": "Dokument ma błędy, więc nie można go zatwierdzić. Odeślij go z uwagą albo porzuć funkcję.",
       "gateRed": "Bramka nie przeszła na tej wersji, więc nie można jej opublikować. Odeślij ją z uwagą albo odrzuć.",
       "hint": "Zatwierdzenie wypchnie gałąź i otworzy pull request do {{branch}} w {{repository}}.",
       "localOnly": "To zadanie jest tylko lokalne",
@@ -283,16 +336,36 @@ export default interface Resources {
       "noRepository": "Projekt nie ma repozytorium na GitHubie, więc nie ma gdzie opublikować zmiany.",
       "note": "Co trzeba zmienić",
       "noteHint": "Programista dostanie tę uwagę razem z uwagami recenzenta.",
+      "plan": {
+        "approve": "Zatwierdź plan",
+        "hint": "Zatwierdzenie podzieli funkcję na części z pliku tasks.md. Każda dostanie własne zadanie i własny pull request.",
+        "noteHint": "Autor planu dostanie tę uwagę i przygotuje nową wersję.",
+        "title": "Plan czeka na Twoją zgodę"
+      },
       "sendBack": "Odeślij do poprawki",
       "sendBackNow": "Odeślij z uwagą",
+      "spec": {
+        "approve": "Zatwierdź specyfikację",
+        "hint": "Sprawdź kryteria akceptacji: po zatwierdzeniu każde z nich będzie wymagało dowodu. Potem ruszą badania kodu i plan.",
+        "noteHint": "Autor specyfikacji dostanie tę uwagę i przygotuje nową wersję.",
+        "title": "Specyfikacja czeka na Twoją zgodę"
+      },
       "title": "Zmiana czeka na Twoją decyzję"
     },
     "discard": {
+      "featureHint": "Zadanie wróci do Pomysłów. Dokumenty i zapis przebiegu zostaną.",
+      "featureTitle": "Porzucić przygotowanie tej funkcji?",
       "hint": "Gałąź i kopia robocza znikną, a zadanie wróci do Pomysłów. Zapis przebiegu zostanie.",
       "label": "Odrzuć",
       "reportHint": "Zapis przebiegu zostanie.",
       "reportTitle": "Zamknąć ten przebieg?",
       "title": "Odrzucić tę zmianę?"
+    },
+    "documents": {
+      "met": "spełnione",
+      "none": "Nie ma jeszcze dokumentów",
+      "noneHint": "Specyfikacja pojawi się tu, gdy agent skończy pytać.",
+      "title": "Dokumenty"
     },
     "failures": {
       "agent-blocked": "Agent uznał, że nie da się wykonać zadania",
@@ -312,12 +385,16 @@ export default interface Resources {
       "turn-limit": "Przekroczono limit tur",
       "worktree-failed": "Nie udało się przygotować kopii roboczej"
     },
+    "feature": "Funkcja",
     "finished": {
       "closed": "Pull request zamknięto na GitHubie bez scalenia. Zadanie wróciło do Pomysłów.",
       "discarded": "Zmiana została odrzucona. Zadanie wróciło do Pomysłów.",
+      "featureDiscarded": "Przygotowanie funkcji zostało porzucone. Zadanie wróciło do Pomysłów.",
       "merged": "Zmiana jest w gałęzi głównej.",
+      "planned": "Plan jest zatwierdzony, a części funkcji czekają na tablicy.",
       "reportDiscarded": "Przebieg został zamknięty bez raportu.",
-      "reported": "Przebieg skończył się raportem i niczego nie zmienił w kodzie."
+      "reported": "Przebieg skończył się raportem i niczego nie zmienił w kodzie.",
+      "toFeature": "Zobacz części"
     },
     "halted": {
       "blocked": "Przebieg nie może iść dalej",
@@ -335,7 +412,8 @@ export default interface Resources {
       "project-runs": "W tym projekcie trwa już tyle przebiegów, na ile pozwala limit.",
       "refused": "Zadanie nie mogło wystartować.",
       "reviews": "Na Twoją decyzję czeka już tyle zmian z tego projektu, na ile pozwala limit.",
-      "runs": "Trwa już tyle przebiegów, na ile pozwala limit fabryki."
+      "runs": "Trwa już tyle przebiegów, na ile pozwala limit fabryki.",
+      "slice": "Ta część czeka na scalenie wcześniejszych."
     },
     "log": {
       "earlier": "Wcześniejsze wpisy",
@@ -348,6 +426,7 @@ export default interface Resources {
       "title": "Dziennik kroku",
       "waiting": "Czekam na pierwszy wpis."
     },
+    "moduleOrder": "Kolejność modułów",
     "none": "Nie było jeszcze żadnego przebiegu",
     "noneHint": "Otwórz zadanie w stanie Gotowe i naciśnij „Uruchom”.",
     "notes": {
@@ -360,6 +439,9 @@ export default interface Resources {
       "title": "Uwagi"
     },
     "now": "{{step}}: pracuje {{member}}",
+    "nowSeveral": "{{step}}: pracują {{members}}",
+    "now_module": "{{step}}, {{module}}: pracuje {{member}}",
+    "openFeature": "Otwórz funkcję",
     "paused": {
       "github": "GitHub nie odpowiada",
       "githubHint": "Zmiana jest bezpieczna na dysku. Publikacja zostanie ponowiona.",
@@ -370,6 +452,15 @@ export default interface Resources {
       "until": "Przebieg ruszy sam {{time}}."
     },
     "project": "Projekt",
+    "proofs": {
+      "kinds": {
+        "command": "Polecenie",
+        "screenshot": "Zrzut ekranu",
+        "test": "Test"
+      },
+      "output": "Wynik polecenia",
+      "stale": "Nie potwierdza obecnej wersji zmiany"
+    },
     "publish": {
       "ci": {
         "failed": "CI czerwone",
@@ -393,6 +484,10 @@ export default interface Resources {
     "question": {
       "answer": "Odpowiedź",
       "hint": "Po odpowiedzi ta sama sesja pracuje dalej.",
+      "left_few": "Zostały {{count}} pytania. Przebieg ruszy po ostatniej odpowiedzi.",
+      "left_many": "Zostało {{count}} pytań. Przebieg ruszy po ostatniej odpowiedzi.",
+      "left_one": "Zostało {{count}} pytanie. Przebieg ruszy po ostatniej odpowiedzi.",
+      "left_other": "Zostało {{count}} pytania. Przebieg ruszy po ostatniej odpowiedzi.",
       "send": "Wyślij odpowiedź",
       "title": "Zespół ma pytanie"
     },
@@ -415,6 +510,7 @@ export default interface Resources {
       "closed": "PR zamknięty",
       "discarded": "Odrzucony",
       "merged": "Scalony",
+      "planned": "Plan gotowy",
       "published": "PR otwarty",
       "reported": "Raport",
       "running": "Trwa",
@@ -441,11 +537,22 @@ export default interface Resources {
       "decision": "Twoja decyzja",
       "fixes": "Poprawki",
       "gate": "Bramka",
+      "module-gate": "Bramka modułu",
+      "plan": "Plan",
+      "plan-approval": "Twoja zgoda na plan",
+      "plan-review": "Recenzja planu",
       "prepare": "Przygotowanie",
       "publish": "Publikacja",
+      "qa": "Sprawdzenie aplikacji",
+      "questions": "Pytania z badań",
       "report": "Raport",
+      "research": "Badania",
       "review": "Recenzja",
-      "tests": "Testy"
+      "spec-approval": "Twoja zgoda na specyfikację",
+      "specification": "Specyfikacja",
+      "split": "Podział na części",
+      "tests": "Testy",
+      "verify": "Zgodność z kryteriami"
     },
     "stop": "Zatrzymaj",
     "tabs": {
@@ -642,10 +749,18 @@ export default interface Resources {
     "copy": "Kopiuj polecenie",
     "copyRefused": "Przeglądarka nie pozwoliła skopiować",
     "criteria": "Kryteria akceptacji",
+    "criteriaFeatureHint": "Możesz zostawić puste: kryteria powstaną w specyfikacji, a Ty je zatwierdzisz.",
     "criteriaHint": "Jedno w wierszu. Bez nich zadanie nie trafi do Gotowe, W toku ani Do przeglądu.",
     "criteriaMissing": "W tym stanie potrzebne jest co najmniej jedno kryterium.",
     "goal": "Cel",
     "guard": "Strażnik",
+    "kind": "Rodzaj",
+    "kindHint": "Funkcja zaczyna się od rozmowy o specyfikacji i planie. Dopiero potem powstaje kod.",
+    "kinds": {
+      "feature": "Funkcja",
+      "slice": "Część funkcji",
+      "task": "Zadanie"
+    },
     "line": "Linia",
     "lines": {
       "discovery": "Odkrywanie",
@@ -667,6 +782,7 @@ export default interface Resources {
     "noneHint": "Dodaj pierwsze albo włącz Strażnika, który zgłosi je sam.",
     "one": "Zadanie",
     "openRun": "Otwórz przebieg",
+    "prepare": "Zacznij przygotowanie",
     "priorities": {
       "high": "Wysoki",
       "low": "Niski",
@@ -681,6 +797,17 @@ export default interface Resources {
     "runState": "Przebieg: {{state}}",
     "saved": "Zapisano zadanie",
     "sheetHint": "Cel i kryteria trafią do polecenia dla Claude Code.",
+    "sliceOf": "Część {{position}} funkcji: {{title}}",
+    "slices": {
+      "after": "Po częściach: {{numbers}}",
+      "done_few": "Scalono {{done}} z {{count}} części",
+      "done_many": "Scalono {{done}} z {{count}} części",
+      "done_one": "Scalono {{done}} z {{count}} części",
+      "done_other": "Scalono {{done}} z {{count}} części",
+      "fixed": "Zakres wynika z zatwierdzonego planu.",
+      "modules": "Moduły po kolei: {{modules}}",
+      "title": "Części"
+    },
     "state": "Stan",
     "states": {
       "blocked": "Zablokowane",
@@ -694,6 +821,7 @@ export default interface Resources {
     "titleField": "Tytuł"
   },
   "team": {
+    "addCrew": "Dodaj zespół do funkcji",
     "addMember": "Dodaj członka",
     "addTemplate": "Dodaj wzorzec",
     "addTriage": "Dodaj selekcjonera zgłoszeń",
@@ -804,7 +932,10 @@ export default interface Resources {
     "usedIn": ", w projektach: {{projects}}",
     "version": "Wersja {{number}}",
     "versions": "Wersje",
+    "waitingMember": "Czeka na innego członka",
+    "waitingUser": "Czeka na Ciebie",
     "wholeProject": "Cały projekt",
+    "working": "Pracuje",
     "worksWhen_schedule": "Kiedy pracuje: według harmonogramu",
     "worksWhen_task": "Kiedy pracuje: w przebiegu zadania"
   }

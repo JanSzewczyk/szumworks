@@ -23,6 +23,7 @@ import {
   LayoutDashboardIcon,
   ListTodoIcon,
   UsersIcon,
+  WaypointsIcon,
   WorkflowIcon
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -40,6 +41,7 @@ const NAV_ITEMS = [
   { icon: ListTodoIcon, label: "tasks", to: "/tasks" },
   { icon: WorkflowIcon, label: "runs", to: "/runs" },
   { icon: CalendarClockIcon, label: "schedule", to: "/schedule" },
+  { icon: WaypointsIcon, label: "flows", to: "/flows" },
   { icon: FolderGit2Icon, label: "projects", to: "/projects" },
   { icon: UsersIcon, label: "team", to: "/team" }
 ] as const;

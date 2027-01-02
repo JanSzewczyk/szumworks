@@ -1,6 +1,7 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { expect, screen, waitFor } from "storybook/test";
 import preview from "#.storybook/preview";
+import { withRouter } from "#.storybook/with-router";
 
 import { queryClient } from "~/api/queries";
 
@@ -14,6 +15,7 @@ const meta = preview.meta({
   },
   component: NextStep,
   decorators: [
+    withRouter,
     (Story) => (
       <QueryClientProvider client={queryClient}>
         <Story />
@@ -172,4 +174,87 @@ export const Reported = meta.story({
 
 Reported.test("Says that nothing was changed", async ({ canvas }) => {
   await expect(canvas.getByText(/changed nothing in the code/)).toBeVisible();
+});
+
+const PREPARED = [runStep({ kind: "prepare" }), runStep({ kind: "specification" })];
+
+export const SpecificationReady = meta.story({
+  args: {
+    details: runDetails({
+      run: run({ flow: "feature" }),
+      steps: [...PREPARED, runStep({ kind: "spec-approval", status: "waiting" })]
+    })
+  }
+});
+
+SpecificationReady.test("Offers to approve the specification, not to publish", async ({ canvas }) => {
+  await expect(canvas.getByRole("heading", { name: "The specification waits for your approval" })).toBeVisible();
+  await expect(canvas.getByRole("button", { name: "Approve the specification" })).toBeEnabled();
+});
+
+SpecificationReady.test("Says who gets the note", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Send back" }));
+  await expect(canvas.getByText(/The author of the specification gets this note/)).toBeVisible();
+});
+
+export const BrokenPlan = meta.story({
+  args: {
+    details: runDetails({
+      canApprove: false,
+      run: run({ flow: "feature" }),
+      steps: [...PREPARED, runStep({ kind: "plan-approval", status: "waiting" })]
+    })
+  }
+});
+
+BrokenPlan.test("Does not let a plan with errors be approved", async ({ canvas }) => {
+  await expect(canvas.getByRole("alert")).toHaveTextContent("The document has errors");
+  await expect(canvas.getByRole("button", { name: "Approve the plan" })).toBeDisabled();
+});
+
+export const ResearchQuestions = meta.story({
+  args: {
+    details: runDetails({
+      questions: ["Keep the old route?", "Who may see it?"].map((question, index) => ({
+        answer: null,
+        answeredAt: null,
+        askedAt: "2026-03-02T10:00:00.000Z",
+        id: String(index),
+        question,
+        stepId: "questions-0-1"
+      })),
+      run: run({ flow: "feature", status: "waiting-answer" })
+    })
+  }
+});
+
+ResearchQuestions.test("Asks one question at a time and says how many are left", async ({ canvas }) => {
+  await expect(canvas.getByText("Keep the old route?")).toBeVisible();
+  await expect(canvas.queryByText("Who may see it?")).not.toBeInTheDocument();
+  await expect(canvas.getByText(/2 questions left/)).toBeVisible();
+});
+
+export const Researching = meta.story({
+  args: {
+    details: runDetails({
+      run: run({ flow: "feature", status: "running" }),
+      steps: ["Code surveyor", "Risk analyst"].map((memberName) =>
+        runStep({ kind: "research", memberId: memberName, memberName, part: memberName, status: "running" })
+      )
+    })
+  }
+});
+
+Researching.test("Names everyone who works", async ({ canvas }) => {
+  await expect(canvas.getByText("Research: Code surveyor and Risk analyst are working")).toBeVisible();
+});
+
+export const Planned = meta.story({
+  args: {
+    details: runDetails({ run: run({ flow: "feature", status: "planned" }) })
+  }
+});
+
+Planned.test("Leads to the slices", async ({ canvas }) => {
+  await expect(canvas.getByRole("link", { name: "See the slices" })).toBeVisible();
 });

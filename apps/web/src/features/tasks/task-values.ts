@@ -5,6 +5,7 @@ import {
   type Task,
   type TaskInput,
   TaskInputSchema,
+  TaskKind,
   TaskPriority,
   TaskState
 } from "@szumworks/shared/task";
@@ -17,6 +18,7 @@ export function newTask(projectId: string): TaskInput {
   return {
     criteria: [],
     description: "",
+    kind: TaskKind.TASK,
     line: LineKind.MAINTENANCE,
     localOnly: false,
     memberId: null,
@@ -26,10 +28,6 @@ export function newTask(projectId: string): TaskInput {
     state: TaskState.IDEA,
     title: ""
   };
-}
-
-export function asInput({ checkKind, createdAt, id, updatedAt, ...input }: Task): TaskInput {
-  return input;
 }
 
 /** The form keeps the criteria as the text the user types, one per line. */

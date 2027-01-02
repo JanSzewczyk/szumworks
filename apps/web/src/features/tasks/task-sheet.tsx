@@ -12,9 +12,9 @@ import {
   toast
 } from "@szum-tech/design-system";
 import { CheckKind } from "@szumworks/shared/check-kind";
-import type { Project } from "@szumworks/shared/project";
+import { LineKind, type Project } from "@szumworks/shared/project";
 import type { RunSummary } from "@szumworks/shared/run";
-import { TASK_STATES, type Task, type TaskInput, TaskState } from "@szumworks/shared/task";
+import { inputOf, TASK_STATES, type Task, type TaskInput, TaskKind, TaskState } from "@szumworks/shared/task";
 import { taskPrompt } from "@szumworks/shared/task-prompt";
 import { type Member, MemberRole } from "@szumworks/shared/team";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -33,8 +33,10 @@ import { SelectField } from "~/components/select-field";
 
 import { CardSection } from "./card-section";
 import { copyPrompt } from "./copy-prompt";
-import { LINE_ORDER, PRIORITY_ORDER } from "./labels";
-import { asInput, newTask, type TaskFields, taskResolver, toFields, toTaskInput } from "./task-values";
+import { SliceScope, SlicesSection } from "./feature-section";
+import { KIND_ORDER, LINE_ORDER, PRIORITY_ORDER } from "./labels";
+import { slicesOf } from "./slices";
+import { newTask, type TaskFields, taskResolver, toFields, toTaskInput } from "./task-values";
 
 /** A select cannot hold an empty value. */
 const BY_MODULE = "module";
@@ -59,6 +61,8 @@ function CheckboxRow({ label, checked, disabled = false, onCheckedChange }: Chec
 
 type TaskFormProps = {
   task: Task | null;
+  /** All tasks, to find the slices of a feature and the feature of a slice. */
+  tasks: Array<Task>;
   projects: Array<Project>;
   members: Array<Member>;
   /** The task's open run. */
@@ -68,11 +72,11 @@ type TaskFormProps = {
   onClose(): void;
 };
 
-function TaskForm({ task, projects, members, run, projectId, onClose }: TaskFormProps) {
+function TaskForm({ task, tasks, projects, members, run, projectId, onClose }: TaskFormProps) {
   const { t } = useTranslation(["tasks", "common"]);
   const navigate = useNavigate();
   const { control, handleSubmit, reset, setValue, trigger } = useForm<TaskFields, unknown, TaskInput>({
-    defaultValues: toFields(task ? asInput(task) : newTask(projectId)),
+    defaultValues: toFields(task ? inputOf(task) : newTask(projectId)),
     resolver: taskResolver(projects)
   });
   const { isDirty, isSubmitted } = useFormState({ control });
@@ -86,6 +90,9 @@ function TaskForm({ task, projects, members, run, projectId, onClose }: TaskForm
   const developers = members.filter(
     (member) => member.projectId === values.projectId && member.settings.role === MemberRole.DEVELOPER
   );
+  const isFeature = values.kind === TaskKind.FEATURE;
+  const slice = task?.kind === TaskKind.SLICE ? task : null;
+  const slices = task ? slicesOf(task.id, tasks) : [];
   const security = task?.checkKind === CheckKind.SECURITY;
   /** A public issue cannot be taken back. */
   const published = card?.kind === "issue";
@@ -109,7 +116,7 @@ function TaskForm({ task, projects, members, run, projectId, onClose }: TaskForm
         const saved = await unwrap(updateTask(id, next, seen));
         /** The panel stays open when the run is refused, and may be saved again. */
         setSeen(saved.updatedAt);
-        reset(toFields(asInput(saved)));
+        reset(toFields(inputOf(saved)));
       }
       return unwrap(startRun(id));
     },
@@ -132,7 +139,8 @@ function TaskForm({ task, projects, members, run, projectId, onClose }: TaskForm
   function copy(): void {
     if (!project) return;
     const now = new Date().toISOString();
-    const draft = { ...input, checkKind: null, createdAt: now, id: "", updatedAt: now };
+    const kept = { dependsOn: [], parentId: null, parts: [], position: 0 };
+    const draft = { ...kept, ...task, ...input, checkKind: null, createdAt: now, id: "", updatedAt: now };
     void copyPrompt(
       taskPrompt(
         draft,
@@ -150,7 +158,7 @@ function TaskForm({ task, projects, members, run, projectId, onClose }: TaskForm
           name="projectId"
           render={({ field }) => (
             <SelectField
-              disabled={Boolean(task?.checkKind)}
+              disabled={Boolean(task?.checkKind) || slice !== null || slices.length > 0}
               label={t("common:project")}
               onValueChange={(value) => {
                 field.onChange(value);
@@ -162,10 +170,46 @@ function TaskForm({ task, projects, members, run, projectId, onClose }: TaskForm
             />
           )}
         />
+        {slice ? null : (
+          <Controller
+            control={control}
+            name="kind"
+            render={({ field }) => (
+              <SelectField
+                description={t("kindHint")}
+                disabled={Boolean(task?.checkKind) || slices.length > 0 || run !== undefined}
+                label={t("kind")}
+                onValueChange={(kind) => {
+                  field.onChange(kind);
+                  if (kind === TaskKind.FEATURE) setValue("line", LineKind.FEATURES);
+                  if (isSubmitted) void trigger("criteria");
+                }}
+                options={KIND_ORDER.map((kind) => ({ label: t(`kinds.${kind}`), value: kind }))}
+                value={field.value}
+              />
+            )}
+          />
+        )}
         <FormTextField control={control} label={t("titleField")} name="title" />
         <FormTextAreaField control={control} label={t("goal")} name="description" />
-        <FormTextAreaField control={control} description={t("criteriaHint")} label={t("criteria")} name="criteria" />
-        {project && project.modules.length > 1 ? (
+        {slice ? (
+          <SliceScope
+            feature={tasks.find((item) => item.id === slice.parentId)}
+            modules={slice.modulePaths.map(
+              (path) => project?.modules.find((module) => module.path === path)?.name ?? path
+            )}
+            slice={slice}
+          />
+        ) : (
+          <FormTextAreaField
+            control={control}
+            description={isFeature ? t("criteriaFeatureHint") : t("criteriaHint")}
+            label={t("criteria")}
+            name="criteria"
+          />
+        )}
+        {slices.length > 0 ? <SlicesSection slices={slices} /> : null}
+        {project && project.modules.length > 1 && !slice ? (
           <Controller
             control={control}
             name="modulePaths"
@@ -228,7 +272,7 @@ function TaskForm({ task, projects, members, run, projectId, onClose }: TaskForm
             />
           )}
         />
-        {developers.length > 0 ? (
+        {developers.length > 0 && !isFeature ? (
           <Controller
             control={control}
             name="memberId"
@@ -292,7 +336,7 @@ function TaskForm({ task, projects, members, run, projectId, onClose }: TaskForm
             startIcon={<PlayIcon />}
             variant="outline"
           >
-            {t("run")}
+            {isFeature ? t("prepare") : t("run")}
           </Button>
         ) : null}
         <Button disabled={!project || input.title.trim() === ""} onClick={copy} variant="outline">

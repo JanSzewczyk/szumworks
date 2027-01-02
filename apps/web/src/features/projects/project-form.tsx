@@ -65,6 +65,18 @@ export function ProjectForm({ initial, profiles, submitLabel, submitVariant = "d
             label={t("form.prepare")}
             name="prepareCommand"
           />
+          <FormTextField
+            control={control}
+            description={t("form.startHint")}
+            label={t("form.start")}
+            name="startCommand"
+          />
+          <FormTextField
+            control={control}
+            description={t("form.startUrlHint")}
+            label={t("form.startUrl")}
+            name="startUrl"
+          />
         </div>
         <FormTextAreaField
           control={control}

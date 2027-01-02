@@ -1,0 +1,45 @@
+{
+  "about": {
+    "coverage": "Według harmonogramu. Kończy się propozycjami w Pomysłach.",
+    "dead-code": "Według harmonogramu. Kończy się propozycją usunięcia w Pomysłach.",
+    "dependencies": "Według harmonogramu. Kończy się pull requestem, a gdy nie ma nic nowego, raportem.",
+    "feature": "Zaczynasz ją sam na tablicy. Kończy się zatwierdzonym planem podzielonym na części.",
+    "modules": "Część zatwierdzonej funkcji albo zadanie z kilkoma modułami. Kończy się pull requestem z dowodem dla każdego kryterium.",
+    "repository": "Według harmonogramu, bez modelu. Kończy się raportem.",
+    "task": "Gotowe zadanie z tablicy, w jednym module albo w całym projekcie. Kończy się pull requestem.",
+    "triage": "Według harmonogramu. Zgłoszenia i wyniki kontroli trafiają do Pomysłów."
+  },
+  "backTo": "Wraca do: {{step}}",
+  "columns": {
+    "back": "Gdy nie przejdzie",
+    "gate": "Bramka",
+    "step": "Krok",
+    "when": "Kiedy",
+    "who": "Kto"
+  },
+  "engine": "Silnik",
+  "gates": {
+    "checks": "Polecenia projektu",
+    "document": "Spójność dokumentu",
+    "review": "Ocena członka zespołu",
+    "user": "Twoja decyzja"
+  },
+  "hint": "Silnik prowadzi każdy przebieg dokładnie w tej kolejności. Żaden model jej nie zmienia.",
+  "names": {
+    "feature": "Przygotowanie funkcji",
+    "modules": "Zmiana w kilku modułach",
+    "task": "Zadanie"
+  },
+  "stops": "Przebieg staje",
+  "title": "Przepływy",
+  "user": "Ty",
+  "when": {
+    "always": "W każdej rundzie",
+    "member": "Każdy członek po kolei",
+    "module": "W każdym module po kolei",
+    "once": "Raz",
+    "repair": "Po zastrzeżeniach",
+    "repairModule": "Po zastrzeżeniach, w modułach, których dotyczą",
+    "together": "Wszyscy naraz"
+  }
+}

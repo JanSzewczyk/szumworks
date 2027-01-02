@@ -107,7 +107,6 @@ export default interface Resources {
     "decisionStale": "W międzyczasie powstała nowa wersja. Obejrzyj ją przed decyzją.",
     "documentNotReady": "Dokument ma błędy, więc nie można go zatwierdzić. Odeślij go do poprawy.",
     "factoryOff": "Fabryka jest wyłączona",
-    "featureByUser": "Przygotowanie funkcji zaczynasz Ty",
     "featureHasSlices": "Ta funkcja jest już podzielona na części. Usuń je, żeby zaplanować ją od nowa.",
     "fullPathRequired": "Podaj pełną ścieżkę, np. ~/Projekty/nazwa",
     "gateNotGreen": "Bramka nie jest zielona na ostatnim commicie, więc zmiany nie można zatwierdzić",

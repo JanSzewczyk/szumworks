@@ -19,10 +19,11 @@
     "met": "Spełnione",
     "notMet": "Niespełnione",
     "title": "Zadanie i kryteria akceptacji",
-    "unjudged": "Bez oceny"
+    "unproven": "Bez dowodu"
   },
   "decision": {
     "approve": "Zatwierdź i opublikuj",
+    "documentBroken": "Dokument ma błędy, więc nie można go zatwierdzić. Odeślij go z uwagą albo porzuć funkcję.",
     "gateRed": "Bramka nie przeszła na tej wersji, więc nie można jej opublikować. Odeślij ją z uwagą albo odrzuć.",
     "hint": "Zatwierdzenie wypchnie gałąź i otworzy pull request do {{branch}} w {{repository}}.",
     "localOnly": "To zadanie jest tylko lokalne",
@@ -30,16 +31,36 @@
     "noRepository": "Projekt nie ma repozytorium na GitHubie, więc nie ma gdzie opublikować zmiany.",
     "note": "Co trzeba zmienić",
     "noteHint": "Programista dostanie tę uwagę razem z uwagami recenzenta.",
+    "plan": {
+      "approve": "Zatwierdź plan",
+      "hint": "Zatwierdzenie podzieli funkcję na części z pliku tasks.md. Każda dostanie własne zadanie i własny pull request.",
+      "noteHint": "Autor planu dostanie tę uwagę i przygotuje nową wersję.",
+      "title": "Plan czeka na Twoją zgodę"
+    },
     "sendBack": "Odeślij do poprawki",
     "sendBackNow": "Odeślij z uwagą",
+    "spec": {
+      "approve": "Zatwierdź specyfikację",
+      "hint": "Sprawdź kryteria akceptacji: po zatwierdzeniu każde z nich będzie wymagało dowodu. Potem ruszą badania kodu i plan.",
+      "noteHint": "Autor specyfikacji dostanie tę uwagę i przygotuje nową wersję.",
+      "title": "Specyfikacja czeka na Twoją zgodę"
+    },
     "title": "Zmiana czeka na Twoją decyzję"
   },
   "discard": {
+    "featureHint": "Zadanie wróci do Pomysłów. Dokumenty i zapis przebiegu zostaną.",
+    "featureTitle": "Porzucić przygotowanie tej funkcji?",
     "hint": "Gałąź i kopia robocza znikną, a zadanie wróci do Pomysłów. Zapis przebiegu zostanie.",
     "label": "Odrzuć",
     "reportHint": "Zapis przebiegu zostanie.",
     "reportTitle": "Zamknąć ten przebieg?",
     "title": "Odrzucić tę zmianę?"
+  },
+  "documents": {
+    "met": "spełnione",
+    "none": "Nie ma jeszcze dokumentów",
+    "noneHint": "Specyfikacja pojawi się tu, gdy agent skończy pytać.",
+    "title": "Dokumenty"
   },
   "failures": {
     "agent-blocked": "Agent uznał, że nie da się wykonać zadania",
@@ -59,12 +80,16 @@
     "turn-limit": "Przekroczono limit tur",
     "worktree-failed": "Nie udało się przygotować kopii roboczej"
   },
+  "feature": "Funkcja",
   "finished": {
     "closed": "Pull request zamknięto na GitHubie bez scalenia. Zadanie wróciło do Pomysłów.",
     "discarded": "Zmiana została odrzucona. Zadanie wróciło do Pomysłów.",
+    "featureDiscarded": "Przygotowanie funkcji zostało porzucone. Zadanie wróciło do Pomysłów.",
     "merged": "Zmiana jest w gałęzi głównej.",
+    "planned": "Plan jest zatwierdzony, a części funkcji czekają na tablicy.",
     "reportDiscarded": "Przebieg został zamknięty bez raportu.",
-    "reported": "Przebieg skończył się raportem i niczego nie zmienił w kodzie."
+    "reported": "Przebieg skończył się raportem i niczego nie zmienił w kodzie.",
+    "toFeature": "Zobacz części"
   },
   "halted": {
     "blocked": "Przebieg nie może iść dalej",
@@ -82,7 +107,8 @@
     "project-runs": "W tym projekcie trwa już tyle przebiegów, na ile pozwala limit.",
     "refused": "Zadanie nie mogło wystartować.",
     "reviews": "Na Twoją decyzję czeka już tyle zmian z tego projektu, na ile pozwala limit.",
-    "runs": "Trwa już tyle przebiegów, na ile pozwala limit fabryki."
+    "runs": "Trwa już tyle przebiegów, na ile pozwala limit fabryki.",
+    "slice": "Ta część czeka na scalenie wcześniejszych."
   },
   "log": {
     "earlier": "Wcześniejsze wpisy",
@@ -95,6 +121,7 @@
     "title": "Dziennik kroku",
     "waiting": "Czekam na pierwszy wpis."
   },
+  "moduleOrder": "Kolejność modułów",
   "none": "Nie było jeszcze żadnego przebiegu",
   "noneHint": "Otwórz zadanie w stanie Gotowe i naciśnij „Uruchom”.",
   "notes": {
@@ -107,6 +134,9 @@
     "title": "Uwagi"
   },
   "now": "{{step}}: pracuje {{member}}",
+  "now_module": "{{step}}, {{module}}: pracuje {{member}}",
+  "nowSeveral": "{{step}}: pracują {{members}}",
+  "openFeature": "Otwórz funkcję",
   "paused": {
     "github": "GitHub nie odpowiada",
     "githubHint": "Zmiana jest bezpieczna na dysku. Publikacja zostanie ponowiona.",
@@ -117,6 +147,15 @@
     "until": "Przebieg ruszy sam {{time}}."
   },
   "project": "Projekt",
+  "proofs": {
+    "kinds": {
+      "command": "Polecenie",
+      "screenshot": "Zrzut ekranu",
+      "test": "Test"
+    },
+    "output": "Wynik polecenia",
+    "stale": "Nie potwierdza obecnej wersji zmiany"
+  },
   "publish": {
     "ci": {
       "failed": "CI czerwone",
@@ -140,6 +179,10 @@
   "question": {
     "answer": "Odpowiedź",
     "hint": "Po odpowiedzi ta sama sesja pracuje dalej.",
+    "left_few": "Zostały {{count}} pytania. Przebieg ruszy po ostatniej odpowiedzi.",
+    "left_many": "Zostało {{count}} pytań. Przebieg ruszy po ostatniej odpowiedzi.",
+    "left_one": "Zostało {{count}} pytanie. Przebieg ruszy po ostatniej odpowiedzi.",
+    "left_other": "Zostało {{count}} pytania. Przebieg ruszy po ostatniej odpowiedzi.",
     "send": "Wyślij odpowiedź",
     "title": "Zespół ma pytanie"
   },
@@ -162,6 +205,7 @@
     "closed": "PR zamknięty",
     "discarded": "Odrzucony",
     "merged": "Scalony",
+    "planned": "Plan gotowy",
     "published": "PR otwarty",
     "reported": "Raport",
     "running": "Trwa",
@@ -188,11 +232,22 @@
     "decision": "Twoja decyzja",
     "fixes": "Poprawki",
     "gate": "Bramka",
+    "module-gate": "Bramka modułu",
+    "plan": "Plan",
+    "plan-approval": "Twoja zgoda na plan",
+    "plan-review": "Recenzja planu",
     "prepare": "Przygotowanie",
     "publish": "Publikacja",
+    "qa": "Sprawdzenie aplikacji",
+    "questions": "Pytania z badań",
     "report": "Raport",
+    "research": "Badania",
     "review": "Recenzja",
-    "tests": "Testy"
+    "spec-approval": "Twoja zgoda na specyfikację",
+    "specification": "Specyfikacja",
+    "split": "Podział na części",
+    "tests": "Testy",
+    "verify": "Zgodność z kryteriami"
   },
   "stop": "Zatrzymaj",
   "tabs": {

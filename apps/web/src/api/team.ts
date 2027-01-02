@@ -55,6 +55,11 @@ export function addTriage(projectId: string): Promise<Result<Member>> {
   return request("Member", `${teamPath(projectId)}/triage`, (body) => MemberSchema.parse(body), { method: "POST" });
 }
 
+/** Adds who is missing to prepare features: an architect, a plan reviewer, researchers and a verifier. */
+export function addCrew(projectId: string): Promise<Result<Array<Member>>> {
+  return request("Team", `${teamPath(projectId)}/crew`, (body) => MemberListSchema.parse(body), { method: "POST" });
+}
+
 export function createMember(projectId: string, input: MemberInput): Promise<Result<Member>> {
   return request("Member", teamPath(projectId), (body) => MemberSchema.parse(body), { body: input, method: "POST" });
 }

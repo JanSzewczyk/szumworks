@@ -5,10 +5,18 @@
   "copy": "Copy prompt",
   "copyRefused": "The browser did not allow copying",
   "criteria": "Acceptance criteria",
+  "criteriaFeatureHint": "You can leave this empty: the criteria come from the specification, and you approve them.",
   "criteriaHint": "One per line. Without them a task cannot move to Ready, In progress or In review.",
   "criteriaMissing": "This status needs at least one criterion.",
   "goal": "Goal",
   "guard": "Guard",
+  "kind": "Kind",
+  "kindHint": "A feature starts with a talk about its specification and plan. Code comes only after that.",
+  "kinds": {
+    "feature": "Feature",
+    "slice": "Slice",
+    "task": "Task"
+  },
   "line": "Line",
   "lines": {
     "discovery": "Discovery",
@@ -30,6 +38,7 @@
   "noneHint": "Add the first one, or switch on the Guard and it will report them itself.",
   "one": "Task",
   "openRun": "Open the run",
+  "prepare": "Start the preparation",
   "priorities": {
     "high": "High",
     "low": "Low",
@@ -44,6 +53,15 @@
   "runState": "Run: {{state}}",
   "saved": "Task saved",
   "sheetHint": "The goal and criteria go into the prompt for Claude Code.",
+  "sliceOf": "Slice {{position}} of: {{title}}",
+  "slices": {
+    "after": "After slices: {{numbers}}",
+    "done_one": "{{done}} of {{count}} slice merged",
+    "done_other": "{{done}} of {{count}} slices merged",
+    "fixed": "The approved plan sets the scope.",
+    "modules": "Modules in order: {{modules}}",
+    "title": "Slices"
+  },
   "state": "Status",
   "states": {
     "blocked": "Blocked",

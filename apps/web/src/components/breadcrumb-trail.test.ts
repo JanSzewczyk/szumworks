@@ -8,6 +8,7 @@ const NAMES = { member: "Tester", project: "Craft", run: "Filtry", template: "Re
 
 test.each([
   ["/dashboard", [{ label: "Pulpit" }]],
+  ["/flows", [{ label: "Przepływy" }]],
   ["/settings", [{ label: "Ustawienia" }]],
   ["/projects/new", [{ label: "Projekty", link: { to: "/projects" } }, { label: "Nowy projekt" }]],
   ["/projects/$projectId", [{ label: "Projekty", link: { to: "/projects" } }, { label: "Craft" }]],

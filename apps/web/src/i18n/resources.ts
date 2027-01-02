@@ -4,6 +4,7 @@ import enCatalog from "./locales/en/catalog.json" with { type: "json" };
 import enClaudeUsage from "./locales/en/claudeUsage.json" with { type: "json" };
 import enCommon from "./locales/en/common.json" with { type: "json" };
 import enDashboard from "./locales/en/dashboard.json" with { type: "json" };
+import enFlows from "./locales/en/flows.json" with { type: "json" };
 import enNav from "./locales/en/nav.json" with { type: "json" };
 import enProjects from "./locales/en/projects.json" with { type: "json" };
 import enRuns from "./locales/en/runs.json" with { type: "json" };
@@ -17,6 +18,7 @@ import plCatalog from "./locales/pl/catalog.json" with { type: "json" };
 import plClaudeUsage from "./locales/pl/claudeUsage.json" with { type: "json" };
 import plCommon from "./locales/pl/common.json" with { type: "json" };
 import plDashboard from "./locales/pl/dashboard.json" with { type: "json" };
+import plFlows from "./locales/pl/flows.json" with { type: "json" };
 import plNav from "./locales/pl/nav.json" with { type: "json" };
 import plProjects from "./locales/pl/projects.json" with { type: "json" };
 import plRuns from "./locales/pl/runs.json" with { type: "json" };
@@ -34,6 +36,7 @@ export const webResources = {
     claudeUsage: enClaudeUsage,
     common: enCommon,
     dashboard: enDashboard,
+    flows: enFlows,
     nav: enNav,
     projects: enProjects,
     runs: enRuns,
@@ -49,6 +52,7 @@ export const webResources = {
     claudeUsage: plClaudeUsage,
     common: plCommon,
     dashboard: plDashboard,
+    flows: plFlows,
     nav: plNav,
     projects: plProjects,
     runs: plRuns,

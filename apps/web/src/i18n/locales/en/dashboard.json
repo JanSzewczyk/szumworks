@@ -26,7 +26,9 @@
     "ciFailed": "CI failed: {{title}}",
     "decision": "Change to decide on: {{title}}",
     "merge": "PR ready to merge: {{title}}",
+    "plan": "Plan to approve: {{title}}",
     "question": "Question from the team: {{title}}",
+    "spec": "Specification to approve: {{title}}",
     "stopped": "Run stopped: {{title}}"
   },
   "title": "Dashboard",

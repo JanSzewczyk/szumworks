@@ -40,6 +40,8 @@ export function breadcrumbTrail(path: string, params: TrailParams, names: TrailN
       return [{ label: i18next.t("nav:runs"), link: { to: "/runs" } }, ...named(names.run)];
     case "/schedule":
       return [{ label: i18next.t("nav:schedule") }];
+    case "/flows":
+      return [{ label: i18next.t("nav:flows") }];
     case "/settings":
       return [{ label: i18next.t("nav:settings") }];
     case "/projects":

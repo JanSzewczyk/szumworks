@@ -10,6 +10,7 @@ import { live, queries, queryClient } from "./api/queries";
 import { AppShell } from "./components/app-shell";
 import { PageError, PageNotFound, PagePending } from "./components/load-states";
 import { DashboardPage } from "./features/dashboard/dashboard-page";
+import { FlowsPage } from "./features/flows/flows-page";
 import { NewProjectPage } from "./features/projects/new-project-page";
 import { ProjectPage } from "./features/projects/project-page";
 import { ProjectsPage } from "./features/projects/projects-page";
@@ -191,6 +192,12 @@ const scheduleRoute = createRoute({
   path: "/schedule"
 });
 
+const flowsRoute = createRoute({
+  component: FlowsPage,
+  getParentRoute: () => rootRoute,
+  path: "/flows"
+});
+
 const projectsRoute = createRoute({
   component: function ProjectsRoute() {
     return <ProjectsPage projects={useSuspenseQuery(queries.projects()).data} />;
@@ -245,6 +252,7 @@ const projectTeamRoute = createRoute({
     const { data: templates } = useSuspenseQuery(queries.templates());
     const { data: checks } = useSuspenseQuery(queries.checks());
     const { data: factory } = useSuspenseQuery(queries.factory());
+    const runs = useRuns();
     const project = projects.find((item) => item.id === projectId);
     if (!project) return <PageNotFound data={t("noProject")} />;
     return (
@@ -255,6 +263,7 @@ const projectTeamRoute = createRoute({
         members={members}
         project={project}
         projects={projects}
+        runs={runs}
         templates={templates}
       />
     );
@@ -266,7 +275,8 @@ const projectTeamRoute = createRoute({
       load(queries.team(params.projectId)),
       load(queries.templates()),
       load(queries.checks()),
-      load(queries.factory())
+      load(queries.factory()),
+      load(queries.runs())
     ]),
   path: "/team/$projectId"
 });
@@ -304,12 +314,14 @@ const memberRoute = createRoute({
     const { t } = useTranslation("app");
     const { projectId, memberId } = memberRoute.useParams();
     const data = useMemberData(projectId);
+    const runs = useRuns();
     const member = useSuspenseQuery(queries.team(projectId)).data.find((item) => item.id === memberId);
     if (!member) return <PageNotFound data={t("noMember")} />;
-    return <MemberPage key={member.id} member={member} {...data} />;
+    return <MemberPage key={member.id} member={member} runs={runs} {...data} />;
   },
   getParentRoute: () => rootRoute,
-  loader: ({ params }) => Promise.all([loadMemberData(params.projectId), load(queries.team(params.projectId))]),
+  loader: ({ params }) =>
+    Promise.all([loadMemberData(params.projectId), load(queries.team(params.projectId)), load(queries.runs())]),
   path: "/team/$projectId/$memberId"
 });
 
@@ -404,6 +416,7 @@ export const router = createRouter({
     runsRoute,
     runRoute,
     scheduleRoute,
+    flowsRoute,
     projectsRoute,
     newProjectRoute,
     projectRoute,

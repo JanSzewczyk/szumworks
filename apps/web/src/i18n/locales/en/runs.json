@@ -19,10 +19,11 @@
     "met": "Met",
     "notMet": "Not met",
     "title": "Task and acceptance criteria",
-    "unjudged": "Not judged"
+    "unproven": "Unproven"
   },
   "decision": {
     "approve": "Approve and publish",
+    "documentBroken": "The document has errors, so it cannot be approved. Send it back with a note or drop the feature.",
     "gateRed": "The gate did not pass on this version, so it cannot be published. Send it back with a note or discard it.",
     "hint": "Approving pushes the branch and opens a pull request to {{branch}} in {{repository}}.",
     "localOnly": "This task is local only",
@@ -30,16 +31,36 @@
     "noRepository": "The project has no GitHub repository, so there is nowhere to publish the change.",
     "note": "What needs to change",
     "noteHint": "The developer gets this note together with the reviewer's.",
+    "plan": {
+      "approve": "Approve the plan",
+      "hint": "Approving splits the feature into the slices in tasks.md. Each one gets its own task and its own pull request.",
+      "noteHint": "The author of the plan gets this note and writes a new version.",
+      "title": "The plan waits for your approval"
+    },
     "sendBack": "Send back",
     "sendBackNow": "Send back with the note",
+    "spec": {
+      "approve": "Approve the specification",
+      "hint": "Check the acceptance criteria: once approved, each of them needs evidence. Research of the code and the plan come next.",
+      "noteHint": "The author of the specification gets this note and writes a new version.",
+      "title": "The specification waits for your approval"
+    },
     "title": "The change waits for your decision"
   },
   "discard": {
+    "featureHint": "The task goes back to Ideas. The documents and the record of the run stay.",
+    "featureTitle": "Drop the preparation of this feature?",
     "hint": "The branch and the working copy are removed and the task goes back to Ideas. The record of the run stays.",
     "label": "Discard",
     "reportHint": "The record of the run stays.",
     "reportTitle": "Close this run?",
     "title": "Discard this change?"
+  },
+  "documents": {
+    "met": "met",
+    "none": "No documents yet",
+    "noneHint": "The specification appears here once the agent has asked its questions.",
+    "title": "Documents"
   },
   "failures": {
     "agent-blocked": "The agent found that the task cannot be done",
@@ -59,12 +80,16 @@
     "turn-limit": "The turn limit was exceeded",
     "worktree-failed": "The working copy could not be prepared"
   },
+  "feature": "Feature",
   "finished": {
     "closed": "The pull request was closed on GitHub without merging. The task is back in Ideas.",
     "discarded": "The change was discarded. The task is back in Ideas.",
+    "featureDiscarded": "The preparation of the feature was dropped. The task is back in Ideas.",
     "merged": "The change is in the main branch.",
+    "planned": "The plan is approved and the slices of the feature wait on the board.",
     "reportDiscarded": "The run was closed without a report.",
-    "reported": "The run ended with a report and changed nothing in the code."
+    "reported": "The run ended with a report and changed nothing in the code.",
+    "toFeature": "See the slices"
   },
   "halted": {
     "blocked": "The run cannot go on",
@@ -82,7 +107,8 @@
     "project-runs": "This project already has as many runs under way as its limit allows.",
     "refused": "The task could not start.",
     "reviews": "As many changes of this project as the limit allows already wait for your decision.",
-    "runs": "As many runs as the factory's limit allows are already under way."
+    "runs": "As many runs as the factory's limit allows are already under way.",
+    "slice": "This slice waits until the ones before it are merged."
   },
   "log": {
     "earlier": "Earlier lines",
@@ -95,6 +121,7 @@
     "title": "Log of the step",
     "waiting": "Waiting for the first line."
   },
+  "moduleOrder": "Order of modules",
   "none": "Nothing has run yet",
   "noneHint": "Open a task in the Ready state and press “Run”.",
   "notes": {
@@ -107,6 +134,9 @@
     "title": "Notes"
   },
   "now": "{{step}}: {{member}} is working",
+  "now_module": "{{step}}, {{module}}: {{member}} is working",
+  "nowSeveral": "{{step}}: {{members}} are working",
+  "openFeature": "Open the feature",
   "paused": {
     "github": "GitHub does not answer",
     "githubHint": "The change is safe on disk. Publishing will be tried again.",
@@ -117,6 +147,15 @@
     "until": "The run goes on by itself {{time}}."
   },
   "project": "Project",
+  "proofs": {
+    "kinds": {
+      "command": "Command",
+      "screenshot": "Screenshot",
+      "test": "Test"
+    },
+    "output": "Command output",
+    "stale": "Does not prove the change as it is now"
+  },
   "publish": {
     "ci": {
       "failed": "CI failed",
@@ -140,6 +179,8 @@
   "question": {
     "answer": "Answer",
     "hint": "The same session goes on after your answer.",
+    "left_one": "{{count}} question left. The run goes on after the last answer.",
+    "left_other": "{{count}} questions left. The run goes on after the last answer.",
     "send": "Send the answer",
     "title": "The team has a question"
   },
@@ -162,6 +203,7 @@
     "closed": "PR closed",
     "discarded": "Discarded",
     "merged": "Merged",
+    "planned": "Planned",
     "published": "PR open",
     "reported": "Report",
     "running": "Running",
@@ -188,11 +230,22 @@
     "decision": "Your decision",
     "fixes": "Fixes",
     "gate": "Gate",
+    "module-gate": "Module gate",
+    "plan": "Plan",
+    "plan-approval": "Your approval of the plan",
+    "plan-review": "Plan review",
     "prepare": "Preparation",
     "publish": "Publishing",
+    "qa": "App check",
+    "questions": "Questions from the research",
     "report": "Report",
+    "research": "Research",
     "review": "Review",
-    "tests": "Tests"
+    "spec-approval": "Your approval of the specification",
+    "specification": "Specification",
+    "split": "Split into slices",
+    "tests": "Tests",
+    "verify": "Check against the criteria"
   },
   "stop": "Stop",
   "tabs": {

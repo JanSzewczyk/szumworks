@@ -1,5 +1,5 @@
 import type { GateStep } from "@szumworks/shared/project";
-import type { Run, RunDetails, RunEvent, RunStep } from "@szumworks/shared/run";
+import type { Run, RunDetails, RunEvent, RunEvidence, RunStep } from "@szumworks/shared/run";
 
 const AT = "2026-03-02T10:00:00.000Z";
 
@@ -25,12 +25,16 @@ export function runStep(values: Partial<RunStep> = {}): RunStep {
     failure: null,
     finishedAt: AT,
     gate: null,
-    id: `${values.kind ?? "build"}-${values.round ?? 0}-${values.attempt ?? 1}`,
+    id: [values.kind ?? "build", values.modulePath, values.part, values.round ?? 0, values.attempt ?? 1]
+      .filter((item) => item !== null && item !== undefined)
+      .join("-"),
     kind: "build",
     memberId: null,
     memberName: null,
     memberVersion: null,
     model: null,
+    modulePath: null,
+    part: null,
     result: null,
     revertedFiles: [],
     role: null,
@@ -60,6 +64,7 @@ export function run(values: Partial<Run> = {}): Run {
     headCommit: "2222222",
     id: "run",
     modulePath: null,
+    modulePaths: [],
     projectId: "project",
     projectName: "store",
     prUrl: null,
@@ -68,9 +73,12 @@ export function run(values: Partial<Run> = {}): Run {
     task: {
       criteria: ["The total multiplies every price by its quantity"],
       description: "The cart ignores quantities today.",
+      kind: "task",
       line: "features",
       localOnly: false,
       memberId: null,
+      parentId: null,
+      parts: [],
       title: "Count quantities in the cart"
     },
     taskId: "task",
@@ -117,7 +125,7 @@ export const STEPS: Array<RunStep> = [
     model: "haiku",
     result: {
       changedFiles: [],
-      criteria: [{ criterion: 1, evidence: "total.test.js multiplies two prices and passes.", met: true }],
+      criteria: [{ criterion: 1, evidence: "total.test.js multiplies two prices and passes.", met: true, proofs: [] }],
       findings: [],
       notes: "No objections.",
       question: null,
@@ -128,11 +136,28 @@ export const STEPS: Array<RunStep> = [
   })
 ];
 
+/** A test the server has found in the change and the gate has run. */
+export function proof(values: Partial<RunEvidence> = {}): RunEvidence {
+  return {
+    criterion: 1,
+    id: 1,
+    isValid: true,
+    kind: "test",
+    name: "multiplies every price by its quantity",
+    ref: "src/cart/total.test.js",
+    stepId: "review-0-1",
+    text: "",
+    ...values
+  };
+}
+
 export function runDetails(values: Partial<RunDetails> = {}): RunDetails {
   return {
     canApprove: true,
     cards: [],
     decisions: [],
+    documents: [],
+    evidence: [proof()],
     hold: null,
     notes: [],
     questions: [],

@@ -5,6 +5,7 @@ export const RUN_VARIANTS = {
   [RunStatus.CLOSED]: "default",
   [RunStatus.DISCARDED]: "default",
   [RunStatus.MERGED]: "success",
+  [RunStatus.PLANNED]: "success",
   [RunStatus.PUBLISHED]: "primary",
   [RunStatus.REPORTED]: "success",
   [RunStatus.RUNNING]: "primary",

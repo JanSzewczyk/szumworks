@@ -5,10 +5,18 @@
   "copy": "Kopiuj polecenie",
   "copyRefused": "Przeglądarka nie pozwoliła skopiować",
   "criteria": "Kryteria akceptacji",
+  "criteriaFeatureHint": "Możesz zostawić puste: kryteria powstaną w specyfikacji, a Ty je zatwierdzisz.",
   "criteriaHint": "Jedno w wierszu. Bez nich zadanie nie trafi do Gotowe, W toku ani Do przeglądu.",
   "criteriaMissing": "W tym stanie potrzebne jest co najmniej jedno kryterium.",
   "goal": "Cel",
   "guard": "Strażnik",
+  "kind": "Rodzaj",
+  "kindHint": "Funkcja zaczyna się od rozmowy o specyfikacji i planie. Dopiero potem powstaje kod.",
+  "kinds": {
+    "feature": "Funkcja",
+    "slice": "Część funkcji",
+    "task": "Zadanie"
+  },
   "line": "Linia",
   "lines": {
     "discovery": "Odkrywanie",
@@ -30,6 +38,7 @@
   "noneHint": "Dodaj pierwsze albo włącz Strażnika, który zgłosi je sam.",
   "one": "Zadanie",
   "openRun": "Otwórz przebieg",
+  "prepare": "Zacznij przygotowanie",
   "priorities": {
     "high": "Wysoki",
     "low": "Niski",
@@ -44,6 +53,17 @@
   "runState": "Przebieg: {{state}}",
   "saved": "Zapisano zadanie",
   "sheetHint": "Cel i kryteria trafią do polecenia dla Claude Code.",
+  "sliceOf": "Część {{position}} funkcji: {{title}}",
+  "slices": {
+    "after": "Po częściach: {{numbers}}",
+    "done_few": "Scalono {{done}} z {{count}} części",
+    "done_many": "Scalono {{done}} z {{count}} części",
+    "done_one": "Scalono {{done}} z {{count}} części",
+    "done_other": "Scalono {{done}} z {{count}} części",
+    "fixed": "Zakres wynika z zatwierdzonego planu.",
+    "modules": "Moduły po kolei: {{modules}}",
+    "title": "Części"
+  },
   "state": "Stan",
   "states": {
     "blocked": "Zablokowane",

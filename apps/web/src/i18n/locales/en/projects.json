@@ -10,7 +10,11 @@
     "mainBranch": "Main branch",
     "mainBranchHint": "The gate runs on this branch: the one from origin, or the local one without it.",
     "prepare": "Preparation command",
-    "prepareHint": "Run once in the root of a fresh copy, e.g. installing dependencies."
+    "prepareHint": "Run once in the root of a fresh copy, e.g. installing dependencies.",
+    "start": "Command that starts the app",
+    "startHint": "For QA, e.g. npm run dev. Without it there are no screenshots. {port} becomes a free port.",
+    "startUrl": "Address of the started app",
+    "startUrlHint": "This computer only, e.g. http://localhost:{port}."
   },
   "gate": {
     "exitCode": "exit code {{code}}",
