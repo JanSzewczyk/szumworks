@@ -96,6 +96,19 @@ TaskWithSelectedStep.test("Clears the selection with Escape", async ({ args, can
   await expect(args.onSelect).toHaveBeenLastCalledWith(undefined);
 });
 
+TaskWithSelectedStep.test("Clears the selection with Escape on another step", async ({ args, canvas, userEvent }) => {
+  const other = canvas.getByRole("button", { name: /^Your decision/ });
+  other.focus();
+  await userEvent.keyboard("{Escape}");
+  await expect(args.onSelect).toHaveBeenCalledExactlyOnceWith(undefined);
+  await expect(other).toHaveFocus();
+});
+
+TaskWithSelectedStep.test("Goes straight from one step to another", async ({ args, canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: /^Build/ }));
+  await expect(args.onSelect).toHaveBeenCalledExactlyOnceWith("build");
+});
+
 export const ChangeAcrossModules = meta.story({ args: { flow: RunFlow.MODULES, steps: FLOWS.modules } });
 
 /** The ways back run on the right. */
@@ -104,6 +117,10 @@ export const PreparingFeature = meta.story({ args: { flow: RunFlow.FEATURE, step
 export const OneStep = meta.story({ args: { flow: RunFlow.TRIAGE, steps: FLOWS.triage } });
 
 export const EndsUnchanged = meta.story({ args: { flow: RunFlow.DEPENDENCIES, steps: FLOWS.dependencies } });
+
+EndsUnchanged.test("Says which step can end the run early", async ({ canvas }) => {
+  await expect(canvas.getByRole("button", { name: /^Build/ })).toHaveAccessibleName(/No changes: the end$/);
+});
 
 /** No built-in flow has such a group yet. */
 export const StepsAtTheSameTime = meta.story({
