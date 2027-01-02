@@ -1,6 +1,7 @@
 import "@xyflow/react/dist/style.css";
 
 import type { FlowStep, RunFlow, RunStepKind } from "@szumworks/shared/types/flow";
+import { isOptionalStep } from "@szumworks/shared/utils/flow";
 import { MarkerType, ReactFlow } from "@xyflow/react";
 import { useTranslation } from "react-i18next";
 
@@ -32,7 +33,12 @@ const PLAIN = { "aria-describedby": undefined, "aria-roledescription": undefined
 
 function nodeOf(
   item: GraphItem,
-  { columnX, flow, selected }: { columnX: number; flow: RunFlow; selected: RunStepKind | undefined }
+  {
+    columnX,
+    flow,
+    isEdited,
+    selected
+  }: { columnX: number; flow: RunFlow; isEdited: boolean; selected: RunStepKind | undefined }
 ): StepNode | FrameNode | MarkNode {
   const { height, id, width, x, y } = item;
   const box = {
@@ -55,7 +61,7 @@ function nodeOf(
         ...box,
         ariaRole: "button",
         className: "outline-ring scroll-my-18 rounded outline-offset-4 focus-visible:outline-2",
-        data: { flow, step: item.step },
+        data: { flow, isLocked: isEdited && !isOptionalStep(item.step.kind), step: item.step },
         domAttributes: { "aria-pressed": isSelected, "aria-roledescription": undefined },
         selected: isSelected,
         type: "step"
@@ -113,6 +119,8 @@ type FlowGraphProps = {
   atOnce?: ReadonlyArray<ReadonlyArray<RunStepKind>>;
   selected: RunStepKind | undefined;
   onSelect(kind: RunStepKind | undefined): void;
+  /** Marks the steps that cannot be removed or moved. */
+  isEdited?: boolean;
   /** Where a step can be added. */
   places?: ReadonlyArray<StepPlace>;
   /** The step before the place that is open. */
@@ -121,13 +129,23 @@ type FlowGraphProps = {
 };
 
 /** A flow as a picture in its real size: nothing in it moves, and a narrow place scrolls sideways. */
-export function FlowGraph({ flow, steps, atOnce, selected, onSelect, places = [], adding, onAdd }: FlowGraphProps) {
+export function FlowGraph({
+  flow,
+  steps,
+  atOnce,
+  selected,
+  onSelect,
+  isEdited = false,
+  places = [],
+  adding,
+  onAdd
+}: FlowGraphProps) {
   const { t } = useTranslation("flows");
   const graph = flowGraph(steps, atOnce);
   const { columnX, height, items, lines, width } = graph;
   /** The order of the keyboard and of screen readers: down the picture. */
   const nodes = [
-    ...items.map((item) => nodeOf(item, { columnX, flow, selected })),
+    ...items.map((item) => nodeOf(item, { columnX, flow, isEdited, selected })),
     ...places.flatMap((place) => placeNodeOf(place, graph, { adding, onAdd }))
   ].toSorted((a, b) => a.position.y - b.position.y || a.position.x - b.position.x);
 

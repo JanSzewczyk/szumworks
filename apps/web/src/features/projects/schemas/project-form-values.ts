@@ -25,12 +25,11 @@ function lines(text: string): Array<string> {
 
 export function emptyModule(): ModuleValues {
   return {
+    agents: {},
     dependsOn: [],
     gateCommands: "",
-    implementer: null,
     name: "",
     path: "",
-    profileId: "other",
     technology: ""
   };
 }

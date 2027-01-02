@@ -31,3 +31,16 @@ export const StepStatus = {
   RUNNING: "running",
   SKIPPED: "skipped"
 } as const;
+
+/** What a source of the scan is about. */
+export const ScanField = {
+  DEPENDS_ON: "depends-on",
+  ENV: "env",
+  GATE: "gate",
+  PREPARE: "prepare",
+  START: "start",
+  START_URL: "start-url",
+  TECHNOLOGY: "technology"
+} as const;
+
+export type ScanField = (typeof ScanField)[keyof typeof ScanField];

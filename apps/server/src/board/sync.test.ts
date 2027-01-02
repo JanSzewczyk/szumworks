@@ -171,12 +171,11 @@ beforeEach(async () => {
         mainBranch: "main",
         modules: [
           {
+            agents: {},
             dependsOn: [],
             gateCommands: [],
-            implementer: null,
             name: "web",
             path: "web",
-            profileId: "typescript",
             technology: "TypeScript"
           }
         ],

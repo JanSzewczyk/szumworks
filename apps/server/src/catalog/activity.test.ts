@@ -42,12 +42,11 @@ function add(folder: string, values: Partial<ProjectInput> = {}): Project {
       mainBranch: "main",
       modules: [
         {
+          agents: {},
           dependsOn: [],
           gateCommands: ["npm test"],
-          implementer: null,
           name: "web",
           path: ".",
-          profileId: "other",
           technology: ""
         }
       ],

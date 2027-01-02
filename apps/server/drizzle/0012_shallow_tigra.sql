@@ -1,0 +1,1 @@
+ALTER TABLE `modules` ADD `agents` text DEFAULT '{}' NOT NULL;

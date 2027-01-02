@@ -1,8 +1,0 @@
-{
-  "developer": "Programista {{label}}",
-  "other": "Inne",
-  "reviewer": "Recenzent {{label}}",
-  "tester": "Tester {{label}}",
-  "typescript": "TypeScript i Node",
-  "unknownTechnology": "Nieznana"
-}

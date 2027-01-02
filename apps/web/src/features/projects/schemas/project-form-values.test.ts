@@ -13,12 +13,11 @@ const INPUT: ProjectInput = {
   mainBranch: "main",
   modules: [
     {
+      agents: {},
       dependsOn: ["packages/shared", "packages/ui"],
       gateCommands: ["npm run lint", "npm run test"],
-      implementer: null,
       name: "web",
       path: "apps/web",
-      profileId: "react",
       technology: "React"
     }
   ],
