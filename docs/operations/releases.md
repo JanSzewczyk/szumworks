@@ -12,7 +12,7 @@ Every push to `main` starts [release.yml](../../.github/workflows/release.yml), 
 
 1. Reads the commits since the last tag `vX.Y.Z`.
 2. Picks the next version. Without a commit that counts it stops here.
-3. Writes `package.json` and `CHANGELOG.md` and commits them to `main` as `release: vX.Y.Z [skip ci]`.
+3. Writes `package.json`, `package-lock.json` and `CHANGELOG.md` and commits them to `main` as `release: vX.Y.Z [skip ci]`.
 4. Creates the tag and the GitHub Release.
 
 | Commit on `main` | 0.1.0 becomes |
