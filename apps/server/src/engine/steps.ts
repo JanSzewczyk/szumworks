@@ -41,6 +41,7 @@ import type { CatalogRepository } from "#catalog/repository";
 import { createAccess, mayChange, toolsFor } from "#engine/access";
 import { type RunningApp, startApp } from "#engine/app-browser";
 import { auditRepository } from "#engine/audit";
+import { withPositions } from "#engine/criteria";
 import { agentEnv, emptyConfigDir, gateEnv } from "#engine/environment";
 import { collectEvidence, evidenceNow, screenFile } from "#engine/evidence";
 import { createFeatureSteps } from "#engine/feature-steps";
@@ -937,7 +938,7 @@ export function createStepRunner(options: StepOptions) {
     }
     if ("end" in ended) return ended.end;
 
-    const result = redacted(AgentResultSchema, ended.result, project, tree);
+    const result = withPositions(redacted(AgentResultSchema, ended.result, project, tree), run.task.criteria);
     const interruption = interruptionOf(step, result);
     if (interruption) return interruption;
 
