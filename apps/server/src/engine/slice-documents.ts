@@ -1,6 +1,6 @@
-import { RunStepKind } from "@szumworks/shared/flow";
+import { flowStep, RunStepKind, StepGate } from "@szumworks/shared/flow";
 import { StepStatus } from "@szumworks/shared/project";
-import { DecisionKind, type RunEvidence, RunStepStatus } from "@szumworks/shared/run";
+import { DecisionKind, FindingSeverity, type RunEvidence, RunStepStatus } from "@szumworks/shared/run";
 import type { Result } from "@szumworks/shared/service-error";
 import { TaskState } from "@szumworks/shared/task";
 import type { TaskRepository } from "#board/repository";
@@ -49,19 +49,29 @@ export function createSliceDocuments({
       const slice = slices.find((item) => item.id === run.taskId);
       const isLast = slices.every((item) => item.id === run.taskId || item.state === TaskState.DONE);
       const feature = tasks.find(parentId);
+      /** Fixes that changed nothing start a round without a verdict, so the last one given still holds. */
+      const verdicts = history.filter((step) => flowStep(run.flow, step.kind)?.gate === StepGate.REVIEW && step.result);
+      const round = verdicts.at(-1)?.round;
+      const judged = verdicts.filter((step) => step.round === round).flatMap((step) => step.result?.criteria ?? []);
       const criteria = run.task.criteria.flatMap((criterion, index) => {
         const [, id, text = ""] = CRITERION_ID.exec(criterion) ?? [];
         const proofs = evidence.filter((item) => item.isValid && item.criterion === index + 1);
         const shown = proofs.map((item) => `${item.kind}: ${item.ref}${item.name ? ` (${item.name})` : ""}`);
-        return id ? [{ evidence: [...new Set(shown)], id, isProven: proofs.length > 0, text }] : [];
+        const isRefused = judged.some((item) => item.criterion === index + 1 && !item.met);
+        const status = isRefused ? ("not met" as const) : proofs.length > 0 ? ("met" as const) : ("unproven" as const);
+        return id ? [{ evidence: [...new Set(shown)], id, status, text }] : [];
       });
-      const proven = new Set(criteria.filter((item) => item.isProven).map((item) => item.id));
+      const proven = new Set(criteria.filter((item) => item.status === "met").map((item) => item.id));
       const done = new Set(run.task.parts.flatMap((part) => part.taskIds));
       const approved = runs.decisions(run.id).findLast((item) => item.kind === DecisionKind.APPROVE);
       const gate = history.findLast(
         (step) => step.kind === RunStepKind.GATE && step.status === RunStepStatus.PASSED
       )?.gate;
-      const notes = runs.notes(run.id).filter((note) => note.round === history.at(-1)?.round);
+      const notes = runs.notes(run.id).filter((note) => note.round === round);
+      function textsOf(isBlocking: boolean): Array<string> {
+        const wanted = notes.filter((note) => (note.severity === FindingSeverity.BLOCKING) === isBlocking);
+        return [...new Set(wanted.map((note) => note.text))];
+      }
 
       const edits: Record<string, (text: string) => string> = {
         [DocumentName.PLAN]: (text) => withHeader(text, "Status", isLast ? "done" : "in-progress"),
@@ -76,10 +86,11 @@ export function createSliceDocuments({
         if (text !== null) files.push({ content: edit(text), path });
       }
       const review = renderReview({
+        blockers: textsOf(true),
         branch: run.branch,
         criteria,
         date: (approved?.at ?? "").slice(0, 10),
-        notes: [...new Set(notes.map((note) => note.text))],
+        notes: textsOf(false),
         slice: { number: slice?.position ?? 1, title: run.task.title, total: slices.length },
         tests: (gate ?? []).map((item) => ({
           command: item.command,

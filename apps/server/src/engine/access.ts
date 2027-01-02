@@ -45,7 +45,7 @@ function isProtected(file: string): boolean {
 const TEST_FOLDER = /(^|\/)(tests?|__tests__|__mocks__|__fixtures__|__snapshots__|e2e|fixtures)\//i;
 const TEST_FILE = /((\.|-)(test|tests|spec|stories|cy|e2e)\.[a-z]+|(^|\/)(test_[^/]+|[^/]+_test|conftest)\.[a-z]+)$/i;
 
-function isTestFile(file: string): boolean {
+export function isTestFile(file: string): boolean {
   return TEST_FOLDER.test(file) || TEST_FILE.test(file);
 }
 

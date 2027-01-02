@@ -199,11 +199,18 @@ test("a criterion is proved by what the server can check, and by nothing an agen
       request.onEvent({ id: "1", isError: false, output: "Good morning", type: "tool-end" });
       request.onEvent({ id: "2", input: { command: "npm run greet | tail -n 5" }, tool: "Bash", type: "tool-start" });
       request.onEvent({ id: "2", isError: false, output: "Error", type: "tool-end" });
+      request.onEvent({ id: "3", input: { command: "npm run greet\ntrue" }, tool: "Bash", type: "tool-start" });
+      request.onEvent({ id: "3", isError: false, output: "Error", type: "tool-end" });
       const claimed = {
         criterion: 2,
         evidence: "",
         met: true,
-        proofs: ["npm run never", "npm run greet | tail -n 5"].map((ref) => ({ kind: "command", name: "", ref }))
+        proofs: [
+          { kind: "command", name: "", ref: "npm run never" },
+          { kind: "command", name: "", ref: "npm run greet | tail -n 5" },
+          { kind: "command", name: "", ref: "npm run greet true" },
+          { kind: "test", name: "good", ref: "apps/api/a.txt" }
+        ]
       };
       const verdict = accepts(...proofs(request.cwd))(request);
       return Promise.resolve(verdict).then((end) => {
@@ -221,7 +228,9 @@ test("a criterion is proved by what the server can check, and by nothing an agen
     [3, "apps/api/greeting.test.txt", false],
     [4, "14-1", false],
     [2, "npm run never", false],
-    [2, "npm run greet | tail -n 5", false]
+    [2, "npm run greet | tail -n 5", false],
+    [2, "npm run greet true", false],
+    [2, "apps/api/a.txt", false]
   ]);
   expect(evidence[1]?.text).toBe("Good morning");
 
@@ -397,4 +406,26 @@ test("a module without a developer or a reviewer is named before anything starts
   }
   const [error] = await world.engine.start(task().id);
   expect(error?.message).toContain("apps/api");
+});
+
+test("a slice approved with an open objection is not called ready in its documents or its pull request", async () => {
+  useMonorepo();
+  world.script.architect = [
+    specified(["AC1"]),
+    plannedAs([{ acceptance: ["AC1"], modules: ["apps/api"], title: "Greeting" }]),
+    () => result()
+  ];
+  const [slice] = await prepare();
+  world.script.developer = [changes("good")];
+  world.script.reviewer = [blocking("It greets nobody")];
+  if (!slice) throw new Error("No slice");
+  const id = await start(slice);
+  expect(details(id).run.status).toBe("waiting-decision");
+  await decide(id, "approve");
+
+  const review = sh(world.remote, "show", `${details(id).run.branch}:specs/polite-greeting/review.md`);
+  expect(review).toContain("**Verdict:** NOT READY");
+  expect(review).toContain("| AC1 | unproven |");
+  expect(review).toContain("## Blockers\n\n- It greets nobody");
+  expect(world.github.opened[0]).toContain("**Blokujące:** It greets nobody");
 });

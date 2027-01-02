@@ -252,6 +252,7 @@ export default interface Resources {
     "skillHint": "Użyj skilla `{{ref}}`."
   },
   "pullRequest": {
+    "blocking": "**Blokujące:** {{text}}",
     "criteria": "Kryteria akceptacji",
     "gate": "Sprawdzenia przed publikacją",
     "neutralBody": "Szczegóły tej zmiany są poza GitHubem.",
