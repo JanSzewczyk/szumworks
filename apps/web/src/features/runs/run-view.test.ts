@@ -80,7 +80,7 @@ test("one member who finds a criterion not met outweighs the others", () => {
   const views = criterionViews({ evidence: [proof(1), proof(2)], run, steps });
 
   expect(views.map(({ state }) => state)).toEqual(["notMet", "met", "unproven"]);
-  expect(views[0]?.judgements.map(({ role }) => role)).toEqual(["reviewer", "developer"]);
+  expect(views[0]?.judgements.map(({ role }) => role)).toEqual(["reviewer"]);
 });
 
 test("only what a member said last counts", () => {
@@ -160,4 +160,13 @@ test("research runs until the last member is done", () => {
   ];
   const views = stepViews(steps, { flow: "feature", modulePaths: [] });
   expect(views.find(({ kind }) => kind === "research")?.status).toBe("running");
+});
+
+test("a proof several members named counts once, and refused ones show only when nothing else proves it", () => {
+  const run = { task: { criteria: ["pierwsze"] } } as RunDetails["run"];
+  const again = { ...proof(1), id: 2 };
+  const refused = { ...proof(1, false), id: 3, kind: "command" as const, ref: "npm test | tail" };
+
+  expect(criterionViews({ evidence: [proof(1), again, refused], run, steps: [] })[0]?.proofs).toEqual([again]);
+  expect(criterionViews({ evidence: [refused], run, steps: [] })[0]?.proofs).toEqual([refused]);
 });

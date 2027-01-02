@@ -128,6 +128,20 @@ function jobOf({ kind, modulePath, part }: RunStep): string {
   return [kind === RunStepKind.FIXES ? RunStepKind.BUILD : kind, modulePath, part].join(":");
 }
 
+/**
+ * Several members name the same test or run the same command, so each proof counts once. What was refused or is out of
+ * date matters only while nothing else proves the criterion.
+ */
+function distinct(proofs: ReadonlyArray<RunEvidence>): Array<RunEvidence> {
+  const valid = proofs.filter((proof) => proof.isValid);
+  const shown = valid.length > 0 ? valid : proofs;
+  return [
+    ...new Map(
+      shown.map((proof) => [[proof.kind, proof.ref, proof.kind === "test" && proof.name].join("\n"), proof])
+    ).values()
+  ];
+}
+
 /** What each member said last about every criterion of the task, and what proves it. */
 export function criterionViews({
   evidence,
@@ -144,12 +158,14 @@ export function criterionViews({
           return judged ? [{ met: judged.met, role, step, text: judged.evidence }] : [];
         })
     );
-    const proofs = evidence.filter((item) => item.criterion === index + 1);
+    const proofs = distinct(evidence.filter((item) => item.criterion === index + 1));
     /** Who built one module of several cannot tell how the whole ends. */
     const independent = judgements.filter(({ role }) => INDEPENDENT.has(role));
-    const isRefused = (independent.length > 0 ? independent : judgements).some((item) => !item.met);
+    const judges = independent.length > 0 ? independent : judgements;
+    const isRefused = judges.some((item) => !item.met);
     const state = isRefused ? "notMet" : proofs.some((item) => item.isValid) ? "met" : "unproven";
-    return { judgements, proofs, state, text };
+    const told = judgements.filter((item) => judges.includes(item) || !item.met);
+    return { judgements: told, proofs, state, text };
   });
 }
 

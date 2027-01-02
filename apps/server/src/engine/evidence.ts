@@ -18,6 +18,17 @@ function isReading(command: string): boolean {
     .every((program) => ONLY_READS.test(program));
 }
 
+const QUOTED = /'[^']*'|"(?:\\.|[^"\\])*"/g;
+
+/** After a pipe, a `;`, an `||` or in the background, a command that failed still ends without an error. */
+function hidesFailure(command: string): boolean {
+  const bare = command
+    .trim()
+    .replaceAll(QUOTED, "")
+    .replaceAll(/\d?>&\d|&>|&&/g, "");
+  return /[|;&\n]/.test(bare);
+}
+
 function plain(command: string): string {
   return command.replace(/\s+/g, " ").trim();
 }
@@ -62,7 +73,7 @@ export async function collectEvidence({
     }
     if (kind === EvidenceKind.COMMAND) {
       const found = commands.findLast((event) => plain(event.command ?? "") === plain(clean(ref)));
-      const isVerified = found !== undefined && found.text.trim() !== "" && !isReading(ref);
+      const isVerified = found !== undefined && found.text.trim() !== "" && !isReading(ref) && !hidesFailure(ref);
       return { isVerified, text: found?.text.slice(-MAX_TEXT) ?? "" };
     }
     const isOwn = new RegExp(`^${step.position}-\\d+$`).test(ref);

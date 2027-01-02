@@ -145,12 +145,15 @@ export type WorkContext = {
 export function placeText({
   brief,
   documents,
+  folder,
   modulePath,
   modulePaths
 }: {
   /** What the plan says about this module. */
   brief: string;
   documents: ReadonlyArray<{ name: string; content: string }>;
+  /** Where the documents are in the repository, or `null` when they are not there. */
+  folder: string | null;
   modulePath: string | null;
   modulePaths: ReadonlyArray<string>;
 }): string {
@@ -178,13 +181,18 @@ export function placeText({
             .filter(Boolean)
             .join(" ")
         )),
-    ...part("What the plan says about your module", brief)
+    ...part("What the plan says about your module", brief),
+    ...(folder === null
+      ? []
+      : [
+          `The documents of the feature are in \`${folder}/\`. Szumworks writes them and adds them to the change itself: do not edit them, and when you judge the change, leave them out.`
+        ])
   ].join("\n\n");
 }
 
 /** How to hand in something the server can check. */
 const PROOFS =
-  "Prove each criterion in `proofs`: a test with its file and its title exactly as written there, or a command you ran in this step exactly as you ran it, whose output shows the behaviour. The server looks for each proof itself and throws away what it does not find, so a criterion without one counts as unproven.";
+  "Prove each criterion in `proofs`: a test with its file and its title exactly as written there, or a command you ran in this step exactly as you ran it, whose output shows the behaviour. Run such a command without a pipe, `;` or `||`, because they hide a failure. The server looks for each proof itself and throws away what it does not find, so a criterion without one counts as unproven.";
 
 export function buildPrompt({ task, questions, place = "" }: WorkContext): string {
   return [

@@ -291,6 +291,7 @@ export default interface Resources {
     "noCriteria": "Specyfikacja nie ma żadnego kryterium akceptacji",
     "noDocument": "Agent skończył bez dokumentu",
     "noSlices": "W planie nie ma części, które da się odczytać",
+    "notResearched": "Tego nie udało się zbadać: {{notes}}",
     "repeatedCriteria": "Kryteria o tym samym numerze: {{ids}}",
     "repeatedTasks": "Dwa zadania mają ten sam numer",
     "sliceCycle": "Części zależą od siebie w kółko: {{slices}}",

@@ -65,8 +65,9 @@ export function plannedAs(slices: Array<SliceValues>, approach = "From the API t
   return () => result({ plan, slices: content } as Partial<AgentResult>);
 }
 
-export function found(openQuestions: Array<string> = []): Work {
-  return () => result({ facts: ["A fact"], files: [], openQuestions, patterns: [], risks: [] } as Partial<AgentResult>);
+export function found(openQuestions: Array<string> = [], values: Partial<AgentResult> = {}): Work {
+  const research = { facts: ["A fact"], files: [], openQuestions, patterns: [], risks: [] };
+  return () => result({ ...research, ...values } as Partial<AgentResult>);
 }
 
 /** A verdict that every criterion is met, each with the proof given for it. */

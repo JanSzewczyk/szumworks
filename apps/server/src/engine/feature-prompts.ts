@@ -83,7 +83,7 @@ export function researchPrompt(context: FeatureContext, { history }: { history: 
     ...part("The latest commits, newest first", history),
     `The user has approved this specification. Do your part of the research for it, as your own instructions describe, and change nothing. Others look at the other sides at the same time.
 
-- You have the files of this checkout and the list of commits above, no network and no commands. Say so when something cannot be found out this way.
+- You have the files of this checkout and the list of commits above. There is no shell, no git and no network here, whatever your own instructions say, and that is no reason to stop: work with what you have and name in \`facts\` what could not be found out this way. Do not use the status \`blocked\`.
 - Return facts with paths, each in one sentence: \`facts\`, \`files\` (path and why it matters), \`patterns\` to follow and \`risks\`. At most 40 lines together.
 - Put into \`openQuestions\` only what the user has to decide and neither the specification nor the code answers, each as one question that can be understood on its own. Usually there is none. Do not use the status \`question\`.`
   ]);

@@ -179,23 +179,31 @@ test("a criterion is proved by what the server can check, and by nothing an agen
       return changes("good")(request);
     }
   ];
-  const proofs: Array<Proof> = [
-    { kind: "test", name: "greets politely", ref: "apps/api/greeting.test.txt" },
-    { kind: "command", name: "", ref: "npm run greet" },
-    { kind: "test", name: "greets nobody", ref: "apps/api/greeting.test.txt" },
-    { kind: "screenshot", name: "The page", ref: "14-1" }
-  ];
+  /** With the whole path of the checkout, as agents like to write it. */
+  function greet(cwd: string): string {
+    return `npm --prefix ${cwd}/apps/api run greet`;
+  }
+  function proofs(cwd: string): Array<Proof> {
+    return [
+      { kind: "test", name: "greets politely", ref: "apps/api/greeting.test.txt" },
+      { kind: "command", name: "", ref: greet(cwd) },
+      { kind: "test", name: "greets nobody", ref: "apps/api/greeting.test.txt" },
+      { kind: "screenshot", name: "The page", ref: "14-1" }
+    ];
+  }
   world.script.reviewer = [
     (request) => {
-      request.onEvent({ id: "1", input: { command: "npm run greet" }, tool: "Bash", type: "tool-start" });
+      request.onEvent({ id: "1", input: { command: greet(request.cwd) }, tool: "Bash", type: "tool-start" });
       request.onEvent({ id: "1", isError: false, output: "Good morning", type: "tool-end" });
+      request.onEvent({ id: "2", input: { command: "npm run greet | tail -n 5" }, tool: "Bash", type: "tool-start" });
+      request.onEvent({ id: "2", isError: false, output: "Error", type: "tool-end" });
       const claimed = {
         criterion: 2,
         evidence: "",
         met: true,
-        proofs: [{ kind: "command" as const, name: "", ref: "npm run never" }]
+        proofs: ["npm run never", "npm run greet | tail -n 5"].map((ref) => ({ kind: "command", name: "", ref }))
       };
-      const verdict = accepts(...proofs)(request);
+      const verdict = accepts(...proofs(request.cwd))(request);
       return Promise.resolve(verdict).then((end) => {
         if (end.kind === "result") (end.output as { criteria: Array<unknown> }).criteria.push(claimed);
         return end;
@@ -207,17 +215,18 @@ test("a criterion is proved by what the server can check, and by nothing an agen
   const { evidence } = details(id);
   expect(evidence.map(({ criterion, isValid, ref }) => [criterion, ref, isValid])).toEqual([
     [1, "apps/api/greeting.test.txt", true],
-    [2, "npm run greet", true],
+    [2, "npm --prefix apps/api run greet", true],
     [3, "apps/api/greeting.test.txt", false],
     [4, "14-1", false],
-    [2, "npm run never", false]
+    [2, "npm run never", false],
+    [2, "npm run greet | tail -n 5", false]
   ]);
   expect(evidence[1]?.text).toBe("Good morning");
 
   await decide(id, "approve");
   const [body = ""] = world.github.opened;
   expect(body).toContain("[x] AC1: tested");
-  expect(body).toContain("`npm run greet`");
+  expect(body).toContain("`npm --prefix apps/api run greet`");
   expect(body).toMatch(/\[ \] AC3: claimed\n.*\n {2}- \*\*Bez dowodu\*\*/);
 });
 
