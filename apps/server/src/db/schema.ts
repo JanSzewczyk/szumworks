@@ -1,3 +1,4 @@
+import type { LoweredReason, MergeFacts } from "@szumworks/shared/autonomy";
 import type { CheckOutcome } from "@szumworks/shared/check";
 import type { CheckKind } from "@szumworks/shared/check-kind";
 import type {
@@ -8,7 +9,8 @@ import type {
   StopReason,
   TrialOutcome
 } from "@szumworks/shared/evaluation";
-import type { RunFlow, RunStepKind } from "@szumworks/shared/flow";
+import type { FlowContent, FlowPlan, RunFlow, RunStepKind } from "@szumworks/shared/flow";
+import type { ImprovementEvidence, ImprovementSize, ImprovementState } from "@szumworks/shared/improvement";
 import type { GateRun, GateStep, LineKind, ModuleInput, Project, ProjectInput } from "@szumworks/shared/project";
 import type { RoutineKind } from "@szumworks/shared/routine";
 import type {
@@ -325,8 +327,12 @@ export const runs = sqliteTable(
     failure: text({ mode: "json" }).$type<Failure>(),
     finishedAt: integer("finished_at", { mode: "timestamp_ms" }),
     flow: text().$type<RunFlow>().notNull(),
+    /** The flow it started with. An edit made later is for the runs after it. */
+    flowPlan: text("flow_plan", { mode: "json" }).$type<FlowPlan>(),
     headCommit: text("head_commit").notNull(),
     id: text().primaryKey(),
+    isContained: integer("is_contained", { mode: "boolean" }).notNull().default(false),
+    isToolPatch: integer("is_tool_patch", { mode: "boolean" }),
     modulePath: text("module_path"),
     modulePaths: text("module_paths", { mode: "json" }).$type<Array<string>>().notNull().default([]),
     projectId: text("project_id").notNull(),
@@ -495,6 +501,7 @@ export const runDecisions = sqliteTable(
   {
     at: integer({ mode: "timestamp_ms" }).notNull(),
     id: integer().primaryKey({ autoIncrement: true }),
+    isAutomatic: integer("is_automatic", { mode: "boolean" }).notNull().default(false),
     kind: text().$type<DecisionKind>().notNull(),
     reason: text().notNull(),
     reviewMs: integer("review_ms").notNull(),
@@ -526,6 +533,84 @@ export const runOutcomes = sqliteTable("run_outcomes", {
   runId: text("run_id")
     .primaryKey()
     .references(() => runs.id, { onDelete: "cascade" })
+});
+
+/** Every version of a flow the user has saved. Without one the built-in flow holds. */
+export const flowVersions = sqliteTable(
+  "flow_versions",
+  {
+    content: text({ mode: "json" }).$type<FlowContent>().notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    flow: text().$type<RunFlow>().notNull(),
+    /** From 1. The built-in flow is 0 and is not saved. */
+    version: integer().notNull()
+  },
+  (table) => [primaryKey({ columns: [table.flow, table.version] })]
+);
+
+/** Level 2 of a project, for the one class of change that can have it. Without a row it is off. */
+export const autonomy = sqliteTable("autonomy", {
+  /** Approvals before this moment count no more. */
+  countFrom: integer("count_from", { mode: "timestamp_ms" }),
+  isEnabled: integer("is_enabled", { mode: "boolean" }).notNull().default(false),
+  loweredAt: integer("lowered_at", { mode: "timestamp_ms" }),
+  loweredReason: text("lowered_reason").$type<LoweredReason>(),
+  loweredRunId: text("lowered_run_id"),
+  projectId: text("project_id")
+    .primaryKey()
+    .references(() => projects.id, { onDelete: "cascade" }),
+  required: integer().notNull()
+});
+
+/** Written before GitHub is asked to merge, so that no automatic merge is without the facts it was decided on. */
+export const automaticMerges = sqliteTable(
+  "automatic_merges",
+  {
+    askedAt: integer("asked_at", { mode: "timestamp_ms" }).notNull(),
+    facts: text({ mode: "json" }).$type<MergeFacts>().notNull(),
+    /** When the level was lowered because of it, so that one merge does it once. */
+    loweredAt: integer("lowered_at", { mode: "timestamp_ms" }),
+    mergedAt: integer("merged_at", { mode: "timestamp_ms" }),
+    projectId: text("project_id").notNull(),
+    runId: text("run_id")
+      .primaryKey()
+      .references(() => runs.id, { onDelete: "cascade" })
+  },
+  (table) => [index("automatic_merges_project").on(table.projectId, table.mergedAt)]
+);
+
+/** What the search for improvements has proposed and what the user said to it. Kept after the card is gone. */
+export const improvements = sqliteTable(
+  "improvements",
+  {
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    decidedAt: integer("decided_at", { mode: "timestamp_ms" }),
+    evidence: text({ mode: "json" }).$type<Array<ImprovementEvidence>>().notNull(),
+    id: text().primaryKey(),
+    /** Evidence the server knew of when the user said no. Only what came later counts as new. */
+    knownAtDecision: text("known_at_decision", { mode: "json" }).$type<Array<string>>(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    runId: text("run_id").notNull(),
+    size: text().$type<ImprovementSize>().notNull(),
+    state: text().$type<ImprovementState>().notNull(),
+    taskId: text("task_id").notNull(),
+    title: text().notNull()
+  },
+  (table) => [
+    index("improvements_project").on(table.projectId, table.state),
+    index("improvements_task").on(table.taskId)
+  ]
+);
+
+/** Everything the last search in a project was given, by the server's names. */
+export const discovery = sqliteTable("discovery", {
+  notesFolder: text("notes_folder").notNull().default(""),
+  projectId: text("project_id")
+    .primaryKey()
+    .references(() => projects.id, { onDelete: "cascade" }),
+  seen: text({ mode: "json" }).$type<Array<string>>().notNull().default([])
 });
 
 /** A finished run kept as a question with a known answer. Its commits are kept apart from the project's repository. */

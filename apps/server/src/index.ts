@@ -26,6 +26,8 @@ import { runRoutes } from "#engine/routes";
 import { env } from "#env";
 import { openEvaluations } from "#evals/evaluations";
 import { evaluationRoutes } from "#evals/routes";
+import { createFlowRepository } from "#flows/repository";
+import { flowRoutes } from "#flows/routes";
 import { createForeman } from "#foreman/foreman";
 import { createRoutineRepository } from "#foreman/repository";
 import { factoryRoutes } from "#foreman/routes";
@@ -105,6 +107,7 @@ const routines = createRoutineRepository(storage.database, { tasks });
 const specs = createSpecRepository(storage.database);
 const codeHost = createCodeHost({ gh });
 const agents = createClaudeAgent({ processes });
+const flows = createFlowRepository(storage.database);
 const engine = createEngine({
   agents,
   catalog: agentCatalog,
@@ -112,6 +115,7 @@ const engine = createEngine({
   codeHost,
   dataDir: env.SZUMWORKS_HOME,
   factory,
+  flows,
   gh,
   port: env.SZUMWORKS_PORT,
   processes,
@@ -133,6 +137,7 @@ const [evaluationsError, evaluations] = await openEvaluations({
   dataDir: env.SZUMWORKS_HOME,
   engine,
   factory,
+  flows,
   port: env.SZUMWORKS_PORT,
   processes,
   projects: repository,
@@ -187,6 +192,7 @@ const routes = new Hono()
   .route("/", statisticsRoutes({ database: storage.database, outcomes }))
   .route("/", evaluationRoutes({ evaluations }))
   .route("/", factoryRoutes({ foreman }))
+  .route("/", flowRoutes({ flows }))
   .route("/", checkRoutes({ scheduler }))
   .route("/", languageRoutes({ language }))
   .route(

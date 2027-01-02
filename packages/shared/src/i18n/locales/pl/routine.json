@@ -6,6 +6,12 @@
       "updated": "Zależności mają najnowsze zgodne wersje, a każda pominięta ma podany powód"
     }
   },
+  "devTools": {
+    "criteria": {
+      "files": "Zmieniły się tylko package.json i package-lock.json",
+      "only": "Zmiana podnosi tylko wersje poprawkowe narzędzi deweloperskich"
+    }
+  },
   "fromCheck": "Źródło: kontrola „{{title}}”.",
   "fromIssue": "Źródło: {{url}}",
   "nothingNew": "Nie ma nowych zgłoszeń ani wyników kontroli.",
@@ -13,6 +19,8 @@
     "coverage": "Luki w testach",
     "dead-code": "Martwy kod",
     "dependencies": "Aktualizacja zależności",
+    "dev-tools": "Poprawki narzędzi deweloperskich",
+    "discovery": "Szukanie ulepszeń",
     "repository": "Ustawienia repozytorium",
     "triage": "Selekcja zgłoszeń"
   }

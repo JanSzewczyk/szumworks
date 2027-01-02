@@ -1,7 +1,15 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { type AgentCatalog, CatalogSource, catalogFor } from "@szumworks/shared/agent-catalog";
-import { RunStepKind } from "@szumworks/shared/flow";
+import {
+  builtInContent,
+  type FlowContent,
+  type FlowOfRun,
+  flowStep,
+  isSameContent,
+  RunFlow,
+  RunStepKind
+} from "@szumworks/shared/flow";
 import type { Project } from "@szumworks/shared/project";
 import type { ConfigVersion } from "@szumworks/shared/run";
 import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
@@ -37,7 +45,8 @@ export type Team = {
   developer: Worker;
   /** A module without a tester goes from the build straight to the gate. */
   tester: Worker | null;
-  reviewer: Worker;
+  /** `null` when the user has taken the review out of the flow. */
+  reviewer: Worker | null;
   plugins: Array<Plugin>;
   config: ConfigVersion;
 };
@@ -65,6 +74,8 @@ export type TeamSources = {
   memberId: string | null;
   /** A routine looks after the whole project, so a member of some of its modules will do when nobody has them all. */
   isRoutine?: boolean;
+  /** The run's flow, which says whose work each step is. */
+  flow: FlowOfRun;
 };
 
 const REPORTING = new Set<Permission>([Permission.READ, Permission.RUN_COMMANDS, Permission.ADD_CARDS]);
@@ -211,11 +222,28 @@ function uniquePlugins(plugins: ReadonlyArray<Plugin>): Array<Plugin> {
 
 /** Of a routine the server does by itself. */
 export function emptyConfig(sdk: string): ConfigVersion {
-  return configOf([], [], sdk);
+  return configOf([], [], { flows: [], sdk });
 }
 
-function configOf(workers: Array<Worker>, plugins: Array<Plugin>, sdk: string): ConfigVersion {
+type NamedFlow = FlowContent & { flow: RunFlow };
+
+/** Only what the user has changed, so that configurations from before flows could be edited stay the same ones. */
+function editedFlows(flows: ReadonlyArray<FlowOfRun>): Array<NamedFlow> {
+  return flows.flatMap(({ flow, flowPlan }) => {
+    if (!flowPlan || isSameContent(flowPlan, builtInContent(flow))) return [];
+    const { maxFixRounds, steps } = flowPlan;
+    return [{ flow, maxFixRounds, steps }];
+  });
+}
+
+function configOf(
+  workers: Array<Worker>,
+  plugins: Array<Plugin>,
+  { flows, sdk }: { flows: ReadonlyArray<FlowOfRun>; sdk: string }
+): ConfigVersion {
+  const edited = editedFlows(flows);
   return {
+    ...(edited.length > 0 ? { flows: edited } : {}),
     members: workers.map((worker) => ({
       basePrompt: worker.command ?? worker.basePrompt,
       description: worker.description,
@@ -237,7 +265,11 @@ function configOf(workers: Array<Worker>, plugins: Array<Plugin>, sdk: string): 
  * The whole team as it is set up now, whatever a run would need of it: what two moments are compared by. A member
  * whose base cannot be read is there without one, so that losing it counts as a change.
  */
-export function teamConfig(sources: Omit<TeamSources, "memberId" | "modulePath">): ConfigVersion {
+export function teamConfig({
+  flows,
+  ...rest
+}: Omit<TeamSources, "flow" | "memberId" | "modulePath"> & { flows: ReadonlyArray<FlowOfRun> }): ConfigVersion {
+  const sources = { ...rest, flow: { flow: RunFlow.TASK } };
   const workers = sources.members
     .filter((member) => member.enabled)
     .map((member) => {
@@ -248,7 +280,8 @@ export function teamConfig(sources: Omit<TeamSources, "memberId" | "modulePath">
       return known;
     })
     .filter((worker) => worker !== null);
-  return configOf(workers, uniquePlugins(workers.flatMap((worker) => worker.plugins)), sources.sdk);
+  const plugins = uniquePlugins(workers.flatMap((worker) => worker.plugins));
+  return configOf(workers, plugins, { flows, sdk: sources.sdk });
 }
 
 /**
@@ -256,29 +289,35 @@ export function teamConfig(sources: Omit<TeamSources, "memberId" | "modulePath">
  * gives its developer.
  */
 export function resolveTeam(sources: TeamSources, skill?: string): Result<Team> {
-  const { members, modulePath, project, sdk } = sources;
+  const { flow, members, modulePath, project, sdk } = sources;
   const paths = modulePath === null ? project.modules.map((module) => module.path) : [modulePath];
   const [developerChoiceError, developerMember] = choose(sources, [MemberRole.DEVELOPER], paths);
   if (developerChoiceError) return [developerChoiceError, null];
   if (!developerMember) return [invalid(i18next.t("errors:noDeveloper")), null];
+  const reviewRole = flowStep(flow, RunStepKind.REVIEW)?.role ?? null;
   const reviewerMember =
-    pick(members, MemberRole.REVIEWER, paths) ?? (sources.isRoutine ? pick(members, MemberRole.REVIEWER, []) : null);
-  if (!reviewerMember) return [invalid(i18next.t("errors:noReviewer")), null];
-  const testerMember = pick(members, MemberRole.TESTER, paths);
+    reviewRole === null
+      ? null
+      : (pick(members, reviewRole, paths) ?? (sources.isRoutine ? pick(members, reviewRole, []) : null));
+  if (reviewRole !== null && !reviewerMember) return [invalid(i18next.t("errors:noReviewer")), null];
+  const testRole = flowStep(flow, RunStepKind.TESTS)?.role ?? null;
+  const testerMember = testRole === null ? null : pick(members, testRole, paths);
 
   const [developerError, known] = toWorker(developerMember, sources);
   if (developerError) return [developerError, null];
   const [skillError, developer] =
     skill && known.command === null ? withSkill(known, skill, sources.claudeDir) : [null, known];
   if (skillError) return [skillError, null];
-  const [reviewerError, reviewer] = toWorker(reviewerMember, sources);
+  const [reviewerError, reviewer] = reviewerMember ? toWorker(reviewerMember, sources) : [null, null];
   if (reviewerError) return [reviewerError, null];
   const [testerError, tester] = testerMember ? toWorker(testerMember, sources) : [null, null];
   if (testerError) return [testerError, null];
 
-  const workers = [developer, ...(tester ? [tester] : []), reviewer];
+  const workers = [
+    ...new Map([developer, tester, reviewer].flatMap((item) => (item ? [[item.id, item]] : []))).values()
+  ];
   const plugins = uniquePlugins(workers.flatMap((worker) => worker.plugins));
-  return [null, { config: configOf(workers, plugins, sdk), developer, plugins, reviewer, tester }];
+  return [null, { config: configOf(workers, plugins, { flows: [flow], sdk }), developer, plugins, reviewer, tester }];
 }
 
 /** The same in the shape every flow has. */
@@ -291,7 +330,7 @@ export function staffOfTeam({ config, developer, plugins, reviewer, tester }: Te
       if (kind === RunStepKind.TESTS) return tester;
       return kind === RunStepKind.REVIEW ? reviewer : developer;
     },
-    workers: [developer, ...(tester ? [tester] : []), reviewer]
+    workers: [developer, ...(tester ? [tester] : []), ...(reviewer ? [reviewer] : [])]
   };
 }
 
@@ -311,7 +350,12 @@ function hiring(sources: TeamSources) {
     staff(values: Pick<Staff, "partsOf" | "workerFor">): Staff {
       const workers = [...hired.values()];
       const plugins = uniquePlugins(workers.flatMap((worker) => worker.plugins));
-      return { ...values, config: configOf(workers, plugins, sources.sdk), plugins, workers };
+      return {
+        ...values,
+        config: configOf(workers, plugins, { flows: [sources.flow], sdk: sources.sdk }),
+        plugins,
+        workers
+      };
     }
   };
 }
@@ -338,6 +382,11 @@ export function resolveModulesStaff(sources: TeamSources, modulePaths: ReadonlyA
   return attempt(() => {
     const { memberId, members } = sources;
     const { hire, staff } = hiring(sources);
+    /** `null` for a step the user has taken out. */
+    function roleOf(kind: RunStepKind): MemberRole | null {
+      return flowStep(sources.flow, kind)?.role ?? null;
+    }
+    const [testRole, reviewRole, verifyRole] = [RunStepKind.TESTS, RunStepKind.REVIEW, RunStepKind.VERIFY].map(roleOf);
     const named = memberId === null ? null : (members.find((member) => member.id === memberId) ?? null);
     const covered = modulePaths.filter((path) => named && inScope(named.scope, path));
     if (memberId !== null && !(named?.enabled && named.settings.role === MemberRole.DEVELOPER && covered.length > 0)) {
@@ -350,18 +399,26 @@ export function resolveModulesStaff(sources: TeamSources, modulePaths: ReadonlyA
       const developer = covered.includes(path) ? named : pick(members, MemberRole.DEVELOPER, [path]);
       if (!developer) throw invalid(i18next.t("errors:noDeveloperFor", { path }));
       developers.set(path, needed(hire(developer), path));
-      testers.set(path, hire(pick(members, MemberRole.TESTER, [path])));
-      const reviewer = pick(members, MemberRole.REVIEWER, [path]);
+      testers.set(path, testRole ? hire(pick(members, testRole, [path])) : null);
+      if (!reviewRole) continue;
+      const reviewer = pick(members, reviewRole, [path]);
       if (!reviewer) throw invalid(i18next.t("errors:noReviewerFor", { path }));
       reviewers.set(reviewer.id, needed(hire(reviewer), path));
     }
     const all = [...modulePaths];
-    const verifier = hire(
-      members.find(
-        (member) => member.enabled && member.settings.role === MemberRole.REVIEWER && isBuiltOn(member, SPEC_VERIFIER)
-      ) ?? null
-    );
-    const qa = hire(pick(members, MemberRole.QA, all) ?? pick(members, MemberRole.QA, []));
+    /** The role the flow came with has an agent made for it; any other role sends whoever it has. */
+    const verifier =
+      verifyRole === MemberRole.REVIEWER
+        ? hire(
+            members.find(
+              (member) => member.enabled && member.settings.role === verifyRole && isBuiltOn(member, SPEC_VERIFIER)
+            ) ?? null
+          )
+        : verifyRole
+          ? hire(pick(members, verifyRole, all) ?? pick(members, verifyRole, []))
+          : null;
+    const hasQa = roleOf(RunStepKind.QA) !== null;
+    const qa = hasQa ? hire(pick(members, MemberRole.QA, all) ?? pick(members, MemberRole.QA, [])) : null;
     return staff({
       partsOf: (kind) => (kind === RunStepKind.REVIEW ? [...reviewers.keys()] : []),
       workerFor({ kind, modulePath, part }) {
@@ -391,13 +448,13 @@ export function resolveFeatureStaff(sources: TeamSources): Result<Staff> {
     const { hire, staff } = hiring(sources);
     const enabled = sources.members.filter((member) => member.enabled);
     const planner = needed(hire(pick(enabled, MemberRole.ARCHITECT, [])), i18next.t("errors:noArchitect"));
-    const architects = enabled.filter(
-      (member) => member.settings.role === MemberRole.ARCHITECT && member.id !== planner.id
-    );
-    const critic = hire(architects.find((member) => isBuiltOn(member, PLAN_REVIEWER)) ?? architects[0] ?? null);
+    const criticRole = flowStep(sources.flow, RunStepKind.PLAN_REVIEW)?.role ?? null;
+    const critics = enabled.filter((member) => member.settings.role === criticRole && member.id !== planner.id);
+    const critic = hire(critics.find((member) => isBuiltOn(member, PLAN_REVIEWER)) ?? critics[0] ?? null);
+    const hasResearch = flowStep(sources.flow, RunStepKind.RESEARCH) !== undefined;
     const researchers = new Map(
       enabled
-        .filter((member) => member.settings.role === MemberRole.RESEARCHER)
+        .filter((member) => hasResearch && member.settings.role === MemberRole.RESEARCHER)
         .map((member) => [member.id, needed(hire(member), member.id)])
     );
     for (const worker of [planner, critic, ...researchers.values()]) {
@@ -431,5 +488,8 @@ export function resolveReporter(
   const [skillError, skilled] = skill ? withSkill(known, skill, sources.claudeDir) : [null, known];
   if (skillError) return [skillError, null];
   const worker = { ...skilled, permissions: skilled.permissions.filter((item) => REPORTING.has(item)) };
-  return [null, { config: configOf([worker], worker.plugins, sources.sdk), plugins: worker.plugins, worker }];
+  return [
+    null,
+    { config: configOf([worker], worker.plugins, { flows: [], sdk: sources.sdk }), plugins: worker.plugins, worker }
+  ];
 }

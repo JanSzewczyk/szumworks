@@ -79,6 +79,8 @@ export const CaseSetInputSchema = z.strictObject({ set: z.enum(CaseSet) });
 
 export const VariantKind = {
   CURRENT: "current",
+  /** The team as it is, with another version of a flow. */
+  FLOW: "flow",
   MEMBER: "member",
   NO_TESTER: "no-tester",
   VERSION: "version"
@@ -86,10 +88,18 @@ export const VariantKind = {
 
 export type VariantKind = (typeof VariantKind)[keyof typeof VariantKind];
 
+/** Flows a saved case can go through. */
+export const EVALUATED_FLOWS = [RunFlow.TASK, RunFlow.MODULES] as const;
+
 /** One way of doing the work: the team as it is, or with one thing changed. */
 export const VariantInputSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal(VariantKind.CURRENT) }),
   z.strictObject({ kind: z.literal(VariantKind.NO_TESTER) }),
+  z.strictObject({
+    flow: z.enum(EVALUATED_FLOWS),
+    kind: z.literal(VariantKind.FLOW),
+    version: z.number().int().min(0)
+  }),
   z.strictObject({
     /** Only what differs from the member as it is. */
     base: MemberBaseSchema.optional(),

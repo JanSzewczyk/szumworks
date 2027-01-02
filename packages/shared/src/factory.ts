@@ -48,6 +48,8 @@ export type Service = z.infer<typeof ServiceSchema>;
 /** Why work does not start now. Codes, so the interface can say it in either language. */
 export const HoldReason = {
   BUDGET: "budget",
+  /** The run would work in a container, and Docker is not running. */
+  CONTAINER: "container",
   FACTORY_OFF: "factory-off",
   GATE_NOT_GREEN: "gate-not-green",
   LINE_OFF: "line-off",

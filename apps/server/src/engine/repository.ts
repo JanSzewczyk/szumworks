@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import type { RunFlow, RunStepKind } from "@szumworks/shared/flow";
+import type { FlowPlan, RunFlow, RunStepKind } from "@szumworks/shared/flow";
 import {
   type AgentResult,
   type ConfigVersion,
@@ -109,6 +109,7 @@ export type NewRun = {
   baseRef: string;
   configVersionId: string;
   flow: RunFlow;
+  flowPlan: FlowPlan | null;
   modulePath: string | null;
   modulePaths: Array<string>;
   projectId: string;
@@ -165,7 +166,14 @@ export function createRunRepository({ orm }: AppDatabase, now: () => Date = () =
   return {
     addDecision(
       runId: string,
-      decision: { kind: DecisionKind; reason: string; reviewMs: number; stepId: string | null; waitingMs: number }
+      decision: {
+        isAutomatic?: boolean;
+        kind: DecisionKind;
+        reason: string;
+        reviewMs: number;
+        stepId: string | null;
+        waitingMs: number;
+      }
     ) {
       orm
         .insert(runDecisions)
@@ -271,8 +279,9 @@ export function createRunRepository({ orm }: AppDatabase, now: () => Date = () =
         .where(eq(runDecisions.runId, runId))
         .orderBy(asc(runDecisions.id))
         .all()
-        .map(({ at, kind, reason, reviewMs, stepId, waitingMs }) => ({
+        .map(({ at, isAutomatic, kind, reason, reviewMs, stepId, waitingMs }) => ({
           at: at.toISOString(),
+          isAutomatic,
           kind,
           reason,
           reviewMs,

@@ -3,12 +3,17 @@ export const DEV_WEB_PORT = 4311;
 
 export const ApiPath = {
   AGENT_CATALOG: "/api/agent-catalog",
+  AUTONOMY: "/api/autonomy",
   BOARD: "/api/board",
   CHECKS: "/api/checks",
   CLAUDE_USAGE: "/api/claude-usage",
+  CONTAINER: "/api/container",
+  DISCOVERY: "/api/discovery",
   EVALUATIONS: "/api/evaluations",
   FACTORY: "/api/factory",
+  FLOWS: "/api/flows",
   IDENTITY: "/api/identity",
+  IMPROVEMENTS: "/api/improvements",
   LANGUAGE: "/api/language",
   MEMBER_DEFAULTS: "/api/member-defaults",
   MEMBERS: "/api/members",

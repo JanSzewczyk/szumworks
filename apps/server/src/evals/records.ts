@@ -1,5 +1,6 @@
 import type { ConfigChange } from "@szumworks/shared/config-change";
 import type { Choice, VariantInput } from "@szumworks/shared/evaluation";
+import type { FlowContent, FlowPlan, RunFlow } from "@szumworks/shared/flow";
 import type { Member, MemberInput } from "@szumworks/shared/team";
 
 /** What only the database keeps about a case or an evaluation. */
@@ -10,7 +11,12 @@ export type CaseFeature = {
   documents: Array<{ name: string; content: string }>;
 };
 
+/** The flows the trials of a variant go through. `null` is the built-in one. */
+export type VariantFlow = { flow: RunFlow; flowPlan: FlowPlan | null };
+
 export type VariantRecord = {
+  /** Evaluations made before flows could be changed have none. */
+  flows?: Array<VariantFlow>;
   input: VariantInput;
   memberName: string | null;
   changes: Array<ConfigChange>;
@@ -23,7 +29,10 @@ export type VariantRecord = {
 /** A member before and after the switch, which is what taking it back needs. */
 export type MemberSwitch = { memberId: string; before: MemberInput; after: MemberInput };
 
+export type FlowSwitch = { flow: RunFlow; before: FlowContent; after: FlowContent };
+
 export type ChoiceRecord = Choice & {
+  flowSwitches?: Array<FlowSwitch>;
   switches: Array<MemberSwitch>;
   /** Of the whole team after the switch, which the evaluation has already tried. */
   configVersionId: string | null;

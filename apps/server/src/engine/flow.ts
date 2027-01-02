@@ -1,4 +1,4 @@
-import { FLOWS, type FlowStep, type RunFlow, RunStepKind, StepActor, StepEach, StepGate } from "@szumworks/shared/flow";
+import { type FlowStep, RunStepKind, StepActor, StepEach, StepGate } from "@szumworks/shared/flow";
 import { type Failure, RunStepStatus } from "@szumworks/shared/run";
 
 /** A saved step as the flow sees it. */
@@ -15,7 +15,8 @@ export type PastStep = {
 export type PlannedStep = Pick<PastStep, "kind" | "modulePath" | "part" | "round">;
 
 export type FlowRules<Step extends PastStep = PastStep> = {
-  flow: RunFlow;
+  /** The steps of the run in their order. */
+  flow: ReadonlyArray<FlowStep>;
   maxFixRounds: number;
   /** Modules of the run in the order they are worked on. Empty for a flow without steps of a module. */
   modules: ReadonlyArray<string>;
@@ -28,14 +29,14 @@ export type FlowRules<Step extends PastStep = PastStep> = {
 /** One place of the flow: a step, for one of the modules when it is repeated for them. */
 type Slot = { step: FlowStep; modulePath: string | null };
 
-function slotsOf(flow: RunFlow, modules: ReadonlyArray<string>): Array<Slot> {
+function slotsOf(flow: ReadonlyArray<FlowStep>, modules: ReadonlyArray<string>): Array<Slot> {
   const slots: Array<Slot> = [];
   let group: Array<FlowStep> = [];
   function close(): void {
     for (const modulePath of modules) slots.push(...group.map((step) => ({ modulePath, step })));
     group = [];
   }
-  for (const step of FLOWS[flow]) {
+  for (const step of flow) {
     if (step.each === StepEach.MODULE) {
       group.push(step);
       continue;

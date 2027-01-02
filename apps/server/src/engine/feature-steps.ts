@@ -165,7 +165,7 @@ export function createFeatureSteps({ converse, now, runs, specs, tasks }: Featur
   /** Why the step is done once more: what was sent back to it, and by whom. */
   function objectionTo({ history, run, step }: StepContext): Objection {
     const cause = history.findLast((item) => item.status === RunStepStatus.FAILED && !item.failure);
-    const isMine = cause && flowStep(run.flow, cause.kind)?.returnsTo === step.kind;
+    const isMine = cause && flowStep(run, cause.kind)?.returnsTo === step.kind;
     if (!isMine) return { findings: [], note: null, problems: null };
     const isUsers = cause.kind === RunStepKind.SPEC_APPROVAL || cause.kind === RunStepKind.PLAN_APPROVAL;
     const note = runs.decisions(run.id).findLast((item) => item.kind === DecisionKind.SEND_BACK)?.reason ?? null;

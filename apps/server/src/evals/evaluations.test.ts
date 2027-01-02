@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { AgentCatalog } from "@szumworks/shared/agent-catalog";
 import type { EvalCase, EvaluationDetails, EvaluationInput, VariantInput } from "@szumworks/shared/evaluation";
+import { builtInContent } from "@szumworks/shared/flow";
 import type { Member } from "@szumworks/shared/team";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { sandboxWrapper } from "#adapters/command-sandbox";
@@ -58,6 +59,7 @@ async function open(): Promise<EvaluationService> {
       dataDir: dataDir(),
       engine: world.engine,
       factory: world.factory,
+      flows: world.flows,
       now: () => new Date(world.time),
       port: 4999,
       projects: world.projects,
@@ -69,6 +71,11 @@ async function open(): Promise<EvaluationService> {
       transcriptsDir: world.storage.transcriptsDir
     })
   );
+}
+
+function withoutReview() {
+  const content = builtInContent("task");
+  return { ...content, steps: content.steps.filter(({ kind }) => kind !== "review") };
 }
 
 function dataDir(): string {
@@ -645,6 +652,18 @@ describe("the regression set", () => {
     expect(outcomes(worse)).toEqual(["failed", "failed"]);
   });
 
+  test("is proposed after a change of a flow that cases go through, and only then", async () => {
+    const item = await solved();
+    await evaluate(item);
+    const modules = builtInContent("feature");
+    const noResearch = { ...modules, steps: modules.steps.filter(({ kind }) => kind !== "research") };
+    ok(world.flows.save("feature", { basedOn: 0, content: noResearch }));
+    expect(ok(evals.list()).proposals).toEqual([]);
+
+    ok(world.flows.save("task", { basedOn: 0, content: withoutReview() }));
+    expect(ok(evals.list()).proposals).toMatchObject([{ changes: [{ name: "task", part: "flow" }] }]);
+  });
+
   test("is not proposed for a variant it has just been run with", async () => {
     const item = await solved();
     const { id } = await evaluate(item, { variants: [described("Kindly.")] });
@@ -684,6 +703,31 @@ describe("the decision", () => {
     expect(member("tester").enabled).toBe(false);
     ok(evals.undo(id));
     expect(member("tester").enabled).toBe(true);
+  });
+
+  test("another version of a flow is a variant, and the chosen one becomes the newest version", async () => {
+    const item = await solved();
+    ok(world.flows.save("task", { basedOn: 0, content: withoutReview() }));
+    ok(world.flows.restore("task", 0));
+    world.requests = [];
+
+    const { id, variants } = await evaluate(item, { variants: [{ flow: "task", kind: "flow", version: 1 }] });
+    expect(variants[1]?.changes).toMatchObject([{ name: "task", part: "flow" }]);
+    expect(world.requests.filter(({ role }) => role === "reviewer")).toHaveLength(1);
+
+    ok(evals.choose(id, { note: "", variant: 1 }));
+    expect(world.flows.current("task")).toMatchObject({ steps: withoutReview().steps, version: 3 });
+    ok(evals.undo(id));
+    expect(world.flows.current("task")).toMatchObject({ steps: builtInContent("task").steps, version: 4 });
+  });
+
+  test("is refused when the flow has changed since", async () => {
+    const item = await solved();
+    ok(world.flows.save("task", { basedOn: 0, content: withoutReview() }));
+    ok(world.flows.restore("task", 0));
+    const { id } = await evaluate(item, { variants: [{ flow: "task", kind: "flow", version: 1 }] });
+    ok(world.flows.save("task", { basedOn: 2, content: { ...builtInContent("task"), maxFixRounds: 1 } }));
+    expect(evals.choose(id, { note: "", variant: 1 })[0]?.code).toBe("validation");
   });
 
   test("is refused when the member has changed since", async () => {

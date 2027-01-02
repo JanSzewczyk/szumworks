@@ -20,7 +20,7 @@ export const LineKind = {
 
 export type LineKind = (typeof LineKind)[keyof typeof LineKind];
 
-/** Level 2 (merging on its own) arrives in stage 7. */
+/** What a line can be given. Level 2, merging alone, goes to one class of change in `autonomy`, never to a line. */
 export const MAX_AUTONOMY_LEVEL = 1;
 
 const LineSchema = z.object({

@@ -1,9 +1,12 @@
+import { builtInContent, type FlowContent, isSameContent, type RunFlow } from "@szumworks/shared/flow";
 import type { ConfigVersion } from "@szumworks/shared/run";
 import { z } from "zod";
 
 export const ConfigPart = {
   BASE: "base",
   DESCRIPTION: "description",
+  /** Steps, roles or rounds the user has changed. `name` is the flow. */
+  FLOW: "flow",
   JOINED: "joined",
   LEFT: "left",
   LIMITS: "limits",
@@ -21,7 +24,7 @@ export type ConfigPart = (typeof ConfigPart)[keyof typeof ConfigPart];
 
 export const ConfigChangeSchema = z.object({
   from: z.string(),
-  /** The member or the plugin it is about; empty for the rest. */
+  /** The member, the plugin or the flow it is about; empty for the rest. */
   name: z.string(),
   part: z.enum(ConfigPart),
   to: z.string()
@@ -43,6 +46,19 @@ function memberChanges(before: ConfigMember, after: ConfigMember): Array<ConfigC
     ...(isSame("limits") ? [] : [{ from: "", name, part: ConfigPart.LIMITS, to: "" }]),
     ...(isSame("permissions") ? [] : [{ from: "", name, part: ConfigPart.PERMISSIONS, to: "" }])
   ];
+}
+
+type ConfigFlow = NonNullable<ConfigVersion["flows"]>[number];
+
+/** A flow that is not listed is as the app came with it. */
+function flowChanges(before: ReadonlyArray<ConfigFlow>, after: ReadonlyArray<ConfigFlow>): Array<ConfigChange> {
+  const names = [...new Set([...before, ...after].map(({ flow }) => flow))];
+  function contentOf(flows: ReadonlyArray<ConfigFlow>, name: RunFlow): FlowContent {
+    return flows.find(({ flow }) => flow === name) ?? builtInContent(name);
+  }
+  return names
+    .filter((name) => !isSameContent(contentOf(before, name), contentOf(after, name)))
+    .map((name) => ({ from: "", name, part: ConfigPart.FLOW, to: "" }));
 }
 
 /** What is different between two configurations. Renaming a member changes nothing in its work. */
@@ -70,6 +86,7 @@ export function configChanges(before: ConfigVersion, after: ConfigVersion): Arra
     ...before.plugins
       .filter((plugin) => !kept.has(plugin.name))
       .map(({ name, version }) => ({ from: version, name, part: ConfigPart.PLUGIN, to: "" })),
+    ...flowChanges(before.flows ?? [], after.flows ?? []),
     ...(before.prompts === after.prompts ? [] : [{ from: "", name: "", part: ConfigPart.PROMPTS, to: "" }]),
     ...(before.sdk === after.sdk ? [] : [{ from: before.sdk, name: "", part: ConfigPart.SDK, to: after.sdk }])
   ];

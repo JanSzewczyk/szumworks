@@ -1,8 +1,14 @@
 import { getLogger } from "@logtape/logtape";
 import { type FactoryState, HoldReason, type Service, type WaitingTask } from "@szumworks/shared/factory";
 import { makesChange, RunFlow } from "@szumworks/shared/flow";
-import { LineKind, type Project, ProjectStatus } from "@szumworks/shared/project";
-import { ROUTINE_ROLES, type Routine, type RoutineKind, type RoutineSettings } from "@szumworks/shared/routine";
+import { type LineKind, type Project, ProjectStatus } from "@szumworks/shared/project";
+import {
+  lineOfRoutine,
+  ROUTINE_ROLES,
+  type Routine,
+  type RoutineKind,
+  type RoutineSettings
+} from "@szumworks/shared/routine";
 import type { Run } from "@szumworks/shared/run";
 import { categorizeServiceError, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
 import { type Task, TaskKind, TaskPriority, TaskState } from "@szumworks/shared/task";
@@ -102,7 +108,7 @@ export function createForeman(options: {
   ): Promise<Result<Run>> {
     return engine.startRoutine(
       { kind, memberId, onCreated: (run) => routines.started(projectId, kind, run.id), projectId },
-      isManual ? {} : { guard: (project) => switchHold(project, LineKind.MAINTENANCE, kind) }
+      isManual ? {} : { guard: (project) => switchHold(project, lineOfRoutine(kind), kind) }
     );
   }
 

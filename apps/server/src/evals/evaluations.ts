@@ -10,6 +10,7 @@ import {
   CaseState,
   type ChoiceInput,
   ChoiceKind,
+  EVALUATED_FLOWS,
   type Evaluation,
   type EvaluationDetails,
   type EvaluationInput,
@@ -22,6 +23,7 @@ import {
   TrialOutcome,
   VariantKind
 } from "@szumworks/shared/evaluation";
+import { builtInContent, type FlowPlan, isSameContent } from "@szumworks/shared/flow";
 import type { Project } from "@szumworks/shared/project";
 import { type ConfigVersion, FailureCode, type FileChange, type RunDetails, RunStatus } from "@szumworks/shared/run";
 import { categorizeServiceError, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
@@ -42,7 +44,7 @@ import { createBench } from "#evals/bench";
 import { SMALLEST_USD, withBudget } from "#evals/budget";
 import { createCases } from "#evals/cases";
 import { type Lab, openLab } from "#evals/lab";
-import type { ChoiceRecord, MemberSwitch } from "#evals/records";
+import type { ChoiceRecord, FlowSwitch, MemberSwitch, VariantFlow } from "#evals/records";
 import {
   createEvaluationRepository,
   type EvaluationRow,
@@ -52,7 +54,8 @@ import {
 } from "#evals/repository";
 import { createScoring, type Score } from "#evals/scoring";
 import { createCaseStore } from "#evals/store";
-import { isSameInput, prepareVariants, sourcesDigest, switchesTo } from "#evals/variants";
+import { flowSwitchesTo, isSameInput, prepareVariants, sourcesDigest, switchesTo } from "#evals/variants";
+import type { FlowRepository } from "#flows/repository";
 import type { FactorySettings } from "#foreman/settings";
 import type { SpecRepository } from "#specs/repository";
 import type { TeamRepository } from "#team/repository";
@@ -95,6 +98,7 @@ export type EvaluationsOptions = {
   dataDir: string;
   engine: Pick<Engine, "details" | "diff">;
   factory: Pick<FactorySettings, "limits">;
+  flows: FlowRepository;
   now?(): Date;
   port: number;
   processes?: ProcessRegistry;
@@ -159,7 +163,7 @@ function createEvaluations(
   options: EvaluationsOptions,
   { closed, lab, purse }: { closed: Closed; lab: Lab; purse: Purse }
 ) {
-  const { agents, catalog, claudeDir, database, dataDir, factory } = options;
+  const { agents, catalog, claudeDir, database, dataDir, factory, flows } = options;
   const { now = () => new Date(), port, processes, projects, runs, team } = options;
   const home = path.join(dataDir, "evals");
   const reposDir = path.join(home, "repos");
@@ -191,13 +195,29 @@ function createEvaluations(
     return toEvaluation(row, evaluations.trials(row.id), spentUsd(row.id));
   }
 
-  function configFor(project: Project, members: Array<Member>, known = catalog()): ConfigVersion {
-    return teamConfig({ catalog: known, claudeDir, members, project, sdk: agents.version });
+  function currentFlows(): Array<VariantFlow> {
+    return EVALUATED_FLOWS.map((flow) => ({ flow, flowPlan: flows.current(flow) }));
+  }
+
+  function planOf(flow: VariantFlow["flow"], version: number): Result<FlowPlan | null> {
+    const found = flows.versionOf(flow, version);
+    return found
+      ? [null, { ...found.content, version }]
+      : refusal(i18next.t("errors:flow.noVersion"), ServiceErrorCode.NOT_FOUND);
+  }
+
+  function configFor(
+    project: Project,
+    members: Array<Member>,
+    own: ReadonlyArray<VariantFlow>,
+    known = catalog()
+  ): ConfigVersion {
+    return teamConfig({ catalog: known, claudeDir, flows: own, members, project, sdk: agents.version });
   }
 
   function digestOf(project: Project, teams: ReadonlyArray<{ members: Array<Member> }>): string {
     const known = catalog();
-    const configs = teams.map(({ members }) => configFor(project, members, known));
+    const configs = teams.map(({ members }) => configFor(project, members, [], known));
     return sourcesDigest(configs, factory.limits().maxFixRounds);
   }
 
@@ -245,12 +265,12 @@ function createEvaluations(
     if (!evalCase) return refusal(i18next.t("errors:noCase"), ServiceErrorCode.NOT_FOUND);
     const [projectError, project] = cases.projectFor(evalCase);
     if (projectError) return [projectError, null];
-    const members = row.variants[trial.variant]?.members ?? [];
+    const { flows: own = [], members = [] } = row.variants[trial.variant] ?? {};
     const repo = path.join(reposDir, trial.id);
     const open = lab.openRun(trial.id);
     if (open && existsSync(repo)) {
       if (open.status === RunStatus.STOPPED) {
-        lab.enter({ evalCase, members, project, repo, trialId: trial.id });
+        lab.enter({ evalCase, flows: own, members, project, repo, trialId: trial.id });
         const [retryError] = lab.engine.retry(open.id);
         if (retryError) return [retryError, null];
       }
@@ -258,7 +278,7 @@ function createEvaluations(
     }
     const [repoError] = await store.repositoryFor(evalCase.id, trial.id, project.mainBranch);
     if (repoError) return [repoError, null];
-    lab.enter({ evalCase, members, project, repo, trialId: trial.id });
+    lab.enter({ evalCase, flows: own, members, project, repo, trialId: trial.id });
     const [startError, run] = await lab.engine.start(trial.id);
     if (startError) return [startError, null];
     const created = trialRuns.find(run.id);
@@ -401,8 +421,10 @@ function createEvaluations(
     const known = catalog();
     const others = input.variants.filter((variant) => variant.kind !== VariantKind.CURRENT);
     const [variantsError, variants] = prepareVariants([{ kind: VariantKind.CURRENT }, ...others], {
-      configOf: (list) => configFor(project, list, known),
+      configOf: (list, own) => configFor(project, list, own, known),
+      flows: currentFlows(),
       members,
+      planOf,
       saveConfig: runs.saveConfig,
       snapshotOf: team.snapshot
     });
@@ -448,6 +470,16 @@ function createEvaluations(
     return [null, true];
   }
 
+  /** One transaction of its own for each flow; a variant changes one at most. */
+  function writeFlows(switches: ReadonlyArray<FlowSwitch>, side: "after" | "before"): Result<true> {
+    for (const item of switches) {
+      const basedOn = flows.current(item.flow)?.version ?? 0;
+      const [error] = flows.save(item.flow, { basedOn, content: item[side] });
+      if (error) return [error, null];
+    }
+    return [null, true];
+  }
+
   function choose(id: string, { note, variant: index }: ChoiceInput): Result<Evaluation> {
     const [error, row] = open(id, (item) => item.status !== EvaluationStatus.RUNNING);
     if (error) return [error, null];
@@ -461,12 +493,23 @@ function createEvaluations(
     if (teamError) return [teamError, null];
     const [switchError, switches] = switchesTo(variant, { frozen, team: current.members });
     if (switchError) return [switchError, null];
+    const [flowError, flowSwitches] = flowSwitchesTo(variant, {
+      current: currentFlows(),
+      frozen: row.variants[0]?.flows ?? []
+    });
+    if (flowError) return [flowError, null];
     const [writeError] = write(row.projectId, switches, "after");
     if (writeError) return [writeError, null];
+    const [saveError] = writeFlows(flowSwitches, "after");
+    if (saveError) {
+      write(row.projectId, switches, "before");
+      return [saveError, null];
+    }
     const choice: ChoiceRecord = {
       at: now().toISOString(),
       configVersionId: variant.configVersionId,
-      kind: switches.length > 0 ? ChoiceKind.APPLIED : ChoiceKind.KEPT,
+      flowSwitches,
+      kind: switches.length + flowSwitches.length > 0 ? ChoiceKind.APPLIED : ChoiceKind.KEPT,
       note,
       switches,
       undoneAt: null,
@@ -488,8 +531,16 @@ function createEvaluations(
         return refusal(i18next.t("errors:memberChangedSince", { member: member?.settings.name ?? "" }));
       }
     }
+    const flowSwitches = choice.flowSwitches ?? [];
+    for (const { after, flow } of flowSwitches) {
+      if (!isSameContent(flows.current(flow) ?? builtInContent(flow), after)) {
+        return refusal(i18next.t("errors:flowChangedSince"));
+      }
+    }
     const [writeError] = write(row.projectId, choice.switches, "before");
     if (writeError) return [writeError, null];
+    const [saveError] = writeFlows(flowSwitches, "before");
+    if (saveError) return [saveError, null];
     return [null, toDto(evaluations.update(id, { choice: { ...choice, undoneAt: now().toISOString() } }))];
   }
 
@@ -510,7 +561,7 @@ function createEvaluations(
       const [error, current] = teamOf(projectId);
       if (error) return [];
       const own = ready.filter((item) => item.projectId === projectId);
-      const config = configFor(current.project, current.members);
+      const config = configFor(current.project, current.members, currentFlows());
       const past = done.filter((item) => item.projectId === projectId);
       const tried = past.flatMap((item) => item.variants.map((variant) => configOfVersion(variant.configVersionId)));
       const isKnown = tried.some((item) => item !== null && configChanges(item, config).length === 0);

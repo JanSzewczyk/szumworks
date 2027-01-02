@@ -114,6 +114,8 @@ export default interface Resources {
     "claudeSilent": "Claude Code się nie uruchamia: {{reason}}",
     "commandStopped": "Przerwano.",
     "commandTimedOut": "Przerwano po {{seconds}} s.",
+    "container": "Praca bez nadzoru odbywa się w kontenerze, a Docker nie działa. Uruchom Dockera albo wyłącz kontenery w ustawieniach.",
+    "containerMissing": "Docker nie odpowiada: {{reason}}",
     "criteriaRequired": "Bez kryteriów akceptacji zadanie nie może ruszyć",
     "decisionStale": "W międzyczasie powstała nowa wersja. Obejrzyj ją przed decyzją.",
     "documentNotReady": "Dokument ma błędy, więc nie można go zatwierdzić. Odeślij go do poprawy.",
@@ -121,6 +123,20 @@ export default interface Resources {
     "evaluationRunning": "Trwa inna ewaluacja",
     "factoryOff": "Fabryka jest wyłączona",
     "featureHasSlices": "Ta funkcja jest już podzielona na części. Usuń je, żeby zaplanować ją od nowa.",
+    "flow": {
+      "fixed": "Tego przepływu nie da się zmieniać.",
+      "noVersion": "Tej wersji przepływu już nie ma.",
+      "order": "Krok „{{step}}” chroni Ciebie i musi zostać na swoim miejscu.",
+      "place": "Krok „{{step}}” nie może stać w tym miejscu.",
+      "removed": "Kroku „{{step}}” nie można usunąć.",
+      "repeated": "Krok „{{step}}” jest w przepływie dwa razy.",
+      "role": "Ta rola nie może wykonywać kroku „{{step}}”.",
+      "stale": "Ktoś w międzyczasie zmienił ten przepływ. Odśwież stronę i spróbuj jeszcze raz.",
+      "unknown": "Ten przepływ nie ma kroku „{{step}}”.",
+      "unknownFlow": "Nie ma takiego przepływu.",
+      "verdict": "Krok „{{step}}” nie wydaje oceny, więc nie może niczego zwrócić."
+    },
+    "flowChangedSince": "Przepływ zmienił się od początku tej ewaluacji, więc jej wynik go już nie dotyczy.",
     "fullPathRequired": "Podaj pełną ścieżkę, np. ~/Projekty/nazwa",
     "gateNotGreen": "Bramka nie jest zielona na ostatnim commicie, więc zmiany nie można zatwierdzić",
     "gateRunning": "Bramka tego projektu już działa",
@@ -300,6 +316,12 @@ export default interface Resources {
         "updated": "Zależności mają najnowsze zgodne wersje, a każda pominięta ma podany powód"
       }
     },
+    "devTools": {
+      "criteria": {
+        "files": "Zmieniły się tylko package.json i package-lock.json",
+        "only": "Zmiana podnosi tylko wersje poprawkowe narzędzi deweloperskich"
+      }
+    },
     "fromCheck": "Źródło: kontrola „{{title}}”.",
     "fromIssue": "Źródło: {{url}}",
     "nothingNew": "Nie ma nowych zgłoszeń ani wyników kontroli.",
@@ -307,6 +329,8 @@ export default interface Resources {
       "coverage": "Luki w testach",
       "dead-code": "Martwy kod",
       "dependencies": "Aktualizacja zależności",
+      "dev-tools": "Poprawki narzędzi deweloperskich",
+      "discovery": "Szukanie ulepszeń",
       "repository": "Ustawienia repozytorium",
       "triage": "Selekcja zgłoszeń"
     }
@@ -334,6 +358,7 @@ export default interface Resources {
   },
   "validation": {
     "answer": "Wpisz odpowiedź",
+    "autonomyCount": "Podaj liczbę całkowitą od 1 do 200.",
     "bugNote": "Napisz, na czym polegał błąd",
     "checkInterval": "Częstotliwość to co najmniej 15 minut",
     "chooseCase": "Wybierz co najmniej jeden przypadek",
@@ -350,11 +375,16 @@ export default interface Resources {
     "factoryRounds": "Podaj liczbę całkowitą od 0 do 10",
     "folder": "Podaj folder",
     "githubUrl": "Podaj adres repozytorium na GitHubie",
+    "hostCount": "Podaj najwyżej {{max}} adresów.",
+    "hostName": "Podaj samą nazwę, na przykład registry.npmjs.org.",
+    "hostRepeated": "Ten sam adres jest na liście dwa razy.",
+    "hour": "Podaj godzinę od 0 do 23.",
     "mainBranch": "Podaj gałąź główną",
     "moduleName": "Podaj nazwę modułu",
     "modulePath": "Podaj ścieżkę modułu",
     "modulesRequired": "Projekt musi mieć co najmniej jeden moduł",
     "name": "Podaj nazwę",
+    "notesFolder": "Podaj pełną ścieżkę folderu.",
     "pathInRepository": "Ścieżka musi leżeć w repozytorium",
     "projectName": "Podaj nazwę projektu",
     "routineInterval": "Częstotliwość to od 1 do 366 dni",

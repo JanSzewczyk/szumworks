@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import type { AgentCatalog } from "@szumworks/shared/agent-catalog";
-import { flowStep, RunFlow, RunStepKind, StepEach, StepGate } from "@szumworks/shared/flow";
+import { type FlowPlan, flowStep, RunFlow, RunStepKind, StepEach, StepGate } from "@szumworks/shared/flow";
 import { type GateStep, type Project, StepStatus } from "@szumworks/shared/project";
 import { ROUTINE_ROLES, ROUTINE_SKILLS, type RoutineKind } from "@szumworks/shared/routine";
 import {
@@ -74,7 +74,7 @@ import {
 import { pullRequestText } from "#engine/pull-request-text";
 import { createReports, ReportResultSchema } from "#engine/reports";
 import { lastOf, type RunRepository, type RunRow, type StepRow } from "#engine/repository";
-import { dependenciesPrompt } from "#engine/routine-prompts";
+import { dependenciesPrompt, devToolsPrompt } from "#engine/routine-prompts";
 import { createSliceDocuments } from "#engine/slice-documents";
 import {
   createWorktree,
@@ -251,7 +251,11 @@ export function createStepRunner(options: StepOptions) {
     return project;
   }
 
-  function sourcesFor(project: Project, modulePath: string | null, memberId: string | null): Result<TeamSources> {
+  function sourcesFor(
+    project: Project,
+    modulePath: string | null,
+    memberId: string | null
+  ): Result<Omit<TeamSources, "flow">> {
     const catalog = options.catalog();
     const [error, members] = options.team.team(project, catalog);
     if (error) return [error, null];
@@ -263,13 +267,21 @@ export function createStepRunner(options: StepOptions) {
     project: Project,
     {
       flow,
+      flowPlan,
       memberId,
       modulePath,
       modulePaths
-    }: { flow: RunFlow; memberId: string | null; modulePath: string | null; modulePaths: ReadonlyArray<string> }
+    }: {
+      flow: RunFlow;
+      flowPlan: FlowPlan | null;
+      memberId: string | null;
+      modulePath: string | null;
+      modulePaths: ReadonlyArray<string>;
+    }
   ): Result<Staff> {
-    const [error, sources] = sourcesFor(project, modulePath, memberId);
+    const [error, found] = sourcesFor(project, modulePath, memberId);
     if (error) return [error, null];
+    const sources = { ...found, flow: { flow, flowPlan } };
     if (flow === RunFlow.FEATURE) return resolveFeatureStaff(sources);
     if (flow === RunFlow.MODULES) return resolveModulesStaff(sources, modulePaths);
     const [teamError, team] =
@@ -278,13 +290,15 @@ export function createStepRunner(options: StepOptions) {
   }
 
   function staffOf(run: RunRow, project: Project): Result<Staff> {
-    const { flow, modulePath, modulePaths } = run;
-    return teamFor(project, { flow, memberId: run.task.memberId ?? null, modulePath, modulePaths });
+    const { flow, flowPlan, modulePath, modulePaths } = run;
+    return teamFor(project, { flow, flowPlan, memberId: run.task.memberId ?? null, modulePath, modulePaths });
   }
 
   function reporterFor(project: Project, kind: RoutineKind, memberId: string | null): Result<Reporter> {
     const [error, sources] = sourcesFor(project, null, memberId);
-    return error ? [error, null] : resolveReporter(sources, ROUTINE_ROLES[kind], ROUTINE_SKILLS[kind]);
+    return error
+      ? [error, null]
+      : resolveReporter({ ...sources, flow: { flow: kind } }, ROUTINE_ROLES[kind], ROUTINE_SKILLS[kind]);
   }
 
   function wrapperFor(project: Project, folder: string): Array<string> {
@@ -335,7 +349,7 @@ export function createStepRunner(options: StepOptions) {
   }
 
   function installsNothing(flow: RunFlow): boolean {
-    return flow === RunFlow.FEATURE || !flowStep(flow, RunStepKind.PREPARE);
+    return flow === RunFlow.FEATURE || !flowStep({ flow }, RunStepKind.PREPARE);
   }
 
   function failureOf(steps: ReadonlyArray<GateStep>): GateStep | undefined {
@@ -482,6 +496,12 @@ export function createStepRunner(options: StepOptions) {
     const { baseCommit } = run;
     const work = { baseCommit, place: placeOf(context), questions: runs.questions(run.id), task: run.task };
     const gate = lastOf(history, RunStepKind.GATE)?.gate ?? [];
+    function isTests(item: StepRow): boolean {
+      return item.kind === RunStepKind.TESTS && item.modulePath === step.modulePath;
+    }
+    function isBuild(item: StepRow): boolean {
+      return item.kind === RunStepKind.BUILD && item.modulePath === step.modulePath;
+    }
     async function changed(): Promise<Array<string>> {
       const [, files] = await tree.git(["diff", "--name-only", baseCommit, "HEAD"]);
       const all = files?.split("\n").filter(Boolean) ?? [];
@@ -495,11 +515,12 @@ export function createStepRunner(options: StepOptions) {
     }
     switch (step.kind) {
       case RunStepKind.BUILD:
+        if (run.flow === RunFlow.DEV_TOOLS) return devToolsPrompt(taskText(run.task), answersText(work.questions));
         return run.flow === RunFlow.DEPENDENCIES
           ? dependenciesPrompt(taskText(run.task), answersText(work.questions))
-          : buildPrompt(work);
+          : buildPrompt(work, { hasTests: history.some((item) => isTests(item) && item.changedFiles.length > 0) });
       case RunStepKind.TESTS:
-        return testsPrompt(work, await changed());
+        return testsPrompt(work, history.some(isBuild) ? await changed() : null);
       case RunStepKind.VERIFY:
         return verifyPrompt(work, { diff: await diff(), env: project.env, gate });
       case RunStepKind.QA:
@@ -868,7 +889,7 @@ export function createStepRunner(options: StepOptions) {
     const [staffError, staff] = staffOf(context.run, project);
     if (staffError) return blocked(FailureCode.TEAM_CHANGED, staffError.message);
     const worker = staff.workerFor(context.step);
-    const isMembers = flowStep(context.run.flow, context.step.kind)?.role !== null;
+    const isMembers = flowStep(context.run, context.step.kind)?.role !== null;
     if (worker && isMembers) assign(context, worker, runs.saveConfig(staff.config));
     return feature.perform(context, project, tree, staff);
   }
@@ -917,7 +938,7 @@ export function createStepRunner(options: StepOptions) {
     const [staffError, staff] = staffOf(run, project);
     if (staffError) return blocked(FailureCode.TEAM_CHANGED, staffError.message);
     const worker = staff.workerFor(step);
-    const isForMember = flowStep(run.flow, step.kind)?.each === StepEach.MEMBER;
+    const isForMember = flowStep(run, step.kind)?.each === StepEach.MEMBER;
     if (!worker && isForMember) return blocked(FailureCode.TEAM_CHANGED, i18next.t("errors:noReviewer"));
     /** There is nothing to test in a module the change left alone. */
     const build = history.findLast((item) => item.kind === RunStepKind.BUILD && item.modulePath === step.modulePath);
@@ -981,7 +1002,7 @@ export function createStepRunner(options: StepOptions) {
       tree
     });
     runs.addFindings(step, result.findings);
-    const isVerdict = flowStep(run.flow, step.kind)?.gate === StepGate.REVIEW;
+    const isVerdict = flowStep(run, step.kind)?.gate === StepGate.REVIEW;
     return { kind: isVerdict && !isAccepted(result) ? "failed" : "passed", values };
   }
 
@@ -1053,7 +1074,7 @@ export function createStepRunner(options: StepOptions) {
     const place = await openCheckout(context, project);
     if (!("tree" in place)) return place;
     if (kind === RunStepKind.PUBLISH) return publish(context, project, place.tree);
-    if (flowStep(flow, kind)?.gate === StepGate.CHECKS) return check(context, project, place.tree);
+    if (flowStep(context.run, kind)?.gate === StepGate.CHECKS) return check(context, project, place.tree);
     /** The session remembers changes that went with the old checkout, so the step starts over. */
     const isContinued = context.isContinued && !place.isNew;
     if (flow === RunFlow.FEATURE) return prepareFeature({ ...context, isContinued }, project, place.tree);
