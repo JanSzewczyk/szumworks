@@ -41,8 +41,7 @@ export function GuardResults({ projects, now }: GuardResultsProps) {
               <Link
                 className="font-medium wrap-anywhere after:absolute after:inset-0"
                 params={{ projectId: id }}
-                search={{ tab: "schedule" }}
-                to="/projects/$projectId"
+                to="/projects/$projectId/schedule"
               >
                 {name}
               </Link>

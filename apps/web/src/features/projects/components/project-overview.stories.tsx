@@ -44,8 +44,8 @@ const meta = preview.meta({
     checks: CHECKS,
     details: { description: "What GitHub says", homepage: null, release: RELEASE },
     latestRun: gateRun("passed", ["passed", "passed", "passed"]),
-    onPointFolder: fn(),
     onSwitchOn: fn(),
+    pointFolder: "Point to folder",
     project: project(),
     reasons: [],
     switching: false,
@@ -69,7 +69,7 @@ NothingWaits.test("Shows the history and what GitHub says", async ({ canvas }) =
 
 NothingWaits.test("Shows the counts and the open tasks only", async ({ canvas }) => {
   await expect(canvas.queryByRole("heading", { name: "Needs attention" })).not.toBeInTheDocument();
-  await expect(canvas.getByRole("link", { name: "2 of 3" })).toHaveAttribute("href", "/projects/store?tab=schedule");
+  await expect(canvas.getByRole("link", { name: "2 of 3" })).toHaveAttribute("href", "/projects/store/schedule");
   await expect(canvas.getByRole("link", { name: "Describe the templates in the README" })).toBeVisible();
   await expect(canvas.queryByText("Something finished")).not.toBeInTheDocument();
 });
@@ -101,7 +101,7 @@ NeedsAttention.test("Says what is wrong and leads to it", async ({ canvas }) => 
   await expect(canvas.getByText("npm run test", { selector: "code" })).toBeVisible();
   await expect(canvas.getByText(/ended with code 2/)).toBeVisible();
   await expect(canvas.queryByText("Urgent")).not.toBeInTheDocument();
-  await expect(canvas.getByRole("link", { name: "View gate" })).toBeVisible();
+  await expect(canvas.getByRole("link", { name: "View gate" })).toHaveAttribute("href", "/projects/store/gate");
   await expect(canvas.getByRole("link", { name: "Open task" })).toBeVisible();
   await expect(canvas.getByRole("link", { name: "View team" })).toHaveAttribute("href", "/projects/store/team");
 });
@@ -140,10 +140,7 @@ Runs.test("Lists what waits and what is under way", async ({ canvas }) => {
   await expect(canvas.getByText("Question from the team")).toBeVisible();
   await expect(canvas.getByText("Urgent")).toBeVisible();
   await expect(canvas.getByRole("link", { name: "Answer" })).toBeVisible();
-  await expect(canvas.getByRole("link", { name: "View schedule" })).toHaveAttribute(
-    "href",
-    "/projects/store?tab=schedule"
-  );
+  await expect(canvas.getByRole("link", { name: "View schedule" })).toHaveAttribute("href", "/projects/store/schedule");
   await expect(canvas.getByRole("link", { name: "Filter clients by status" })).toBeVisible();
   await expect(canvas.getByText("for 4 min")).toBeVisible();
   await expect(canvas.getByRole("link", { name: "Export the timeline to PDF" })).toBeVisible();
@@ -160,17 +157,16 @@ export const FirstGate = meta.story({
 FirstGate.test("Follows the first gate run", async ({ canvas }) => {
   await expect(canvas.getByText("The first gate is running, command 2 of 3")).toBeVisible();
   await expect(canvas.getByRole("progressbar", { name: "Gate progress" })).toBeVisible();
-  await expect(canvas.getByRole("link", { name: "View gate" })).toBeVisible();
+  await expect(canvas.getByRole("link", { name: "View gate" })).toHaveAttribute("href", "/projects/store/gate");
 });
 
 export const MissingFolder = meta.story({
   args: { project: project({ folderState: "missing" }), reasons: [reason(ReasonKind.NO_FOLDER, "", { urgent: true })] }
 });
 
-MissingFolder.test("Asks where the repository is now", async ({ args, canvas, userEvent }) => {
+MissingFolder.test("Asks where the repository is now", async ({ canvas }) => {
   await expect(canvas.getByText("There is no repository in ~/projects/store")).toBeVisible();
-  await userEvent.click(canvas.getByRole("button", { name: "Point to folder" }));
-  await expect(args.onPointFolder).toHaveBeenCalledOnce();
+  await expect(canvas.getByText("Point to folder")).toBeVisible();
 });
 
 export const SwitchedOff = meta.story({ args: { project: project({ enabled: false }) } });
