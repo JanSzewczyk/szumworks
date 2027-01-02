@@ -27,7 +27,7 @@ npm workspaces. The server and `shared` have no build step.
 
 [index.ts](../../apps/server/src/index.ts) wires everything by hand (factory functions, no DI container):
 
-1. Open the data folder and database, migrate, load the language.
+1. Open the data folder and database, migrate, load the language, create the missing [built-in agents](../product/projects-and-team.md#ready-made-additions).
 2. Listen on `127.0.0.1`.
 3. Stop leftover processes, recover gate runs, start checks and board sync.
 4. Check Docker, recover runs.

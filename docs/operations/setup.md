@@ -45,14 +45,15 @@ Set them in the shell; no `.env` file is loaded.
 | Group | Content |
 | --- | --- |
 | General | Theme, language |
-| Factory | Limits and daily budget |
-| Autonomy | Automatic merging, discovery, containers |
-| Team | Default member limits, agent sources |
+| Autonomy | Automatic merging for all projects |
+| Team | Link to the configuration of the Foreman, default member limits, agent sources |
 | Data | App version, data folder status |
+
+These apply to all projects. The limits, the daily budget, the lines and recurring work of each project, and containers are set on the page of the [Foreman](../product/factory.md#limits), and the rest of what belongs to one project on its [Configuration tab](../product/projects-and-team.md#project-settings).
 
 ## First use
 
 1. Add a project and check its gate commands.
 2. Review the proposed team.
 3. Write a task with criteria, move it to Ready, press Run.
-4. Only then switch on the factory, lines and routines.
+4. Only then switch on the factory (Team → Foreman, `/team/foreman`), and in its configuration the lines and routines of the project.

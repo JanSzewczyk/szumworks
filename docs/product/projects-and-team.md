@@ -70,6 +70,8 @@ Set in Settings → General, or from the first step when none is set. It must be
 | Variables | Set for commands; only harmless ones reach an agent |
 | Start command and URL | Starts the app for QA; `{port}` becomes a free port |
 | Lines and levels | What the factory may do here |
+| Automatic merging | Whether the factory merges its [one class of change](discovery-and-autonomy.md#automatic-merging) here, and after how many approvals in a row |
+| Notes folder | Read by the [search for improvements](discovery-and-autonomy.md#discovery) |
 
 Project state: `unchecked` (gate not run), `ready` (gate passed), `needs-fix` (gate failed). A missing folder is reported.
 
@@ -89,33 +91,48 @@ A folder inside the home folder is shown from `~`, here and on the project page.
 
 ## Project page
 
-`/projects/$projectId`; the tab is in `?tab=`.
+The header and the tabs stay; each tab is a page of its own.
 
-| Tab | Content |
-| --- | --- |
-| Overview | Description, what needs attention, runs in progress with the time of their current step, a running gate, numbers (commits in 3 months, open tasks, enabled checks, latest release), activity chart, recent events, open tasks |
-| Gate | The last result, running the gate, its steps: preparation, whole repository, modules; previous runs |
-| Schedule | Guard checks and recurring work with their last and next run; "Run now" |
-| Configuration | Cards: repository, modules, lines, automatic merging and notes folder |
+| Tab | Address | Content |
+| --- | --- | --- |
+| Overview | `/projects/$projectId` | Description, what needs attention, runs in progress with the time of their current step, a running gate, numbers (commits in 3 months, open tasks, enabled checks, latest release), activity chart, recent events, open tasks |
+| Gate | `/projects/$projectId/gate` | The last result, running the gate, its steps: preparation, whole repository, modules; previous runs |
+| Schedule | `/projects/$projectId/schedule` | Guard checks and recurring work with their last and next run; "Run now" |
+| Configuration | `/projects/$projectId/config` | Cards: repository, modules, lines, automatic merging, looking for improvements (notes folder) |
 
 Each thing that needs attention has a link to where it is dealt with: the run, the task, the gate, the schedule or, for an outdated agent name, the team. Only a question from the team is marked as urgent.
 
 A gate step under way shows its running time. A finished one opens its output: the exit code, the last 15 lines, "Show whole output" (the stored end, up to 20,000 characters) and "Copy". The output of a failed step is open at once.
 
-"Change schedule" on the Schedule tab switches checks and recurring work, sets frequencies and who does the work; each change is saved at once. A running check shows for how long; one waiting in the queue does not. The tab is marked while a check runs, or when an enabled check found a problem or could not run.
+On the Schedule tab "Change" next to the checks leads to the project's [dialog of the Guard](tasks-and-board.md#guard-page), and next to the recurring work to its [dialog of the Foreman](factory.md#projects). A running check shows for how long; one that waits is shown as "In the queue". The tab is marked while a check runs (not while it only waits), or when an enabled check found a problem or could not run.
 
 Previous runs are taken from the newest 20, without the one shown above and those still running: when, result with the failed command, commit, duration (none for an interrupted run).
 
-The repository, modules and lines cards each have an edit dialog. A save reads the project again and changes only that dialog's fields. Automatic merging and the notes folder are read-only here and set in Settings → Autonomy.
+The repository, modules and lines cards each have an edit dialog. A save reads the project again and changes only that dialog's fields. The lines card sets the levels; whether a line is on is read-only, with a link to the [dialog of the Foreman](factory.md#projects). Automatic merging and the notes folder are changed on their cards, each saved on its own. Settings holds only what applies to all projects: the switch over every project's automatic merging and the defaults.
 
 The description is the one written in the configuration, or else GitHub's. The header links the repository and the homepage GitHub names. With the folder missing the overview has no commits, chart or events.
 
-"Add task" in the header opens a new task on the board with the project chosen. The header menu scans again, switches the project off or on, and removes it.
+"Team" in the header opens the project's team, `/projects/$projectId/team`. "Add task" opens a new task on the board with the project chosen. The header menu scans again, switches the project off or on, and removes it.
 
 Links from the overview to tasks and runs ("All runs" next to the activity chart, absent with the folder missing) open those pages narrowed to the project.
 
 - Off: nothing new starts and the Guard checks stop; runs under way finish and wait for the decision. The lines keep their setting.
 - Removal deletes the settings, team, tasks, Guard settings and gate history; the repository on disk and the runs stay. It is refused while a run is open. A running gate is waited for, by the app for up to 2 hours.
+
+## Agents
+
+An agent is defined once for the whole app; a member is that agent in one project, with what differs there. `/team` lists the foreman, the guard and every agent, also with no project. A row opens the page of its own.
+
+- The line of the foreman counts the runs that take a place (working, waiting for an answer or for the limit of Claude) and the work in the queue and on hold. A run that gave its place back, such as a feature that waits for an answer, shows only on its agent. The line of the guard counts checks under way and in the queue, or names the next one.
+- An agent shows its base, or its description when it has none, and the model it gets, also when that is the default.
+- Its state comes from the members made from it. Shown is the first that holds: the base is missing, it waits for the user, it works. A member with a base of its own does not count for the first; an agent no member takes its base from is compared with the catalog.
+- The search looks in the name, the role, and the base or the description. "From Claude" are the agents built on a subagent or a skill, "Own" the others.
+
+`/team/$agentId` shows what an agent is set to, with the defaults filled in, and the projects it works in. "Edit" opens `/team/templates/$templateId`.
+
+- A missing base is marked at the base, by the same rule as on the list, and at each member that has it.
+- The table has a row for each member made from the agent, so a project that has it twice has two. A row shows the scope, what the member has different from the agent, and one state: the base is missing, off, waiting for the user or working. A member set to a value the agent has anyway shows no difference. The row leads to the team of the project.
+- "Add to project" asks for the project, the scope and, for a developer, whether it is the default one. It creates a member with no settings of its own. First comes a project that does not have the agent; one that has it can be chosen again, for other modules. The scope is not asked for in a project with one module: the member gets the whole project. When the server refuses, the dialog stays open and says why.
 
 ## Members
 
@@ -129,13 +146,13 @@ Links from the overview to tasks and runs ("All runs" next to the activity chart
 | Limits | Cost, turns and minutes per step. Defaults: 5 USD, 60 turns, 30 min, `sonnet` |
 | Default developer | Takes a module's tasks when the task names no one |
 
-- A value comes from the defaults, then the template, then the project; the form shows which.
+- A value comes from the defaults, then the agent, then the project; the form shows which.
 - Every change adds a version. Restoring an earlier one creates a newer version.
 - A member whose base is gone from the catalog is marked.
 
 ### Proposed team
 
-One member per role and agent the scan chose, covering every module it was chosen for and named after their technologies. No model is called. A template with the same role and agent is reused with the name it has, whatever the technology, and an agent that is gone from the catalog is left out. Projects added before the scan chose agents have none: "Scan again" finds them. A project that has members gets no proposal.
+One member per role and agent the scan chose, covering every module it was chosen for and named after their technologies. No model is called. An agent of the app with the same role and base is reused with the name it has, whatever the technology, and a base that is gone from the catalog is left out. Projects added before the scan chose agents have none: "Scan again" finds them. A project that has members gets no proposal.
 
 ### Roles and permissions
 
@@ -155,6 +172,14 @@ Permissions can only be removed from a role, never added.
 
 - **Feature crew:** architect, plan reviewer, researchers and verifier; built on agents of the `sdd` plugin when installed.
 - **Triage** and **improvement hunter:** specialists.
+
+Their agents are built in:
+
+- They exist from the first start, in the app's language at that moment. The verifier appears once the plugin is there.
+- An agent from before, with the role and the Polish or English name of one, becomes the built-in one and keeps its settings. Of several, the one built on a subagent is taken, then the one in use, then the oldest; the others stay ordinary agents.
+- They can be edited, also renamed, but not removed.
+- When the plugin is installed later, its subagent becomes the base of a built-in agent with no base and the original description. Members that use it get a new version. This happens at the next start or when one of the additions is used.
+- When the plugin is removed, the base stays and is marked as gone; the verifier is then not added to a project.
 
 ## Agent catalog
 

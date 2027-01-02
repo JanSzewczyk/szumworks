@@ -1,7 +1,9 @@
+import { CHECK_PRIORITIES } from "@szumworks/shared/constants/check";
 import type { Result } from "@szumworks/shared/lib/service-error";
 import type { GateRun, Project } from "@szumworks/shared/schemas/project";
+import { CheckKind } from "@szumworks/shared/types/check";
 import { GateStatus, StepStatus } from "@szumworks/shared/types/project";
-import { TaskPriority } from "@szumworks/shared/types/task";
+import type { TaskPriority } from "@szumworks/shared/types/task";
 import { redactSecrets } from "@szumworks/shared/utils/task-prompt";
 import i18next from "i18next";
 import { z } from "zod";
@@ -108,7 +110,7 @@ export function ciFinding(red: ReadonlyArray<RedRun>, branch: string): Finding |
   return {
     criteria: [i18next.t("checks:ci.criterion", { branch })],
     description: red.map(({ url, workflow }) => `- ${workflow}: ${url}`).join("\n"),
-    priority: TaskPriority.HIGH,
+    priority: CHECK_PRIORITIES[CheckKind.CI],
     problem: problemOf(red),
     seenOn: JSON.stringify(red.map(({ id }) => id).toSorted((a, b) => a - b)),
     title: i18next.t("checks:ci.title", { branch })
@@ -124,7 +126,7 @@ export function gateFinding(project: Project, run: GateRun | null): Finding | nu
     description: failed
       ? `${i18next.t("checks:gate.failedStep", { command: failed.command, commit, cwd: failed.cwd })}\n\n\`\`\`\n${redactSecrets(failed.output, project.env).slice(-OUTPUT_TAIL)}\n\`\`\``
       : i18next.t("checks:gate.failed", { commit }),
-    priority: TaskPriority.HIGH,
+    priority: CHECK_PRIORITIES[CheckKind.GATE],
     problem: JSON.stringify(failed ? [failed.cwd, failed.command] : []),
     seenOn: run.commit,
     title: i18next.t("checks:gate.title", { branch: project.mainBranch })

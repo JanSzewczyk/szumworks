@@ -1,0 +1,28 @@
+{
+  "checks": "Checks",
+  "dialogHint": "The Guard in this project",
+  "enabledIn": "Guard in {{name}}",
+  "guarded": "Projects guarded",
+  "hint": "Checks repositories and reports problems as tasks. Uses no model.",
+  "idle": {
+    "checks-off": "No project has its checks on.",
+    "no-projects": "It starts once you add a project and switch its checks on.",
+    "projects-off": "The projects with checks on are switched off.",
+    "switchGuard": "Switch the Guard on in a project",
+    "switchProject": "Switch a project on",
+    "title": "The Guard checks nothing"
+  },
+  "last": "Last run",
+  "mostOften": "Most often",
+  "next": "Next planned",
+  "noChecks": "None",
+  "noProblems": "No problems",
+  "openTaskOf": "Open task: {{check}}, {{project}}",
+  "partOf": "{{part}} of {{total}}",
+  "problemCount_one": "{{count}} problem",
+  "problemCount_other": "{{count}} problems",
+  "problems": "Problems",
+  "queued": "In the queue",
+  "results": "Last results",
+  "title": "Project Guard"
+}

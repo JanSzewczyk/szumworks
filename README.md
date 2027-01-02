@@ -41,7 +41,7 @@ The interface is in Polish or English. It follows the browser (Polish when the b
 
 ## Tasks and the Guard
 
-You switch the Guard on per project in the Team tab (frequencies are under Schedule). It reads GitHub through `gh` and writes nothing there; check results become tasks in the local database. The gate check fetches the main branch (`git fetch`) and runs the project's commands in a separate worktree.
+You switch the Guard on per project, and set its checks and their frequencies, in the Configuration of its page (`/team/guard`), which also shows the problems and the last results of every project. It reads GitHub through `gh` and writes nothing there; check results become tasks in the local database. The gate check fetches the main branch (`git fetch`) and runs the project's commands in a separate worktree.
 
 ### GitHub board
 
@@ -86,14 +86,14 @@ The documents are written in the format of the `sdd` plugin and arrive in `specs
 
 ## Factory
 
-The Foreman takes tasks from Ready by itself: every minute, highest priority first, then the oldest. It uses no model. Everything is off in a new installation; you switch on the factory (dashboard), the project and its lines (team page), and only you move a task to Ready.
+The Foreman takes tasks from Ready by itself: every minute, highest priority first, then the oldest. It uses no model. Everything is off in a new installation; you switch on the factory, the project and its lines on the page of the Foreman, and only you move a task to Ready.
 
 - It starts work only in a project with a green gate, on a line at level 1 or higher.
-- Limits (Settings → Factory): 2 runs at once, 1 per project, 2 changes per project waiting for you (changes under way count), 2 rounds of fixes, and a daily budget you set yourself; after 10 runs an amount is suggested. The budget holds back new runs, so those under way may go over it.
+- Limits (Team → Foreman → Configuration): 2 runs at once, 1 per project, 2 changes per project waiting for you (changes under way count), 2 rounds of fixes, and a daily budget you set yourself; after 10 runs an amount is suggested. The budget holds back new runs, so those under way may go over it.
 - Switching the factory or a project off stops new runs at once. Runs under way finish and wait for your decision.
 - A change you send back while its project is full waits for a place and goes on by itself.
 
-Recurring work, set per project in the schedule and off by default:
+Recurring work, set per project in the configuration of the Foreman and off by default:
 
 | Work                | Default       | Who                | Result                                    |
 | ------------------- | ------------- | ------------------ | ----------------------------------------- |
@@ -111,7 +111,7 @@ Recurring work, set per project in the schedule and off by default:
 
 ### Improvement hunter
 
-Once a week a member with read-only rights looks at the running app (accessibility, loading), at files that are repaired again and again, at GitHub issues and at a folder of notes, if you set one in Settings → Autonomy. A proposal has a problem, evidence, a size and criteria; you accept or reject it.
+Once a week a member with read-only rights looks at the running app (accessibility, loading), at files that are repaired again and again, at GitHub issues and at a folder of notes, if you set one on the project's Configuration tab. A proposal has a problem, evidence, a size and criteria; you accept or reject it.
 
 - The server allows 3 proposals at a time and only evidence it has found itself.
 - A rejected proposal comes back only with evidence that is new since your answer. The same means shared evidence or a similar title.
@@ -119,14 +119,14 @@ Once a week a member with read-only rights looks at the running app (accessibili
 
 ### Automatic merging
 
-Level 2 exists for one class of change: patch versions of development dependencies, read from the lock file (npm, version 3). It is off; you turn it on per project in Settings → Autonomy, where every condition says why it is or is not met. One switch stops it everywhere.
+Level 2 exists for one class of change: patch versions of development dependencies, read from the lock file (npm, version 3). It is off; you turn it on for all projects in Settings → Autonomy and for each project on its Configuration tab, where every condition says why it is or is not met. The switch in Settings stops it everywhere.
 
 - Needed to turn it on and checked again before every merge: 20 changes of this class in a row that you approved without fixes (the number is a setting), required checks on the main branch, a green gate and green CI of exactly this commit, and a good outcome of the previous automatic merge. Unknown counts as not met.
 - A revert, a bug you report or a red main branch after such a merge takes the project back to level 1 and adds a card with the cause.
 
 ### Containers
 
-Runs the factory starts by itself at night (22 to 7, a setting) run their commands in Docker: the gate, the preparation and everything the agent runs. Without Docker Engine 28 or newer such a run waits and says why; it never runs outside instead.
+Runs the factory starts by itself at night (22 to 7, set under Team → Foreman → Configuration) run their commands in Docker: the gate, the preparation and everything the agent runs. Without Docker Engine 28 or newer such a run waits and says why; it never runs outside instead.
 
 - A container sees its own worktree and no network, unless you allow addresses. Projects that download packages need, for example, `registry.npmjs.org`.
 - The Claude session stays on the host, so no sign-in goes into a container. It has no shell there and reads and edits files of its worktree only.

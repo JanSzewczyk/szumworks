@@ -26,7 +26,14 @@ describe("scheduleMark", () => {
   });
 
   test("puts a running check before any result", () => {
-    expect(scheduleMark([check({ outcome: "problem" }), check({ running: true })])).toBe("running");
+    const running = check({ running: true, runningSince: "2026-03-02T10:00:00.000Z" });
+
+    expect(scheduleMark([check({ outcome: "problem" }), running])).toBe("running");
+  });
+
+  test("does not take a check that waits for its turn for a running one", () => {
+    expect(scheduleMark([check({ running: true })])).toBeNull();
+    expect(scheduleMark([check({ outcome: "problem", running: true })])).toBe("problem");
   });
 
   test("puts a problem before a check that could not run", () => {

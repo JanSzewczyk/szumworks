@@ -30,5 +30,6 @@ export const ApiPath = {
   STATISTICS: "/api/statistics",
   SYSTEM_STATUS: "/api/system/status",
   TASKS: "/api/tasks",
-  TEMPLATES: "/api/team-templates"
+  TEMPLATES: "/api/team-templates",
+  WORK: "/api/work"
 } as const;

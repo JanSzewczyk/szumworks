@@ -2,7 +2,16 @@ import { ServiceError } from "@szumworks/shared/lib/service-error";
 import { type StatisticsFilter, StatisticsFilterSchema } from "@szumworks/shared/schemas/statistics";
 import { CaseSet } from "@szumworks/shared/types/evaluation";
 import type { FetchQueryOptions, QueryKey } from "@tanstack/react-query";
-import { createRootRoute, createRoute, createRouter, notFound, redirect } from "@tanstack/react-router";
+import {
+  createRootRoute,
+  createRoute,
+  createRouter,
+  notFound,
+  Outlet,
+  redirect,
+  useChildMatches
+} from "@tanstack/react-router";
+import i18next from "i18next";
 import { useTranslation } from "react-i18next";
 
 import { AppShell } from "~/app/layout/app-shell";
@@ -18,7 +27,7 @@ import {
   NewEvaluationPage,
   TrialRunPage
 } from "~/features/evaluations";
-import { factoryQueryOptions, routinesQueryOptions } from "~/features/factory";
+import { ForemanPage, factoryQueryOptions, routinesQueryOptions } from "~/features/factory";
 import {
   FlowEditPage,
   FlowPage,
@@ -27,17 +36,22 @@ import {
   flowsQueryOptions,
   parseFlowSearch
 } from "~/features/flows";
+import { GuardPage } from "~/features/guard";
 import {
   activityQueryOptions,
   gateRunsQueryOptions,
   NewProjectPage,
-  ProjectPage,
+  ProjectConfigPage,
+  ProjectGatePage,
+  ProjectLayout,
+  ProjectOverviewPage,
+  ProjectSchedulePage,
   ProjectsPage,
-  type ProjectTab,
-  parseProjectTab,
   projectQueryOptions,
   projectsFolderQueryOptions,
-  projectsQueryOptions
+  projectsQueryOptions,
+  TAB_PATHS,
+  tabOfPath
 } from "~/features/projects";
 import { RunPage, RunsPage, runQueryOptions, runsQueryOptions, trialRunQueryOptions } from "~/features/runs";
 import { checksQueryOptions, SchedulePage } from "~/features/schedule";
@@ -56,12 +70,13 @@ import {
 } from "~/features/statistics";
 import { TasksPage, tasksQueryOptions } from "~/features/tasks";
 import {
+  AgentPage,
+  AgentsPage,
   CatalogPage,
   catalogQueryOptions,
   MemberPage,
   memberDefaultsQueryOptions,
   NewMemberPage,
-  NoProjects,
   nameCheckQueryOptions,
   TeamPage,
   TemplatePage,
@@ -69,6 +84,7 @@ import {
   templatesQueryOptions
 } from "~/features/team";
 import { queryClient } from "~/lib/query-client";
+import { parseBuiltInSearch } from "~/utils/built-in-tab";
 
 /**
  * Loaders always ask the server: forms start from what they get, and a cached copy would show old values and
@@ -371,39 +387,76 @@ const projectRoute = createRoute({
   component: function ProjectRoute() {
     const navigate = projectRoute.useNavigate();
     const { projectId } = projectRoute.useParams();
+    const path = useChildMatches({ select: (matches) => matches[0]?.fullPath });
     return (
-      <ProjectPage
+      <ProjectLayout
         key={projectId}
-        onTabChange={(tab) => void navigate({ replace: true, search: { tab } })}
+        onTabChange={(tab) => void navigate({ params: { projectId }, to: TAB_PATHS[tab] })}
         projectId={projectId}
-        tab={projectRoute.useSearch().tab ?? "overview"}
-      />
+        tab={tabOfPath(path)}
+      >
+        <Outlet />
+      </ProjectLayout>
     );
   },
   getParentRoute: () => rootRoute,
+  /** What the header and the tabs show; each page loads the rest of what it needs. */
   loader: ({ params }) =>
-    Promise.all([
-      load(projectQueryOptions(params.projectId)),
-      load(activityQueryOptions()),
-      load(gateRunsQueryOptions(params.projectId)),
-      load(tasksQueryOptions()),
-      load(checksQueryOptions()),
-      load(runsQueryOptions()),
-      load(factoryQueryOptions()),
-      load(routinesQueryOptions()),
-      load(teamQueryOptions(params.projectId))
-    ]),
-  path: "/projects/$projectId",
-  validateSearch: (search: Record<string, unknown>): { tab?: ProjectTab } =>
-    search.tab === undefined ? {} : { tab: parseProjectTab(search.tab) }
+    Promise.all([load(projectQueryOptions(params.projectId)), load(checksQueryOptions()), load(runsQueryOptions())]),
+  path: "/projects/$projectId"
+});
+
+const projectOverviewRoute = createRoute({
+  component: function ProjectOverviewRoute() {
+    return <ProjectOverviewPage projectId={projectOverviewRoute.useParams().projectId} />;
+  },
+  getParentRoute: () => projectRoute,
+  loader: () => Promise.all([load(activityQueryOptions()), load(tasksQueryOptions())]),
+  path: "/"
+});
+
+const projectGateRoute = createRoute({
+  component: function ProjectGateRoute() {
+    return <ProjectGatePage projectId={projectGateRoute.useParams().projectId} />;
+  },
+  getParentRoute: () => projectRoute,
+  loader: ({ params }) => load(gateRunsQueryOptions(params.projectId)),
+  path: "/gate"
+});
+
+const projectScheduleRoute = createRoute({
+  component: function ProjectScheduleRoute() {
+    return <ProjectSchedulePage projectId={projectScheduleRoute.useParams().projectId} />;
+  },
+  getParentRoute: () => projectRoute,
+  loader: ({ params }) =>
+    Promise.all([load(factoryQueryOptions()), load(routinesQueryOptions()), load(teamQueryOptions(params.projectId))]),
+  path: "/schedule"
+});
+
+const projectConfigRoute = createRoute({
+  component: function ProjectConfigRoute() {
+    return <ProjectConfigPage projectId={projectConfigRoute.useParams().projectId} />;
+  },
+  getParentRoute: () => projectRoute,
+  path: "/config"
 });
 
 const teamRoute = createRoute({
-  component: NoProjects,
+  component: AgentsPage,
   getParentRoute: () => rootRoute,
   loader: async () => {
-    const [first] = await load(projectsQueryOptions());
-    if (first) throw redirect({ params: { projectId: first.id }, to: "/team/$projectId" });
+    const [projects] = await Promise.all([
+      load(projectsQueryOptions()),
+      load(templatesQueryOptions()),
+      load(catalogQueryOptions()),
+      load(memberDefaultsQueryOptions()),
+      load(factoryQueryOptions()),
+      load(routinesQueryOptions()),
+      load(runsQueryOptions()),
+      load(checksQueryOptions())
+    ]);
+    await Promise.all(projects.map((project) => load(teamQueryOptions(project.id))));
   },
   path: "/team"
 });
@@ -416,15 +469,8 @@ const projectTeamRoute = createRoute({
   },
   getParentRoute: () => rootRoute,
   loader: ({ params }) =>
-    Promise.all([
-      load(projectsQueryOptions()),
-      load(teamQueryOptions(params.projectId)),
-      load(templatesQueryOptions()),
-      load(checksQueryOptions()),
-      load(factoryQueryOptions()),
-      load(runsQueryOptions())
-    ]),
-  path: "/team/$projectId"
+    Promise.all([load(projectsQueryOptions()), load(teamQueryOptions(params.projectId)), load(runsQueryOptions())]),
+  path: "/projects/$projectId/team"
 });
 
 /** What a member form needs besides the member. */
@@ -443,7 +489,7 @@ const newMemberRoute = createRoute({
   },
   getParentRoute: () => rootRoute,
   loader: ({ params }) => loadMemberData(params.projectId),
-  path: "/team/$projectId/new"
+  path: "/projects/$projectId/team/new"
 });
 
 const memberRoute = createRoute({
@@ -455,7 +501,111 @@ const memberRoute = createRoute({
   getParentRoute: () => rootRoute,
   loader: ({ params }) =>
     Promise.all([loadMemberData(params.projectId), load(teamQueryOptions(params.projectId)), load(runsQueryOptions())]),
+  path: "/projects/$projectId/team/$memberId"
+});
+
+const agentRoute = createRoute({
+  component: function AgentRoute() {
+    const { t } = useTranslation("app");
+    const { agentId } = agentRoute.useParams();
+    return <AgentPage agentId={agentId} fallback={<PageNotFound data={t("noTemplate")} />} key={agentId} />;
+  },
+  getParentRoute: () => rootRoute,
+  loader: async ({ params: { agentId } }) => {
+    const [templates, projects] = await Promise.all([load(templatesQueryOptions()), load(projectsQueryOptions())]);
+    if (!templates.some(({ id }) => id === agentId)) {
+      /** The team of a project used to be here: a saved address still leads to it. */
+      if (!projects.some(({ id }) => id === agentId)) throw notFound({ data: i18next.t("app:noTemplate") });
+      throw redirect({ params: { projectId: agentId }, replace: true, to: "/projects/$projectId/team" });
+    }
+    await Promise.all([
+      load(catalogQueryOptions()),
+      load(memberDefaultsQueryOptions()),
+      load(runsQueryOptions()),
+      ...projects.map((project) => load(teamQueryOptions(project.id)))
+    ]);
+  },
+  path: "/team/$agentId"
+});
+
+/** The old addresses of the members of a project. */
+const oldNewMemberRoute = createRoute({
+  beforeLoad: ({ params }) => {
+    throw redirect({ params, to: "/projects/$projectId/team/new" });
+  },
+  getParentRoute: () => rootRoute,
+  path: "/team/$projectId/new"
+});
+
+const oldMemberRoute = createRoute({
+  beforeLoad: ({ params }) => {
+    throw redirect({ params, to: "/projects/$projectId/team/$memberId" });
+  },
+  getParentRoute: () => rootRoute,
   path: "/team/$projectId/$memberId"
+});
+
+/** An address with a project that is not there leads to the page without the dialog. */
+async function requireDialogProject(projectId: string, to: "/team/foreman" | "/team/guard"): Promise<void> {
+  const projects = await load(projectsQueryOptions());
+  if (!projects.some(({ id }) => id === projectId)) throw redirect({ replace: true, search: { tab: "config" }, to });
+}
+
+const foremanRoute = createRoute({
+  /** Here and not in the loader, which does not know the search: the dialog needs the team of its project. */
+  beforeLoad: async ({ search }) => {
+    if (search.project === undefined) return;
+    await requireDialogProject(search.project, "/team/foreman");
+    await load(teamQueryOptions(search.project));
+  },
+  component: function ForemanRoute() {
+    const navigate = foremanRoute.useNavigate();
+    const { project, tab } = foremanRoute.useSearch();
+    return (
+      <ForemanPage
+        onProjectClose={() => void navigate({ replace: true, resetScroll: false, search: { tab: "config" } })}
+        onTabChange={(tab) => void navigate({ replace: true, search: { tab } })}
+        projectId={project}
+        tab={tab ?? "overview"}
+      />
+    );
+  },
+  getParentRoute: () => rootRoute,
+  loader: () =>
+    Promise.all([
+      load(factoryQueryOptions()),
+      load(runsQueryOptions()),
+      load(routinesQueryOptions()),
+      load(projectsQueryOptions()),
+      load(tasksQueryOptions())
+    ]),
+  path: "/team/foreman",
+  validateSearch: parseBuiltInSearch
+});
+
+const guardRoute = createRoute({
+  /** The dialog starts from what the server has now, not from what the page showed before. */
+  beforeLoad: async ({ search }) => {
+    if (search.project === undefined) return;
+    await requireDialogProject(search.project, "/team/guard");
+    await load(checksQueryOptions());
+  },
+  component: function GuardRoute() {
+    const navigate = guardRoute.useNavigate();
+    const { project, tab } = guardRoute.useSearch();
+    return (
+      <GuardPage
+        onProjectClose={() => void navigate({ replace: true, resetScroll: false, search: { tab: "config" } })}
+        onTabChange={(tab) => void navigate({ replace: true, search: { tab } })}
+        projectId={project}
+        tab={tab ?? "overview"}
+      />
+    );
+  },
+  getParentRoute: () => rootRoute,
+  loader: () => Promise.all([load(projectsQueryOptions()), load(checksQueryOptions())]),
+  path: "/team/guard",
+  validateSearch: parseBuiltInSearch
 });
 
 const catalogRoute = createRoute({
@@ -484,7 +634,13 @@ const templateRoute = createRoute({
   path: "/team/templates/$templateId"
 });
 
+/** The group that became the foreman's configuration; an old address still names it. */
+const MOVED_GROUP = "factory";
+
 const settingsRoute = createRoute({
+  beforeLoad: ({ search }) => {
+    if (search.group === MOVED_GROUP) throw redirect({ search: { tab: "config" }, to: "/team/foreman" });
+  },
   component: function SettingsRoute() {
     const navigate = settingsRoute.useNavigate();
     return (
@@ -501,13 +657,14 @@ const settingsRoute = createRoute({
       load(memberDefaultsQueryOptions()),
       load(catalogQueryOptions()),
       load(languageQueryOptions()),
-      load(factoryQueryOptions()),
       /** The row says what went wrong itself. */
       queryClient.prefetchQuery(projectsFolderQueryOptions())
     ]),
   path: "/settings",
-  validateSearch: (search: Record<string, unknown>): { group?: SettingsGroup } =>
-    search.group === undefined ? {} : { group: parseSettingsGroup(search.group) }
+  validateSearch: (search: Record<string, unknown>): { group?: SettingsGroup | typeof MOVED_GROUP } => {
+    if (search.group === undefined) return {};
+    return { group: search.group === MOVED_GROUP ? MOVED_GROUP : parseSettingsGroup(search.group) };
+  }
 });
 
 export const router = createRouter({
@@ -535,12 +692,17 @@ export const router = createRouter({
     trialRunRoute,
     projectsRoute,
     newProjectRoute,
-    projectRoute,
-    teamRoute,
+    projectRoute.addChildren([projectOverviewRoute, projectGateRoute, projectScheduleRoute, projectConfigRoute]),
     projectTeamRoute,
     newMemberRoute,
     memberRoute,
+    teamRoute,
+    agentRoute,
+    oldNewMemberRoute,
+    oldMemberRoute,
     templateRoute,
+    foremanRoute,
+    guardRoute,
     catalogRoute,
     settingsRoute
   ])

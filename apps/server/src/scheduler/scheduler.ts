@@ -32,6 +32,17 @@ const HISTORY_MS = 13 * 7 * 24 * 60 * 60_000;
 
 type CheckRow = typeof checks.$inferSelect;
 
+/** Gates take minutes, so they have a worker of their own and never hold up the quick checks. */
+type Line = "gate" | "quick";
+
+type Job = { key: string; projectId: string; kind: CheckKind };
+
+type Work = { job: Job; done: Promise<void>; startedAt: Date };
+
+function lineOf({ kind }: Job): Line {
+  return kind === CheckKind.GATE ? "gate" : "quick";
+}
+
 export type Scheduler = ReturnType<typeof createScheduler>;
 
 export function createScheduler(options: {
@@ -58,11 +69,10 @@ export function createScheduler(options: {
     now = () => new Date()
   } = options;
   const { orm } = database;
-  const running = new Map<string, Promise<void>>();
-  /** When each check that is past the queue started. */
-  const startedAt = new Map<string, Date>();
-  /** Gates take minutes, so they wait in their own line and never hold up the quick checks. */
-  const queues = { gate: Promise.resolve(), quick: Promise.resolve() };
+  /** Checks of both lines that have not started, in the order they are taken. Only in memory: a tick fills it again. */
+  const queue: Array<Job> = [];
+  /** What each worker does now. */
+  const working = new Map<Line, Work>();
   let timer: NodeJS.Timeout | undefined;
   let stopped = false;
 
@@ -99,13 +109,18 @@ export function createScheduler(options: {
       .run();
   }
 
+  function workOn(key: string): Work | undefined {
+    return [...working.values()].find(({ job }) => job.key === key);
+  }
+
   function toCheck({ fingerprint, ...row }: CheckRow): Check {
+    const key = keyOf(row.projectId, row.kind);
     return {
       ...row,
       lastRunAt: row.lastRunAt?.toISOString() ?? null,
       nextRunAt: row.nextRunAt?.toISOString() ?? null,
-      running: running.has(keyOf(row.projectId, row.kind)),
-      runningSince: startedAt.get(keyOf(row.projectId, row.kind))?.toISOString() ?? null,
+      running: workOn(key) !== undefined || queue.some((job) => job.key === key),
+      runningSince: workOn(key)?.startedAt.toISOString() ?? null,
       taskId: tasks.openFromCheck(row.projectId, row.kind)[0]?.id ?? null
     };
   }
@@ -173,11 +188,9 @@ export function createScheduler(options: {
     if (error) throw error;
   }
 
-  async function execute(projectId: string, kind: CheckKind): Promise<void> {
-    if (stopped) return;
+  async function execute({ kind, projectId }: Job): Promise<void> {
     const [projectError, project] = repository.find(projectId);
     if (projectError) return;
-    startedAt.set(keyOf(projectId, kind), now());
     const fingerprint = kind === CheckKind.NAMES ? catalogFingerprint() : null;
     let probe: Probe;
     try {
@@ -213,20 +226,29 @@ export function createScheduler(options: {
     log.info("Check finished", { kind, outcome: probe.outcome, projectId });
   }
 
+  /** Gives a free worker the first check of its line. */
+  function startNext(line: Line): void {
+    if (stopped || working.has(line)) return;
+    const index = queue.findIndex((job) => lineOf(job) === line);
+    const [job] = index === -1 ? [] : queue.splice(index, 1);
+    if (!job) return;
+    const { kind, projectId } = job;
+    const done = execute(job)
+      .catch((error: unknown) => log.error("Save check result failed", { error, kind, projectId }))
+      .then(() => {
+        working.delete(line);
+        startNext(line);
+      });
+    working.set(line, { done, job, startedAt: now() });
+  }
+
   /** Does nothing for a check that is already queued or running. */
   function enqueue(projectId: string, kind: CheckKind): void {
-    const key = keyOf(projectId, kind);
-    if (running.has(key) || stopped) return;
-    const line = kind === CheckKind.GATE ? "gate" : "quick";
-    const done = queues[line]
-      .then(() => execute(projectId, kind))
-      .catch((error: unknown) => log.error("Save check result failed", { error, kind, projectId }))
-      .finally(() => {
-        startedAt.delete(key);
-        running.delete(key);
-      });
-    queues[line] = done;
-    running.set(key, done);
+    const job = { key: keyOf(projectId, kind), kind, projectId };
+    if (stopped || workOn(job.key) || queue.some(({ key }) => key === job.key)) return;
+    queue.push(job);
+    /** Not at once: whoever fills the queue finishes first. */
+    queueMicrotask(() => startNext(lineOf(job)));
   }
 
   function tick(): void {
@@ -287,8 +309,11 @@ export function createScheduler(options: {
         })
       ),
 
+    /** Resolves when nothing waits or runs. */
     async idle(): Promise<void> {
-      await Promise.all(running.values());
+      /** What was added in this turn has no worker yet. */
+      await Promise.resolve();
+      while (working.size > 0) await Promise.all([...working.values()].map(({ done }) => done));
     },
 
     list(): Result<Array<Check>> {
@@ -298,6 +323,20 @@ export function createScheduler(options: {
         return [null, projects.flatMap((project) => CHECK_KINDS.map((kind) => check(project.id, kind)))];
       } catch (listError) {
         return [categorizeServiceError(listError, "List checks"), null];
+      }
+    },
+
+    /** What the guard does now, then what waits, in the order it is taken. */
+    queue(): Result<Array<Check>> {
+      try {
+        const jobs = [...[...working.values()].map(({ job }) => job), ...queue];
+        /** The project may be gone; its check is skipped when its turn comes. */
+        return [
+          null,
+          jobs.flatMap(({ kind, projectId }) => (repository.find(projectId)[0] ? [] : [check(projectId, kind)]))
+        ];
+      } catch (error) {
+        return [categorizeServiceError(error, "List the queue of checks"), null];
       }
     },
 
@@ -322,6 +361,7 @@ export function createScheduler(options: {
     stop(): void {
       stopped = true;
       clearInterval(timer);
+      queue.length = 0;
     },
 
     tick

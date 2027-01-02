@@ -1,9 +1,17 @@
 import type { AgentCatalog, CatalogEntry } from "@szumworks/shared/schemas/agent-catalog";
+import type { MemberBase } from "@szumworks/shared/schemas/team";
+import { BaseKind } from "@szumworks/shared/types/team";
 
 /** What a project may build its members on; with no project, what every project may. */
 export function catalogFor(catalog: AgentCatalog, projectId: string | null): AgentCatalog {
   const entries = catalog.entries.filter((entry) => entry.projectId === null || entry.projectId === projectId);
   return { ...catalog, entries };
+}
+
+/** An agent or a skill that the catalog of the project, or the common one with no project, does not have. */
+export function isBaseMissing({ kind, ref }: MemberBase, catalog: AgentCatalog, projectId: string | null): boolean {
+  if (kind !== BaseKind.AGENT && kind !== BaseKind.SKILL) return false;
+  return !catalogFor(catalog, projectId).entries.some((entry) => entry.kind === kind && entry.name === ref);
 }
 
 function words(name: string): Array<string> {

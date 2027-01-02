@@ -31,7 +31,15 @@ export function breadcrumbTrail(path: string, params: TrailParams, names: TrailN
   const team: Crumb = { label: i18next.t("nav:team"), link: { to: "/team" } };
   const { flowId = "" } = params;
   const flow = isRunFlow(flowId) ? flowName(flowId) : undefined;
-  const project: Crumb["link"] = { params: { projectId: params.projectId ?? "" }, to: "/team/$projectId" };
+  const ofProject = { projectId: params.projectId ?? "" };
+  const project: Array<Crumb> = [
+    { label: i18next.t("nav:projects"), link: { to: "/projects" } },
+    ...named(names.project, { params: ofProject, to: "/projects/$projectId" })
+  ];
+  const projectTeam: Crumb = {
+    label: i18next.t("nav:team"),
+    link: { params: ofProject, to: "/projects/$projectId/team" }
+  };
 
   switch (path) {
     case "/dashboard":
@@ -83,15 +91,25 @@ export function breadcrumbTrail(path: string, params: TrailParams, names: TrailN
         { label: i18next.t("common:addProject") }
       ];
     case "/projects/$projectId":
+    case "/projects/$projectId/":
+    case "/projects/$projectId/config":
+    case "/projects/$projectId/gate":
+    case "/projects/$projectId/schedule":
       return [{ label: i18next.t("nav:projects"), link: { to: "/projects" } }, ...named(names.project)];
+    case "/projects/$projectId/team":
+      return [...project, { label: i18next.t("nav:team") }];
+    case "/projects/$projectId/team/new":
+      return [...project, projectTeam, { label: i18next.t("team:newMember") }];
+    case "/projects/$projectId/team/$memberId":
+      return [...project, projectTeam, ...named(names.member)];
     case "/team":
       return [{ label: i18next.t("nav:team") }];
-    case "/team/$projectId":
-      return [team, ...named(names.project)];
-    case "/team/$projectId/new":
-      return [team, ...named(names.project, project), { label: i18next.t("team:newMember") }];
-    case "/team/$projectId/$memberId":
-      return [team, ...named(names.project, project), ...named(names.member)];
+    case "/team/foreman":
+      return [team, { label: i18next.t("factory:foreman.title") }];
+    case "/team/guard":
+      return [team, { label: i18next.t("guard:title") }];
+    case "/team/$agentId":
+      return [team, ...named(names.template)];
     case "/team/catalog":
       return [team, { label: i18next.t("catalog:title") }];
     case "/team/templates/$templateId":

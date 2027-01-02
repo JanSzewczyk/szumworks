@@ -47,14 +47,3 @@ export function latestFirst<T extends { id: string }>(
 
   return projects.toSorted(compare);
 }
-
-export const EventDay = { EARLIER: "earlier", TODAY: "today", YESTERDAY: "yesterday" } as const;
-
-export type EventDay = (typeof EventDay)[keyof typeof EventDay];
-
-export function eventDay(at: string, now: Date): EventDay {
-  const day = new Date(at).toDateString();
-  if (day === now.toDateString()) return EventDay.TODAY;
-  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-  return day === yesterday.toDateString() ? EventDay.YESTERDAY : EventDay.EARLIER;
-}

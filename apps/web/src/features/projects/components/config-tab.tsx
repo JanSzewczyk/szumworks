@@ -1,13 +1,14 @@
 import { Button, Card, CardAction, CardContent, CardHeader, CardTitle } from "@szum-tech/design-system";
 import type { Project } from "@szumworks/shared/schemas/project";
 import { FolderState } from "@szumworks/shared/types/project";
+import { Link } from "@tanstack/react-router";
 import { EyeIcon, GitPullRequestIcon, PowerOffIcon } from "lucide-react";
 import type * as React from "react";
 import { useTranslation } from "react-i18next";
 
 import { LINE_ORDER } from "../constants/lines";
 import type { ProjectChange } from "../schemas/project-form-values";
-import { type LineMode, lineMode } from "../utils/line-mode";
+import { type LineMode, lineLevel, lineMode } from "../utils/line-mode";
 import { LinesDialog, ModulesDialog, RepositoryDialog } from "./edit-project-dialogs";
 import { Facts } from "./facts";
 
@@ -124,10 +125,13 @@ function WorkLines({ lines }: { lines: Project["lines"] }) {
               <span className="text-body-default font-medium">{t(`tasks:lines.${kind}`)}</span>
               <span className="text-mute">{t(`lines.about.${kind}`)}</span>
             </div>
-            <span className="text-body-sm flex items-center gap-2 font-medium">
-              {MODE_ICONS[mode]}
-              {t(`lines.modes.${mode}`)}
-            </span>
+            <div className="flex flex-col gap-0.5">
+              <span className="text-body-sm flex items-center gap-2 font-medium">
+                {MODE_ICONS[mode]}
+                {t(`lines.modes.${mode}`)}
+              </span>
+              {mode === "off" ? <span className="text-mute">{t(`lines.whenOn.${lineLevel(lines[kind])}`)}</span> : null}
+            </div>
           </li>
         );
       })}
@@ -139,13 +143,13 @@ type ConfigTabProps = {
   project: Project;
   /** GitHub has a description, which the overview shows while the project has none of its own. */
   describedOnGitHub: boolean;
-  /** The card of what is set in the settings; it reads its own data, so only when this tab is shown. */
+  /** The cards of what the factory may do by itself. Each reads and saves its own data. */
   autonomy: React.ReactNode;
   onSave(change: ProjectChange): Promise<unknown>;
   onRescan(opener: HTMLElement): void;
 };
 
-/** What the project is set to, read-only; each card has its own dialog to change it. */
+/** What the project is set to. The cards of the project itself are read-only, each with a dialog to change it. */
 export function ConfigTab({ project, describedOnGitHub, autonomy, onSave, onRescan }: ConfigTabProps) {
   const { t } = useTranslation(["projects", "common"]);
 
@@ -188,7 +192,16 @@ export function ConfigTab({ project, describedOnGitHub, autonomy, onSave, onResc
         <Card>
           <CardHeader>
             <CardTitle>{t("lines.title")}</CardTitle>
-            <CardAction>
+            <CardAction className="flex gap-2">
+              <Button asChild size="sm" variant="ghost">
+                <Link
+                  aria-label={t("lines.switchIn", { name: project.name })}
+                  search={{ project: project.id, tab: "config" }}
+                  to="/team/foreman"
+                >
+                  {t("lines.switch")}
+                </Link>
+              </Button>
               <LinesDialog onSave={onSave} project={project} />
             </CardAction>
           </CardHeader>

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { lineMode, withLineMode } from "./line-mode";
+import { lineMode, withLevels, withLineMode } from "./line-mode";
 
 test.each([
   [{ enabled: false, level: 1 }, "off"],
@@ -16,4 +16,15 @@ test("a line switched off keeps its level", () => {
 
 test("choosing a level switches the line on", () => {
   expect(withLineMode({ enabled: false, level: 1 }, "0")).toEqual({ enabled: true, level: 0 });
+});
+
+test("new levels leave the switches of the lines as they are", () => {
+  const off = { enabled: false, level: 0 };
+  const on = { enabled: true, level: 0 };
+  expect(
+    withLevels(
+      { discovery: on, features: off, maintenance: on },
+      { discovery: { enabled: false, level: 1 }, features: { enabled: true, level: 1 }, maintenance: on }
+    )
+  ).toEqual({ discovery: { enabled: true, level: 1 }, features: { enabled: false, level: 1 }, maintenance: on });
 });

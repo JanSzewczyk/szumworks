@@ -46,3 +46,18 @@ export const Origin = {
 } as const;
 
 export type Origin = (typeof Origin)[keyof typeof Origin];
+
+/** The agents that exist from the first start; the key finds one whatever the user calls it. */
+export const BuiltinAgent = {
+  ARCHITECT: "architect",
+  CODEBASE_SURVEYOR: "codebase-surveyor",
+  DOCS_RESEARCHER: "docs-researcher",
+  HISTORY_ANALYST: "history-analyst",
+  HUNTER: "hunter",
+  PLAN_REVIEWER: "plan-reviewer",
+  RISK_ANALYST: "risk-analyst",
+  SPEC_VERIFIER: "spec-verifier",
+  TRIAGE: "triage"
+} as const;
+
+export type BuiltinAgent = (typeof BuiltinAgent)[keyof typeof BuiltinAgent];

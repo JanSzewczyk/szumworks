@@ -17,11 +17,12 @@ Modules in [apps/server/src](../../apps/server/src/). Each owns its repository a
 | `foreman` | Takes ready tasks and routines; factory settings |
 | `http` | Hono app, host and origin guards, browser language |
 | `lib` | Logging, text likeness |
-| `scheduler` | Guard checks |
+| `scheduler` | Guard checks and their queue |
 | `specs` | Feature documents and the plan check |
 | `statistics` | Run facts, measures, member results, outcomes after merge |
 | `system` | Data folder, settings, language, identity, Claude usage |
-| `team` | Members, templates, versions, proposals |
+| `team` | Agents (`templates`), members, versions, proposals |
+| `work` | One list of what the foreman and the guard do and have before them. It reads both; neither depends on it |
 
 ## Conventions
 

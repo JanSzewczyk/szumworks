@@ -15,6 +15,7 @@ import { useAgentCatalog } from "../queries/use-agent-catalog";
 import { useMemberDefaults } from "../queries/use-member-defaults";
 import { useTemplates } from "../queries/use-templates";
 import { type TemplateValues, templateResolver } from "../schemas/template-resolver";
+import { projectNames } from "../utils/project-names";
 
 type TemplateEditorProps = {
   /** `null` while a new one is being written. */
@@ -35,7 +36,9 @@ function TemplateEditor({ template, catalog, limits }: TemplateEditorProps) {
   const save = useSaveTemplate(template, {
     onSaved() {
       toast.success(t("templateSaved"));
-      return navigate({ to: "/team" });
+      return template
+        ? navigate({ params: { agentId: template.id }, to: "/team/$agentId" })
+        : navigate({ to: "/team" });
     }
   });
 
@@ -58,7 +61,7 @@ function TemplateEditor({ template, catalog, limits }: TemplateEditorProps) {
         {template ? t("templateTitle", { name: template.settings.name }) : t("newTemplate")}
       </h1>
       {template && template.usedIn.length > 0 ? (
-        <p className="text-mute">{t("templateChange", { projects: [...new Set(template.usedIn)].join(", ") })}</p>
+        <p className="text-mute">{t("templateChange", { projects: projectNames(template).join(", ") })}</p>
       ) : null}
       <form className="flex flex-col gap-6" noValidate onSubmit={(event) => void handleSubmit(submit)(event)}>
         <Controller
@@ -78,7 +81,7 @@ function TemplateEditor({ template, catalog, limits }: TemplateEditorProps) {
           {t("saveTemplate")}
         </Button>
       </form>
-      {template && template.usedIn.length === 0 ? (
+      {template && template.builtin === null && template.usedIn.length === 0 ? (
         <ConfirmButton
           description={t("templateUnused")}
           label={t("removeTemplate")}

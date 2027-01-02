@@ -21,8 +21,8 @@ Base: `http://127.0.0.1:4310`. No authentication; host and origin are checked ([
 | GET | `/api/agent-catalog` | Agents and skills |
 | GET | `/api/name-check` | Names nothing defines |
 | GET, PUT | `/api/member-defaults` | Default limits |
-| GET, POST | `/api/team-templates` | Templates |
-| PUT, DELETE | `/api/team-templates/:id` | One template |
+| GET, POST | `/api/team-templates` | Agents, called templates in the code |
+| PUT, DELETE | `/api/team-templates/:id` | One agent; DELETE gives 403 for a built-in one, 409 for one in use |
 | GET, POST | `/api/projects/:id/team` | Team, add a member |
 | POST | `/api/projects/:id/team/proposal` | Fill an empty team |
 | POST | `/api/projects/:id/team/crew` | Add the feature crew |
@@ -47,7 +47,7 @@ Base: `http://127.0.0.1:4310`. No authentication; host and origin are checked ([
 | POST | `/api/runs/:id/decision` | `approve`, `send-back`, `discard` |
 | POST | `/api/runs/:id/merge` | Merge the pull request |
 | PUT | `/api/runs/:id/outcome` | Mark a bug or revert |
-| GET | `/api/factory` | Factory state |
+| GET | `/api/factory` | Factory state: switch, limits, cost of the day, ids of the runs that take a place, waiting tasks with reasons |
 | PUT | `/api/factory/switch` | On or off |
 | PUT | `/api/factory/limits` | Limits |
 | GET | `/api/routines` | Recurring work |
@@ -57,6 +57,7 @@ Base: `http://127.0.0.1:4310`. No authentication; host and origin are checked ([
 | PUT | `/api/projects/:id/guard` | All checks on or off |
 | PUT | `/api/projects/:id/checks/:kind` | Configure |
 | POST | `/api/projects/:id/checks/:kind/run` | Run now |
+| GET | `/api/work` | Work of the foreman and the guard in one list: working, queued, on hold, and the five earliest planned checks; each group in the order the work is taken |
 | GET | `/api/flows` | Flows |
 | PUT | `/api/flows/:flow` | Save a version |
 | POST | `/api/flows/:flow/restore` | Restore a version |

@@ -1,24 +1,16 @@
-import {
-  Button,
-  Select,
-  SelectContent,
-  SelectItem,
-  Switch,
-  Table,
-  TableBody,
-  TableCell,
-  TableRow
-} from "@szum-tech/design-system";
+import { Button, Table, TableBody, TableCell, TableRow } from "@szum-tech/design-system";
+import { cn } from "@szum-tech/design-system/utils";
 import { ROUTINE_INTERVALS } from "@szumworks/shared/constants/routine";
 import type { Project } from "@szumworks/shared/schemas/project";
-import type { Routine, RoutineSettings } from "@szumworks/shared/schemas/routine";
+import type { Routine } from "@szumworks/shared/schemas/routine";
 import type { Member } from "@szumworks/shared/schemas/team";
 import { Link } from "@tanstack/react-router";
 import { PlayIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { RoutineMember } from "~/features/factory";
+import { CELL, HEADER, NAME, NEXT, ROW, RUN } from "../constants/table";
 import { formatTime } from "../utils/labels";
-import { RoutineMember } from "./routine-member";
 import { ScheduleHeader } from "./schedule-header";
 
 type RoutinesTableProps = {
@@ -28,94 +20,68 @@ type RoutinesTableProps = {
   members: Array<Member>;
   pending: boolean;
   onAddHunter(): void;
-  onConfigure(routine: Routine, settings: RoutineSettings): void;
   onRun(routine: Routine): void;
 };
 
 /** Work the factory does in a project at regular intervals. */
-export function RoutinesTable({
-  project,
-  routines,
-  members,
-  pending,
-  onAddHunter,
-  onConfigure,
-  onRun
-}: RoutinesTableProps) {
+export function RoutinesTable({ project, routines, members, pending, onAddHunter, onRun }: RoutinesTableProps) {
   const { t } = useTranslation("schedule");
 
-  function configure(routine: Routine, patch: Partial<RoutineSettings>): void {
-    const { enabled, intervalDays, memberId } = routine;
-    onConfigure(routine, { enabled, intervalDays, memberId, ...patch });
-  }
-
   return (
-    <Table>
-      <ScheduleHeader columns={[t("routine"), t("enabled"), t("frequency"), t("member"), t("lastRun")]} />
+    <Table aria-label={t("routinesTitle")}>
+      <ScheduleHeader
+        className={HEADER}
+        columns={[t("routine"), t("frequency"), t("member"), t("lastStart"), t("nextRoutine")]}
+      />
       <TableBody>
         {routines.map((routine) => {
           const label = `${t(`routines.${routine.kind}.title`)}, ${project.name}`;
+          const interval = ROUTINE_INTERVALS.find((days) => days === routine.intervalDays);
+          const frequency = interval ? t(`days.${interval}`) : "–";
           return (
-            <TableRow key={routine.kind}>
-              <TableCell className="min-w-56 whitespace-normal">
-                {t(`routines.${routine.kind}.title`)}
+            <TableRow className={ROW} key={routine.kind}>
+              <TableCell className={NAME}>
+                <div className="font-medium">{t(`routines.${routine.kind}.title`)}</div>
                 <div className="text-mute">{t(`routines.${routine.kind}.result`)}</div>
-                {routine.message ? <div className="text-body-sm wrap-anywhere">{routine.message}</div> : null}
+                {routine.message ? (
+                  <div className="text-body-sm text-warning-text wrap-anywhere">{routine.message}</div>
+                ) : null}
               </TableCell>
-              <TableCell>
-                <Switch
-                  aria-label={t("enabledLabel", { label })}
-                  checked={routine.enabled}
-                  disabled={pending}
-                  onCheckedChange={(enabled) => configure(routine, { enabled })}
-                />
+              <TableCell className={cn(CELL, !routine.enabled && "text-muted-foreground")}>
+                {routine.enabled ? frequency : t("disabled")}
               </TableCell>
-              <TableCell>
-                <Select
-                  aria-label={t("frequencyLabel", { label })}
-                  className="w-40"
-                  onValueChange={(value) => configure(routine, { intervalDays: Number(value) })}
-                  value={String(routine.intervalDays)}
-                >
-                  <SelectContent>
-                    {ROUTINE_INTERVALS.map((days) => (
-                      <SelectItem key={days} value={String(days)}>
-                        {t(`days.${days}`)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </TableCell>
-              <TableCell>
+              <TableCell className={CELL}>
                 <RoutineMember
                   label={label}
                   members={members}
                   onAddHunter={onAddHunter}
-                  onChange={(memberId) => configure(routine, { memberId })}
                   pending={pending}
                   routine={routine}
                 />
               </TableCell>
-              <TableCell className="whitespace-nowrap">
+              <TableCell className={CELL}>
                 {routine.runId ? (
-                  <Link className="text-primary-text" params={{ runId: routine.runId }} to="/runs/$runId">
+                  <Link
+                    className="text-primary-text hover:underline"
+                    params={{ runId: routine.runId }}
+                    to="/runs/$runId"
+                  >
                     {formatTime(routine.lastRunAt)}
                   </Link>
                 ) : (
-                  formatTime(routine.lastRunAt)
+                  <span className="text-small">{routine.lastRunAt ? formatTime(routine.lastRunAt) : t("never")}</span>
                 )}
-                <div className="text-mute">
-                  {routine.enabled ? t("next", { time: formatTime(routine.nextRunAt) }) : t("off")}
-                </div>
               </TableCell>
-              <TableCell>
+              <TableCell className={NEXT}>{routine.enabled ? formatTime(routine.nextRunAt) : "–"}</TableCell>
+              <TableCell className={cn(CELL, "text-end")}>
                 <Button
                   aria-label={t("runNowLabel", { label })}
+                  className={RUN}
                   disabled={pending}
                   onClick={() => onRun(routine)}
                   size="icon-sm"
                   title={t("runNow")}
-                  variant="outline"
+                  variant="ghost"
                 >
                   <PlayIcon />
                 </Button>

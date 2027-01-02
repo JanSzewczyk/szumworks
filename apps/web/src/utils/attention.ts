@@ -151,7 +151,7 @@ function reasonsFor(project: Project, { tasks, checks, runs }: Data): Array<Reas
       subject: check.message,
       taskId: null,
       text: i18next.t("dashboard:unchecked", {
-        check: i18next.t(`schedule:checks.${check.kind}`),
+        check: i18next.t(`checks:titles.${check.kind}`),
         message: check.message
       }),
       urgent: false

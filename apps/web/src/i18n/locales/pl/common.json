@@ -2,6 +2,15 @@
   "actions": "Akcje",
   "addProject": "Dodaj projekt",
   "all": "Wszystkie",
+  "builtIn": {
+    "change": "Zmień",
+    "changeIn": "Zmień: {{name}}",
+    "enabled": "Włączony",
+    "tabs": {
+      "config": "Konfiguracja",
+      "overview": "Przegląd"
+    }
+  },
   "cancel": "Anuluj",
   "configChanges": {
     "base": "{{name}}: inna baza",
@@ -31,5 +40,10 @@
   "save": "Zapisz",
   "saveChanges": "Zapisz zmiany",
   "savedChanges": "Zapisano zmiany",
-  "since": "od {{duration}}"
+  "since": "od {{duration}}",
+  "when": {
+    "today": "dziś o {{time}}",
+    "yesterday": "wczoraj o {{time}}",
+    "yesterdayShort": "wczoraj"
+  }
 }

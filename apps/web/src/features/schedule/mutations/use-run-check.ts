@@ -1,0 +1,14 @@
+import { toast } from "@szum-tech/design-system";
+import type { Check } from "@szumworks/shared/schemas/check";
+import { useMutation } from "@tanstack/react-query";
+import { queryClient, unwrap } from "~/lib/query-client";
+import { runCheck } from "../api/checks";
+import { checksQueryOptions } from "../api/query-options";
+
+export function useRunCheck() {
+  return useMutation({
+    mutationFn: ({ kind, projectId }: Check) => unwrap(runCheck(projectId, kind)),
+    onError: (error) => toast.error(error.message),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: checksQueryOptions().queryKey })
+  });
+}

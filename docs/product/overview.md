@@ -36,16 +36,18 @@ A project sets each line on or off with a level: 0 read and report, 1 prepare a 
 
 | Screen | Route | What the user does there |
 | --- | --- | --- |
-| Dashboard | `/dashboard` | Sees what waits for them; switches the factory |
+| Dashboard | `/dashboard` | Sees what waits for them and whether the factory is on |
 | Tasks | `/tasks` | Writes tasks and criteria; publishes them to GitHub |
 | Runs | `/runs`, `/runs/$runId` | Follows steps, reads changes and evidence, decides, merges |
-| Schedule | `/schedule` | Sets Guard checks and recurring work |
+| Schedule | `/schedule` | Sees Guard checks and recurring work and runs them |
 | Statistics | `/statistics` | Compares results |
 | Evaluations | `/evaluations` | Compares team variants on saved cases |
 | Flows | `/flows`, `/flows/$flowId`, `/flows/$flowId/edit` | Sees every flow and which ones differ from the built-in; reads a flow as a graph or a list; edits its steps on either of them, restores a version |
-| Projects | `/projects`, `/projects/$projectId` | Adds repositories; sees a project's state, activity, gate and schedule; sets modules, gate commands and lines; switches a project off or removes it |
-| Team | `/team` | Manages members, templates, the agent catalog |
-| Settings | `/settings` | Language, theme, projects folder, limits, autonomy, containers, data |
+| Projects | `/projects`, `/projects/$projectId` and its `/gate`, `/schedule`, `/config` | Adds repositories; sees a project's state, activity, gate and schedule; sets modules, gate commands, the levels of lines, automatic merging and the notes folder; switches a project off or removes it |
+| Team | `/team`, `/team/$agentId`, `/projects/$projectId/team` | Sees the foreman, the guard and every agent, what they do and where they work; adds an agent to a project; manages agents, the members of a project and the agent catalog |
+| Guard | `/team/guard` | Sees problems, the next check and how every guarded project stands; sets the checks per project |
+| Foreman | `/team/foreman` | Switches the factory; sees what runs, what is on hold and why; sets the limits, lines and recurring work per project, and unattended work |
+| Settings | `/settings` | Language, theme, projects folder, automatic merging, agent defaults, data |
 
 The interface is Polish or English; it follows the browser until a language is chosen.
 

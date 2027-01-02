@@ -59,7 +59,7 @@ test("judges a workflow by its latest run that says something", async () => {
 
   const probe = await probes(PROJECT, "ci");
 
-  expect(probe).toMatchObject({ finding: { description: "- CI: u2" }, outcome: "problem" });
+  expect(probe).toMatchObject({ finding: { description: "- CI: u2", priority: "high" }, outcome: "problem" });
 });
 
 function redCi(id: number, jobs: unknown) {
@@ -129,4 +129,28 @@ test("cannot check a project without a GitHub remote", async () => {
   const probe = await probesWith({})({ ...PROJECT, remoteUrl: null }, "ci");
 
   expect(probe.outcome).toBe("unknown");
+});
+
+test("gives each finding the priority of its check", async () => {
+  const github = probesWith({
+    "code-scanning": "[]",
+    "dependabot/alerts": JSON.stringify([{ html_url: "u", security_advisory: { severity: "high", summary: "xss" } }]),
+    "pr list": JSON.stringify([{ number: 7, title: "bump zod", url: "u" }])
+  });
+  const member = { baseMissing: true, settings: { base: { kind: "agent", ref: "gone" }, name: "Ada" } };
+  const local = createProbes({
+    catalog: () => ({ entries: [], sources: [], unreadPlugins: [] }) as never,
+    gate: { start: async () => [null, {}], wait: async () => undefined } as never,
+    gh: async () => {
+      throw new Error("not used");
+    },
+    repository: { latestRun: () => [null, { commit: "abcdef1", status: "failed", steps: [] }] } as never,
+    team: { team: () => [null, [member]] } as never
+  });
+  const offline = { ...PROJECT, id: "p", name: "app", path: "/nowhere", remoteUrl: null };
+
+  expect(await github(PROJECT, "security")).toMatchObject({ finding: { priority: "high" } });
+  expect(await github(PROJECT, "dependabot")).toMatchObject({ finding: { priority: "medium" } });
+  expect(await local(offline, "gate")).toMatchObject({ finding: { priority: "high" } });
+  expect(await local(offline, "names")).toMatchObject({ finding: { priority: "low" } });
 });

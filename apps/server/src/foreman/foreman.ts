@@ -22,7 +22,7 @@ import i18next from "i18next";
 import type { TaskRepository } from "#board/repository";
 import type { CatalogRepository } from "#catalog/repository";
 import type { Containers } from "#container/containers";
-import { countActive, HoldError, startOfDay } from "#engine/admission";
+import { activeRuns, HoldError, startOfDay } from "#engine/admission";
 import type { Engine, StartOptions } from "#engine/engine";
 import type { RunRepository } from "#engine/repository";
 import type { RoutineRepository } from "#foreman/repository";
@@ -181,7 +181,7 @@ export function createForeman(options: {
     return queue().flatMap((task): Array<WaitingTask> => {
       const [error, project] = projects.find(task.projectId);
       if (error) return [];
-      const { id, projectId, title } = task;
+      const { id, priority, projectId, title } = task;
       const refused = refusedRecently(id, task.updatedAt);
       const reason =
         switchHold(project, task.line, RunFlow.TASK) ??
@@ -189,7 +189,7 @@ export function createForeman(options: {
         engine.holdOfTask(task) ??
         (refused ? HoldReason.REFUSED : null);
       const detail = reason === HoldReason.REFUSED ? (refused?.detail ?? "") : "";
-      return [{ detail, projectId, reason, taskId: id, title }];
+      return [{ detail, priority, projectId, reason, taskId: id, title }];
     });
   }
 
@@ -204,7 +204,7 @@ export function createForeman(options: {
       return [
         null,
         {
-          activeRuns: countActive(runs.open()),
+          activeRunIds: activeRuns(runs.open()).map((run) => run.id),
           enabled: factory.isEnabled(),
           limits: factory.limits(),
           spentTodayUsd: runs.spentSince(startOfDay(now())),

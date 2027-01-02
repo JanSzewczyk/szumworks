@@ -2,6 +2,15 @@
   "actions": "Actions",
   "addProject": "Add project",
   "all": "All",
+  "builtIn": {
+    "change": "Change",
+    "changeIn": "Change: {{name}}",
+    "enabled": "Enabled",
+    "tabs": {
+      "config": "Configuration",
+      "overview": "Overview"
+    }
+  },
   "cancel": "Cancel",
   "configChanges": {
     "base": "{{name}}: different base",
@@ -31,5 +40,10 @@
   "save": "Save",
   "saveChanges": "Save changes",
   "savedChanges": "Changes saved",
-  "since": "for {{duration}}"
+  "since": "for {{duration}}",
+  "when": {
+    "today": "today at {{time}}",
+    "yesterday": "yesterday at {{time}}",
+    "yesterdayShort": "yesterday"
+  }
 }

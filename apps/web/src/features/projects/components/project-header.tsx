@@ -1,7 +1,7 @@
 import { Button } from "@szum-tech/design-system";
 import type { Project } from "@szumworks/shared/schemas/project";
 import { Link } from "@tanstack/react-router";
-import { FolderGit2Icon, FolderIcon, GlobeIcon, PlusIcon } from "lucide-react";
+import { FolderGit2Icon, FolderIcon, GlobeIcon, PlusIcon, UsersIcon } from "lucide-react";
 import type * as React from "react";
 import { useTranslation } from "react-i18next";
 
@@ -32,7 +32,7 @@ export function ProjectHeader({
   onSwitch,
   onRemove
 }: ProjectHeaderProps) {
-  const { t } = useTranslation(["projects", "tasks"]);
+  const { t } = useTranslation(["projects", "nav", "tasks"]);
   const repository = project.remoteUrl === null ? null : repositoryLink(project.remoteUrl);
   const technologies = [...new Set(project.modules.map((module) => module.technology).filter(Boolean))].join(", ");
 
@@ -44,6 +44,12 @@ export function ProjectHeader({
           <StatusBadges checking={checking} project={project} />
         </div>
         <div className="flex items-center gap-2">
+          <Button asChild variant="outline">
+            <Link params={{ projectId: project.id }} to="/projects/$projectId/team">
+              <UsersIcon />
+              {t("nav:team")}
+            </Link>
+          </Button>
           <Button asChild variant="outline">
             <Link search={{ projectId: project.id, task: "new" }} to="/tasks">
               <PlusIcon />

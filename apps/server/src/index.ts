@@ -66,6 +66,8 @@ import { languageRoutes } from "#system/language-routes";
 import { openStorage } from "#system/storage";
 import { createTeamRepository } from "#team/repository";
 import { teamRoutes } from "#team/routes";
+import { workRoutes } from "#work/routes";
+import { createWork } from "#work/work";
 
 /** Loopback only: agents and repository data must not be reachable from the network. */
 const HOSTNAME = "127.0.0.1";
@@ -95,6 +97,10 @@ function agentCatalog() {
   if (listError) log.warn("Read projects for the agent catalog failed", { error: listError });
   return readAgentCatalog({ claudeDir: env.SZUMWORKS_CLAUDE_DIR, projects: list ?? [] });
 }
+
+/** Before listening, so the first page already shows them. Without them the team still works. */
+const [builtinsError] = team.ensureBuiltins(agentCatalog);
+if (builtinsError) log.warn("Create built-in agents failed", { error: builtinsError });
 
 /** Changes when a plugin, agent or skill appears or disappears. */
 function catalogFingerprint(): string {
@@ -271,6 +277,7 @@ const routes = new Hono()
   .route("/", discoveryRoutes({ discovery }))
   .route("/", containerRoutes({ containers }))
   .route("/", checkRoutes({ scheduler }))
+  .route("/", workRoutes({ work: createWork({ engine, foreman, projects: repository, routines, scheduler, tasks }) }))
   .route("/", languageRoutes({ language }))
   .route(
     "/",

@@ -1,16 +1,13 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@szum-tech/design-system";
 import { useIsMobile } from "@szum-tech/design-system/hooks";
-import { BotIcon, DatabaseIcon, FactoryIcon, SlidersHorizontalIcon, WorkflowIcon } from "lucide-react";
+import { BotIcon, DatabaseIcon, SlidersHorizontalIcon, WorkflowIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { useFactory } from "~/features/factory";
 import { ProjectsFolderSetting } from "~/features/projects";
 import { useAgentCatalog, useMemberDefaults } from "~/features/team";
 import { AutonomySection } from "../components/autonomy-section";
-import { ContainerSection } from "../components/container-section";
+import { BuiltInSection } from "../components/built-in-section";
 import { DataSection } from "../components/data-section";
-import { DiscoverySection } from "../components/discovery-section";
-import { FactorySection } from "../components/factory-section";
 import { LanguageRow } from "../components/language-row";
 import { LimitsSection } from "../components/limits-section";
 import { SettingsSection } from "../components/settings-section";
@@ -30,7 +27,6 @@ export function SettingsPage({ group, onGroupChange }: SettingsPageProps) {
   const status = useSystemStatus();
   const limits = useMemberDefaults();
   const catalog = useAgentCatalog();
-  const factory = useFactory();
   const { language } = useLanguageSetting();
   const isMobile = useIsMobile();
   const groups = [
@@ -49,21 +45,15 @@ export function SettingsPage({ group, onGroupChange }: SettingsPageProps) {
       icon: SlidersHorizontalIcon,
       value: SettingsGroup.GENERAL
     },
-    { content: <FactorySection factory={factory} />, icon: FactoryIcon, value: SettingsGroup.FACTORY },
     {
-      content: (
-        <>
-          <AutonomySection />
-          <DiscoverySection />
-          <ContainerSection />
-        </>
-      ),
+      content: <AutonomySection />,
       icon: WorkflowIcon,
       value: SettingsGroup.AUTONOMY
     },
     {
       content: (
         <>
+          <BuiltInSection />
           <LimitsSection limits={limits} />
           <SourcesSection catalog={catalog} />
         </>

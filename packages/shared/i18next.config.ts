@@ -10,8 +10,11 @@ export default defineConfig({
     preservePatterns: [
       "autonomy:mainCi.*",
       "boardSync:fields.*",
+      "checks:titles.*",
       "member:crew.*",
+      "member:hunter.*",
       "member:proposed.*",
+      "member:triage.*",
       "prompt:lines.*",
       "pullRequest:proof.*",
       "routine:proposalLeft_*",

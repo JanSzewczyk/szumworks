@@ -94,7 +94,10 @@ function Users({ entry, members, projects }: UsersProps) {
       {users.map((member) => (
         <li key={member.id}>
           <Button asChild className="h-auto justify-start px-0 text-left whitespace-normal" variant="link">
-            <Link params={{ memberId: member.id, projectId: member.projectId }} to="/team/$projectId/$memberId">
+            <Link
+              params={{ memberId: member.id, projectId: member.projectId }}
+              to="/projects/$projectId/team/$memberId"
+            >
               {member.settings.name} ({projects.find((project) => project.id === member.projectId)?.name})
             </Link>
           </Button>

@@ -4,7 +4,9 @@ import { breadcrumbTrail } from "./breadcrumb-trail";
 
 const FLOWS = { label: "Przepływy", link: { to: "/flows" } };
 const TEAM = { label: "Zespół", link: { to: "/team" } };
-const PROJECT = { label: "Craft", link: { params: { projectId: "p1" }, to: "/team/$projectId" } };
+const PROJECTS = { label: "Projekty", link: { to: "/projects" } };
+const PROJECT = { label: "Craft", link: { params: { projectId: "p1" }, to: "/projects/$projectId" } };
+const PROJECT_TEAM = { label: "Zespół", link: { params: { projectId: "p1" }, to: "/projects/$projectId/team" } };
 const NAMES = { member: "Tester", project: "Craft", run: "Filtry", template: "Recenzent" };
 
 test.each([
@@ -16,22 +18,29 @@ test.each([
     [FLOWS, { label: "Zadanie", link: { params: { flowId: "task" }, to: "/flows/$flowId" } }, { label: "Edycja" }]
   ],
   ["/settings", [{ label: "Ustawienia" }]],
-  ["/projects/new", [{ label: "Projekty", link: { to: "/projects" } }, { label: "Dodaj projekt" }]],
-  ["/projects/$projectId", [{ label: "Projekty", link: { to: "/projects" } }, { label: "Craft" }]],
+  ["/projects/new", [PROJECTS, { label: "Dodaj projekt" }]],
+  ["/projects/$projectId", [PROJECTS, { label: "Craft" }]],
+  ["/projects/$projectId/", [PROJECTS, { label: "Craft" }]],
+  ["/projects/$projectId/config", [PROJECTS, { label: "Craft" }]],
+  ["/projects/$projectId/gate", [PROJECTS, { label: "Craft" }]],
+  ["/projects/$projectId/schedule", [PROJECTS, { label: "Craft" }]],
   ["/runs/$runId", [{ label: "Przebiegi", link: { to: "/runs" } }, { label: "Filtry" }]],
-  ["/team/$projectId", [TEAM, { label: "Craft" }]],
-  ["/team/$projectId/new", [TEAM, PROJECT, { label: "Nowy członek zespołu" }]],
-  ["/team/$projectId/$memberId", [TEAM, PROJECT, { label: "Tester" }]],
+  ["/projects/$projectId/team", [PROJECTS, PROJECT, { label: "Zespół" }]],
+  ["/projects/$projectId/team/new", [PROJECTS, PROJECT, PROJECT_TEAM, { label: "Nowy członek zespołu" }]],
+  ["/projects/$projectId/team/$memberId", [PROJECTS, PROJECT, PROJECT_TEAM, { label: "Tester" }]],
+  ["/team/foreman", [TEAM, { label: "Brygadzista" }]],
+  ["/team/guard", [TEAM, { label: "Strażnik projektu" }]],
   ["/team/catalog", [TEAM, { label: "Katalog agentów i skilli" }]],
+  ["/team/$agentId", [TEAM, { label: "Recenzent" }]],
   ["/team/templates/$templateId", [TEAM, { label: "Recenzent" }]]
 ])("the trail of %s", (path, trail) => {
   expect(breadcrumbTrail(path, { flowId: "task", projectId: "p1", templateId: "t1" }, NAMES)).toEqual(trail);
 });
 
-test("a template that does not exist yet has a name of its own", () => {
+test("an agent that does not exist yet has a name of its own", () => {
   const trail = breadcrumbTrail("/team/templates/$templateId", { templateId: "new" }, {});
 
-  expect(trail).toEqual([TEAM, { label: "Nowy wzorzec" }]);
+  expect(trail).toEqual([TEAM, { label: "Nowy agent" }]);
 });
 
 test("a flow that does not exist leaves only the way back to the list", () => {
@@ -39,9 +48,9 @@ test("a flow that does not exist leaves only the way back to the list", () => {
 });
 
 test("names that are not loaded are left out, and the links above them stay", () => {
-  const trail = breadcrumbTrail("/team/$projectId/$memberId", { projectId: "p1" }, {});
+  const trail = breadcrumbTrail("/projects/$projectId/team/$memberId", { projectId: "p1" }, {});
 
-  expect(trail).toEqual([TEAM]);
+  expect(trail).toEqual([PROJECTS, PROJECT_TEAM]);
 });
 
 test("an address without a page has no trail", () => {

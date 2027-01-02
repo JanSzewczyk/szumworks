@@ -8,14 +8,13 @@ import {
   EmptyTitle
 } from "@szum-tech/design-system";
 import type { Project } from "@szumworks/shared/schemas/project";
-import { LineKind } from "@szumworks/shared/types/project";
 import { isRunOpen } from "@szumworks/shared/utils/run-status";
 import { Link } from "@tanstack/react-router";
 import { FolderGit2Icon, PlusIcon } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 
-import { useSetService } from "~/features/factory";
+import { useSwitchProject } from "~/features/factory";
 import { useRuns } from "~/features/runs";
 import { live, REFRESH_MS } from "~/lib/query-client";
 import { ProjectMenu } from "../components/project-menu";
@@ -48,7 +47,7 @@ function RowActions({ project, blocked, gateRunning }: RowActionsProps) {
   const { t } = useTranslation("projects");
   const [removing, setRemoving] = React.useState(false);
   const menuRef = React.useRef<HTMLButtonElement>(null);
-  const serve = useSetService(project.id);
+  const serve = useSwitchProject();
   const remove = useRemoveProject(project.id, { listed: true });
 
   return (
@@ -60,17 +59,7 @@ function RowActions({ project, blocked, gateRunning }: RowActionsProps) {
           remove.reset();
           setRemoving(true);
         }}
-        /** The switch of the project only: its lines stay as they are. */
-        onSwitch={(enabled) =>
-          serve.mutate({
-            enabled,
-            lines: {
-              [LineKind.DISCOVERY]: project.lines[LineKind.DISCOVERY].enabled,
-              [LineKind.FEATURES]: project.lines[LineKind.FEATURES].enabled,
-              [LineKind.MAINTENANCE]: project.lines[LineKind.MAINTENANCE].enabled
-            }
-          })
-        }
+        onSwitch={(enabled) => serve.mutate({ enabled, project })}
         project={project}
         switching={serve.isPending}
         variant="ghost"

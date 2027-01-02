@@ -24,8 +24,6 @@ const meta = preview.meta({
     factoryEnabled: true,
     members: [member("dev", "Developer", "developer"), member("test", "Tester", "tester")],
     onAddHunter: fn(),
-    onConfigureCheck: fn(),
-    onConfigureRoutine: fn(),
     onRunCheck: fn(),
     onRunRoutine: fn(),
     pending: false,
@@ -70,6 +68,22 @@ Scheduled.test("Adds the hunter that looking for improvements needs", async ({ a
   await expect(args.onAddHunter).toHaveBeenCalledOnce();
 });
 
+Scheduled.test("Leads to the guard to change the checks", async ({ canvas }) => {
+  await expect(canvas.queryByRole("switch")).not.toBeInTheDocument();
+  await expect(canvas.getByRole("link", { name: "Change checks of store" })).toHaveAttribute(
+    "href",
+    "/team/guard?project=store&tab=config"
+  );
+});
+
+Scheduled.test("Leads to the foreman to change the recurring work", async ({ canvas }) => {
+  await expect(canvas.queryByRole("combobox")).not.toBeInTheDocument();
+  await expect(canvas.getByRole("link", { name: "Change recurring work of store" })).toHaveAttribute(
+    "href",
+    "/team/foreman?project=store&tab=config"
+  );
+});
+
 export const CheckRunning = meta.story({
   args: {
     checks: [
@@ -86,7 +100,23 @@ CheckRunning.test("Counts how long it has been running", async ({ canvas }) => {
   await expect(canvas.getByText(/^for 1 min/)).toBeVisible();
 });
 
+CheckRunning.test("Says that it runs", async ({ canvas }) => {
+  await expect(canvas.getByText("Running")).toBeVisible();
+  await expect(canvas.queryByText("In the queue")).not.toBeInTheDocument();
+});
+
 CheckRunning.test("Cannot start it again", async ({ canvas }) => {
+  await expect(canvas.getByRole("button", { name: "Run now: Waiting Dependabot PRs, store" })).toBeDisabled();
+});
+
+export const CheckWaiting = meta.story({
+  args: { checks: [check("dependabot", { ...ran, running: true })] }
+});
+
+CheckWaiting.test("Says that it waits, and cannot be started again", async ({ canvas }) => {
+  await expect(canvas.getByText("In the queue")).toBeVisible();
+  await expect(canvas.queryByText("Running")).not.toBeInTheDocument();
+  await expect(canvas.queryByLabelText("Loading")).not.toBeInTheDocument();
   await expect(canvas.getByRole("button", { name: "Run now: Waiting Dependabot PRs, store" })).toBeDisabled();
 });
 
@@ -95,8 +125,14 @@ export const OutdatedName = meta.story({
 });
 
 OutdatedName.test("Leads to the team", async ({ canvas }) => {
-  await expect(canvas.getByRole("link", { name: "View team" })).toHaveAttribute("href", "/team/store");
+  await expect(canvas.getByRole("link", { name: "View team" })).toHaveAttribute("href", "/projects/store/team");
   await expect(canvas.queryByRole("link", { name: "Open task" })).not.toBeInTheDocument();
+});
+
+export const NeverRun = meta.story({ args: { checks: [check("security")], routines: [] } });
+
+NeverRun.test("Says that it has not run", async ({ canvas }) => {
+  await expect(canvas.getByText("Not run yet")).toBeVisible();
 });
 
 export const CouldNotCheck = meta.story({
@@ -118,7 +154,7 @@ export const NothingOn = meta.story({
 
 NothingOn.test("Says that everything is off", async ({ canvas }) => {
   await expect(canvas.getByRole("heading", { name: "All checks are off" })).toBeVisible();
-  await expect(canvas.getByText(/The factory is off on the dashboard/)).toBeVisible();
+  await expect(canvas.getByText(/The factory is off, so recurring work/)).toBeVisible();
 });
 
 export const ProjectOff = meta.story({

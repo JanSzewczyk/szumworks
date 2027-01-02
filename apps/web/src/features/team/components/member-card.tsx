@@ -48,7 +48,7 @@ export function MemberCard({ member, scope, status }: MemberCardProps) {
     <Link
       className="rounded focus-visible:outline-2"
       params={{ memberId: member.id, projectId: member.projectId }}
-      to="/team/$projectId/$memberId"
+      to="/projects/$projectId/team/$memberId"
     >
       <Card className="h-full">
         <CardHeader className="flex items-center gap-3">

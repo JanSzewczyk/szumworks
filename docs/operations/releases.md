@@ -42,6 +42,7 @@ Whoever has the private key can push to `main` without a pull request. The excep
 
 | Problem | Fix |
 | --- | --- |
+| `Check the deploy key` fails | Add the secret `RELEASE_DEPLOY_KEY` |
 | The checkout fails, or the push is refused by a rule | Check the three settings above |
 | A commit was merged while the release ran | Nothing; the run of that merge makes the release |
 

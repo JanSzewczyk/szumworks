@@ -13,7 +13,7 @@ export default interface Resources {
     "noMember": "Nie ma takiego członka zespołu",
     "noPage": "Nie ma takiej strony",
     "noProject": "Nie ma takiego projektu",
-    "noTemplate": "Nie ma takiego wzorca",
+    "noTemplate": "Nie ma takiego agenta",
     "notFoundHint": "Adres jest błędny albo ten element został usunięty.",
     "offline": "Brak połączenia z aplikacją. Sprawdź, czy serwer działa.",
     "offlineHint": "Sprawdź, czy serwer działa. Strona wczyta się sama, gdy odpowie.",
@@ -95,6 +95,15 @@ export default interface Resources {
     "actions": "Akcje",
     "addProject": "Dodaj projekt",
     "all": "Wszystkie",
+    "builtIn": {
+      "change": "Zmień",
+      "changeIn": "Zmień: {{name}}",
+      "enabled": "Włączony",
+      "tabs": {
+        "config": "Konfiguracja",
+        "overview": "Przegląd"
+      }
+    },
     "cancel": "Anuluj",
     "configChanges": {
       "base": "{{name}}: inna baza",
@@ -124,7 +133,12 @@ export default interface Resources {
     "save": "Zapisz",
     "saveChanges": "Zapisz zmiany",
     "savedChanges": "Zapisano zmiany",
-    "since": "od {{duration}}"
+    "since": "od {{duration}}",
+    "when": {
+      "today": "dziś o {{time}}",
+      "yesterday": "wczoraj o {{time}}",
+      "yesterdayShort": "wczoraj"
+    }
   },
   "dashboard": {
     "addFirst": "Dodaj pierwszy projekt",
@@ -133,15 +147,15 @@ export default interface Resources {
     "factory": {
       "cost": "Dziś {{cost}}",
       "costOfBudget": "Dziś {{cost}} z {{budget}}",
-      "limits": "Limity",
-      "off": "Nic nowego nie ruszy samo. Trwające przebiegi kończą pracę i czekają na Twoją decyzję.",
-      "on": "Sama bierze zadania z kolumny Gotowe i pilnuje prac cyklicznych.",
-      "setBudget": "Ustaw budżet",
-      "title": "Fabryka"
+      "link": "Przejdź do Brygadzisty",
+      "off": "Fabryka wyłączona",
+      "offHint": "Nic nowego nie ruszy samo. Trwające przebiegi kończą pracę i czekają na Twoją decyzję.",
+      "on": "Fabryka włączona",
+      "onHint": "Sama bierze zadania z kolumny Gotowe i pilnuje prac cyklicznych."
     },
     "gateFails": "Bramka nie przechodzi",
     "guardOff": "Strażnik jest wyłączony we wszystkich projektach",
-    "guardOffHint": "<teamLink>Włącz go w zakładce Zespół</teamLink>, żeby problemy zgłaszały się same.",
+    "guardOffHint": "<guardLink>Włącz go w jego konfiguracji</guardLink>, żeby problemy zgłaszały się same.",
     "noFolder": "Nie ma folderu projektu",
     "nothingWaits": "Nic na Ciebie nie czeka",
     "ready": {
@@ -314,6 +328,97 @@ export default interface Resources {
     "yes": "Tak",
     "yourVerdict": "Czy przyjmujesz zmianę?"
   },
+  "factory": {
+    "container": {
+      "docker": "Docker",
+      "enabled": "Używaj kontenera",
+      "failed": "Nie udało się odczytać ustawień kontenera",
+      "from": "Od godziny",
+      "hint": "Przebiegi zaczęte przez fabrykę w tych godzinach pracują w kontenerze Dockera. Bez Dockera nie ruszą.",
+      "hosts": "Dozwolone adresy",
+      "hostsHint": "Jeden w wierszu. Puste pole zamyka sieć.",
+      "notReady": "Nie działa",
+      "ready": "Działa",
+      "save": "Zapisz kontener",
+      "saved": "Ustawienia kontenera zapisane",
+      "title": "Praca bez nadzoru",
+      "to": "Do godziny"
+    },
+    "foreman": {
+      "changeLimits": "Zmień limity",
+      "cost": "Koszt dziś",
+      "costOfBudget": "{{cost}} z {{budget}}",
+      "factory": "Fabryka",
+      "finished": "Koniec",
+      "free_few": "{{count}} wolne miejsca",
+      "free_many": "{{count}} wolnych miejsc",
+      "free_one": "{{count}} wolne miejsce",
+      "free_other": "{{count}} wolnego miejsca",
+      "hint": "Uruchamia gotowe zadania i prace cykliczne. Nie używa modelu.",
+      "lastRuns": "Ostatnie przebiegi",
+      "nothingOnHold": "Nic nie jest wstrzymane",
+      "now": "Teraz",
+      "off": "Fabryka wyłączona",
+      "offHint": "Gotowe zadania i prace cykliczne nie ruszą same.",
+      "offTitle": "Fabryka jest wyłączona",
+      "on": "Fabryka włączona",
+      "onHold": "Wstrzymane",
+      "places": "Zajęte miejsca",
+      "placesOf": "{{taken}} z {{total}}",
+      "queued": "W kolejce",
+      "result": "Wynik",
+      "setBudget": "Ustaw budżet",
+      "title": "Brygadzista"
+    },
+    "holds": {
+      "actionFor": "{{action}}: {{title}}",
+      "actions": {
+        "budget": "Zmień limity",
+        "gate-not-green": "Zobacz bramkę",
+        "line-off": "Zmień linie",
+        "project-off": "Otwórz projekt",
+        "reviews": "Przejrzyj"
+      },
+      "budget": "Budżet na dziś wyczerpany",
+      "container": "Docker nie działa",
+      "gate-not-green": "Bramka nie jest zielona",
+      "line-off": "Linia wyłączona",
+      "line-off-named": "Linia „{{line}}” wyłączona",
+      "line-reports": "Linia „{{line}}” tylko raportuje",
+      "project-off": "Projekt wyłączony",
+      "refused": "Nie udało się uruchomić",
+      "reviews_few": "{{count}} zmiany do decyzji",
+      "reviews_many": "{{count}} zmian do decyzji",
+      "reviews_one": "{{count}} zmiana do decyzji",
+      "reviews_other": "{{count}} zmiany do decyzji",
+      "reviews_zero": "Limit zmian wypełniony"
+    },
+    "limits": {
+      "budget": "Dzienny budżet (USD)",
+      "budgetHint": "Wstrzymuje nowe przebiegi, trwające kończą pracę. Puste pole to brak budżetu.",
+      "budgetSuggested": "Propozycja z dotychczasowych kosztów: {{amount}}. Wstrzymuje nowe przebiegi, trwające kończą pracę.",
+      "hint": "Obowiązują też przebiegi uruchomione ręcznie.",
+      "projectRuns": "Przebiegi naraz w projekcie",
+      "reviews": "Zmiany czekające na Ciebie w projekcie",
+      "reviewsHint": "Razem ze zmianami w toku. Przy tym limicie projekt nie zaczyna nowych.",
+      "rounds": "Rundy poprawek",
+      "roundsHint": "Ile razy zespół poprawia zmianę, zanim zapyta Ciebie.",
+      "runs": "Przebiegi naraz w całej fabryce",
+      "save": "Zapisz limity",
+      "saved": "Limity zapisane",
+      "title": "Limity"
+    },
+    "projects": {
+      "dialogHint": "Brygadzista w tym projekcie",
+      "enabledIn": "Brygadzista w projekcie {{name}}",
+      "hint": "Wyłączony projekt zatrzymuje też Strażnika.",
+      "lines": "Linie pracy",
+      "noLines": "Żadna",
+      "noRoutines": "Żadna",
+      "routines": "Prace cykliczne",
+      "routinesOf": "{{enabled}} z {{total}}"
+    }
+  },
   "flows": {
     "about": {
       "coverage": "Według harmonogramu. Kończy się propozycjami w Pomysłach.",
@@ -479,6 +584,36 @@ export default interface Resources {
       "together": "Wszyscy naraz"
     },
     "wholeFlow": "Cały przepływ"
+  },
+  "guard": {
+    "checks": "Kontrole",
+    "dialogHint": "Strażnik w tym projekcie",
+    "enabledIn": "Strażnik w projekcie {{name}}",
+    "guarded": "Projekty pod opieką",
+    "hint": "Sprawdza repozytoria i zgłasza problemy jako zadania. Nie używa modelu.",
+    "idle": {
+      "checks-off": "W żadnym projekcie nie ma włączonych kontroli.",
+      "no-projects": "Zacznie, gdy dodasz projekt i włączysz w nim kontrole.",
+      "projects-off": "Projekty z włączonymi kontrolami są wyłączone.",
+      "switchGuard": "Włącz Strażnika w projekcie",
+      "switchProject": "Włącz projekt",
+      "title": "Strażnik niczego nie sprawdza"
+    },
+    "last": "Ostatnio",
+    "mostOften": "Najczęściej",
+    "next": "Następna planowana",
+    "noChecks": "Żadna",
+    "noProblems": "Brak problemów",
+    "openTaskOf": "Otwórz zadanie: {{check}}, {{project}}",
+    "partOf": "{{part}} z {{total}}",
+    "problemCount_few": "{{count}} problemy",
+    "problemCount_many": "{{count}} problemów",
+    "problemCount_one": "{{count}} problem",
+    "problemCount_other": "{{count}} problemu",
+    "problems": "Problemy",
+    "queued": "W kolejce",
+    "results": "Ostatnie wyniki",
+    "title": "Strażnik projektu"
   },
   "nav": {
     "dashboard": "Pulpit",
@@ -648,32 +783,22 @@ export default interface Resources {
       "remove": "Usuń polecenie {{number}}"
     },
     "config": {
-      "autoMerge": "Automatyczne scalanie",
-      "autonomy": "Samodzielność",
       "change": "Zmień",
       "dependsOn": "Zależy od: {{modules}}",
       "fromGitHub": "Z GitHuba",
       "fromOrigin": "w wersji z origin",
-      "merging": {
-        "held": "Wstrzymane dla wszystkich projektów",
-        "off": "Wyłączone",
-        "on": "Włączone"
-      },
       "noCommands": "Brak poleceń",
       "none": "Brak",
-      "notes": "Folder notatek",
-      "openSettings": "Otwórz Ustawienia",
       "prepare": "Przygotowanie",
       "repository": "Repozytorium",
       "start": "Uruchomienie aplikacji",
-      "startUrl": "Adres aplikacji",
-      "unread": "Nie udało się odczytać: {{message}}"
+      "startUrl": "Adres aplikacji"
     },
     "edit": {
-      "autonomyElsewhere": "Automatyczne scalanie włączysz w Ustawieniach, w grupie Samodzielność.",
-      "lines": "Zmień linie",
-      "linesHint": "Jaką pracę Szumworks podejmuje i jak daleko idzie sam.",
-      "linesTitle": "Linie pracy w {{name}}",
+      "autonomyElsewhere": "Automatyczne scalanie włączysz osobno, na karcie obok linii pracy.",
+      "lines": "Zmień poziomy linii",
+      "linesHint": "Jak daleko Szumworks idzie sam w każdej linii.",
+      "linesTitle": "Poziomy linii pracy w {{name}}",
       "modules": "Zmień moduły",
       "modulesHint": "Nowe polecenia zadziałają przy następnym uruchomieniu bramki.",
       "modulesTitle": "Moduły projektu {{name}}",
@@ -792,6 +917,16 @@ export default interface Resources {
       "label": "Postęp bramki",
       "view": "Zobacz bramkę"
     },
+    "improvements": {
+      "about": "Włączasz je w konfiguracji Brygadzisty. Łowca tylko czyta i dodaje najwyżej 3 propozycje naraz.",
+      "done": "Propozycje z ostatnich 30 dni: {{total}}, zrobione: {{done}}.",
+      "failed": "Nie udało się odczytać ustawień",
+      "notes": "Folder notatek",
+      "notesHint": "Pełna ścieżka do notatek o tym projekcie. Są tylko czytane. Puste pole oznacza, że łowca nie widzi żadnych.",
+      "save": "Zapisz folder",
+      "saved": "Folder zapisany",
+      "title": "Szukanie ulepszeń"
+    },
     "latest": {
       "check": "Kontrola: {{check}}",
       "commit": "Commit na {{branch}}",
@@ -810,7 +945,13 @@ export default interface Resources {
         "1": "Przygotowuje zmianę",
         "off": "Wyłączona"
       },
-      "title": "Linie pracy"
+      "switch": "Włącz lub wyłącz",
+      "switchIn": "Włącz lub wyłącz linie projektu {{name}}",
+      "title": "Linie pracy",
+      "whenOn": {
+        "0": "Po włączeniu czyta i raportuje",
+        "1": "Po włączeniu przygotowuje zmianę"
+      }
     },
     "list": {
       "actions": "Akcje",
@@ -848,6 +989,24 @@ export default interface Resources {
       "labelFor": "Więcej działań: {{name}}",
       "switchOff": "Wyłącz projekt",
       "switchOn": "Włącz projekt"
+    },
+    "merging": {
+      "about": "Tylko wersje poprawkowe narzędzi deweloperskich. Każde inne scalenie należy do Ciebie.",
+      "cause": "Zobacz przebieg",
+      "enabled": "Scalaj automatycznie",
+      "failed": "Nie udało się sprawdzić warunków",
+      "heldForAll": "Automatyczne scalanie jest wyłączone dla wszystkich projektów.",
+      "lowered": {
+        "bug": "Wyłączone {{date}}, bo w scalonej zmianie znaleziono błąd.",
+        "ci-red": "Wyłączone {{date}}, bo po scaleniu CI na głównej gałęzi się nie powiodło.",
+        "reverted": "Wyłączone {{date}}, bo scalona zmiana została cofnięta."
+      },
+      "met": "Spełniony",
+      "notMet": "Niespełniony",
+      "openSettings": "Otwórz Ustawienia",
+      "required": "Zatwierdzenia z rzędu bez poprawek",
+      "save": "Zapisz liczbę",
+      "title": "Automatyczne scalanie"
     },
     "module": {
       "agents": "Agenci: {{names}}",
@@ -958,11 +1117,6 @@ export default interface Resources {
       "remove": "Usuń zmienną {{number}}",
       "value": "Wartość zmiennej {{number}}",
       "valuePlaceholder": "wartość"
-    },
-    "when": {
-      "today": "dziś o {{time}}",
-      "yesterday": "wczoraj o {{time}}",
-      "yesterdayShort": "wczoraj"
     }
   },
   "runs": {
@@ -1288,14 +1442,11 @@ export default interface Resources {
     "addHunter": "Dodaj łowcę ulepszeń",
     "addMember": "Dodaj członka zespołu",
     "byRole": "Według roli",
+    "change": "Zmień",
+    "changeChecks": "Zmień kontrole projektu {{name}}",
+    "changeRoutines": "Zmień prace cykliczne projektu {{name}}",
     "check": "Kontrola",
-    "checks": {
-      "ci": "Czerwone CI na głównej gałęzi",
-      "dependabot": "Czekające PR-y Dependabota",
-      "gate": "Bramka na świeżej głównej gałęzi",
-      "names": "Nieaktualne nazwy agentów",
-      "security": "Alerty bezpieczeństwa"
-    },
+    "checksTitle": "Kontrole",
     "days": {
       "1": "Codziennie",
       "14": "Co 2 tygodnie",
@@ -1303,18 +1454,9 @@ export default interface Resources {
       "7": "Co tydzień",
       "91": "Co kwartał"
     },
-    "dialog": {
-      "checks": "Kontrole",
-      "done": "Gotowe",
-      "open": "Zmień harmonogram",
-      "saved": "Zmiany zapisują się od razu.",
-      "title": "Harmonogram projektu {{name}}"
-    },
     "disabled": "Wyłączona",
     "emptyHint": "Kontrole pojawią się po dodaniu projektu.",
-    "enabled": "Włączona",
-    "enabledLabel": "Włączona: {{label}}",
-    "factoryOff": "Fabryka jest wyłączona na pulpicie, więc prace cykliczne nie ruszą same.",
+    "factoryOff": "Fabryka jest wyłączona, więc prace cykliczne nie ruszą same. Włączysz ją na stronie <foremanLink>Brygadzisty</foremanLink>.",
     "frequency": "Częstotliwość",
     "frequencyLabel": "Częstotliwość: {{label}}",
     "headline": {
@@ -1328,18 +1470,16 @@ export default interface Resources {
       "60": "Co godzinę"
     },
     "lastResult": "Ostatni wynik",
-    "lastRun": "Ostatni start",
     "lastStart": "Ostatni start",
     "member": "Kto",
     "memberGone": "Brak tej osoby",
     "memberLabel": "Kto: {{label}}",
     "memberUnfit": "{{name}} (nie może tego robić)",
     "never": "Jeszcze nie było",
-    "next": "następny {{time}}",
     "nextCheck": "Następna",
     "nextRoutine": "Następny",
+    "noAgent": "Bez agenta",
     "noModel": "Szumworks, bez modelu",
-    "off": "wyłączona",
     "openTask": "Otwórz zadanie",
     "outcomes": {
       "ok": "W porządku",
@@ -1384,46 +1524,29 @@ export default interface Resources {
     "runNowLabel": "Uruchom teraz: {{label}}",
     "title": "Harmonogram",
     "viewProject": "Zobacz projekt",
-    "viewTeam": "Zobacz zespół"
+    "viewTeam": "Zobacz zespół",
+    "waiting": "W kolejce"
   },
   "settings": {
     "autonomy": {
       "allowed": "Automatyczne scalanie włączone",
-      "allowedHint": "Wyłączenie od razu zatrzymuje je we wszystkich projektach.",
-      "cause": "Zobacz przebieg",
+      "allowedHint": "Wyłączenie od razu zatrzymuje je we wszystkich projektach. Każdy projekt włączasz osobno w jego zakładce Konfiguracja.",
       "facts": "{{packages}}. CI zielone na {{commit}}, {{approvals}} zatwierdzeń z rzędu, wymagane {{required}}. Polecenia bramki: {{commands}}. Ochrona gałęzi: {{protection}}.",
       "failed": "Nie udało się sprawdzić warunków",
       "hint": "Fabryka może sama scalać tylko wersje poprawkowe narzędzi deweloperskich. Każde inne scalenie należy do Ciebie.",
-      "lowered": {
-        "bug": "Wyłączone {{date}}, bo w scalonej zmianie znaleziono błąd.",
-        "ci-red": "Wyłączone {{date}}, bo po scaleniu CI na głównej gałęzi się nie powiodło.",
-        "reverted": "Wyłączone {{date}}, bo scalona zmiana została cofnięta."
-      },
       "merges": "Scalone automatycznie",
-      "met": "Spełniony",
       "noMerges": "Nic jeszcze nie zostało scalone automatycznie.",
-      "noProjects": "Dodaj najpierw projekt.",
-      "notMet": "Niespełniony",
-      "project": "Scalaj automatycznie: {{project}}",
-      "requiredOf": "Zatwierdzenia z rzędu bez poprawek: {{project}}",
-      "save": "Zapisz liczbę",
       "title": "Automatyczne scalanie"
     },
-    "container": {
-      "docker": "Docker",
-      "enabled": "Używaj kontenera",
-      "failed": "Nie udało się odczytać ustawień kontenera",
-      "from": "Od godziny",
-      "hint": "Przebiegi, które fabryka sama zaczyna w tych godzinach, wykonują polecenia w kontenerze Dockera. Bez Dockera nie ruszają.",
-      "hosts": "Dozwolone adresy",
-      "hostsHint": "Jeden w wierszu, np. registry.npmjs.org. Puste pole zamyka sieć, więc projekty, które pobierają pakiety, się nie przygotują.",
-      "notReady": "Nie działa: {{reason}}",
-      "ready": "Działa",
-      "save": "Zapisz kontener",
-      "saved": "Ustawienia kontenera zapisane",
-      "title": "Praca bez nadzoru",
-      "to": "Do godziny",
-      "toHint": "Ta sama godzina w obu polach oznacza całą dobę."
+    "builtIn": {
+      "configure": "Konfiguracja",
+      "configureForeman": "Konfiguracja Brygadzisty",
+      "configureGuard": "Konfiguracja Strażnika",
+      "foreman": "Brygadzista",
+      "foremanHint": "Limity, projekty, praca bez nadzoru",
+      "guard": "Strażnik projektu",
+      "guardHint": "Kontrole i częstotliwość w projektach",
+      "title": "Wbudowani agenci"
     },
     "data": {
       "database": "Baza",
@@ -1435,34 +1558,9 @@ export default interface Resources {
       "title": "Dane i kopie",
       "version": "Wersja aplikacji"
     },
-    "discovery": {
-      "done": "Propozycje z ostatnich 30 dni: {{total}}, zrobione: {{done}}.",
-      "hint": "Włączasz je w Harmonogramie. Łowca tylko czyta i dodaje najwyżej 3 propozycje naraz.",
-      "notes": "Folder notatek: {{project}}",
-      "notesHint": "Pełna ścieżka do notatek o tym projekcie. Są tylko czytane. Puste pole oznacza, że łowca nie widzi żadnych.",
-      "save": "Zapisz folder",
-      "saved": "Folder zapisany",
-      "title": "Szukanie ulepszeń"
-    },
-    "factory": {
-      "budget": "Dzienny budżet (USD)",
-      "budgetHint": "Puste pole to brak budżetu. Po 10 przebiegach pojawi się tu propozycja kwoty. Budżet wstrzymuje nowe przebiegi, a trwające kończą pracę, więc dzień może kosztować trochę więcej.",
-      "budgetSuggested": "Propozycja z dotychczasowych kosztów: {{amount}}. Budżet wstrzymuje nowe przebiegi, a trwające kończą pracę, więc dzień może kosztować trochę więcej.",
-      "hint": "Obowiązują też przebiegi uruchomione ręcznie.",
-      "projectRuns": "Przebiegi naraz w projekcie",
-      "reviews": "Zmiany czekające na Ciebie w projekcie",
-      "reviewsHint": "Liczą się też zmiany w toku. Przy tym limicie projekt nie zaczyna nowych.",
-      "rounds": "Rundy poprawek",
-      "roundsHint": "Ile razy zespół poprawia zmianę, zanim zapyta Ciebie.",
-      "runs": "Przebiegi naraz w całej fabryce",
-      "save": "Zapisz limity",
-      "saved": "Limity zapisane",
-      "title": "Limity fabryki"
-    },
     "groups": {
       "autonomy": "Samodzielność",
       "data": "Dane",
-      "factory": "Fabryka",
       "general": "Ogólne",
       "team": "Zespół i agenci"
     },
@@ -1473,11 +1571,11 @@ export default interface Resources {
     },
     "limits": {
       "cost": "Limit kosztu (USD)",
-      "hint": "Obowiązują, gdy ani wzorzec, ani projekt nie mówi inaczej.",
+      "hint": "Obowiązują, gdy ani agent, ani projekt nie mówi inaczej.",
       "minutes": "Limit czasu (min)",
       "save": "Zapisz wartości domyślne",
       "saved": "Zapisano wartości domyślne",
-      "title": "Wartości domyślne członków",
+      "title": "Wartości domyślne agentów",
       "turns": "Limit tur"
     },
     "sources": {
@@ -1615,6 +1713,12 @@ export default interface Resources {
       "medium": "Średni"
     },
     "priority": "Priorytet",
+    "priorityNames": {
+      "high": "Wysoki priorytet",
+      "low": "Niski priorytet",
+      "medium": "Średni priorytet",
+      "routine": "Praca cykliczna"
+    },
     "proposal": {
       "accept": "Przyjmij",
       "accepted": "Propozycja przyjęta",
@@ -1670,18 +1774,21 @@ export default interface Resources {
   "team": {
     "addCrew": "Dodaj zespół do funkcji",
     "addMember": "Dodaj członka",
-    "addTemplate": "Dodaj wzorzec",
+    "addTemplate": "Dodaj agenta",
+    "addToProject": "Dodaj do projektu",
     "addTriage": "Dodaj selekcjonera zgłoszeń",
     "base": "Podstawa",
     "baseKind": "Rodzaj podstawy",
     "baseKinds": {
-      "agent": "Agent",
+      "agent": "Subagent Claude",
       "command": "Polecenie",
       "none": "Sam opis",
-      "skill": "Skill"
+      "skill": "Skill Claude"
     },
+    "builtIns": "Wbudowani",
     "catalogLink": "Katalog agentów i skilli",
     "chooseModule": "Wybierz moduł",
+    "clearFilters": "Wyczyść filtry",
     "command": "Polecenie",
     "coverage": {
       "missing_both": "{{module}}: nie przyjmie zadań, brakuje programisty i recenzenta.",
@@ -1693,27 +1800,61 @@ export default interface Resources {
     "defaultDeveloper": "Domyślny programista w swoim zakresie",
     "description": "Opis",
     "descriptionHint": "Za co odpowiada, Twoimi słowami. Uzupełnia podstawę albo ją zastępuje.",
-    "edit": "Edytuj",
+    "differences": {
+      "base": "Podstawa: {{value}}",
+      "cost": "Limit kosztu: {{value}}",
+      "description": "Inny opis",
+      "model": "Model: {{value}}",
+      "name": "Nazwa: {{value}}",
+      "none": "Bez zmian",
+      "permissions": "Inne uprawnienia",
+      "role": "Rola: {{value}}",
+      "time": "Limit czasu: {{value}} min",
+      "title": "Różnice w projekcie",
+      "turns": "Limit tur: {{value}}"
+    },
+    "editAgent": "Edytuj",
     "enabled": "Włączony",
-    "firstProject": "Najpierw dodaj projekt",
-    "firstProjectHint": "Zespół składa się dla projektu, na podstawie jego modułów.",
-    "foreman": {
-      "changeLimits": "Limity fabryki",
-      "enabled": "Projekt włączony",
-      "factoryOff": "Fabryka jest wyłączona na pulpicie, więc nic nie ruszy samo.",
-      "hint": "Wbudowany, nie używa modelu. Uruchamia gotowe zadania i prace cykliczne.",
-      "initials": "BR",
-      "limits": "W tym projekcie: przebiegi naraz {{runs}}, zmiany do Twojej decyzji {{reviews}}.",
-      "projectOff": "Projekt jest wyłączony: nic nowego nie ruszy, kontrole Strażnika też stoją. Trwające przebiegi kończą pracę i czekają na Twoją decyzję.",
-      "reportsOnly": "{{line}} (tylko raporty)",
-      "title": "Brygadzista"
+    "facts": {
+      "checking_few": "{{count}} kontrole trwają",
+      "checking_many": "{{count}} kontroli trwa",
+      "checking_one": "{{count}} kontrola trwa",
+      "checking_other": "{{count}} kontroli trwa",
+      "nextCheck": "Następna kontrola: {{time}}",
+      "noChecks": "Nic nie sprawdza",
+      "noProjects": "Zacznie, gdy dodasz projekt",
+      "nothing": "Nic nie czeka",
+      "off_few": "Nic nie ruszy samo, czekają {{count}} prace",
+      "off_many": "Nic nie ruszy samo, czeka {{count}} prac",
+      "off_one": "Nic nie ruszy samo, czeka {{count}} praca",
+      "off_other": "Nic nie ruszy samo, czeka {{count}} pracy",
+      "onHold_few": "{{count}} wstrzymane",
+      "onHold_many": "{{count}} wstrzymanych",
+      "onHold_one": "{{count}} wstrzymane",
+      "onHold_other": "{{count}} wstrzymanego",
+      "queued": "{{count}} w kolejce",
+      "waitingForLimit_few": "{{count}} czekają na limit",
+      "waitingForLimit_many": "{{count}} czeka na limit",
+      "waitingForLimit_one": "{{count}} czeka na limit",
+      "waitingForLimit_other": "{{count}} czeka na limit",
+      "waitingForUser_few": "{{count}} czekają na Ciebie",
+      "waitingForUser_many": "{{count}} czeka na Ciebie",
+      "waitingForUser_one": "{{count}} czeka na Ciebie",
+      "waitingForUser_other": "{{count}} czeka na Ciebie",
+      "working_few": "{{count}} pracują",
+      "working_many": "{{count}} pracuje",
+      "working_one": "{{count}} pracuje",
+      "working_other": "{{count}} pracuje"
     },
+    "filters": {
+      "all": "Wszyscy",
+      "claude": "Z Claude",
+      "own": "Własne"
+    },
+    "foremanRole": "Przydziela pracę",
     "goneModule": "{{path}} (nie ma go już w projekcie)",
-    "guard": {
-      "enabled": "Strażnik włączony",
-      "hint": "Wbudowany, bez modelu. Zgłasza problemy jako zadania.",
-      "title": "Strażnik projektu"
-    },
+    "guardRole": "Pilnuje projektów",
+    "hasAgent": "{{name}} (już go ma)",
     "history": {
       "approved": "Zatwierdzone",
       "cost": "Koszt zatwierdzonej zmiany",
@@ -1731,22 +1872,44 @@ export default interface Resources {
       "version": "Wersja"
     },
     "idle": "Wolny",
+    "inProjects": "W projektach",
     "incomplete": "Zespół jest niekompletny",
+    "instructions": "Wskazówki",
     "invalidTemplate": "Podaj nazwę i popraw limity: muszą być dodatnimi liczbami.",
+    "limits": {
+      "cost": "{{cost}} na sesję",
+      "minutes_few": "{{count}} minuty",
+      "minutes_many": "{{count}} minut",
+      "minutes_one": "{{count}} minuta",
+      "minutes_other": "{{count}} minuty",
+      "title": "Limity",
+      "turns_few": "{{count}} tury",
+      "turns_many": "{{count}} tur",
+      "turns_one": "{{count}} tura",
+      "turns_other": "{{count}} tury"
+    },
     "maybe": " Może: {{names}}.",
     "newMember": "Nowy członek zespołu",
-    "newTemplate": "Nowy wzorzec",
+    "newTemplate": "Nowy agent",
     "noBase": "Brak podstawy",
+    "noMatch": "Nikt nie pasuje",
+    "noMatchHint": "Zmień szukaną frazę albo wyczyść filtry.",
+    "noModel": "Bez modelu",
     "noModule": "Brak modułu",
+    "noPermissions": "Żadne",
+    "noPlace": "Żaden",
     "noProposal": "Skan nie wybrał agentów dla modułów. Użyj „Skanuj ponownie” na stronie projektu.",
-    "noTemplate": "Bez wzorca",
+    "noTemplate": "Bez agenta z listy",
     "none": "Projekt nie ma zespołu",
     "noneHint": "Przyjmij propozycję z technologii modułów albo dodawaj po jednym.",
+    "notAdded": "Nie dodano",
+    "notUsed": "Żaden projekt z niego nie korzysta",
+    "notUsedHint": "Dodaj projekt, żeby miał gdzie pracować.",
     "off": "Wyłączony",
     "origins": {
       "default": "domyślne",
       "member": "ustawione tutaj",
-      "template": "z wzorca"
+      "template": "z agenta"
     },
     "permissions": {
       "add-cards": "Dodaje karty",
@@ -1759,12 +1922,16 @@ export default interface Resources {
     },
     "permissionsHint": "Wynikają z roli, możesz je tylko odebrać.",
     "permissionsTitle": "Uprawnienia",
+    "places_few": "{{first}} i {{count}} inne",
+    "places_many": "{{first}} i {{count}} innych",
+    "places_one": "{{first}} i {{count}} inny",
+    "places_other": "{{first}} i {{count}} innego",
     "propose": "Zaproponuj zespół",
     "removeMember": "Usuń członka",
     "removeMemberHint": "Znikną jego ustawienia i historia wersji.",
     "removeMemberTitle": "Usunąć {{name}} z zespołu?",
-    "removeTemplate": "Usuń wzorzec",
-    "removeTemplateTitle": "Usunąć wzorzec {{name}}?",
+    "removeTemplate": "Usuń agenta",
+    "removeTemplateTitle": "Usunąć agenta {{name}}?",
     "reset": "Przywróć",
     "role": "Rola",
     "roles": {
@@ -1776,26 +1943,34 @@ export default interface Resources {
       "specialist": "Specjalista",
       "tester": "Tester"
     },
-    "saveAsTemplate": "Zapisz jako wzorzec",
-    "saveTemplate": "Zapisz wzorzec",
+    "saveAsTemplate": "Zapisz jako agenta",
+    "saveTemplate": "Zapisz agenta",
     "scope": "Zakres",
-    "template": "Wzorzec",
+    "search": "Szukaj",
+    "searchAgent": "Szukaj agenta",
+    "state": "Stan",
+    "template": "Agent",
     "templateChange": "Zmiana trafi do zespołów: {{projects}}. Nie nadpisze tego, co ustawiono w projekcie.",
-    "templateCreated": "Utworzono wzorzec",
-    "templateNotCreated": "Nie utworzono wzorca",
-    "templateSaved": "Zapisano wzorzec",
-    "templateTitle": "Wzorzec: {{name}}",
+    "templateCreated": "Utworzono agenta",
+    "templateNotCreated": "Nie utworzono agenta",
+    "templateSaved": "Zapisano agenta",
+    "templateTitle": "Agent: {{name}}",
     "templateUnused": "Żaden zespół z niego nie korzysta.",
-    "templates": "Wzorce",
-    "templatesHint": "Wzorzec to członek, którego użyjesz w kilku projektach.",
+    "templates": "Agenci",
     "title": "Zespół",
     "unknownName": "Tej nazwy nie ma w katalogu.",
-    "usedIn": ", w projektach: {{projects}}",
     "waitingMember": "Czeka na innego członka",
     "waitingUser": "Czeka na Ciebie",
     "wholeProject": "Cały projekt",
     "working": "Pracuje",
     "worksWhen_schedule": "Kiedy pracuje: według harmonogramu",
     "worksWhen_task": "Kiedy pracuje: w przebiegu zadania"
+  },
+  "work": {
+    "action": "Akcje",
+    "priority": "Priorytet",
+    "queued": "W kolejce",
+    "state": "Stan",
+    "task": "Zadanie"
   }
 }

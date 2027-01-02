@@ -135,6 +135,13 @@ export default interface Resources {
       "code": "kod",
       "criterion": "Każdy alert z listy jest naprawiony albo odrzucony z powodem",
       "title": "Alerty bezpieczeństwa: {{total}}"
+    },
+    "titles": {
+      "ci": "Czerwone CI na głównej gałęzi",
+      "dependabot": "Czekające PR-y Dependabota",
+      "gate": "Bramka na świeżej głównej gałęzi",
+      "names": "Nieaktualne nazwy agentów",
+      "security": "Alerty bezpieczeństwa"
     }
   },
   "errors": {
@@ -231,7 +238,7 @@ export default interface Resources {
     "noRun": "Nie ma takiego przebiegu",
     "noStartCommand": "Projekt nie ma polecenia startu aplikacji, więc nikt nie obejrzy jej w działaniu.",
     "noTask": "Nie ma takiego zadania",
-    "noTemplate": "Nie ma takiego wzorca",
+    "noTemplate": "Nie ma takiego agenta",
     "noTesterToLeaveOut": "Zespół nie ma testera, którego można pominąć",
     "noTranscript": "Nie ma takiego zapisu rozmowy",
     "noVersion": "Nie ma takiej wersji",
@@ -269,7 +276,8 @@ export default interface Resources {
     "taskNotReady": "Uruchomić można tylko zadanie w kolumnie Gotowe",
     "taskTextChanged": "Tekst zadania zmienił się w międzyczasie. Sprawdź go jeszcze raz przed publikacją.",
     "teamExists": "Projekt ma już zespół",
-    "templateInUse": "Wzorzec jest używany w zespole, więc nie można go usunąć",
+    "templateBuiltin": "Tego agenta nie można usunąć, można go tylko zmienić",
+    "templateInUse": "Agent jest używany w zespole projektu, więc nie można go usunąć",
     "trialsPublishNothing": "Próby niczego nie publikują",
     "unknownModules": "Projekt nie ma modułu: {{paths}}",
     "unreadableFolder": "Nie udało się odczytać tego folderu",

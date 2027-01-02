@@ -1,4 +1,4 @@
-import { BaseKind, MemberModel, MemberRole, Origin, Permission } from "@szumworks/shared/types/team";
+import { BaseKind, BuiltinAgent, MemberModel, MemberRole, Origin, Permission } from "@szumworks/shared/types/team";
 import i18next from "i18next";
 import { z } from "zod";
 
@@ -94,10 +94,12 @@ export const TemplateInputSchema = MemberOverridesSchema.required({ name: true, 
 export type TemplateInput = z.infer<typeof TemplateInputSchema>;
 
 export const TemplateSchema = z.object({
+  /** Set for an agent that is always there: it can be edited, not removed. */
+  builtin: z.enum(BuiltinAgent).nullable(),
   id: z.string(),
   settings: TemplateInputSchema,
-  /** Names of the projects whose members use it, one entry per member. */
-  usedIn: z.array(z.string())
+  /** The members that use it, each with its project. */
+  usedIn: z.array(z.object({ memberId: z.string(), projectId: z.string(), projectName: z.string() }))
 });
 
 export type Template = z.infer<typeof TemplateSchema>;

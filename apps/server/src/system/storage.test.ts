@@ -240,7 +240,8 @@ test("the migration of the model-based scan drops the profiles and keeps project
   const [error] = await migrateDatabase(database, { backupsDir });
 
   expect(error).toBeNull();
-  expect(TABLES.map((table) => sqlite.prepare(`select * from ${table}`).all())).toEqual(before);
+  /** Later migrations may add columns. */
+  expect(TABLES.map((table) => sqlite.prepare(`select * from ${table}`).all())).toMatchObject(before);
   const [, project] = createCatalogRepository(database).find("p");
   expect(project?.modules).toEqual([
     {

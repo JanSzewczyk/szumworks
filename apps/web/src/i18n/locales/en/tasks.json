@@ -45,6 +45,12 @@
     "medium": "Medium"
   },
   "priority": "Priority",
+  "priorityNames": {
+    "high": "High priority",
+    "low": "Low priority",
+    "medium": "Medium priority",
+    "routine": "Recurring work"
+  },
   "proposal": {
     "accept": "Accept",
     "accepted": "Proposal accepted",
