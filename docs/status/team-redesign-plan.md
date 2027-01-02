@@ -69,7 +69,7 @@ numbered sections below.
 | Step | Scope | Stage | Built in |
 | --- | --- | --- | --- |
 | 1 | This plan. `usedIn` of an agent lists members with their project | 1 | [38](https://github.com/JanSzewczyk/szumworks/pull/38) |
-| 2 | Crew, triage and hunter are created as agents at server start | 1 | |
+| 2 | Crew, triage and hunter are created as agents at server start | 1 | [39](https://github.com/JanSzewczyk/szumworks/pull/39) |
 | 3 | Project team under `/projects/$projectId/team`, without a visual change | 2 | |
 | 4 | `PriorityIcon` on the task list and the dashboard; priority in `WaitingTaskSchema`; priorities of checks in `shared` | 5 | |
 | 5 | Foreman page with the overview and the factory switch; the dashboard only shows the state | 5 | |
@@ -277,6 +277,8 @@ Data:
   - When `sdd` appears later, a built-in agent that still has base `none` and its original description gets the plugin's
     agent as its base. An edited one is left alone.
   - The spec verifier is not created while the catalog lacks `sdd:spec-verifier`, as today.
+  - The same runs before `addCrew`, `addHunter` and `addTriage`, so a plugin installed while the server works counts at once.
+  - `Template.builtin` is the key, `null` for the user's own agents.
 - An agent with a `builtin` key can be edited but not deleted: the next start would bring it back.
 
 ## 2. Project team under the project

@@ -7,7 +7,7 @@
 | Gate | The commands that must pass: of the whole repository, then of each module |
 | Member | A team member of a project: name, role, description, base, scope, model, limits |
 | Base | What a member is built on: an agent, a skill, a shell command or only its description |
-| Template | A reusable member; a project stores only what differs |
+| Template | A reusable member; a project stores only what differs. Some are [built in](projects-and-team.md#ready-made-additions) |
 | Line | Maintenance, features or discovery |
 | Task | A card: title, description, criteria, modules, line, priority, state |
 | Feature | A task that goes through specification and plan before code |

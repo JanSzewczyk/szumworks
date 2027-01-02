@@ -130,6 +130,7 @@
   "taskNotReady": "Only a task in Ready can be run",
   "taskTextChanged": "The task text changed in the meantime. Check it again before publishing.",
   "teamExists": "The project already has a team",
+  "templateBuiltin": "A built-in template cannot be removed, only edited",
   "templateInUse": "The template is used in a team, so it cannot be removed",
   "trialsPublishNothing": "Trials publish nothing",
   "unknownModules": "The project has no module: {{paths}}",

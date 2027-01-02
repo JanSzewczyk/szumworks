@@ -269,6 +269,7 @@ export default interface Resources {
     "taskNotReady": "Uruchomić można tylko zadanie w kolumnie Gotowe",
     "taskTextChanged": "Tekst zadania zmienił się w międzyczasie. Sprawdź go jeszcze raz przed publikacją.",
     "teamExists": "Projekt ma już zespół",
+    "templateBuiltin": "Wbudowanego wzorca nie można usunąć, można go tylko zmienić",
     "templateInUse": "Wzorzec jest używany w zespole, więc nie można go usunąć",
     "trialsPublishNothing": "Próby niczego nie publikują",
     "unknownModules": "Projekt nie ma modułu: {{paths}}",
