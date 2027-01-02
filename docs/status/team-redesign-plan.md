@@ -82,7 +82,7 @@ numbered sections below.
 | 12 | Server: the guard's queue as one array, `GET /api/work` | 8 | [57](https://github.com/JanSzewczyk/szumworks/pull/57) |
 | 13 | Tab "Work" with the table, "See the queue" on both overviews | 8 | [58](https://github.com/JanSzewczyk/szumworks/pull/58) |
 | 14 | Server: saved order, `PUT /api/work/order`, used by the foreman and the guard | 8 | [59](https://github.com/JanSzewczyk/szumworks/pull/59) |
-| 15 | Reordering by dragging, pins, "Restore order" | 8 | |
+| 15 | Reordering by dragging, pins, "Restore order" | 8 | [60](https://github.com/JanSzewczyk/szumworks/pull/60) |
 | 16 | Editing and deleting an agent | 4 | |
 | 17 | Dialog "Add agent" | 4 | |
 | 18 | Tab "Team" on the project page | 7 | |
