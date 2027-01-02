@@ -8,32 +8,44 @@ import {
   FieldDescription,
   FieldGroup
 } from "@szum-tech/design-system";
-import type { Profile } from "@szumworks/shared/schemas/profile";
-import type { ProjectInput } from "@szumworks/shared/schemas/project";
+import { MODULE_ROLES } from "@szumworks/shared/constants/team";
+import type { ProjectInput, ScanSource } from "@szumworks/shared/schemas/project";
+import { ScanField } from "@szumworks/shared/types/project";
 import { Trash2Icon } from "lucide-react";
-import { type Control, Controller, useWatch } from "react-hook-form";
+import { type Control, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import { FormTextField } from "~/components/ui/form-fields";
-import { SelectField } from "~/components/ui/select-field";
 
 import type { ProjectValues } from "../schemas/project-form-values";
+import { sourceOf } from "../utils/scan-source";
 import { DependsOnField } from "./depends-on-field";
 import { CommandsField } from "./list-fields";
+import { SourceText } from "./source-text";
 
 type ModuleFieldsProps = {
   control: Control<ProjectValues, unknown, ProjectInput>;
   index: number;
-  profiles: Array<Profile>;
   /** `null` for the last module: a project needs one. */
   onRemove: (() => void) | null;
 };
 
 /** One module's fields, without a frame of their own. */
-export function ModuleInputs({ control, index, profiles }: Omit<ModuleFieldsProps, "onRemove">) {
+export function ModuleInputs({
+  control,
+  index,
+  sources = []
+}: Omit<ModuleFieldsProps, "onRemove"> & {
+  /** Where a scan read the values. */
+  sources?: Array<ScanSource>;
+}) {
   const { t } = useTranslation(["projects", "common"]);
-  const name = useWatch({ control, name: `modules.${index}.name` });
-  const implementer = useWatch({ control, name: `modules.${index}.implementer` });
+  const module = useWatch({ control, name: `modules.${index}` });
+  const agents = MODULE_ROLES.flatMap((role) => module.agents[role] ?? []);
+
+  function source(field: ScanField, value: string): string | null {
+    return sourceOf(sources, field, module.path, value);
+  }
 
   return (
     <FieldGroup>
@@ -45,34 +57,30 @@ export function ModuleInputs({ control, index, profiles }: Omit<ModuleFieldsProp
           label={t("common:path")}
           name={`modules.${index}.path`}
         />
-        <FormTextField control={control} label={t("module.technology")} name={`modules.${index}.technology`} />
-        <Controller
-          control={control}
-          name={`modules.${index}.profileId`}
-          render={({ field }) => (
-            <SelectField
-              label={t("module.profile")}
-              onValueChange={field.onChange}
-              options={profiles.map((profile) => ({ label: profile.name, value: profile.id }))}
-              value={field.value}
-            />
-          )}
-        />
+        <div className="flex flex-col gap-1">
+          <FormTextField control={control} label={t("module.technology")} name={`modules.${index}.technology`} />
+          <SourceText>{source(ScanField.TECHNOLOGY, module.technology)}</SourceText>
+        </div>
       </div>
       <CommandsField
         control={control}
         description={t("module.gateHint")}
-        inputLabel={(number) => t("module.command", { name: name || t("module.new"), number })}
+        inputLabel={(number) => t("module.command", { name: module.name || t("module.new"), number })}
         legend={t("module.gate")}
         name={`modules.${index}.gateCommands`}
+        sourceOf={(command) => source(ScanField.GATE, command)}
       />
-      <DependsOnField control={control} index={index} />
-      {implementer ? <FieldDescription>{t("module.implementer", { name: implementer })}</FieldDescription> : null}
+      <DependsOnField control={control} index={index} sourceOf={(path) => source(ScanField.DEPENDS_ON, path)} />
+      {agents.length > 0 ? (
+        <FieldDescription className="wrap-anywhere">
+          {t("module.agents", { names: [...new Set(agents)].join(", ") })}
+        </FieldDescription>
+      ) : null}
     </FieldGroup>
   );
 }
 
-export function ModuleFields({ control, index, profiles, onRemove }: ModuleFieldsProps) {
+export function ModuleFields({ control, index, onRemove }: ModuleFieldsProps) {
   const { t } = useTranslation("projects");
   const name = useWatch({ control, name: `modules.${index}.name` });
 
@@ -89,7 +97,7 @@ export function ModuleFields({ control, index, profiles, onRemove }: ModuleField
         ) : null}
       </CardHeader>
       <CardContent>
-        <ModuleInputs control={control} index={index} profiles={profiles} />
+        <ModuleInputs control={control} index={index} />
       </CardContent>
     </Card>
   );

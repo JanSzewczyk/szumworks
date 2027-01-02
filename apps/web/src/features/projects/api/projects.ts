@@ -18,7 +18,10 @@ import {
 
 import { request } from "~/lib/request";
 
-const CLONE_TIMEOUT_MS = 11 * 60_000;
+/** A model reads the repository: a little more than the server gives it. */
+const SCAN_TIMEOUT_MS = 7 * 60_000;
+/** The clone, then its scan. */
+const CLONE_TIMEOUT_MS = 11 * 60_000 + SCAN_TIMEOUT_MS;
 /** The server answers a removal only after a running gate ends, however long its commands take. */
 const REMOVE_TIMEOUT_MS = 2 * 60 * 60_000;
 
@@ -34,17 +37,30 @@ export function getProject(id: string, signal?: AbortSignal): Promise<Result<Pro
   return request("Project", projectPath(id), (body) => ProjectDetailsSchema.parse(body), { signal });
 }
 
-export function scanRepository(path: string, branch?: string): Promise<Result<ScanResult>> {
-  return request("Scan", ApiPath.PROJECT_SCAN, (body) => ScanResultSchema.parse(body), {
-    body: { branch, path },
-    method: "POST"
+export type ScanRequest = {
+  path: string;
+  branch?: string;
+  /** The project that is scanned again. */
+  projectId?: string;
+  signal: AbortSignal;
+};
+
+export type CloneRequest = { url: string; targetPath: string; signal: AbortSignal };
+
+export function scanRepository({ signal, ...body }: ScanRequest): Promise<Result<ScanResult>> {
+  return request("Scan", ApiPath.PROJECT_SCAN, (answer) => ScanResultSchema.parse(answer), {
+    body,
+    method: "POST",
+    signal,
+    timeoutMs: SCAN_TIMEOUT_MS
   });
 }
 
-export function cloneRepository(url: string, targetPath: string): Promise<Result<ScanResult>> {
-  return request("Clone", ApiPath.PROJECT_CLONE, (body) => ScanResultSchema.parse(body), {
-    body: { targetPath, url },
+export function cloneRepository({ signal, ...body }: CloneRequest): Promise<Result<ScanResult>> {
+  return request("Clone", ApiPath.PROJECT_CLONE, (answer) => ScanResultSchema.parse(answer), {
+    body,
     method: "POST",
+    signal,
     timeoutMs: CLONE_TIMEOUT_MS
   });
 }

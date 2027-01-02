@@ -1,4 +1,3 @@
-import type { Profile } from "@szumworks/shared/schemas/profile";
 import { type Project, type ProjectInput, ProjectInputSchema } from "@szumworks/shared/schemas/project";
 import { expect, fn, mocked, screen, waitFor } from "storybook/test";
 import preview from "#.storybook/preview";
@@ -17,8 +16,6 @@ const PROJECT = project({
   startCommand: "npm run dev"
 });
 
-const PROFILES = [{ gateScripts: [], id: "other", name: "Other", team: [] }] as Array<Profile>;
-
 /** What the server would store: the change applied to the project as it is. */
 function saved(change: unknown): ProjectInput {
   return (change as ProjectChange)(ProjectInputSchema.parse(PROJECT));
@@ -30,7 +27,6 @@ const meta = preview.meta({
     describedOnGitHub: false,
     onRescan: fn(),
     onSave: fn(() => Promise.resolve()),
-    profiles: PROFILES,
     project: PROJECT
   },
   component: ConfigTab

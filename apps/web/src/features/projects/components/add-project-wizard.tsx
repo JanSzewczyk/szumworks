@@ -14,7 +14,6 @@ import {
 } from "@szum-tech/design-system";
 import { useIsMobile } from "@szum-tech/design-system/hooks";
 import { ServiceError } from "@szumworks/shared/lib/service-error";
-import type { Profile } from "@szumworks/shared/schemas/profile";
 import type { ProjectInput, ScanResult } from "@szumworks/shared/schemas/project";
 import { InfoIcon } from "lucide-react";
 import * as React from "react";
@@ -27,6 +26,7 @@ import { STEPS, type Step } from "../constants/wizard-steps";
 import { type ProjectValues, projectResolver, toValues } from "../schemas/project-form-values";
 import { lineMode } from "../utils/line-mode";
 import { repositoryQuery } from "../utils/repository-query";
+import { useLastSignal } from "../utils/use-last-signal";
 import { LineFields } from "./line-fields";
 import { ModulesStep } from "./wizard-modules-step";
 import { type ProjectsFolderState, RepositoryStep } from "./wizard-repository-step";
@@ -35,10 +35,9 @@ import { WizardSubmitButton } from "./wizard-submit-button";
 
 type AddProjectWizardProps = {
   folder: ProjectsFolderState;
-  profiles: Array<Profile>;
-  onScan(path: string, branch?: string): Promise<ScanResult>;
+  onScan(request: { path: string; branch?: string; signal: AbortSignal }): Promise<ScanResult>;
   /** Clones into `targetPath` and scans the clone. */
-  onClone(url: string, targetPath: string): Promise<ScanResult>;
+  onClone(request: { url: string; targetPath: string; signal: AbortSignal }): Promise<ScanResult>;
   onAdd(input: ProjectInput): Promise<unknown>;
   onChooseFolder(path: string): Promise<unknown>;
   onClose(): void;
@@ -56,15 +55,7 @@ function message(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-export function AddProjectWizard({
-  folder,
-  profiles,
-  onScan,
-  onClone,
-  onAdd,
-  onChooseFolder,
-  onClose
-}: AddProjectWizardProps) {
+export function AddProjectWizard({ folder, onScan, onClone, onAdd, onChooseFolder, onClose }: AddProjectWizardProps) {
   const { t } = useTranslation(["projects", "common"]);
   const isMobile = useIsMobile();
   const [step, setStep] = React.useState<Step>("repository");
@@ -75,8 +66,9 @@ export function AddProjectWizard({
   const [scanning, setScanning] = React.useState<string | null>(null);
   const [failure, setFailure] = React.useState<Failure | null>(null);
   const search = React.useRef<HTMLInputElement>(null);
-  /** Only the last scan asked for counts. */
-  const attempt = React.useRef(0);
+  /** The branch being read, while it is not yet the one shown. */
+  const [branch, setBranch] = React.useState<string | null>(null);
+  const { start } = useLastSignal();
   const { control, handleSubmit, reset, getValues, setError, clearErrors, trigger } = useForm<
     ProjectValues,
     unknown,
@@ -92,14 +84,18 @@ export function AddProjectWizard({
   /** The scan shown is of what the field still names, so it can be gone on with. */
   const current = scanned !== null && scanned.source === query;
 
-  async function read(source: string, scan: () => Promise<ScanResult>, keep: boolean, existing: string | null) {
-    attempt.current += 1;
-    const own = attempt.current;
+  async function read(
+    source: string,
+    scan: (signal: AbortSignal) => Promise<ScanResult>,
+    keep: boolean,
+    existing: string | null
+  ) {
+    const signal = start();
     setFailure(null);
     setScanning(source);
     try {
-      const result = await scan();
-      if (own !== attempt.current) return;
+      const result = await scan(signal);
+      if (signal.aborted) return;
       const before = keep ? getValues() : null;
       reset(toValues(result.input));
       /** Another branch of the same repository: what was decided about the project itself stays. */
@@ -109,21 +105,33 @@ export function AddProjectWizard({
       setQuery(source);
       setStep("modules");
     } catch (error) {
-      if (own !== attempt.current) return;
+      if (signal.aborted) return;
       const inTheWay = error instanceof ServiceError && error.isAlreadyExists ? existing : null;
       setFailure({ existing: inTheWay, message: message(error) });
     } finally {
-      if (own === attempt.current) setScanning(null);
+      if (!signal.aborted) {
+        setScanning(null);
+        setBranch(null);
+      }
     }
   }
 
   function scanPath(path: string): void {
-    void read(path, () => onScan(path), false, null);
+    void read(path, (signal) => onScan({ path, signal }), false, null);
+  }
+
+  function scanBranch(next: string): void {
+    if (!scanned) return;
+    const { path } = scanned.result.input;
+    setBranch(next);
+    void read(scanned.source, (signal) => onScan({ branch: next, path, signal }), true, null);
   }
 
   async function add(input: ProjectInput): Promise<void> {
     try {
-      await onAdd(input);
+      /** A variable the scan only named is not set: an empty value would stand in for the default of the command. */
+      const env = Object.fromEntries(Object.entries(input.env).filter(([, value]) => value !== ""));
+      await onAdd({ ...input, env });
     } catch (error) {
       setError("root.server", { message: message(error) });
     }
@@ -136,7 +144,7 @@ export function AddProjectWizard({
       if (current) return setStep("modules");
       if (parsed.kind === "github" && target) {
         /** The clone is a folder from then on: going back must not clone again. */
-        return void read(target, () => onClone(parsed.url, target), false, target);
+        return void read(target, (signal) => onClone({ signal, targetPath: target, url: parsed.url }), false, target);
       }
       if (parsed.kind === "path") scanPath(parsed.path);
       return;
@@ -218,13 +226,11 @@ export function AddProjectWizard({
                 ) : step === "modules" && scanned ? (
                   <div className="flex flex-col gap-3">
                     <ModulesStep
-                      branchPending={scanning !== null}
+                      branch={branch ?? scanned.result.input.mainBranch}
                       control={control}
-                      onBranchChange={(branch) =>
-                        void read(scanned.source, () => onScan(scanned.result.input.path, branch), true, null)
-                      }
-                      profiles={profiles}
+                      onScan={scanBranch}
                       scan={scanned.result}
+                      scanning={scanning}
                     />
                     <SaveError messages={[failure?.message]} title={t("add.scanFailed")} />
                   </div>

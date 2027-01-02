@@ -9,7 +9,6 @@ import {
   DialogTitle,
   DialogTrigger
 } from "@szum-tech/design-system";
-import type { Profile } from "@szumworks/shared/schemas/profile";
 import { type Project, type ProjectInput, ProjectInputSchema } from "@szumworks/shared/schemas/project";
 import * as React from "react";
 import { type Control, Controller, useForm, useFormState } from "react-hook-form";
@@ -145,7 +144,7 @@ export function RepositoryDialog(props: EditProps) {
   );
 }
 
-export function ModulesDialog({ profiles, ...props }: EditProps & { profiles: Array<Profile> }) {
+export function ModulesDialog(props: EditProps) {
   const { t } = useTranslation("projects");
 
   return (
@@ -157,7 +156,7 @@ export function ModulesDialog({ profiles, ...props }: EditProps & { profiles: Ar
       triggerLabel={t("edit.modules")}
       width="3xl"
     >
-      {(control) => <ModuleListFields control={control} profiles={profiles} />}
+      {(control) => <ModuleListFields control={control} />}
     </EditDialog>
   );
 }
