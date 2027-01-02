@@ -1,4 +1,4 @@
-import { type FlowStep, type RunFlow, StepActor, StepEach } from "@szumworks/shared/types/flow";
+import { type FlowStep, type RunFlow, StepActor, StepEach, StepGate } from "@szumworks/shared/types/flow";
 import { isVerdictStep } from "@szumworks/shared/utils/flow";
 import i18next from "i18next";
 
@@ -32,4 +32,10 @@ export function backText({ gate, returnsTo }: FlowStep): string | null {
 /** On the graph and next to it, where "back to" the step that is being looked at would read oddly. */
 export function wayBackText(step: FlowStep): string | null {
   return step.returnsTo === step.kind ? i18next.t("flows:repeats") : backText(step);
+}
+
+/** Why a step that is not optional cannot be taken out or moved. */
+export function staysText({ actor, gate }: FlowStep): string {
+  if (actor === StepActor.USER) return i18next.t("flows:stays.user");
+  return gate === StepGate.CHECKS ? i18next.t("flows:stays.checks") : i18next.t("flows:stays.work");
 }

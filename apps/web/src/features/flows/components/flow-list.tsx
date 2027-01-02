@@ -48,7 +48,7 @@ function StepTable({ flow, steps, edit }: FlowListProps) {
       </TableHeader>
       <TableBody>
         {steps.map((step) => (
-          <TableRow key={step.kind}>
+          <TableRow data-step={step.kind} key={step.kind}>
             <TableCell className="whitespace-normal">{t(`runs:steps.${step.kind}`)}</TableCell>
             <TableCell>{edit?.who(step) ?? whoText(step)}</TableCell>
             {edit ? null : <TableCell className="whitespace-normal">{whenText(step)}</TableCell>}
@@ -77,7 +77,7 @@ function StepRow({ flow, step, edit }: Omit<FlowListProps, "steps"> & { step: Fl
   ].map((texts) => texts.filter((text) => text !== null).join(" · "));
 
   return (
-    <Item className="items-start px-0" role="listitem">
+    <Item className="items-start px-0" data-step={step.kind} role="listitem">
       <StepIcon step={step} />
       <ItemContent>
         <ItemTitle>{t(`steps.${step.kind}`)}</ItemTitle>

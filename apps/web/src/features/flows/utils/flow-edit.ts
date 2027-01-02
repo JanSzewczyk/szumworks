@@ -3,8 +3,53 @@ import type { FlowContent, PlannedFlowStep } from "@szumworks/shared/schemas/flo
 import type { RunFlow, RunStepKind } from "@szumworks/shared/types/flow";
 import { builtInContent, flowProblem, isOptionalStep } from "@szumworks/shared/utils/flow";
 
+/** Between two steps of the way forward, with every step that may stand there and the flow it would give. */
+export type StepPlace = {
+  after: RunStepKind;
+  /** `null` at the end of the flow. */
+  before: RunStepKind | null;
+  options: Array<{ kind: RunStepKind; content: FlowContent }>;
+};
+
 function withSteps(content: FlowContent, steps: Array<PlannedFlowStep>): FlowContent {
   return { ...content, steps };
+}
+
+/** Without the repair step: it stands aside on the graph, so a place before it and one after it look the same. */
+function wayForward(flow: RunFlow, steps: ReadonlyArray<PlannedFlowStep>): Array<RunStepKind> {
+  const repairs = FLOWS[flow].filter(({ isRepair }) => isRepair).map(({ kind }) => kind);
+  return steps.map(({ kind }) => kind).filter((kind) => !repairs.includes(kind));
+}
+
+/** The step that comes before this one on the way forward. */
+export function stepBefore(flow: RunFlow, { steps }: FlowContent, kind: RunStepKind): RunStepKind | undefined {
+  const way = wayForward(flow, steps);
+  return way[way.indexOf(kind) - 1];
+}
+
+/**
+ * Where the offered steps may be added. Nothing stands before the first step. Each place is one place of the graph,
+ * whatever number of positions in the list of steps it covers.
+ */
+export function stepPlaces(
+  flow: RunFlow,
+  content: FlowContent,
+  offered: ReadonlyArray<PlannedFlowStep>
+): Array<StepPlace> {
+  const places: Array<StepPlace> = [];
+  for (let index = 1; index <= content.steps.length; index += 1) {
+    const after = wayForward(flow, content.steps.slice(0, index)).at(-1);
+    const [before = null] = wayForward(flow, content.steps.slice(index));
+    if (!after) continue;
+    const known = places.find((place) => place.after === after);
+    const options = offered
+      .filter(({ kind }) => !known?.options.some((option) => option.kind === kind))
+      .map((step) => ({ content: withSteps(content, content.steps.toSpliced(index, 0, step)), kind: step.kind }))
+      .filter((option) => flowProblem(flow, option.content) === null);
+    if (known) known.options.push(...options);
+    else if (options.length > 0) places.push({ after, before, options });
+  }
+  return places;
 }
 
 /** The flow with a step one place up or down, or `null` where the server would refuse it. */
@@ -26,19 +71,13 @@ export function removeStep(content: FlowContent, kind: RunStepKind): FlowContent
 }
 
 /** Steps of the built-in flow that are not in this one. */
-export function missingSteps(flow: RunFlow, { steps }: FlowContent): Array<RunStepKind> {
-  return FLOWS[flow].map(({ kind }) => kind).filter((kind) => !steps.some((step) => step.kind === kind));
+export function missingSteps(flow: RunFlow, { steps }: FlowContent): Array<PlannedFlowStep> {
+  return builtInContent(flow).steps.filter(({ kind }) => !steps.some((step) => step.kind === kind));
 }
 
-/** Puts a step back in the last place it is allowed in. */
-export function addStep(flow: RunFlow, content: FlowContent, kind: RunStepKind): FlowContent {
-  const step = builtInContent(flow).steps.find((item) => item.kind === kind);
-  if (!step) return content;
-  for (let place = content.steps.length; place > 0; place -= 1) {
-    const next = withSteps(content, content.steps.toSpliced(place, 0, step));
-    if (flowProblem(flow, next) === null) return next;
-  }
-  return content;
+/** Puts a step in the last place it is allowed in. */
+export function addStep(flow: RunFlow, content: FlowContent, step: PlannedFlowStep): FlowContent {
+  return stepPlaces(flow, content, [step]).at(-1)?.options[0]?.content ?? content;
 }
 
 export function changeStep(content: FlowContent, kind: RunStepKind, patch: Partial<PlannedFlowStep>): FlowContent {
