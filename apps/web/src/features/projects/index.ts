@@ -1,4 +1,9 @@
-export { profilesQueryOptions, projectQueryOptions, projectsQueryOptions } from "./api/query-options";
+export {
+  gateRunsQueryOptions,
+  profilesQueryOptions,
+  projectQueryOptions,
+  projectsQueryOptions
+} from "./api/query-options";
 export { FirstProject } from "./components/first-project";
 export { useSaveProfile } from "./mutations/use-save-profile";
 export { NewProjectPage } from "./pages/new-project-page";

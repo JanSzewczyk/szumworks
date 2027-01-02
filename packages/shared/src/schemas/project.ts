@@ -151,6 +151,15 @@ export const GateRunSchema = z.object({
 
 export type GateRun = z.infer<typeof GateRunSchema>;
 
+/** A run in the history: without its steps and their output, only the command that failed first. */
+export const GateRunSummarySchema = GateRunSchema.omit({ steps: true }).extend({
+  failedCommand: z.string().nullable()
+});
+
+export type GateRunSummary = z.infer<typeof GateRunSummarySchema>;
+
+export const GateRunListSchema = z.array(GateRunSummarySchema);
+
 export const ProjectDetailsSchema = z.object({
   latestRun: GateRunSchema.nullable(),
   project: ProjectSchema

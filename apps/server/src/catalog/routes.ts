@@ -114,6 +114,12 @@ export function catalogRoutes({ repository, gate, onProjectCreated }: CatalogRou
     return error ? fail(c, error) : c.json({ removed: true });
   });
 
+  app.get(`${ApiPath.PROJECTS}/:id/gate-runs`, (c) => {
+    const [projectError, project] = repository.find(c.req.param("id"));
+    if (projectError) return fail(c, projectError);
+    return reply(c, repository.history(project.id));
+  });
+
   app.post(`${ApiPath.PROJECTS}/:id/gate-runs`, async (c) => {
     const [projectError, project] = repository.find(c.req.param("id"));
     if (projectError) return fail(c, projectError);

@@ -21,6 +21,7 @@ import {
 import { factoryQueryOptions, routinesQueryOptions } from "~/features/factory";
 import { FlowsPage, flowsQueryOptions } from "~/features/flows";
 import {
+  gateRunsQueryOptions,
   NewProjectPage,
   ProjectPage,
   ProjectsPage,
@@ -288,6 +289,7 @@ const projectRoute = createRoute({
   loader: ({ params }) =>
     Promise.all([
       load(projectQueryOptions(params.projectId)),
+      load(gateRunsQueryOptions(params.projectId)),
       load(profilesQueryOptions()),
       load(tasksQueryOptions()),
       load(checksQueryOptions()),

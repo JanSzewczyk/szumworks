@@ -1,11 +1,12 @@
 import { expect, fn } from "storybook/test";
 import preview from "#.storybook/preview";
 
-import { gateRun, project } from "../test/story-data";
+import { gateRun, gateRunSummary, project } from "../test/story-data";
 import { GateTab } from "./gate-tab";
 
 const meta = preview.meta({
   args: {
+    history: [],
     onRun: fn(),
     project: project(),
     run: gateRun("passed", ["passed", "passed", "passed"])
@@ -53,4 +54,20 @@ export const NoFolder = meta.story({ args: { project: project({ folderState: "mi
 
 NoFolder.test("Cannot run without the folder", async ({ canvas }) => {
   await expect(canvas.getByRole("button", { name: "Run the gate" })).toBeDisabled();
+});
+
+export const WithHistory = meta.story({
+  args: {
+    history: [
+      gateRunSummary({ id: "gate" }),
+      gateRunSummary({ commit: "b02c9e1aa", id: "stale", status: "running" }),
+      gateRunSummary({ id: "earlier" })
+    ]
+  }
+});
+
+WithHistory.test("Lists only the finished runs before the last one", async ({ canvas }) => {
+  await expect(canvas.getByRole("heading", { name: "Previous runs" })).toBeVisible();
+  await expect(canvas.getAllByRole("row")).toHaveLength(2);
+  await expect(canvas.queryByText("b02c9e1")).toBeNull();
 });
