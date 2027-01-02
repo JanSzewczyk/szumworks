@@ -111,7 +111,7 @@ Recurring work, set per project in the schedule and off by default:
 
 ### Improvement hunter
 
-Once a week a member with read-only rights looks at the running app (accessibility, loading), at files that are repaired again and again, at GitHub issues and at a folder of notes, if you set one in Settings → Autonomy. A proposal has a problem, evidence, a size and criteria; you accept or reject it.
+Once a week a member with read-only rights looks at the running app (accessibility, loading), at files that are repaired again and again, at GitHub issues and at a folder of notes, if you set one on the project's Configuration tab. A proposal has a problem, evidence, a size and criteria; you accept or reject it.
 
 - The server allows 3 proposals at a time and only evidence it has found itself.
 - A rejected proposal comes back only with evidence that is new since your answer. The same means shared evidence or a similar title.
@@ -119,7 +119,7 @@ Once a week a member with read-only rights looks at the running app (accessibili
 
 ### Automatic merging
 
-Level 2 exists for one class of change: patch versions of development dependencies, read from the lock file (npm, version 3). It is off; you turn it on per project in Settings → Autonomy, where every condition says why it is or is not met. One switch stops it everywhere.
+Level 2 exists for one class of change: patch versions of development dependencies, read from the lock file (npm, version 3). It is off; you turn it on for all projects in Settings → Autonomy and for each project on its Configuration tab, where every condition says why it is or is not met. The switch in Settings stops it everywhere.
 
 - Needed to turn it on and checked again before every merge: 20 changes of this class in a row that you approved without fixes (the number is a setting), required checks on the main branch, a green gate and green CI of exactly this commit, and a good outcome of the previous automatic merge. Unknown counts as not met.
 - A revert, a bug you report or a red main branch after such a merge takes the project back to level 1 and adds a card with the cause.

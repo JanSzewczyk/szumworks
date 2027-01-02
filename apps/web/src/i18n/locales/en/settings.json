@@ -1,24 +1,12 @@
 {
   "autonomy": {
     "allowed": "Automatic merging is on",
-    "allowedHint": "Switching it off stops it in all projects at once.",
-    "cause": "See the run",
+    "allowedHint": "Switching it off stops it in all projects at once. Each project is switched on separately in its Configuration tab.",
     "facts": "{{packages}}. CI green on {{commit}}, {{approvals}} approvals in a row, {{required}} needed. Gate commands: {{commands}}. Branch protection: {{protection}}.",
     "failed": "The conditions could not be checked",
     "hint": "The factory can merge only patch versions of development tools by itself. Every other merge is yours.",
-    "lowered": {
-      "bug": "Switched off on {{date}}, because a bug was found in a merged change.",
-      "ci-red": "Switched off on {{date}}, because CI on the main branch failed after a merge.",
-      "reverted": "Switched off on {{date}}, because a merged change was reverted."
-    },
     "merges": "Merged automatically",
-    "met": "Met",
     "noMerges": "Nothing has been merged automatically yet.",
-    "noProjects": "Add a project first.",
-    "notMet": "Not met",
-    "project": "Merge automatically: {{project}}",
-    "requiredOf": "Approvals in a row without fixes: {{project}}",
-    "save": "Save number",
     "title": "Automatic merging"
   },
   "builtIn": {
@@ -37,15 +25,6 @@
     "none": "none",
     "title": "Data and backups",
     "version": "App version"
-  },
-  "discovery": {
-    "done": "Proposals of the last 30 days: {{total}}, done: {{done}}.",
-    "hint": "Switch it on in the Schedule. The hunter only reads, and adds at most 3 proposals at a time.",
-    "notes": "Notes folder: {{project}}",
-    "notesHint": "Full path to the notes about this project. They are only read. Left empty, the hunter sees none.",
-    "save": "Save folder",
-    "saved": "Folder saved",
-    "title": "Looking for improvements"
   },
   "groups": {
     "autonomy": "Autonomy",

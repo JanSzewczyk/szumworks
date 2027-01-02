@@ -45,11 +45,11 @@ Set them in the shell; no `.env` file is loaded.
 | Group | Content |
 | --- | --- |
 | General | Theme, language |
-| Autonomy | Automatic merging, discovery |
+| Autonomy | Automatic merging for all projects |
 | Team | Link to the configuration of the Foreman, default member limits, agent sources |
 | Data | App version, data folder status |
 
-The limits, the daily budget and containers are set on the page of the [Foreman](../product/factory.md#limits).
+These apply to all projects. The limits, the daily budget and containers are set on the page of the [Foreman](../product/factory.md#limits), and what belongs to one project on its [Configuration tab](../product/projects-and-team.md#project-settings).
 
 ## First use
 
