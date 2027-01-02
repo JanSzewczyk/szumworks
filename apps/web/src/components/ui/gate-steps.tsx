@@ -57,7 +57,9 @@ function StepRow({ step, started }: StepRowProps) {
       <li className="group flex flex-col">
         <div className="grid grid-cols-[1rem_minmax(0,1fr)_auto_1.5rem] items-center gap-3 px-4 py-1">
           <StepIcon status={status} />
-          <code className={`text-code py-1 break-all ${status === StepStatus.PENDING ? "text-muted-foreground" : ""}`}>
+          <code
+            className={`text-code justify-self-start py-1 break-all ${status === StepStatus.PENDING ? "text-muted-foreground" : ""}`}
+          >
             {command}
           </code>
           <span className="text-mute tabular-nums">{note()}</span>

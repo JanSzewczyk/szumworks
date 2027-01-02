@@ -579,7 +579,7 @@ export default interface Resources {
     },
     "page": {
       "noRepository": "Nie ma repozytorium w {{path}}",
-      "noRepositoryHint": "Wskaż nowy folder w polu „Folder” i zapisz. Ustawienia projektu zostaną zachowane.",
+      "noRepositoryHint": "Wskaż nowy folder w polu „Folder” w zakładce „Konfiguracja” i zapisz. Ustawienia projektu zostaną zachowane.",
       "remove": "Usuń projekt",
       "removeHint": "Znikną ustawienia projektu, jego zespół, zadania, ustawienia Strażnika i historia bramki. Repozytorium na dysku zostanie bez zmian.",
       "removeTitle": "Usunąć {{name}} z Szumworks?",

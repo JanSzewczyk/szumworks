@@ -173,7 +173,7 @@
   },
   "page": {
     "noRepository": "There is no repository in {{path}}",
-    "noRepositoryHint": "Enter the new folder in the “Folder” field and save. The project settings are kept.",
+    "noRepositoryHint": "Enter the new folder in the “Folder” field on the Configuration tab and save. The project settings are kept.",
     "remove": "Remove project",
     "removeHint": "The project settings, its team, tasks, Guard settings and gate history are removed. The repository on disk stays as it is.",
     "removeTitle": "Remove {{name}} from Szumworks?",
