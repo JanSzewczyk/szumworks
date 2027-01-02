@@ -257,7 +257,7 @@ is in the queue, without reasons. Which reasons mean "on hold" is in `shared` (`
 
 | Reason | Button leads to |
 | --- | --- |
-| `reviews` | The change, or the project's runs when there are several |
+| `reviews` | The change, or the project's runs when there are several, or none to decide yet |
 | `line-off` | The switches of the lines; the project's configuration when the line is on and its level only reports |
 | `budget` | Limits |
 | `gate-not-green`, `project-off` | The project |

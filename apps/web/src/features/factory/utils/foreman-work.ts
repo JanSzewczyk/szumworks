@@ -54,9 +54,13 @@ export function foremanWork(
   };
 }
 
-/** When the agents were done with a run. A change that waits for the user has no end yet. */
-export function endOf({ finishedAt, updatedAt }: Pick<RunSummary, "finishedAt" | "updatedAt">): string {
-  return finishedAt ?? updatedAt;
+/** When the agents were done with a run. One that waits for the user's decision has no end yet, only the step it waits in. */
+export function endOf({
+  currentStep,
+  finishedAt,
+  updatedAt
+}: Pick<RunSummary, "currentStep" | "finishedAt" | "updatedAt">): string {
+  return finishedAt ?? currentStep?.startedAt ?? updatedAt;
 }
 
 /** What the agents finished last, with the work that waits for the user's decision. */

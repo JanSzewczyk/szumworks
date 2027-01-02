@@ -63,11 +63,16 @@ test("the last runs are the finished ones and those that wait for a decision, ne
     runSummary({ id: "working", updatedAt: "2026-03-02T11:59:00.000Z" }),
     runSummary({ finishedAt: "2026-03-02T08:00:00.000Z", id: "oldest", status: "merged" }),
     runSummary({ finishedAt: "2026-03-02T09:00:00.000Z", id: "reported", status: "reported" }),
-    runSummary({ id: "decision", status: "waiting-decision", updatedAt: "2026-03-02T11:00:00.000Z" }),
+    runSummary({
+      currentStep: { kind: "decision", memberId: null, memberName: null, startedAt: "2026-03-02T09:30:00.000Z" },
+      id: "decision",
+      status: "waiting-decision",
+      updatedAt: "2026-03-02T11:59:00.000Z"
+    }),
     runSummary({ finishedAt: "2026-03-02T10:00:00.000Z", id: "closed", status: "closed" })
   ];
 
-  expect(lastRuns(runs).map(({ id }) => id)).toEqual(["decision", "closed", "reported"]);
+  expect(lastRuns(runs).map(({ id }) => id)).toEqual(["closed", "decision", "reported"]);
 });
 
 test("recurring work has no priority, and that of a removed task is not known", () => {
