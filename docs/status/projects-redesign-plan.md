@@ -12,17 +12,17 @@ Run `npm install` first: dependencies changed on main.
 
 Stacked PRs, one per row; each branch starts from the previous one, the first from `main`.
 
-| PR | Stage |
-| --- | --- |
-| 1 | 0, rescan bug (and this plan) |
-| 2 | 3, check history |
-| 3 | 4a, project page: tabs, overview, switch off, removal |
-| 4 | 5, schedule tab |
-| 5 | 4b, gate history |
-| 6 | 4c, configuration and rescan |
-| 7 | 6, adding a project |
-| 8 | 7, list and activity |
-| 9 | 8, project filter |
+| PR | Stage | Built in |
+| --- | --- | --- |
+| 1 | 0, rescan bug (and this plan) | [20](https://github.com/JanSzewczyk/szumworks/pull/20) |
+| 2 | 3, check history | [22](https://github.com/JanSzewczyk/szumworks/pull/22) |
+| 3 | 4a, project page: tabs, overview, switch off, removal | [24](https://github.com/JanSzewczyk/szumworks/pull/24) |
+| 4 | 5, schedule tab | — |
+| 5 | 4b, gate history | — |
+| 6 | 4c, configuration and rescan | — |
+| 7 | 6, adding a project | — |
+| 8 | 7, list and activity | — |
+| 9 | 8, project filter | — |
 
 The open decisions at the end are settled as recommended.
 
