@@ -36,7 +36,11 @@ function MemberCell({ routine, members, label, onChange }: MemberCellProps) {
   if (roles.size === 0) return <span className="text-mute">{t("noModel")}</span>;
 
   const fitting = members.filter((member) => member.enabled && roles.has(member.settings.role));
-  if (fitting.length === 0) {
+  /** Whoever was chosen stays on the list, or the reason for a refusal would not be seen and could not be changed. */
+  const assigned =
+    routine.memberId === null || fitting.some((member) => member.id === routine.memberId) ? null : routine.memberId;
+  const assignedName = members.find((member) => member.id === assigned)?.settings.name;
+  if (fitting.length === 0 && assigned === null) {
     return (
       <Button asChild className="text-primary-text px-0" size="sm" variant="link">
         <Link params={{ projectId: routine.projectId }} to="/team/$projectId">
@@ -50,7 +54,7 @@ function MemberCell({ routine, members, label, onChange }: MemberCellProps) {
       aria-label={t("memberLabel", { label })}
       className="w-48"
       onValueChange={(value) => onChange(value === AUTOMATIC ? null : value)}
-      value={fitting.some((member) => member.id === routine.memberId) ? (routine.memberId ?? AUTOMATIC) : AUTOMATIC}
+      value={routine.memberId ?? AUTOMATIC}
     >
       <SelectContent>
         <SelectItem value={AUTOMATIC}>{t("byRole")}</SelectItem>
@@ -59,6 +63,11 @@ function MemberCell({ routine, members, label, onChange }: MemberCellProps) {
             {member.settings.name}
           </SelectItem>
         ))}
+        {assigned === null ? null : (
+          <SelectItem value={assigned}>
+            {assignedName ? t("memberUnfit", { name: assignedName }) : t("memberGone")}
+          </SelectItem>
+        )}
       </SelectContent>
     </Select>
   );

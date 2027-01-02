@@ -99,3 +99,18 @@ export const PutOff = meta.story({
 PutOff.test("Says why it has not started", async ({ canvas }) => {
   await expect(canvas.getByText("The daily budget is used up.")).toBeVisible();
 });
+
+export const MemberSwitchedOff = meta.story({
+  args: {
+    members: [{ ...member("dev", "Developer", "developer"), enabled: false }],
+    routines: [routine("dependencies", { enabled: true, memberId: "dev" })]
+  }
+});
+
+MemberSwitchedOff.test("Shows who was chosen and lets the user choose again", async ({ args, canvas, userEvent }) => {
+  const select = canvas.getByRole("combobox", { name: "Who: Dependency updates, store" });
+  await expect(select).toHaveTextContent("Developer (cannot do this)");
+  await userEvent.click(select);
+  await userEvent.click(await screen.findByRole("option", { name: "By role" }));
+  await expect(args.onConfigure).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ memberId: null }));
+});
