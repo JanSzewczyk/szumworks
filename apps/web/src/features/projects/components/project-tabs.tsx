@@ -35,7 +35,7 @@ export function ProjectTabs({ gate }: ProjectTabsProps) {
   const { t } = useTranslation("projects");
 
   return (
-    <TabsList className="border-border w-full justify-start overflow-x-auto border-b" variant="line">
+    <TabsList className="border-border w-full justify-start overflow-x-auto overflow-y-hidden border-b" variant="line">
       {PROJECT_TABS.map((tab) => (
         <TabsTrigger className="flex-none" key={tab} value={tab}>
           {t(`tabs.${tab}`)}
