@@ -4,7 +4,7 @@
 
 Built-in rules, no model. Every minute it tries routines first, then ready tasks by priority, then age. Features are excluded; their slices are not.
 
-It starts work only when the factory, the project and the line ([Projects](#projects)) are on, the project gate is green, the limits leave room, and Docker is there when the run must be [contained](../security/security.md#containers). Work that changes code also needs line level 1 or higher; reports run at level 0. Work refused for another reason is tried again after 15 minutes.
+It starts work only when the factory, the project and the line ([Projects](#projects)) are on, the project gate is green (`triage` runs on a red one too), the limits leave room, and Docker is there when the run must be [contained](../security/security.md#containers). Work that changes code also needs line level 1 or higher; reports run at level 0. Work refused for another reason is tried again after 15 minutes.
 
 Switching the factory or a project off stops new runs of the Foreman at once; runs under way finish and wait for the decision. A run started by hand (also "Run now") ignores the factory switch but obeys the limits.
 
@@ -68,10 +68,17 @@ Set per project in the [dialog of the Foreman](#projects); all off by default. T
 | `coverage` | 14 days | tester or reviewer | `typescript:coverage-gaps` | Up to 5 ideas |
 | `dead-code` | 30 days | reviewer or tester | `typescript:dead-code` | One idea for a removal |
 | `repository` | 91 days | server, no model | | A report on repository settings |
-| `triage` | 1 day | specialist | | Ideas from issues and check results |
+| `triage` | 1 day | specialist | | Ideas from issues and security alerts; the cause of a red CI or gate |
 
 Available intervals: 1, 7, 14, 30, 91 days. The named skills must be installed in Claude Code.
 
-Issue text is data: the server reads it and hands it over, and triage can only add ideas.
+### Triage
+
+- Issues and `security` alerts become new ideas. `dependabot` and `names` tasks are left alone: their lists are complete.
+- A red `ci` or `gate`: the Guard's own task, while it is an idea, gets the cause, the place in the code, more criteria and the module. Title, links, priority and the Guard's criterion stay. No second task is made.
+- The logs of the failed CI steps (up to 3 workflows) or the output of the failed gate command are files in the run's checkout, with the project's secrets replaced. A log that cannot be read is named in the run's log and does not stop the analysis.
+- A task that changed during the analysis, was taken on or is a public issue is not touched.
+- Each red CI run or gate commit is analysed once, also when no cause was found. A newer one replaces the cause, or removes it when none is found. With nothing new no model is asked.
+- Everything read is data. Triage can only add ideas and explain the Guard's tasks.
 
 For checks without a model see [Guard](tasks-and-board.md#guard).

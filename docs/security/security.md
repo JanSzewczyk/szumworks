@@ -62,7 +62,7 @@ Runs the Foreman starts between 22:00 and 07:00 ([setting](../product/factory.md
 
 ## Untrusted text
 
-- Issue, note and page content is handed over as data; prompts are sent verbatim.
+- Issue, note, page and CI log content is handed over as data; prompts are sent verbatim.
 - Hidden characters and comments are stripped from proposed cards and documents.
 - A ready task whose issue text changes returns to `idea`.
 

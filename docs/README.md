@@ -33,6 +33,7 @@ The source of truth for what Szumworks is, how it behaves and how it is built.
 | Security | [Security](security/security.md) | Threats, guards, sandbox, containers, limits of protection |
 | Operations | [Setup](operations/setup.md) | Requirements, install, configuration |
 | | [Data and troubleshooting](operations/data-and-troubleshooting.md) | Backups, restarts, why work stops |
+| | [Releases](operations/releases.md) | How a version is made and where it is shown |
 | Development | [Conventions](development/conventions.md) | Code rules, how to add things |
 | | [Testing](development/testing.md) | Gate, test projects, CI, trial runs |
 | | [Decisions](development/decisions.md) | What was chosen and why |

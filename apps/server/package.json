@@ -1,6 +1,5 @@
 {
   "name": "@szumworks/server",
-  "version": "0.1.0",
   "private": true,
   "type": "module",
   "imports": {
@@ -17,7 +16,7 @@
     "@logtape/logtape": "^2.4.3",
     "@logtape/pretty": "^2.4.3",
     "@logtape/redaction": "^2.4.3",
-    "@szumworks/shared": "^0.1.0",
+    "@szumworks/shared": "*",
     "@t3-oss/env-core": "^0.13.11",
     "axe-core": "^4.14.1",
     "better-sqlite3": "^13.2.0",
