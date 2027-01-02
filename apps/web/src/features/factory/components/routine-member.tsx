@@ -56,7 +56,8 @@ export function RoutineMember({
   if (fitting.length === 0 && assigned === null && routine.kind === RoutineKind.DISCOVERY) {
     return (
       <Button
-        className="justify-self-start"
+        /** Wider than half of a phone's row. */
+        className="justify-self-start max-sm:col-span-2"
         disabled={pending}
         onClick={onAddHunter}
         size="sm"
