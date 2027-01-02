@@ -4,13 +4,13 @@
 
 Built-in rules, no model. Every minute it tries routines first, then ready tasks by priority, then age. Features are excluded; their slices are not.
 
-It starts work only when the factory, the project and the line (Team page) are on, the project gate is green (`triage` runs on a red one too), the limits leave room, and Docker is there when the run must be [contained](../security/security.md#containers). Work that changes code also needs line level 1 or higher; reports run at level 0. Work refused for another reason is tried again after 15 minutes.
+It starts work only when the factory, the project and the line ([Projects](#projects)) are on, the project gate is green (`triage` runs on a red one too), the limits leave room, and Docker is there when the run must be [contained](../security/security.md#containers). Work that changes code also needs line level 1 or higher; reports run at level 0. Work refused for another reason is tried again after 15 minutes.
 
 Switching the factory or a project off stops new runs of the Foreman at once; runs under way finish and wait for the decision. A run started by hand (also "Run now") ignores the factory switch but obeys the limits.
 
 ### Page
 
-`/team/foreman` has the switch of the factory, off by default, above two tabs: the overview and the [configuration](#limits) (`?tab=config`), with the limits and [unattended work](#unattended-work).
+`/team/foreman` has the switch of the factory, off by default, above two tabs: the overview and the [configuration](#limits) (`?tab=config`), with the limits, the [projects](#projects) and [unattended work](#unattended-work).
 
 The overview shows:
 
@@ -42,13 +42,23 @@ Foreman → Configuration (`/team/foreman?tab=config`).
 - Publishing never waits for a place.
 - A change sent back while its project is full waits and goes on by itself.
 
+## Projects
+
+On the same tab: a row per project with its switch, the lines that are on and how many of the seven [routines](#recurring-work) are. Switching a project off stops its Guard checks too.
+
+"Change" opens the project's dialog, which has an address of its own (`?tab=config&project=$projectId`; an unknown project leads to the tab): the switches of the lines, and for each routine whether it is on, how often it runs and who does it. The [level of a line](projects-and-team.md#project-page) is set in the project.
+
+- Only what changed is saved, one request per routine and one for the lines. A routine of a line that is being switched on is saved before the line, so that the Foreman does not start it with the old settings.
+- What could not be saved stays in the open dialog with the reason at its row; the rest is saved and is not sent again.
+- "Search for improvements" without a hunter in the project offers "Add hunter", which adds one at once.
+
 ## Unattended work
 
 On the same tab: whether runs the Foreman starts in the given hours (22 to 7 by default) run in a [container](../security/security.md#containers), and the addresses they may reach. The same hour in both fields means the whole day. No address closes the network, so a project that downloads packages cannot be prepared.
 
 ## Recurring work
 
-Set per project on the Schedule page or the project's [Schedule tab](projects-and-team.md#project-page); all off by default. `discovery` belongs to the discovery line, the others to the maintenance line; the Foreman's switches and the limits apply. A time missed during sleep is caught up once.
+Set per project in the [dialog of the Foreman](#projects); all off by default. The Schedule page and the project's [Schedule tab](projects-and-team.md#project-page) show it, with "Run now" and a link to the dialog. `discovery` belongs to the discovery line, the others to the maintenance line; the Foreman's switches and the limits apply. A time missed during sleep is caught up once.
 
 | Routine | Default | Who | Skill | Result |
 | --- | --- | --- | --- | --- |

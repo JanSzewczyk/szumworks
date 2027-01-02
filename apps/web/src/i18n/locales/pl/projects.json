@@ -166,9 +166,9 @@
   },
   "edit": {
     "autonomyElsewhere": "Automatyczne scalanie włączysz osobno, na karcie obok linii pracy.",
-    "lines": "Zmień linie",
-    "linesHint": "Jaką pracę Szumworks podejmuje i jak daleko idzie sam.",
-    "linesTitle": "Linie pracy w {{name}}",
+    "lines": "Zmień poziomy linii",
+    "linesHint": "Jak daleko Szumworks idzie sam w każdej linii.",
+    "linesTitle": "Poziomy linii pracy w {{name}}",
     "modules": "Zmień moduły",
     "modulesHint": "Nowe polecenia zadziałają przy następnym uruchomieniu bramki.",
     "modulesTitle": "Moduły projektu {{name}}",
@@ -288,7 +288,7 @@
     "view": "Zobacz bramkę"
   },
   "improvements": {
-    "about": "Włączasz je w zakładce Harmonogram. Łowca tylko czyta i dodaje najwyżej 3 propozycje naraz.",
+    "about": "Włączasz je w konfiguracji Brygadzisty. Łowca tylko czyta i dodaje najwyżej 3 propozycje naraz.",
     "done": "Propozycje z ostatnich 30 dni: {{total}}, zrobione: {{done}}.",
     "failed": "Nie udało się odczytać ustawień",
     "notes": "Folder notatek",
@@ -315,7 +315,13 @@
       "1": "Przygotowuje zmianę",
       "off": "Wyłączona"
     },
-    "title": "Linie pracy"
+    "switch": "Włącz lub wyłącz",
+    "switchIn": "Włącz lub wyłącz linie projektu {{name}}",
+    "title": "Linie pracy",
+    "whenOn": {
+      "0": "Po włączeniu czyta i raportuje",
+      "1": "Po włączeniu przygotowuje zmianę"
+    }
   },
   "list": {
     "actions": "Akcje",

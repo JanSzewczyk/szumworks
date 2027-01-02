@@ -39,14 +39,14 @@ A project sets each line on or off with a level: 0 read and report, 1 prepare a 
 | Dashboard | `/dashboard` | Sees what waits for them and whether the factory is on |
 | Tasks | `/tasks` | Writes tasks and criteria; publishes them to GitHub |
 | Runs | `/runs`, `/runs/$runId` | Follows steps, reads changes and evidence, decides, merges |
-| Schedule | `/schedule` | Sets Guard checks and recurring work |
+| Schedule | `/schedule` | Sets Guard checks; sees recurring work and runs it |
 | Statistics | `/statistics` | Compares results |
 | Evaluations | `/evaluations` | Compares team variants on saved cases |
 | Flows | `/flows`, `/flows/$flowId`, `/flows/$flowId/edit` | Sees every flow and which ones differ from the built-in; reads a flow as a graph or a list; edits its steps on either of them, restores a version |
-| Projects | `/projects`, `/projects/$projectId` and its `/gate`, `/schedule`, `/config` | Adds repositories; sees a project's state, activity, gate and schedule; sets modules, gate commands and lines; switches a project off or removes it |
+| Projects | `/projects`, `/projects/$projectId` and its `/gate`, `/schedule`, `/config` | Adds repositories; sees a project's state, activity, gate and schedule; sets modules, gate commands, the levels of lines, automatic merging and the notes folder; switches a project off or removes it |
 | Team | `/team`, `/projects/$projectId/team` | Manages members, templates, the agent catalog |
-| Foreman | `/team/foreman` | Switches the factory; sees what runs, what is on hold and why; sets the limits and unattended work |
-| Settings | `/settings` | Language, theme, projects folder, automatic merging, discovery, default member limits, data |
+| Foreman | `/team/foreman` | Switches the factory; sees what runs, what is on hold and why; sets the limits, lines and recurring work per project, and unattended work |
+| Settings | `/settings` | Language, theme, projects folder, automatic merging, default member limits, data |
 
 The interface is Polish or English; it follows the browser until a language is chosen.
 

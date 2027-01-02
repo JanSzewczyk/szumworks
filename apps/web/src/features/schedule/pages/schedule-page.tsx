@@ -9,7 +9,7 @@ import { useProjects } from "~/features/projects";
 import { useTeams } from "~/features/team";
 import { live, REFRESH_MS } from "~/lib/query-client";
 import { CheckRow } from "../components/check-row";
-import { RoutinesTable } from "../components/routines-table";
+import { ChangeRoutinesLink, RoutinesTable } from "../components/routines-table";
 import { ScheduleHeader } from "../components/schedule-header";
 import { useCheckAction } from "../mutations/use-check-action";
 import { useRoutineActions } from "../mutations/use-routine-actions";
@@ -28,7 +28,6 @@ function Routines({ project, routines, members }: RoutinesProps) {
     <RoutinesTable
       members={members}
       onAddHunter={actions.addHunter}
-      onConfigure={actions.configure}
       onRun={actions.run}
       pending={actions.pending}
       project={project}
@@ -77,6 +76,10 @@ export function SchedulePage() {
                   ))}
               </TableBody>
             </Table>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+              <h3 className="text-heading-h4">{t("routinesTitle")}</h3>
+              <ChangeRoutinesLink project={project} />
+            </div>
             {project.enabled && !factoryEnabled ? (
               <p className="text-mute">
                 <Trans

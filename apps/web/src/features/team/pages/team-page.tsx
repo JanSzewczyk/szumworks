@@ -24,11 +24,9 @@ import i18next from "i18next";
 import { CircleAlertIcon, PlusIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { SelectField } from "~/components/ui/select-field";
-import { useFactory, useSetService } from "~/features/factory";
 import { useProjects } from "~/features/projects";
 import { useRuns } from "~/features/runs";
 import { useChecks } from "~/features/schedule";
-import { ForemanCard } from "../components/foreman-card";
 import { GuardCard } from "../components/guard-card";
 import { MemberCard } from "../components/member-card";
 import { useAddFromTemplates } from "../mutations/use-add-from-templates";
@@ -107,7 +105,6 @@ export function TeamPage({ projectId, fallback }: TeamPageProps) {
   const members = useTeam(projectId);
   const templates = useTemplates();
   const checks = useChecks().filter((check) => check.projectId === projectId);
-  const factory = useFactory();
   const runs = useRuns();
   const propose = useProposeTeam(projectId, {
     onProposed(proposed) {
@@ -115,7 +112,6 @@ export function TeamPage({ projectId, fallback }: TeamPageProps) {
     }
   });
   const add = useAddFromTemplates(projectId);
-  const serve = useSetService(projectId);
   const project = projects.find((item) => item.id === projectId);
   if (!project) return fallback;
   const problems = members.length > 0 ? coverageProblems(project.modules, members) : [];
@@ -204,12 +200,6 @@ export function TeamPage({ projectId, fallback }: TeamPageProps) {
       )}
 
       <div className="grid items-start gap-4 lg:grid-cols-2">
-        <ForemanCard
-          factory={factory}
-          onChange={(service) => serve.mutate(service)}
-          pending={serve.isPending}
-          project={project}
-        />
         <GuardCard checks={checks} projectId={project.id} />
       </div>
 

@@ -16,7 +16,8 @@ import { useTranslation } from "react-i18next";
 
 import { SaveError } from "~/components/ui/save-error";
 import { type ProjectChange, type ProjectValues, projectResolver, toValues } from "../schemas/project-form-values";
-import { LineFields } from "./line-fields";
+import { withLevels } from "../utils/line-mode";
+import { LevelFields } from "./level-fields";
 import { ModuleListFields } from "./module-list-fields";
 import { RepositoryFields } from "./repository-fields";
 
@@ -100,7 +101,7 @@ type EditDialogProps = EditProps &
     triggerLabel: string;
     title: string;
     description: string;
-    width: "2xl" | "3xl" | "4xl";
+    width: "2xl" | "3xl";
   };
 
 function EditDialog({ triggerLabel, title, description, width, ...form }: EditDialogProps) {
@@ -169,16 +170,19 @@ export function LinesDialog(props: EditProps) {
       {...props}
       description={t("edit.linesHint")}
       keys={["lines"]}
+      onSave={(change) =>
+        props.onSave((current) => ({ ...current, lines: withLevels(current.lines, change(current).lines) }))
+      }
       title={t("edit.linesTitle", { name: props.project.name })}
       triggerLabel={t("edit.lines")}
-      width="4xl"
+      width="3xl"
     >
       {(control) => (
         <>
           <Controller
             control={control}
             name="lines"
-            render={({ field }) => <LineFields lines={field.value} onChange={field.onChange} />}
+            render={({ field }) => <LevelFields lines={field.value} onChange={field.onChange} />}
           />
           <p className="text-mute">{t("edit.autonomyElsewhere")}</p>
         </>

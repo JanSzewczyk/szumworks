@@ -13,7 +13,7 @@
     "configure": "Configuration",
     "configureForeman": "Configuration of the Foreman",
     "foreman": "Foreman",
-    "foremanHint": "Limits, unattended work",
+    "foremanHint": "Limits, projects, unattended work",
     "title": "Built-in agents"
   },
   "data": {

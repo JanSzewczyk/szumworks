@@ -13,7 +13,7 @@
     "configure": "Konfiguracja",
     "configureForeman": "Konfiguracja Brygadzisty",
     "foreman": "Brygadzista",
-    "foremanHint": "Limity, praca bez nadzoru",
+    "foremanHint": "Limity, projekty, praca bez nadzoru",
     "title": "Wbudowani agenci"
   },
   "data": {

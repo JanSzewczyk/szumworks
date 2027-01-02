@@ -143,7 +143,7 @@ Working.test("Work on hold says why and leads to where it can be changed", async
   await expect(canvas.getByText("Line “New features” is off")).toBeVisible();
   await expect(canvas.getByRole("link", { name: "Change lines: Shortcuts" })).toHaveAttribute(
     "href",
-    "/projects/shop/team"
+    "/team/foreman?project=shop&tab=config"
   );
   await expect(canvas.getByRole("link", { name: "Shortcuts" })).toHaveAttribute("href", "/tasks?task=shortcuts");
 });

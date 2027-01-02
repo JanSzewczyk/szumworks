@@ -36,6 +36,7 @@ export default defineConfig({
       "projects:gate.step.*",
       "projects:lines.about.*",
       "projects:lines.modes.*",
+      "projects:lines.whenOn.*",
       "projects:merging.lowered.*",
       "projects:rescan.titles.*",
       "projects:status.*",

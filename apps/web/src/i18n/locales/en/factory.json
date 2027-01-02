@@ -74,6 +74,19 @@
     "saved": "Limits saved",
     "title": "Limits"
   },
+  "projects": {
+    "change": "Change",
+    "changeIn": "Change: {{name}}",
+    "dialogHint": "The Foreman in this project",
+    "enabled": "Enabled",
+    "enabledIn": "Foreman in {{name}}",
+    "hint": "A project switched off stops the Guard too.",
+    "lines": "Lines of work",
+    "noLines": "None",
+    "noRoutines": "None",
+    "routines": "Recurring work",
+    "routinesOf": "{{enabled}} of {{total}}"
+  },
   "tabs": {
     "config": "Configuration",
     "overview": "Overview"

@@ -14,13 +14,13 @@ import { FolderGit2Icon, PlusIcon } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 
+import { useSwitchProject } from "~/features/factory";
 import { useRuns } from "~/features/runs";
 import { live, REFRESH_MS } from "~/lib/query-client";
 import { ProjectMenu } from "../components/project-menu";
 import { ProjectsTable } from "../components/projects-table";
 import { RemoveProjectDialog } from "../components/remove-project-dialog";
 import { useRemoveProject } from "../mutations/use-remove-project";
-import { useSwitchProject } from "../mutations/use-switch-project";
 import { useActivity } from "../queries/use-activity";
 import { useProjects } from "../queries/use-projects";
 
@@ -47,7 +47,7 @@ function RowActions({ project, blocked, gateRunning }: RowActionsProps) {
   const { t } = useTranslation("projects");
   const [removing, setRemoving] = React.useState(false);
   const menuRef = React.useRef<HTMLButtonElement>(null);
-  const power = useSwitchProject(project);
+  const serve = useSwitchProject();
   const remove = useRemoveProject(project.id, { listed: true });
 
   return (
@@ -59,9 +59,9 @@ function RowActions({ project, blocked, gateRunning }: RowActionsProps) {
           remove.reset();
           setRemoving(true);
         }}
-        onSwitch={power.switchTo}
+        onSwitch={(enabled) => serve.mutate({ enabled, project })}
         project={project}
-        switching={power.isPending}
+        switching={serve.isPending}
         variant="ghost"
       />
       <RemoveProjectDialog

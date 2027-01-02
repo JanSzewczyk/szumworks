@@ -1,10 +1,10 @@
 import { Alert, AlertDescription, Button, Table, TableBody, TableCell, TableRow } from "@szum-tech/design-system";
 import { cn } from "@szum-tech/design-system/utils";
 import { CHECK_INTERVALS } from "@szumworks/shared/constants/check";
-import { ROUTINE_INTERVALS } from "@szumworks/shared/constants/routine";
 import type { Check } from "@szumworks/shared/schemas/check";
 import type { Project } from "@szumworks/shared/schemas/project";
 import type { Routine } from "@szumworks/shared/schemas/routine";
+import type { Member } from "@szumworks/shared/schemas/team";
 import { CheckKind, CheckOutcome } from "@szumworks/shared/types/check";
 import { Link } from "@tanstack/react-router";
 import { InfoIcon, PlayIcon, PowerOffIcon } from "lucide-react";
@@ -12,19 +12,12 @@ import * as React from "react";
 import { Trans, useTranslation } from "react-i18next";
 
 import { Elapsed } from "~/components/ui/elapsed";
+import { CELL, HEADER, NAME, NEXT, ROW, RUN } from "../constants/table";
 import { formatTime } from "../utils/labels";
 import { CheckStateBadge } from "./check-state-badge";
-import { RoutineMember } from "./routine-member";
+import { ChangeRoutinesLink, RoutinesTable } from "./routines-table";
 import { ScheduleDialog, type ScheduleDialogProps } from "./schedule-dialog";
 import { ScheduleHeader } from "./schedule-header";
-
-/** In a narrow window a row becomes a block, with its run button in the corner. */
-const ROW = "max-md:relative max-md:flex max-md:flex-col max-md:items-start max-md:gap-2 max-md:py-4";
-const CELL = "max-md:p-0";
-const NAME = "whitespace-normal max-md:p-0 max-md:pe-10";
-const NEXT = "text-muted-foreground max-md:hidden";
-const HEADER = "max-md:hidden";
-const RUN = "max-md:absolute max-md:end-0 max-md:top-3";
 
 type CheckItemProps = {
   check: Check;
@@ -135,14 +128,30 @@ function Section({ title, action, children }: SectionProps) {
 
 type ProjectScheduleProps = Omit<ScheduleDialogProps, "project"> & {
   project: Pick<Project, "enabled" | "id" | "name">;
+  routines: Array<Routine>;
+  /** Of this project. */
+  members: Array<Member>;
   factoryEnabled: boolean;
+  /** A run or the hunter is being started. */
+  pending: boolean;
+  onAddHunter(): void;
   onRunCheck(check: Check): void;
   onRunRoutine(routine: Routine): void;
 };
 
-/** The checks and the recurring work of one project, changed in a dialog. */
-export function ProjectSchedule({ factoryEnabled, onRunCheck, onRunRoutine, ...schedule }: ProjectScheduleProps) {
-  const { project, checks, routines, members, pending, onAddHunter } = schedule;
+/** The checks of one project, changed in a dialog, and its recurring work, changed at the foreman's. */
+export function ProjectSchedule({
+  project,
+  checks,
+  routines,
+  members,
+  factoryEnabled,
+  pending,
+  onAddHunter,
+  onConfigureCheck,
+  onRunCheck,
+  onRunRoutine
+}: ProjectScheduleProps) {
   const { t } = useTranslation("schedule");
   const enabled = checks.filter((check) => check.enabled).length;
 
@@ -163,7 +172,7 @@ export function ProjectSchedule({ factoryEnabled, onRunCheck, onRunRoutine, ...s
       )}
 
       <Section
-        action={<ScheduleDialog {...schedule} />}
+        action={<ScheduleDialog checks={checks} onConfigureCheck={onConfigureCheck} project={project} />}
         title={enabled === 0 ? t("headline.none") : t("headline.some", { enabled, total: checks.length })}
       >
         <Table aria-label={t("dialog.checks")}>
@@ -176,7 +185,7 @@ export function ProjectSchedule({ factoryEnabled, onRunCheck, onRunRoutine, ...s
         </Table>
       </Section>
 
-      <Section title={t("routinesTitle")}>
+      <Section action={<ChangeRoutinesLink project={project} />} title={t("routinesTitle")}>
         {project.enabled && !factoryEnabled ? (
           <Alert>
             <InfoIcon />
@@ -185,71 +194,14 @@ export function ProjectSchedule({ factoryEnabled, onRunCheck, onRunRoutine, ...s
             </AlertDescription>
           </Alert>
         ) : null}
-        <Table aria-label={t("routinesTitle")}>
-          <ScheduleHeader
-            className={HEADER}
-            columns={[t("routine"), t("frequency"), t("member"), t("lastStart"), t("nextRoutine")]}
-          />
-          <TableBody>
-            {routines.map((routine) => {
-              const label = `${t(`routines.${routine.kind}.title`)}, ${project.name}`;
-              const interval = ROUTINE_INTERVALS.find((days) => days === routine.intervalDays);
-              const frequency = interval ? t(`days.${interval}`) : "–";
-              return (
-                <TableRow className={ROW} key={routine.kind}>
-                  <TableCell className={NAME}>
-                    <div className="font-medium">{t(`routines.${routine.kind}.title`)}</div>
-                    <div className="text-mute">{t(`routines.${routine.kind}.result`)}</div>
-                    {routine.message ? (
-                      <div className="text-body-sm text-warning-text wrap-anywhere">{routine.message}</div>
-                    ) : null}
-                  </TableCell>
-                  <TableCell className={cn(CELL, !routine.enabled && "text-muted-foreground")}>
-                    {routine.enabled ? frequency : t("disabled")}
-                  </TableCell>
-                  <TableCell className={CELL}>
-                    <RoutineMember
-                      label={label}
-                      members={members}
-                      onAddHunter={onAddHunter}
-                      pending={pending}
-                      routine={routine}
-                    />
-                  </TableCell>
-                  <TableCell className={CELL}>
-                    {routine.runId ? (
-                      <Link
-                        className="text-primary-text hover:underline"
-                        params={{ runId: routine.runId }}
-                        to="/runs/$runId"
-                      >
-                        {formatTime(routine.lastRunAt)}
-                      </Link>
-                    ) : (
-                      <span className="text-small">
-                        {routine.lastRunAt ? formatTime(routine.lastRunAt) : t("never")}
-                      </span>
-                    )}
-                  </TableCell>
-                  <TableCell className={NEXT}>{routine.enabled ? formatTime(routine.nextRunAt) : "–"}</TableCell>
-                  <TableCell className={cn(CELL, "text-end")}>
-                    <Button
-                      aria-label={t("runNowLabel", { label })}
-                      className={RUN}
-                      disabled={pending}
-                      onClick={() => onRunRoutine(routine)}
-                      size="icon-sm"
-                      title={t("runNow")}
-                      variant="ghost"
-                    >
-                      <PlayIcon />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
+        <RoutinesTable
+          members={members}
+          onAddHunter={onAddHunter}
+          onRun={onRunRoutine}
+          pending={pending}
+          project={project}
+          routines={routines}
+        />
       </Section>
     </div>
   );

@@ -5,10 +5,10 @@ import { useNavigate } from "@tanstack/react-router";
 import { CircleAlertIcon } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
+import { useSwitchProject } from "~/features/factory";
 import { useRuns } from "~/features/runs";
 import { useWatchedChecks } from "~/features/schedule";
 import { useRemoveProject } from "../mutations/use-remove-project";
-import { useSwitchProject } from "../mutations/use-switch-project";
 import { useUpdateProject } from "../mutations/use-update-project";
 import { useWatchedProject } from "../queries/use-project";
 import { useRepositoryDetails } from "../queries/use-repository-details";
@@ -40,7 +40,7 @@ export function ProjectLayout({ projectId, tab, onTabChange, children }: Project
   const navigate = useNavigate();
   const [removing, setRemoving] = React.useState(false);
   const menuRef = React.useRef<HTMLButtonElement>(null);
-  const power = useSwitchProject(project);
+  const serve = useSwitchProject();
   const save = useUpdateProject(project.id, { onSaved: () => void toast.success(t("common:savedChanges")) });
   const remove = useRemoveProject(project.id, { onRemoved: () => navigate({ to: "/projects" }) });
   const { dialog, open: rescanning, rescan } = useRescan(project);
@@ -64,9 +64,9 @@ export function ProjectLayout({ projectId, tab, onTabChange, children }: Project
           setRemoving(true);
         }}
         onRescan={() => rescan(menuRef.current)}
-        onSwitch={power.switchTo}
+        onSwitch={(enabled) => serve.mutate({ enabled, project })}
         project={project}
-        switching={power.isPending}
+        switching={serve.isPending}
       />
 
       {/* Every tab is a page that loads, so the arrow keys only move between them. */}

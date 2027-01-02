@@ -28,17 +28,6 @@
   "enabled": "Enabled",
   "firstProject": "Add a project first",
   "firstProjectHint": "A team is put together for a project, based on its modules.",
-  "foreman": {
-    "changeLimits": "Factory limits",
-    "enabled": "Project enabled",
-    "factoryOff": "The factory is off, so nothing starts by itself. Turn it on at the <foremanLink>Foreman</foremanLink>.",
-    "hint": "Built in, uses no model. Starts ready tasks and recurring work.",
-    "initials": "FO",
-    "limits": "In this project: runs at once {{runs}}, changes for your decision {{reviews}}.",
-    "projectOff": "The project is off: nothing new starts and the Guard's checks rest too. Runs under way finish and wait for your decision.",
-    "reportsOnly": "{{line}} (reports only)",
-    "title": "Foreman"
-  },
   "goneModule": "{{path}} (no longer in the project)",
   "guard": {
     "enabled": "Guard enabled",

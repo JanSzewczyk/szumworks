@@ -2,6 +2,8 @@
   "addHunter": "Add an improvement hunter",
   "addMember": "Add a team member",
   "byRole": "By role",
+  "change": "Change",
+  "changeRoutines": "Change recurring work of {{name}}",
   "check": "Check",
   "checks": {
     "ci": "Red CI on the main branch",
@@ -20,9 +22,9 @@
   "dialog": {
     "checks": "Checks",
     "done": "Done",
-    "open": "Change schedule",
+    "open": "Change checks of {{name}}",
     "saved": "Changes are saved right away.",
-    "title": "Schedule of {{name}}"
+    "title": "Checks of {{name}}"
   },
   "disabled": "Off",
   "emptyHint": "Checks appear once you add a project.",
@@ -52,6 +54,7 @@
   "next": "next {{time}}",
   "nextCheck": "Next",
   "nextRoutine": "Next",
+  "noAgent": "No agent",
   "noModel": "Szumworks, without a model",
   "off": "off",
   "openTask": "Open task",

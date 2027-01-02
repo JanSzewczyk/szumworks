@@ -25,7 +25,6 @@ const meta = preview.meta({
     members: [member("dev", "Developer", "developer"), member("test", "Tester", "tester")],
     onAddHunter: fn(),
     onConfigureCheck: fn(),
-    onConfigureRoutine: fn(),
     onRunCheck: fn(),
     onRunRoutine: fn(),
     pending: false,
@@ -68,6 +67,14 @@ Scheduled.test("Runs a check and a routine on demand", async ({ args, canvas, us
 Scheduled.test("Adds the hunter that looking for improvements needs", async ({ args, canvas, userEvent }) => {
   await userEvent.click(canvas.getByRole("button", { name: "Add an improvement hunter" }));
   await expect(args.onAddHunter).toHaveBeenCalledOnce();
+});
+
+Scheduled.test("Leads to the foreman to change the recurring work", async ({ canvas }) => {
+  await expect(canvas.queryByRole("combobox")).not.toBeInTheDocument();
+  await expect(canvas.getByRole("link", { name: "Change recurring work of store" })).toHaveAttribute(
+    "href",
+    "/team/foreman?project=store&tab=config"
+  );
 });
 
 export const CheckRunning = meta.story({
