@@ -32,6 +32,7 @@ import { useTranslation } from "react-i18next";
 import { ClaudeUsage } from "~/features/claude-usage";
 import { ProfileButton } from "~/features/settings";
 import { useTheme } from "~/lib/theme";
+import { APP_VERSION } from "~/lib/version";
 import { AppBreadcrumbs } from "./app-breadcrumbs";
 import { AppLogo } from "./app-logo";
 import { StaleNotice } from "./load-states";
@@ -60,9 +61,12 @@ function HomeLink() {
     <SidebarMenu>
       <SidebarMenuItem>
         <SidebarMenuButton asChild size="lg" tooltip="Szumworks">
-          <Link aria-label="Szumworks" onClick={() => setOpenMobile(false)} to="/dashboard">
+          <Link aria-label={`Szumworks v${APP_VERSION}`} onClick={() => setOpenMobile(false)} to="/dashboard">
             <AppLogo />
-            <span className="text-heading-h4">Szumworks</span>
+            <span className="grid min-w-0 flex-1">
+              <span className="text-heading-h4 truncate">Szumworks</span>
+              <span className="text-muted-foreground text-body-xs truncate">v{APP_VERSION}</span>
+            </span>
           </Link>
         </SidebarMenuButton>
       </SidebarMenuItem>

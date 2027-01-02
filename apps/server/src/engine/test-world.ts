@@ -70,7 +70,10 @@ type World = {
   routines: RoutineRepository;
   specs: SpecRepository;
   foreman: Foreman;
-  /** Answers of `gh` by the path that was asked for; anything else is not found. */
+  /**
+   * Answers of `gh` by the path that was asked for, or by the beginning of the whole command when the name has a
+   * space; anything else is not found. Text is answered as it is.
+   */
   gh: Record<string, unknown>;
   github: {
     isDown: boolean;
@@ -257,12 +260,14 @@ export function newEngine(): Engine {
 }
 
 const fakeGh: Gh = (args) => {
-  const answer = world.gh[args[1] ?? ""];
+  const command = args.join(" ");
+  const name = Object.keys(world.gh).find((key) => key.includes(" ") && command.startsWith(key));
+  const answer = world.gh[name ?? args[1] ?? ""];
   if (answer instanceof ServiceError) return Promise.resolve([answer, null]);
   return Promise.resolve(
     answer === undefined
       ? [new ServiceError(ServiceErrorCode.UNAVAILABLE, "gh: Not Found (HTTP 404)"), null]
-      : [null, JSON.stringify(answer)]
+      : [null, typeof answer === "string" ? answer : JSON.stringify(answer)]
   );
 };
 
