@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
 import { EvidenceSource, type ImprovementEvidence } from "@szumworks/shared/improvement";
+import i18next from "i18next";
 import type { Worktree } from "#engine/worktree";
 
 /**
@@ -52,7 +53,7 @@ export async function brokenPlaces(tree: Worktree, commit: string): Promise<Arra
         level: Math.floor(subjects.length / REPAIRS),
         since: null,
         source: EvidenceSource.HISTORY,
-        text: `${file}: ${subjects.length}`,
+        text: i18next.t("routine:proposal.repaired", { count: subjects.length, days: HISTORY_DAYS, file }),
         url: null
       },
       text: subjects.slice(0, 5).join("\n")

@@ -21,7 +21,7 @@ export const AutonomyCondition = {
   MAIN_CI: "main-ci",
   /** What the last automatic merge led to is known, and it was good. */
   PREVIOUS: "previous",
-  /** The main branch takes a change only from a pull request with required checks. */
+  /** The main branch requires checks before a merge. Unknown is not protected. */
   PROTECTION: "protection"
 } as const;
 

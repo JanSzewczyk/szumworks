@@ -32,11 +32,11 @@ export default interface Resources {
       "criterion": "Przyczyna jest znana i główna gałąź jest zielona",
       "next": "Projekt wrócił do poziomu 1. Automatyczne łączenie da się włączyć znowu po {{required}} kolejnych zmianach zatwierdzonych bez poprawek.",
       "reasons": {
-        "bug": "Zmiana połączona automatycznie ({{commit}}) wprowadziła błąd.",
-        "ci-red": "Po automatycznym połączeniu zmiany ({{commit}}) CI głównej gałęzi jest czerwone.",
-        "reverted": "Zmiana połączona automatycznie ({{commit}}) została cofnięta."
+        "bug": "Zmiana scalona automatycznie ({{commit}}) wprowadziła błąd.",
+        "ci-red": "Po automatycznym scaleniu zmiany ({{commit}}) CI głównej gałęzi jest czerwone.",
+        "reverted": "Zmiana scalona automatycznie ({{commit}}) została cofnięta."
       },
-      "title": "Wyjaśnić nieudane automatyczne połączenie w projekcie {{project}}"
+      "title": "Wyjaśnić nieudane automatyczne scalenie w projekcie {{project}}"
     },
     "gate": {
       "green": "Bramka projektu jest zielona.",
@@ -59,9 +59,9 @@ export default interface Resources {
     },
     "notMerged": "Ta zmiana czeka na Twoją decyzję. {{reason}}",
     "previous": {
-      "good": "Poprzednie automatyczne połączenie nie narobiło szkód.",
-      "none": "Nie ma nierozliczonego automatycznego połączenia.",
-      "open": "Nie wiadomo jeszcze, czym skończyło się poprzednie automatyczne połączenie."
+      "good": "Poprzednie automatyczne scalenie nie narobiło szkód.",
+      "none": "Nie ma nierozliczonego automatycznego scalenia.",
+      "open": "Nie wiadomo jeszcze, czym skończyło się poprzednie automatyczne scalenie."
     },
     "protection": {
       "off": "Gałąź {{branch}} nie wymaga żadnych sprawdzeń albo nie da się tego odczytać z GitHuba.",
@@ -382,7 +382,12 @@ export default interface Resources {
     "notesGone": "Nie można odczytać folderu notatek, więc pominięto notatki.",
     "nothingNew": "Nie ma nowych zgłoszeń ani wyników kontroli.",
     "proposal": {
+      "broken": "{{rule}} (strona {{page}}, liczba miejsc: {{places}})",
       "evidence": "Dowody:\n\n{{evidence}}",
+      "repaired_few": "{{file}}: {{count}} naprawy w ostatnich {{days}} dniach",
+      "repaired_many": "{{file}}: {{count}} napraw w ostatnich {{days}} dniach",
+      "repaired_one": "{{file}}: {{count}} naprawa w ostatnich {{days}} dniach",
+      "repaired_other": "{{file}}: {{count}} naprawy w ostatnich {{days}} dniach",
       "size_large": "Szacowany rozmiar: duży.",
       "size_medium": "Szacowany rozmiar: średni.",
       "size_small": "Szacowany rozmiar: mały."

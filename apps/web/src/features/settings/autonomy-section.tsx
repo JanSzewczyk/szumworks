@@ -34,7 +34,9 @@ type ProjectLevelProps = {
 function ProjectLevel({ project, pending, onConfigure }: ProjectLevelProps) {
   const { t } = useTranslation("settings");
   const id = React.useId();
-  const [required, setRequired] = React.useState(project.required);
+  /** Nothing until the user types, so a saved number is always the one on screen. */
+  const [typed, setTyped] = React.useState<number | null>(null);
+  const required = typed ?? project.required;
   const { conditions, isEnabled, lowered, projectName } = project;
   const isReady = conditions.every(({ isMet }) => isMet);
 
@@ -75,10 +77,10 @@ function ProjectLevel({ project, pending, onConfigure }: ProjectLevelProps) {
           onConfigure({ isEnabled, required });
         }}
       >
-        <div className="w-72 max-w-full">
+        <div className="w-96 max-w-full">
           <NumberField
             label={t("autonomy.requiredOf", { project: projectName })}
-            onValueChange={setRequired}
+            onValueChange={setTyped}
             value={required}
           />
         </div>
@@ -142,7 +144,7 @@ export function AutonomySettings({ autonomy, pending, onConfigure, onSwitch }: A
         {autonomy.projects.length === 0 ? <p className="text-mute py-4">{t("autonomy.noProjects")}</p> : null}
         {autonomy.projects.map((project) => (
           <ProjectLevel
-            key={`${project.projectId}:${project.required}`}
+            key={project.projectId}
             onConfigure={(input) => onConfigure(project.projectId, input)}
             pending={pending}
             project={project}

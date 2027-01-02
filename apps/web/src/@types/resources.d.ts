@@ -930,6 +930,7 @@ export default interface Resources {
       "hint": "Przebiegi, które fabryka sama zaczyna w tych godzinach, wykonują polecenia w kontenerze Dockera. Bez Dockera nie ruszają.",
       "hosts": "Dozwolone adresy",
       "hostsHint": "Jeden w wierszu, np. registry.npmjs.org. Puste pole zamyka sieć, więc projekty, które pobierają pakiety, się nie przygotują.",
+      "notReady": "Nie działa: {{reason}}",
       "ready": "Działa",
       "save": "Zapisz kontener",
       "saved": "Ustawienia kontenera zapisane",

@@ -1,6 +1,7 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { EvidenceSource } from "@szumworks/shared/improvement";
 import axe from "axe-core";
+import i18next from "i18next";
 import type { Page } from "playwright-core";
 import { z } from "zod";
 import type { AgentTool } from "#adapters/agent-runner";
@@ -66,7 +67,7 @@ export function measuringTools(
     const lines = ViolationsSchema.parse(answer).flatMap(({ count, id, targets }) => {
       const help = known.get(id);
       if (help === undefined) return [];
-      const text = `${help}: ${placeOf(page)}, ${count}`;
+      const text = i18next.t("routine:proposal.broken", { page: placeOf(page), places: count, rule: help });
       return [`${record(`app:${id}`, text)}\n  ${targets.join("\n  ")}`];
     });
     return lines.length > 0 ? lines.join("\n") : "No accessibility problem that a program can find.";
