@@ -6,6 +6,7 @@ export const ApiPath = {
   BOARD: "/api/board",
   CHECKS: "/api/checks",
   CLAUDE_USAGE: "/api/claude-usage",
+  EVALUATIONS: "/api/evaluations",
   FACTORY: "/api/factory",
   IDENTITY: "/api/identity",
   LANGUAGE: "/api/language",
@@ -18,6 +19,7 @@ export const ApiPath = {
   PROJECTS: "/api/projects",
   ROUTINES: "/api/routines",
   RUNS: "/api/runs",
+  STATISTICS: "/api/statistics",
   SYSTEM_STATUS: "/api/system/status",
   TASKS: "/api/tasks",
   TEMPLATES: "/api/team-templates"

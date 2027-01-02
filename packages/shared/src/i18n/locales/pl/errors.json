@@ -58,6 +58,7 @@
   "noTask": "Nie ma takiego zadania",
   "noTemplate": "Nie ma takiego wzorca",
   "notGitRepository": "To nie jest repozytorium Gita",
+  "outcomeNotMerged": "Oznaczyć można tylko scaloną zmianę",
   "planNotApproved": "Plan tej funkcji nie jest zatwierdzony",
   "pluginsMissing": "{{member}} potrzebuje pluginów, których nie ma na tym komputerze: {{plugins}}",
   "pluginsNotLoaded": "Claude Code nie wczytał pluginów: {{plugins}}",

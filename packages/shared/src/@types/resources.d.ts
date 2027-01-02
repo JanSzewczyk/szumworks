@@ -153,6 +153,7 @@ export default interface Resources {
     "noTask": "Nie ma takiego zadania",
     "noTemplate": "Nie ma takiego wzorca",
     "notGitRepository": "To nie jest repozytorium Gita",
+    "outcomeNotMerged": "Oznaczyć można tylko scaloną zmianę",
     "planNotApproved": "Plan tej funkcji nie jest zatwierdzony",
     "pluginsMissing": "{{member}} potrzebuje pluginów, których nie ma na tym komputerze: {{plugins}}",
     "pluginsNotLoaded": "Claude Code nie wczytał pluginów: {{plugins}}",
@@ -308,13 +309,17 @@ export default interface Resources {
   },
   "validation": {
     "answer": "Wpisz odpowiedź",
+    "bugNote": "Napisz, na czym polegał błąd",
     "checkInterval": "Częstotliwość to co najmniej 15 minut",
+    "chooseCase": "Wybierz co najmniej jeden przypadek",
+    "chooseMember": "Wybierz członka zespołu",
     "chooseModule": "Wybierz moduł",
     "chooseProject": "Wybierz projekt",
     "costPositive": "Limit kosztu musi być dodatni",
     "emptyCommand": "Polecenie nie może być puste",
     "emptyCriterion": "Kryterium nie może być puste",
     "envName": "Niepoprawna nazwa zmiennej",
+    "evaluationBudget": "Budżet musi być dodatnią kwotą, najwyżej 1000 USD",
     "factoryBudget": "Budżet musi być dodatnią kwotą. Zostaw puste pole, żeby go nie ustawiać.",
     "factoryCount": "Podaj liczbę całkowitą od 1 do 20",
     "factoryRounds": "Podaj liczbę całkowitą od 0 do 10",
@@ -333,7 +338,9 @@ export default interface Resources {
     "targetFolder": "Podaj folder docelowy",
     "timePositive": "Limit czasu musi być dodatnią liczbą całkowitą",
     "title": "Podaj tytuł",
+    "trialCount": "Podaj liczbę całkowitą od 1 do {{max}}",
     "turnsPositive": "Limit tur musi być dodatnią liczbą całkowitą",
-    "uniqueModulePaths": "Ścieżki modułów nie mogą się powtarzać"
+    "uniqueModulePaths": "Ścieżki modułów nie mogą się powtarzać",
+    "variantCount": "Dodaj od 1 do {{max}} wariantów"
   }
 }

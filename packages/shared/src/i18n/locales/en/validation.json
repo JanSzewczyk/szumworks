@@ -1,12 +1,16 @@
 {
   "answer": "Write an answer",
+  "bugNote": "Write what the bug was",
   "checkInterval": "The frequency is at least 15 minutes",
+  "chooseCase": "Choose at least one case",
+  "chooseMember": "Choose a team member",
   "chooseModule": "Choose a module",
   "chooseProject": "Choose a project",
   "costPositive": "The cost limit must be positive",
   "emptyCommand": "A command cannot be empty",
   "emptyCriterion": "A criterion cannot be empty",
   "envName": "Invalid variable name",
+  "evaluationBudget": "The budget must be a positive amount, at most $1000",
   "factoryBudget": "The budget must be a positive amount. Leave it empty to have none.",
   "factoryCount": "Enter a whole number from 1 to 20",
   "factoryRounds": "Enter a whole number from 0 to 10",
@@ -25,6 +29,8 @@
   "targetFolder": "Enter a target folder",
   "timePositive": "The time limit must be a positive whole number",
   "title": "Enter a title",
+  "trialCount": "Enter a whole number from 1 to {{max}}",
   "turnsPositive": "The turn limit must be a positive whole number",
-  "uniqueModulePaths": "Module paths cannot repeat"
+  "uniqueModulePaths": "Module paths cannot repeat",
+  "variantCount": "Add from 1 to {{max}} variants"
 }
