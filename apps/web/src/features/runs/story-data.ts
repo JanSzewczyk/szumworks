@@ -160,6 +160,7 @@ export function runDetails(values: Partial<RunDetails> = {}): RunDetails {
     evidence: [proof()],
     hold: null,
     notes: [],
+    outcome: null,
     questions: [],
     repository: "acme/store",
     run: run(),

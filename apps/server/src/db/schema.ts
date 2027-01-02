@@ -1,5 +1,13 @@
 import type { CheckOutcome } from "@szumworks/shared/check";
 import type { CheckKind } from "@szumworks/shared/check-kind";
+import type {
+  CaseSet,
+  CaseState,
+  EvaluationStatus,
+  Judgement,
+  StopReason,
+  TrialOutcome
+} from "@szumworks/shared/evaluation";
 import type { RunFlow, RunStepKind } from "@szumworks/shared/flow";
 import type { GateRun, GateStep, LineKind, ModuleInput, Project, ProjectInput } from "@szumworks/shared/project";
 import type { RoutineKind } from "@szumworks/shared/routine";
@@ -17,10 +25,18 @@ import type {
   RunTask
 } from "@szumworks/shared/run";
 import type { SlicePart, TaskKind, TaskPriority, TaskState } from "@szumworks/shared/task";
-import type { MemberOverrides, MemberRole, MemberSettings, Scope, TemplateInput } from "@szumworks/shared/team";
+import type {
+  MemberModel,
+  MemberOverrides,
+  MemberRole,
+  MemberSettings,
+  Scope,
+  TemplateInput
+} from "@szumworks/shared/team";
 import { index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 import type { CardSnapshot } from "#board/card";
+import type { CaseFeature, ChoiceRecord, VariantRecord } from "#evals/records";
 
 export const settings = sqliteTable("settings", {
   key: text().primaryKey(),
@@ -489,4 +505,119 @@ export const runDecisions = sqliteTable(
     waitingMs: integer("waiting_ms").notNull()
   },
   (table) => [index("run_decisions_run").on(table.runId)]
+);
+
+/**
+ * What became of a change after its merge. Most of it is found in git and on GitHub; the user adds what only they
+ * can know.
+ */
+export const runOutcomes = sqliteTable("run_outcomes", {
+  bugAt: integer("bug_at", { mode: "timestamp_ms" }),
+  bugNote: text("bug_note").notNull().default(""),
+  checkedAt: integer("checked_at", { mode: "timestamp_ms" }),
+  /** Of the main branch on the merge commit. */
+  ci: text().$type<CiState>(),
+  /** Whether someone added commits of their own to the pull request. `null` until GitHub was asked. */
+  isEdited: integer("is_edited", { mode: "boolean" }),
+  mergeCommit: text("merge_commit"),
+  /** `null` beside a date: the user marked it by hand. */
+  revertCommit: text("revert_commit"),
+  revertedAt: integer("reverted_at", { mode: "timestamp_ms" }),
+  runId: text("run_id")
+    .primaryKey()
+    .references(() => runs.id, { onDelete: "cascade" })
+});
+
+/** A finished run kept as a question with a known answer. Its commits are kept apart from the project's repository. */
+export const evalCases = sqliteTable(
+  "eval_cases",
+  {
+    baseCommit: text("base_commit").notNull(),
+    /** Criteria the hidden tests prove, as places in the task's list, from 1. */
+    covered: text({ mode: "json" }).$type<Array<number>>().notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    /** What a slice was built on besides the repository, as it was when the case was saved. */
+    feature: text({ mode: "json" }).$type<CaseFeature>(),
+    flow: text().$type<RunFlow>().notNull(),
+    id: text().primaryKey(),
+    isSolved: integer("is_solved", { mode: "boolean" }).notNull(),
+    modulePaths: text("module_paths", { mode: "json" }).$type<Array<string>>().notNull(),
+    /** The commands and modules that fit the commit the case begins with. */
+    project: text({ mode: "json" }).$type<Project>().notNull(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    runCostUsd: real("run_cost_usd").notNull(),
+    runId: text("run_id").notNull(),
+    set: text("case_set").$type<CaseSet>().notNull(),
+    solutionCommit: text("solution_commit").notNull(),
+    state: text().$type<CaseState>().notNull(),
+    stateDetail: text("state_detail").notNull().default(""),
+    task: text({ mode: "json" }).$type<RunTask>().notNull(),
+    /** Test files of the change that no session of a trial may see. */
+    tests: text({ mode: "json" }).$type<Array<string>>().notNull()
+  },
+  (table) => [uniqueIndex("eval_cases_run").on(table.runId), index("eval_cases_project").on(table.projectId)]
+);
+
+/** One comparison of variants on a set of cases, with everything it is made with as it was at the start. */
+export const evaluations = sqliteTable(
+  "evaluations",
+  {
+    budgetUsd: real("budget_usd").notNull(),
+    choice: text({ mode: "json" }).$type<ChoiceRecord>(),
+    /** Of the whole team, to tell later whether it has changed. */
+    configVersionId: text("config_version_id")
+      .notNull()
+      .references(() => configVersions.id),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    finishedAt: integer("finished_at", { mode: "timestamp_ms" }),
+    id: text().primaryKey(),
+    judgeModel: text("judge_model").$type<MemberModel>().notNull(),
+    projectId: text("project_id").notNull(),
+    projectName: text("project_name").notNull(),
+    set: text("case_set").$type<CaseSet>().notNull(),
+    /** Of the agents, skills and plugins the team is built on, which are files that anyone can change meanwhile. */
+    sourcesDigest: text("sources_digest").notNull(),
+    status: text().$type<EvaluationStatus>().notNull(),
+    stopDetail: text("stop_detail").notNull().default(""),
+    stopReason: text("stop_reason").$type<StopReason>(),
+    trials: integer().notNull(),
+    variants: text({ mode: "json" }).$type<Array<VariantRecord>>().notNull()
+  },
+  (table) => [index("evaluations_project").on(table.projectId, table.createdAt)]
+);
+
+/** One try at a case by one variant. Its run is in the storage of the evaluations, not among the runs here. */
+export const evalTrials = sqliteTable(
+  "eval_trials",
+  {
+    /** As it was at the start; the case itself may be removed later. */
+    caseId: text("case_id").notNull(),
+    costUsd: real("cost_usd").notNull().default(0),
+    durationMs: integer("duration_ms").notNull().default(0),
+    evaluationId: text("evaluation_id")
+      .notNull()
+      .references(() => evaluations.id, { onDelete: "cascade" }),
+    gate: integer({ mode: "boolean" }),
+    id: text().primaryKey(),
+    /** Part of the cost, kept apart because the run knows nothing of it. */
+    judgeCostUsd: real("judge_cost_usd").notNull().default(0),
+    judgement: text({ mode: "json" }).$type<Judgement>(),
+    /** Which of the tries of the same variant at the same case, from 1. */
+    number: integer().notNull(),
+    outcome: text().$type<TrialOutcome>(),
+    /** Order in which the trials are done, from 1. */
+    position: integer().notNull(),
+    reason: text({ mode: "json" }).$type<Failure>(),
+    rounds: integer().notNull().default(0),
+    runId: text("run_id"),
+    startedAt: integer("started_at", { mode: "timestamp_ms" }),
+    tests: text({ mode: "json" }).$type<Array<GateStep>>(),
+    title: text().notNull(),
+    userVerdict: integer("user_verdict", { mode: "boolean" }),
+    /** Place in the evaluation's list of variants. */
+    variant: integer().notNull()
+  },
+  (table) => [uniqueIndex("eval_trials_place").on(table.evaluationId, table.position)]
 );

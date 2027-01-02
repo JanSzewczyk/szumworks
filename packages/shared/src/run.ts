@@ -272,6 +272,39 @@ export const CiState = { FAILED: "failed", NONE: "none", PASSED: "passed", PENDI
 
 export type CiState = (typeof CiState)[keyof typeof CiState];
 
+/** What became of a change after its merge. */
+export const OutcomeSchema = z.object({
+  /** When the user said that a bug was found in it, and what they wrote about it. */
+  bugAt: z.iso.datetime().nullable(),
+  bugNote: z.string(),
+  /** Of the main branch on the merge commit. */
+  ci: z.enum(CiState).nullable(),
+  mergeCommit: z.string().nullable(),
+  revertCommit: z.string().nullable(),
+  revertedAt: z.iso.datetime().nullable()
+});
+
+export type Outcome = z.infer<typeof OutcomeSchema>;
+
+export const EMPTY_OUTCOME: Outcome = {
+  bugAt: null,
+  bugNote: "",
+  ci: null,
+  mergeCommit: null,
+  revertCommit: null,
+  revertedAt: null
+};
+
+/** What the user knows and no check can find. */
+export const OutcomeInputSchema = z
+  .strictObject({ bugNote: z.string().trim(), hasBug: z.boolean(), isReverted: z.boolean() })
+  .refine(({ bugNote, hasBug }) => !hasBug || bugNote !== "", {
+    error: () => i18next.t("validation:bugNote"),
+    path: ["bugNote"]
+  });
+
+export type OutcomeInput = z.infer<typeof OutcomeInputSchema>;
+
 export const RunSchema = z.object({
   baseCommit: z.string(),
   baseRef: z.string(),
@@ -368,6 +401,8 @@ export const RunDetailsSchema = z.object({
   /** What a run that waits for room waits for. */
   hold: z.enum(HoldReason).nullable(),
   notes: z.array(ReviewNoteSchema),
+  /** `null` until the change is merged. */
+  outcome: OutcomeSchema.nullable(),
   questions: z.array(RunQuestionSchema),
   /** `null` when the project has no GitHub repository to publish to. */
   repository: z.string().nullable(),

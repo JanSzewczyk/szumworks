@@ -58,6 +58,7 @@
   "noTask": "There is no such task",
   "noTemplate": "There is no such template",
   "notGitRepository": "This is not a Git repository",
+  "outcomeNotMerged": "Only a merged change can be marked",
   "planNotApproved": "The plan of this feature is not approved",
   "pluginsMissing": "{{member}} needs plugins that are not on this machine: {{plugins}}",
   "pluginsNotLoaded": "Claude Code could not load the plugins: {{plugins}}",
