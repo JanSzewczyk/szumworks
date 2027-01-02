@@ -18,7 +18,8 @@ const meta = preview.meta({
     limits: DEFAULT_LIMITS,
     onClose: fn(),
     onReturnFocus: fn(),
-    onSave: fn(async () => undefined)
+    onSave: fn(async () => undefined),
+    used: []
   },
   component: EditAgentDialog
 });
@@ -67,11 +68,29 @@ Used.test("Says at the field what is wrong", async ({ args, userEvent }) => {
 
 Used.test("Takes another base", async ({ args, userEvent }) => {
   await userEvent.click(screen.getByRole("button", { name: "Change the base" }));
-  const kind = screen.getByRole("combobox", { name: "Base kind" });
-  await expect(kind).toHaveFocus();
-  await userEvent.click(kind);
-  await userEvent.click(await screen.findByRole("option", { name: "Description only" }));
-  await userEvent.click(await screen.findByRole("button", { name: "Save changes" }));
+  await expect(screen.getByRole("tab", { name: "Claude subagent" })).toHaveFocus();
+  await userEvent.click(screen.getByRole("option", { name: /^tester/ }));
+  await userEvent.click(screen.getByRole("button", { name: "Next" }));
+  await expect(screen.getByText("web:tester")).toBeInTheDocument();
+  await expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Web developer");
+  await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  await expect(args.onSave).toHaveBeenCalledWith({ ...AGENT.settings, base: { kind: "agent", ref: "web:tester" } });
+});
+
+Used.test("Goes back to the base it had", async ({ args, userEvent }) => {
+  await userEvent.click(screen.getByRole("button", { name: "Change the base" }));
+  await userEvent.type(screen.getByRole("combobox"), "tester{Enter}");
+  await expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent("tester");
+  await userEvent.click(screen.getByRole("button", { name: "Back" }));
+  await expect(screen.getByText("web:developer")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  await expect(args.onClose).toHaveBeenCalledOnce();
+});
+
+Used.test("Needs a description when it loses its base", async ({ args, userEvent }) => {
+  await userEvent.click(screen.getByRole("button", { name: "Change the base" }));
+  await userEvent.click(screen.getByRole("tab", { name: "Own description" }));
+  await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
   const about = screen.getByRole("textbox", { name: "What it is responsible for" });
   await waitFor(() => expect(about).toBeInvalid());
   await expect(args.onSave).not.toHaveBeenCalled();
@@ -137,9 +156,9 @@ WithoutBase.test("Says that the description is all it has", async () => {
   await expect(screen.getByRole("dialog")).toHaveAccessibleDescription("No project uses it");
 });
 
-export const MissingBase = meta.story({ args: { catalog: catalog("web:developers"), isBaseMissing: true } });
+export const MissingBase = meta.story({ args: { catalog: catalog("app:developer"), isBaseMissing: true } });
 
-MissingBase.test("Opens on the choice of another base", async () => {
-  await expect(await screen.findByRole("combobox", { name: "Base" })).toHaveTextContent("web:developer");
-  await expect(screen.getByText(/web:developers/)).toBeInTheDocument();
+MissingBase.test("Says what the base is most likely called now", async () => {
+  await expect(await screen.findByText("web:developer")).toBeInTheDocument();
+  await expect(screen.getByText(/app:developer/)).toBeInTheDocument();
 });

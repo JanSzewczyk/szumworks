@@ -17,6 +17,8 @@ type SelectFieldProps = {
   options: ReadonlyArray<{ value: string; label: string }>;
   onValueChange(value: string): void;
   disabled?: boolean;
+  /** Shown while `value` is empty. */
+  placeholder?: string | undefined;
   description?: string;
   error?: { message?: string | undefined } | undefined;
   /** Lays the field out as a `FieldRow`. */
@@ -31,6 +33,7 @@ export function SelectField({
   options,
   onValueChange,
   disabled = false,
+  placeholder,
   description,
   error,
   row = false,
@@ -45,6 +48,7 @@ export function SelectField({
       id={id}
       invalid={Boolean(error)}
       onValueChange={onValueChange}
+      placeholder={placeholder}
       ref={ref}
       value={value}
     >

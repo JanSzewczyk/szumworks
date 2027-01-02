@@ -13,4 +13,4 @@ export const ROLE_ORDER: Array<MemberRole> = [
 
 export const MODEL_ORDER: Array<MemberModel> = [MemberModel.SONNET, MemberModel.OPUS, MemberModel.HAIKU];
 
-export const BASE_KIND_ORDER: Array<BaseKind> = [BaseKind.AGENT, BaseKind.SKILL, BaseKind.COMMAND, BaseKind.NONE];
+export const BASE_KIND_ORDER: Array<BaseKind> = [BaseKind.AGENT, BaseKind.SKILL, BaseKind.NONE, BaseKind.COMMAND];

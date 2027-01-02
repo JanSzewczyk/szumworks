@@ -6,15 +6,18 @@
   "addTriage": "Add issue triage",
   "agentDialog": {
     "extra": "Extra instructions",
+    "from": "Base: {{name}}",
+    "next": "Next",
     "noBase": "This is the agent’s whole instruction, because it has no base.",
-    "noBaseLabel": "What it is responsible for"
+    "noBaseLabel": "What it is responsible for",
+    "source": "Choose what the agent is made from."
   },
   "base": "Base",
   "baseKind": "Base kind",
   "baseKinds": {
     "agent": "Claude subagent",
     "command": "Command",
-    "none": "Description only",
+    "none": "Own description",
     "skill": "Claude skill"
   },
   "builtIns": "Built-in",
@@ -22,6 +25,7 @@
   "changeBase": "Change",
   "changeBaseLabel": "Change the base",
   "chooseModule": "Choose a module",
+  "chooseRole": "Choose a role",
   "clearFilters": "Clear filters",
   "command": "Command",
   "coverage": {
@@ -49,6 +53,7 @@
   },
   "editAgent": "Edit",
   "enabled": "Enabled",
+  "enterCommand": "Enter the command",
   "facts": {
     "checking_one": "{{count}} check running",
     "checking_other": "{{count}} checks running",
@@ -95,7 +100,6 @@
   "incomplete": "The team is incomplete",
   "inProjects": "In projects",
   "instructions": "Instructions",
-  "invalidTemplate": "Enter a name and fix the limits: they must be positive numbers.",
   "limits": {
     "cost": "{{cost}} per session",
     "minutes_one": "{{count}} minute",
@@ -107,7 +111,6 @@
   "maybe": " Maybe: {{names}}.",
   "moreActions": "More actions",
   "newMember": "New team member",
-  "newTemplate": "New agent",
   "noBase": "Base missing",
   "noMatch": "Nobody matches",
   "noMatchHint": "Change the search or clear the filters.",
@@ -139,6 +142,20 @@
   },
   "permissionsHint": "They come from the role; you can only remove them.",
   "permissionsTitle": "Permissions",
+  "picker": {
+    "chosen": "Chosen",
+    "noAgents": "No Claude subagents",
+    "noMatch": "Nothing matches",
+    "noneHint": "The catalog reads the sources listed in Settings, under “Agent sources”.",
+    "noSkills": "No Claude skills",
+    "searchAgents_one": "Search {{count}} subagent",
+    "searchAgents_other": "Search {{count}} subagents",
+    "searchSkills_one": "Search {{count}} skill",
+    "searchSkills_other": "Search {{count}} skills",
+    "tools": "Tools",
+    "unread": "Files that could not be read: {{total}}. Settings list them under “Agent sources”.",
+    "used": "In the team"
+  },
   "places_one": "{{first}} and {{count}} other",
   "places_other": "{{first}} and {{count}} others",
   "propose": "Propose a team",
@@ -166,7 +183,6 @@
     "tester": "Tester"
   },
   "saveAsTemplate": "Save as agent",
-  "saveTemplate": "Save agent",
   "scope": "Scope",
   "search": "Search",
   "searchAgent": "Search agents",

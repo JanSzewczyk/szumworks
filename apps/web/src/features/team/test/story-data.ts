@@ -1,4 +1,4 @@
-import type { AgentCatalog } from "@szumworks/shared/schemas/agent-catalog";
+import type { AgentCatalog, CatalogEntry } from "@szumworks/shared/schemas/agent-catalog";
 import type { Member, MemberOverrides, Template } from "@szumworks/shared/schemas/team";
 import type { MemberRole } from "@szumworks/shared/types/team";
 
@@ -32,20 +32,26 @@ export function member(templateId: string, projectId: string, values: Partial<Me
   } as Member;
 }
 
-/** A catalog with these subagents, which every project can use. */
+/** A subagent that every project can use. */
+export function entry(name: string, values: Partial<CatalogEntry> = {}): CatalogEntry {
+  return {
+    description: "",
+    file: name,
+    kind: "agent",
+    model: null,
+    name,
+    origin: "plugins",
+    projectId: null,
+    source: "plugin",
+    tools: null,
+    ...values
+  };
+}
+
+/** A catalog with these subagents. */
 export function catalog(...names: Array<string>): AgentCatalog {
   return {
-    entries: names.map((name) => ({
-      description: "",
-      file: name,
-      kind: "agent",
-      model: null,
-      name,
-      origin: "plugins",
-      projectId: null,
-      source: "plugin",
-      tools: null
-    })),
+    entries: names.map((name) => entry(name)),
     errors: [],
     sources: [],
     unreadPlugins: []

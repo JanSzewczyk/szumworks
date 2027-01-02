@@ -80,7 +80,6 @@ import {
   nameCheckQueryOptions,
   parseTeamSearch,
   TeamPage,
-  TemplatePage,
   teamQueryOptions,
   templatesQueryOptions
 } from "~/features/team";
@@ -447,9 +446,16 @@ const projectConfigRoute = createRoute({
 const teamRoute = createRoute({
   component: function TeamRoute() {
     const navigate = teamRoute.useNavigate();
-    const { tab } = teamRoute.useSearch();
+    const { dialog, tab } = teamRoute.useSearch();
     return (
-      <AgentsPage onTabChange={(tab) => void navigate({ replace: true, search: { tab } })} tab={tab ?? "agents"} />
+      <AgentsPage
+        isAdding={dialog === "add"}
+        onAdd={() => void navigate({ resetScroll: false, search: { dialog: "add", tab } })}
+        onAdded={() => navigate({ replace: true, resetScroll: false, search: {} })}
+        onAddingClose={() => navigate({ replace: true, resetScroll: false, search: { tab } })}
+        onTabChange={(tab) => void navigate({ replace: true, search: { tab } })}
+        tab={tab ?? "agents"}
+      />
     );
   },
   getParentRoute: () => rootRoute,
@@ -633,15 +639,13 @@ const catalogRoute = createRoute({
   path: "/team/catalog"
 });
 
-/** A new agent. One that exists is edited on its own page, where its old address leads. */
+/** The old addresses of the editor of agents. */
 const templateRoute = createRoute({
   beforeLoad: ({ params: { templateId } }) => {
-    if (templateId === "new") return;
+    if (templateId === "new") throw redirect({ replace: true, search: { dialog: "add" }, to: "/team" });
     throw redirect({ params: { agentId: templateId }, replace: true, to: "/team/$agentId" });
   },
-  component: TemplatePage,
   getParentRoute: () => rootRoute,
-  loader: () => Promise.all([load(catalogQueryOptions()), load(memberDefaultsQueryOptions())]),
   path: "/team/templates/$templateId"
 });
 

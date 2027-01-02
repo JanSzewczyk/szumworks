@@ -64,7 +64,7 @@ export function FormSelectField<T extends FieldValues, Output>({
   name,
   onPicked,
   ...props
-}: Omit<FormFieldProps<T, Output>, "placeholder" | "row"> & {
+}: Omit<FormFieldProps<T, Output>, "row"> & {
   options: React.ComponentProps<typeof SelectField>["options"];
   /** After the value has changed, for fields that depend on it. */
   onPicked?(value: string): void;

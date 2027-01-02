@@ -354,7 +354,6 @@ Data:
   dialog with the project, scope and, for a developer, "default" (no board yet). It creates a member without overrides.
   A project with one module is not asked about the scope; one that has the agent can be chosen again. The page marks a
   missing base at the base too: an agent in no project has no row to show it.
-- Until step 17, "Add agent" opens today's `/team/templates/new`.
 - "Base missing" exists only on `Member` (`baseMissing`). For an agent without projects compare its base with the catalog.
   A member that overrides the base says nothing about the agent's.
 - Removed: `no-projects.tsx`, the template list on the project team page, the project `Select`.
@@ -363,17 +362,20 @@ Data:
 
 - Dialog, step 1, tabs by base: Claude subagent, Claude skill, own description, command. Subagents and skills have a search,
   groups by plugin and a preview; the ones already in the team are marked but can be chosen again.
-- Step 2: name, role, extra instructions, model, limits, permissions. Name, description and model are filled from the
-  catalog. The role is always asked for: the catalog does not have it.
+  Clicking or Enter chooses; the highlight alone does not, because a search moves it.
+- Step 2: name, role, extra instructions, model, limits, permissions. Name and model are filled from the
+  catalog. Its description only stands in the preview: it says when to use the subagent, which has it already, so it is no
+  extra instruction. The role is always asked for: the catalog does not have it, and a role gives permissions.
 - "Own description" and "Command" have a single step. The description is required for the first one.
 - The global dialog lists only entries of `catalogFor(catalog, null)`. Subagents kept in one repository can be used only in
   that project, so they are added from its Team tab.
-- To check: whether the catalog lists the subagents built into Claude Code (Explore, Plan). They have no file, so
-  probably not.
+- The catalog does not list the subagents built into Claude Code (Explore, Plan): they have no file.
+- The dialog is open at `/team?dialog=add`. After a save it closes on the tab with the agents, with the focus on the new one.
 - The redirect of `/team/templates/$templateId` comes with step 16, which removes the old editor; the one of `new` with step 17.
 - Edit: the same form (`AgentFields`). It names the projects that get the change; `updateTemplate` already records new
   member versions and keeps the project's differences. The form shows the defaults for what the agent leaves out, and
-  `agentInput` keeps it left out. "Change" at the base opens today's kind and name until step 17 brings the catalog picker.
+  `agentInput` keeps it left out. "Change" at the base opens step 1 of the
+  dialog above, and "Back" there returns to the base it had.
 - Delete: in the menu of the agent page. Its dialog is disabled with the reason while a project uses the agent or when it is
   built-in: a disabled menu item could not give the reason by touch.
 - Saved agents live in Szumworks. No `.claude/agents` file is written.

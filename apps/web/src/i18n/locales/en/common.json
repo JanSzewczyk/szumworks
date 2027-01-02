@@ -2,6 +2,7 @@
   "actions": "Actions",
   "addProject": "Add project",
   "all": "All",
+  "back": "Back",
   "builtIn": {
     "change": "Change",
     "changeIn": "Change: {{name}}",

@@ -31,8 +31,7 @@ test.each([
   ["/team/foreman", [TEAM, { label: "Brygadzista" }]],
   ["/team/guard", [TEAM, { label: "Strażnik projektu" }]],
   ["/team/catalog", [TEAM, { label: "Katalog agentów i skilli" }]],
-  ["/team/$agentId", [TEAM, { label: "Recenzent" }]],
-  ["/team/templates/$templateId", [TEAM, { label: "Nowy agent" }]]
+  ["/team/$agentId", [TEAM, { label: "Recenzent" }]]
 ])("the trail of %s", (path, trail) => {
   expect(breadcrumbTrail(path, { flowId: "task", projectId: "p1", templateId: "t1" }, NAMES)).toEqual(trail);
 });

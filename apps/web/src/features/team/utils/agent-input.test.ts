@@ -2,7 +2,8 @@ import { DEFAULT_LIMITS } from "@szumworks/shared/constants/team";
 import type { TemplateInput } from "@szumworks/shared/schemas/team";
 import { expect, test } from "vitest";
 
-import { agentInput, agentValues, withPermission } from "./agent-input";
+import { catalog, entry } from "../test/story-data";
+import { agentInput, agentValues, isChanged, newAgent, withPermission } from "./agent-input";
 
 /** Follows the defaults in its model and its limits, except the turns. */
 const AGENT: TemplateInput = {
@@ -49,4 +50,32 @@ test("permissions stay in the order of the role", () => {
 
   expect(both.removedPermissions).toEqual(["edit-tests", "run-commands"]);
   expect(withPermission(both, "edit-tests", true)).toEqual(start.removedPermissions);
+});
+
+const CATALOG = {
+  ...catalog("web:developer"),
+  entries: [entry("web:tester", { model: "haiku" }), entry("web:developer", { model: "inherit" })]
+};
+
+test("a new agent gets its name and its model from the catalog, and no role", () => {
+  const base = { kind: "agent", ref: "web:tester" } as const;
+  const start = newAgent(base, CATALOG);
+  expect(start).toEqual({ base, model: "haiku", name: "tester" });
+  expect(agentValues(start, DEFAULT_LIMITS).role).toBe("");
+});
+
+test("a model that agents cannot have is left to the defaults", () => {
+  const base = { kind: "agent", ref: "web:developer" } as const;
+  expect(newAgent(base, CATALOG)).toEqual({ base, name: "developer" });
+});
+
+test("a base outside the catalog fills nothing", () => {
+  const base = { kind: "command", ref: "npm test" } as const;
+  expect(newAgent(base, CATALOG)).toEqual({ base });
+  expect(newAgent({ kind: "none", ref: "" }, CATALOG)).toEqual({});
+});
+
+test("a value set back to what it was is no change", () => {
+  expect(isChanged({ ...VALUES }, VALUES)).toBe(false);
+  expect(isChanged({ ...VALUES, name: "Web dev" }, VALUES)).toBe(true);
 });

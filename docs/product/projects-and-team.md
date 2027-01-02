@@ -128,6 +128,23 @@ An agent is defined once for the whole app; a member is that agent in one projec
 - Its state comes from the members made from it. Shown is the first that holds: the base is missing, it waits for the user, it works. A member with a base of its own does not count for the first; an agent no member takes its base from is compared with the catalog.
 - The search looks in the name, the role, and the base or the description. "From Claude" are the agents built on a subagent or a skill, "Own" the others.
 
+### Adding an agent
+
+"Add agent" opens a dialog over the list (`/team?dialog=add`). First comes what the agent is made from:
+
+| Tab | What to give |
+|---|---|
+| Claude subagent, Claude skill | One from the [catalog](#agent-catalog), found by name or description and grouped by plugin. What is chosen is described next to the list. One that an agent is made from already is marked and can be chosen again |
+| Own description | The description, which is all the agent has |
+| Command | The command it runs |
+
+- The first two have their settings in a second step, the others in the same one. The name and, when the catalog gives one the app knows, the model come from the chosen entry and follow another choice until the user changes them. The role is always asked for, because it gives the permissions.
+- The catalog of the dialog has only what every project can use. Subagents and skills kept in one repository are left out.
+- Files of the catalog that could not be read are counted under the list; Settings name them.
+- Going back, or looking at another tab, loses nothing. Closing asks first when something was typed.
+- What is left at its default follows the default later. A refused save keeps the dialog open with everything in it.
+- After a save the list is open with the focus on the new agent, or on "Add agent" when a search hides it.
+
 ### Work
 
 `/team?tab=work` shows the work of the foreman and the guard in one table. A row opens the run or, before there is one, the task; recurring work and a check without an open task open nothing.
@@ -159,7 +176,7 @@ The user drags a row of the queue by its handle: with the mouse, by touch after 
 - "Add to project" asks for the project, the scope and, for a developer, whether it is the default one. It creates a member with no settings of its own. First comes a project that does not have the agent; one that has it can be chosen again, for other modules. The scope is not asked for in a project with one module: the member gets the whole project. When the server refuses, the dialog stays open and says why.
 - "Edit" opens a dialog with everything the agent is set to, for a built-in agent too. It names the projects that get the change.
   - What the agent leaves out is shown with its default and keeps following it after a save. A value set back to the default follows it again.
-  - Another role gives all its permissions back. "Change" at the base opens the kind and the name; a missing base opens by itself.
+  - Another role gives all its permissions back. "Change" at the base opens the same choice as for a new agent; the name and the model stay. "Back" there returns to the base it had. A missing base is marked, with the names it most likely has now.
   - Cancel and Escape ask first when something was changed; a click beside the dialog does nothing. Leaving the page does not ask.
   - A refused save keeps the dialog open with what was typed. When the agent is gone, the page says so after the dialog is closed.
 - "Remove agent" is in the menu next to "Edit" and asks first. For an agent used by a project or a built-in one the same dialog says why it has to stay, and nothing can be removed.
