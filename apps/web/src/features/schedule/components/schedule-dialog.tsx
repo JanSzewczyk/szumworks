@@ -133,7 +133,7 @@ export function ScheduleDialog({
       </DialogTrigger>
       <DialogContent aria-describedby={undefined} width="3xl">
         <DialogHeader>
-          <DialogTitle>{t("dialog.title", { name: project.name })}</DialogTitle>
+          <DialogTitle className="text-heading-h3">{t("dialog.title", { name: project.name })}</DialogTitle>
         </DialogHeader>
         <div className="-mx-4 flex max-h-[60vh] flex-col gap-6 overflow-y-auto px-4">
           <SettingList title={t("dialog.checks")}>
