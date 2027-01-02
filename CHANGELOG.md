@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.10.0](https://github.com/JanSzewczyk/szumworks/compare/v0.9.0...v0.10.0) (2027-01-02)
+
+### Features
+
+* **work:** let the user fix the order of the work of the foreman and the guard ([14b62b1](https://github.com/JanSzewczyk/szumworks/commit/14b62b11ee9ea0ff9a2d7a2d6e8b535c716b6a81))
+
+### Documentation
+
+* link the pull request of step 14 in the plan ([c3a9631](https://github.com/JanSzewczyk/szumworks/commit/c3a96313939b8aae720d4efb26a9d5c9defa4004))
+
+### Code Refactoring
+
+* **shared:** drop the unused type of the order of work ([10b64ae](https://github.com/JanSzewczyk/szumworks/commit/10b64ae7500ae2dcc13dd3e0bab9280bf6b7a6b4))
+
 ## [0.9.0](https://github.com/JanSzewczyk/szumworks/compare/v0.8.0...v0.9.0) (2027-01-02)
 
 ### Features
