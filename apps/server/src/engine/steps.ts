@@ -423,6 +423,7 @@ export function createStepRunner(options: StepOptions) {
     return placeText({
       brief: parts?.find((part) => part.modulePath === step.modulePath)?.brief ?? "",
       documents: parentId ? specs.latest(parentId).filter((document) => wanted.has(document.name)) : [],
+      folder: documents.folderOf(run),
       modulePath: step.modulePath,
       modulePaths: run.modulePaths
     });
@@ -508,9 +509,14 @@ export function createStepRunner(options: StepOptions) {
     }
   }
 
+  /** Where the checkout is on this computer is nobody's business in a pull request. */
+  function withoutFolder(text: string, { folder }: Worktree): string {
+    return text.replaceAll(`${folder}/`, "").replaceAll(folder, ".");
+  }
+
   /** A text as it goes into the log: paths as the project knows them, and no secrets. */
   function cleaner(project: Project, tree: Worktree): (text: string) => string {
-    return (text) => redactSecrets(text.replaceAll(`${tree.folder}/`, ""), project.env).slice(0, MAX_EVENT_TEXT);
+    return (text) => redactSecrets(withoutFolder(text, tree), project.env).slice(0, MAX_EVENT_TEXT);
   }
 
   /** Writes what a session does into the log while it does it. */
@@ -770,8 +776,8 @@ export function createStepRunner(options: StepOptions) {
     return isAnswered ? answerPrompt(asked.question, asked.answer ?? "") : CONTINUE_PROMPT;
   }
 
-  function redacted<T extends AgentResult>(schema: z.ZodType<T>, result: T, project: Project): T {
-    return schema.parse(JSON.parse(redactSecrets(JSON.stringify(result), project.env)));
+  function redacted<T extends AgentResult>(schema: z.ZodType<T>, result: T, project: Project, tree: Worktree): T {
+    return schema.parse(JSON.parse(redactSecrets(withoutFolder(JSON.stringify(result), tree), project.env)));
   }
 
   /** What ends a step before its work is looked at: a question to the user, or an agent that cannot do it. */
@@ -805,7 +811,7 @@ export function createStepRunner(options: StepOptions) {
       worker
     });
     if ("end" in ended) return ended.end;
-    const { cards, ...result } = redacted(ReportResultSchema, ended.result, project);
+    const { cards, ...result } = redacted(ReportResultSchema, ended.result, project, tree);
     const interruption = interruptionOf(step, result);
     if (interruption) return interruption;
     work.save(run, cards, tree.folder);
@@ -831,7 +837,7 @@ export function createStepRunner(options: StepOptions) {
   }
 
   const feature = createFeatureSteps({
-    async converse(context, { first, schema, worker }) {
+    async converse(context, { first, isOptional = false, schema, worker }) {
       const project = projectOf(context.run);
       const place = await openCheckout(context, project);
       if (!("tree" in place)) return { end: place };
@@ -841,7 +847,8 @@ export function createStepRunner(options: StepOptions) {
         worker
       });
       if ("end" in ended) return ended;
-      const result = redacted(schema, ended.result, project);
+      const result = redacted(schema, ended.result, project, place.tree);
+      if (isOptional && result.status === AgentStatus.BLOCKED) return { result };
       const interruption = interruptionOf(context.step, AgentResultSchema.parse(result));
       return interruption ? { end: interruption } : { result };
     },
@@ -930,7 +937,7 @@ export function createStepRunner(options: StepOptions) {
     }
     if ("end" in ended) return ended.end;
 
-    const result = redacted(AgentResultSchema, ended.result, project);
+    const result = redacted(AgentResultSchema, ended.result, project, tree);
     const interruption = interruptionOf(step, result);
     if (interruption) return interruption;
 

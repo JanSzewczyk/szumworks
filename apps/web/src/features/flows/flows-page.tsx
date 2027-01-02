@@ -79,11 +79,11 @@ function FlowTable({ flow }: FlowTableProps) {
       <TableBody>
         {FLOWS[flow].map((step) => (
           <TableRow key={step.kind}>
-            <TableCell>{t(`runs:steps.${step.kind}`)}</TableCell>
+            <TableCell className="whitespace-normal">{t(`runs:steps.${step.kind}`)}</TableCell>
             <TableCell>{whoText(step)}</TableCell>
-            <TableCell>{whenText(step)}</TableCell>
-            <TableCell>{step.gate === null ? "–" : t(`gates.${step.gate}`)}</TableCell>
-            <TableCell>{backText(step)}</TableCell>
+            <TableCell className="whitespace-normal">{whenText(step)}</TableCell>
+            <TableCell className="whitespace-normal">{step.gate === null ? "–" : t(`gates.${step.gate}`)}</TableCell>
+            <TableCell className="whitespace-normal">{backText(step)}</TableCell>
           </TableRow>
         ))}
       </TableBody>

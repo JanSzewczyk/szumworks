@@ -120,6 +120,18 @@ test("the run waits until every question of the research is answered", async () 
   expect(promptsTo("architect")[1]).toContain("Who may change it? Admins");
 });
 
+test("research that could not be done is named in its document and does not stop the feature", async () => {
+  useMonorepo();
+  world.script.researcher = [found([], { notes: "No shell here.", status: "blocked" }), found()];
+  const id = await start(addFeature());
+  await decide(id, "approve");
+
+  expect(details(id).run.status).toBe("waiting-decision");
+  const research = details(id).documents.filter(({ name }) => name.startsWith("research/"));
+  expect(research.map(({ content }) => content).join("\n")).toContain("Tego nie udało się zbadać: No shell here.");
+  expect(promptsTo("architect")[1]).toContain("No shell here.");
+});
+
 test.each([
   ["names an unknown module", [{ modules: ["apps/mobile"], title: "Greeting" }], "apps/mobile"],
   [

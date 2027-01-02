@@ -4,6 +4,7 @@ import type { Project } from "@szumworks/shared/project";
 import {
   type AgentResult,
   AgentResultSchema,
+  AgentStatus,
   DecisionKind,
   type Finding,
   FindingSeverity,
@@ -126,7 +127,13 @@ export type FeatureTools = {
   /** Runs the worker's session and takes the secrets out of its result. */
   converse<T extends AgentResult>(
     context: StepContext,
-    options: { first(): string | Promise<string>; schema: z.ZodType<T>; worker: Worker }
+    options: {
+      first(): string | Promise<string>;
+      /** The feature goes on also when this worker says it cannot do its part. */
+      isOptional?: boolean;
+      schema: z.ZodType<T>;
+      worker: Worker;
+    }
   ): Promise<Session<T>>;
 };
 
@@ -221,8 +228,10 @@ export function createFeatureSteps({ converse, now, runs, specs, tasks }: Featur
 
   async function historyOf(tree: Worktree, commit: string, worker: Worker): Promise<string> {
     const isAnalyst = worker.agent === "history-analyst";
-    const range = isAnalyst ? ["--max-count=80", "--name-only"] : ["--max-count=20"];
-    const [, log] = await tree.git(["log", "--no-merges", "--date=short", "--format=%h %ad %s", ...range, commit]);
+    const range = isAnalyst
+      ? ["--max-count=60", "--stat=100", "--format=%n%h %ad %s%n%b"]
+      : ["--max-count=20", "--format=%h %ad %s"];
+    const [, log] = await tree.git(["log", "--no-merges", "--date=short", ...range, commit]);
     return (log ?? "").slice(0, MAX_HISTORY);
   }
 
@@ -231,22 +240,30 @@ export function createFeatureSteps({ converse, now, runs, specs, tasks }: Featur
     const session = await converse(context, {
       first: async () =>
         researchPrompt(contextOf(context, project), { history: await historyOf(tree, run.headCommit, worker) }),
+      isOptional: true,
       schema: ResearchSchema,
       worker
     });
     if ("end" in session) return session.end;
+    const { result } = session;
+    /** The plan and the user have to know what nobody looked at. */
+    const isMissing = result.status === AgentStatus.BLOCKED;
+    const gaps = isMissing ? [i18next.t("specs:notResearched", { notes: result.notes })] : [];
     const name = (worker.agent && RESEARCH_FILES[worker.agent]) ?? slugOf(worker.name);
     save(
       context,
       `${RESEARCH_FOLDER}${name}.md`,
-      renderResearch(session.result, {
-        agent: worker.agent ?? worker.name,
-        brief: run.task.title,
-        commit: run.headCommit,
-        date: now().toISOString().slice(0, 10)
-      })
+      renderResearch(
+        { ...result, risks: [...gaps, ...result.risks] },
+        {
+          agent: worker.agent ?? worker.name,
+          brief: run.task.title,
+          commit: run.headCommit,
+          date: now().toISOString().slice(0, 10)
+        }
+      )
     );
-    return ended(step, run.headCommit, session.result, []);
+    return ended(step, run.headCommit, result, []);
   }
 
   function researchOf(taskId: string): Array<{ name: string; content: string }> {

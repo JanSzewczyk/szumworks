@@ -5,6 +5,7 @@
   "noCriteria": "The specification has no acceptance criterion",
   "noDocument": "The agent finished without the document",
   "noSlices": "The plan has no slices that can be read",
+  "notResearched": "This could not be researched: {{notes}}",
   "repeatedCriteria": "Criteria with the same id: {{ids}}",
   "repeatedTasks": "Two tasks have the same id",
   "sliceCycle": "Slices depend on each other in a circle: {{slices}}",
