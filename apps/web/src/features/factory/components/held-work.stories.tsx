@@ -44,7 +44,7 @@ EveryReason.test("Each reason leads to where it can be changed", async ({ canvas
   );
   await expect(canvas.getByRole("link", { name: "See the gate: gate-not-green" })).toHaveAttribute(
     "href",
-    "/projects/store?tab=gate"
+    "/projects/store/gate"
   );
   await expect(canvas.getByRole("link", { name: "Open the project: project-off" })).toHaveAttribute(
     "href",
@@ -56,7 +56,7 @@ EveryReason.test("A line that only reports is changed in the project", async ({ 
   await expect(canvas.getByText("Line “New features” only reports")).toBeVisible();
   await expect(canvas.getByRole("link", { name: "Change lines: line-off" })).toHaveAttribute(
     "href",
-    "/projects/store?tab=config"
+    "/projects/store/config"
   );
 });
 
