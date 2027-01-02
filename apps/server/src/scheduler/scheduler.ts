@@ -18,6 +18,7 @@ import type { TaskRepository } from "#board/repository";
 import type { CatalogRepository } from "#catalog/repository";
 import type { AppDatabase } from "#db/client";
 import { checkRuns, checks } from "#db/schema";
+import { problemKey, type RoutineRepository } from "#foreman/repository";
 import type { Probe, Probes } from "#scheduler/probes";
 
 const log = getLogger(["app", "scheduler"]);
@@ -40,11 +41,22 @@ export function createScheduler(options: {
   probes: Probes;
   /** What the name check looks at; it runs again as soon as this changes. */
   catalogFingerprint(): string;
+  /** What the triage added to the tasks of the checks. */
+  enrichments?: Pick<RoutineRepository, "enrichedKeys" | "forgetEnrichment">;
   /** Whether a task's text is already a public issue. */
   published?(taskId: string): boolean;
   now?(): Date;
 }) {
-  const { database, repository, tasks, probes, catalogFingerprint, published, now = () => new Date() } = options;
+  const {
+    database,
+    repository,
+    tasks,
+    probes,
+    catalogFingerprint,
+    enrichments,
+    published,
+    now = () => new Date()
+  } = options;
   const { orm } = database;
   const running = new Map<string, Promise<void>>();
   /** When each check that is past the queue started. */
@@ -124,16 +136,22 @@ export function createScheduler(options: {
       }
       return;
     }
-    const { title, description, criteria, priority } = probe.finding;
+    const { title, description, criteria, priority, problem } = probe.finding;
     const [first] = open;
     if (first) {
       /** Once you have taken the task on, its text is yours. */
       if (first.state !== TaskState.IDEA) return;
       /** Nor is what a check says now published without you. */
       if (published?.(first.id)) return;
-      if (first.title === title && first.description === description) return;
-      const [error] = tasks.update(first.id, { ...inputOf(first), description, title });
+      const enriched = enrichments?.enrichedKeys(first.id) ?? [];
+      /** The analysis stays while the same thing is broken; whether it still holds is for the triage to say. */
+      if (problem !== undefined && enriched.some((key) => key.startsWith(problemKey(kind, first.id, problem)))) return;
+      const isEnriched = enriched.length > 0;
+      if (!isEnriched && first.title === title && first.description === description) return;
+      const own = isEnriched ? { criteria, modulePaths: [] } : {};
+      const [error] = tasks.update(first.id, { ...inputOf(first), ...own, description, title });
       if (error) throw error;
+      if (isEnriched) enrichments?.forgetEnrichment(first.id);
       return;
     }
     const [error] = tasks.createFromCheck(

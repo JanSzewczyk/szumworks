@@ -330,7 +330,7 @@ export default interface Resources {
       "tester_plain": "Tester"
     },
     "triage": {
-      "description": "Czyta zgłoszenia z GitHuba i wyniki kontroli, szuka przyczyny w kodzie i proponuje zadania z kryteriami. Niczego nie zmienia.",
+      "description": "Czyta zgłoszenia z GitHuba i wyniki kontroli, szuka przyczyny w kodzie, proponuje zadania z kryteriami i dopisuje przyczynę do zadań Strażnika. Nie zmienia kodu.",
       "name": "Selekcjoner zgłoszeń"
     }
   },
@@ -372,6 +372,8 @@ export default interface Resources {
     "unproven": "**Bez dowodu**"
   },
   "routine": {
+    "checkResult": "Wynik kontroli:",
+    "checkTaskChanged": "Zadanie „{{title}}” zmieniło się w trakcie analizy, więc zostało bez zmian.",
     "dependencies": {
       "criteria": {
         "behaviour": "Zmieniły się tylko wersje, plik blokady i kod, którego wymagały nowe wersje",
@@ -388,6 +390,7 @@ export default interface Resources {
     "fromCheck": "Źródło: kontrola „{{title}}”.",
     "fromIssue": "Źródło: {{url}}",
     "issuesGone": "Nie można odczytać zgłoszeń z GitHuba, więc je pominięto: {{reason}}",
+    "logGone": "Nie udało się pobrać logu „{{workflow}}”: {{reason}}",
     "notesGone": "Nie można odczytać folderu notatek, więc pominięto notatki.",
     "nothingNew": "Nie ma nowych zgłoszeń ani wyników kontroli.",
     "proposal": {

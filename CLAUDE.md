@@ -15,6 +15,7 @@ Local app: `apps/web` (React 19, Vite, TanStack Router and Query, React Hook For
 - In tests and trial runs set `SZUMWORKS_HOME`; do not touch `~/.szumworks`.
 - Schema change: `npm run db:generate` and commit the migration.
 - Code and documentation in English.
+- One version for the whole app, in the root `package.json`. semantic-release sets it after a merge to `main`; never change it or `CHANGELOG.md` by hand (`docs/operations/releases.md`).
 - `docs/` is the source of truth: a change of behaviour, schema, API or limit updates it in the same pull request (map and rules in `docs/README.md`).
 - No user-facing text in components or services. Texts live in i18next JSON, one file per language and namespace: page texts in `apps/web/src/i18n/locales/{pl,en}/`, server and shared texts in `packages/shared/src/i18n/locales/{pl,en}/`. A namespace name is used in only one of the two.
   - Components: `const { t } = useTranslation("tasks")`. Elsewhere: `i18next.t("errors:noBranch", { branch })`, called where the text is used, never in a module-level constant; in Zod use `{ error: () => i18next.t("validation:title") }`.
