@@ -751,29 +751,19 @@ export default interface Resources {
       "remove": "Usuń polecenie {{number}}"
     },
     "config": {
-      "autoMerge": "Automatyczne scalanie",
-      "autonomy": "Samodzielność",
       "change": "Zmień",
       "dependsOn": "Zależy od: {{modules}}",
       "fromGitHub": "Z GitHuba",
       "fromOrigin": "w wersji z origin",
-      "merging": {
-        "held": "Wstrzymane dla wszystkich projektów",
-        "off": "Wyłączone",
-        "on": "Włączone"
-      },
       "noCommands": "Brak poleceń",
       "none": "Brak",
-      "notes": "Folder notatek",
-      "openSettings": "Otwórz Ustawienia",
       "prepare": "Przygotowanie",
       "repository": "Repozytorium",
       "start": "Uruchomienie aplikacji",
-      "startUrl": "Adres aplikacji",
-      "unread": "Nie udało się odczytać: {{message}}"
+      "startUrl": "Adres aplikacji"
     },
     "edit": {
-      "autonomyElsewhere": "Automatyczne scalanie włączysz w Ustawieniach, w grupie Samodzielność.",
+      "autonomyElsewhere": "Automatyczne scalanie włączysz osobno, na karcie obok linii pracy.",
       "lines": "Zmień poziomy linii",
       "linesHint": "Jak daleko Szumworks idzie sam w każdej linii.",
       "linesTitle": "Poziomy linii pracy w {{name}}",
@@ -895,6 +885,16 @@ export default interface Resources {
       "label": "Postęp bramki",
       "view": "Zobacz bramkę"
     },
+    "improvements": {
+      "about": "Włączasz je w konfiguracji Brygadzisty. Łowca tylko czyta i dodaje najwyżej 3 propozycje naraz.",
+      "done": "Propozycje z ostatnich 30 dni: {{total}}, zrobione: {{done}}.",
+      "failed": "Nie udało się odczytać ustawień",
+      "notes": "Folder notatek",
+      "notesHint": "Pełna ścieżka do notatek o tym projekcie. Są tylko czytane. Puste pole oznacza, że łowca nie widzi żadnych.",
+      "save": "Zapisz folder",
+      "saved": "Folder zapisany",
+      "title": "Szukanie ulepszeń"
+    },
     "latest": {
       "check": "Kontrola: {{check}}",
       "commit": "Commit na {{branch}}",
@@ -957,6 +957,24 @@ export default interface Resources {
       "labelFor": "Więcej działań: {{name}}",
       "switchOff": "Wyłącz projekt",
       "switchOn": "Włącz projekt"
+    },
+    "merging": {
+      "about": "Tylko wersje poprawkowe narzędzi deweloperskich. Każde inne scalenie należy do Ciebie.",
+      "cause": "Zobacz przebieg",
+      "enabled": "Scalaj automatycznie",
+      "failed": "Nie udało się sprawdzić warunków",
+      "heldForAll": "Automatyczne scalanie jest wyłączone dla wszystkich projektów.",
+      "lowered": {
+        "bug": "Wyłączone {{date}}, bo w scalonej zmianie znaleziono błąd.",
+        "ci-red": "Wyłączone {{date}}, bo po scaleniu CI na głównej gałęzi się nie powiodło.",
+        "reverted": "Wyłączone {{date}}, bo scalona zmiana została cofnięta."
+      },
+      "met": "Spełniony",
+      "notMet": "Niespełniony",
+      "openSettings": "Otwórz Ustawienia",
+      "required": "Zatwierdzenia z rzędu bez poprawek",
+      "save": "Zapisz liczbę",
+      "title": "Automatyczne scalanie"
     },
     "module": {
       "agents": "Agenci: {{names}}",
@@ -1495,24 +1513,12 @@ export default interface Resources {
   "settings": {
     "autonomy": {
       "allowed": "Automatyczne scalanie włączone",
-      "allowedHint": "Wyłączenie od razu zatrzymuje je we wszystkich projektach.",
-      "cause": "Zobacz przebieg",
+      "allowedHint": "Wyłączenie od razu zatrzymuje je we wszystkich projektach. Każdy projekt włączasz osobno w jego zakładce Konfiguracja.",
       "facts": "{{packages}}. CI zielone na {{commit}}, {{approvals}} zatwierdzeń z rzędu, wymagane {{required}}. Polecenia bramki: {{commands}}. Ochrona gałęzi: {{protection}}.",
       "failed": "Nie udało się sprawdzić warunków",
       "hint": "Fabryka może sama scalać tylko wersje poprawkowe narzędzi deweloperskich. Każde inne scalenie należy do Ciebie.",
-      "lowered": {
-        "bug": "Wyłączone {{date}}, bo w scalonej zmianie znaleziono błąd.",
-        "ci-red": "Wyłączone {{date}}, bo po scaleniu CI na głównej gałęzi się nie powiodło.",
-        "reverted": "Wyłączone {{date}}, bo scalona zmiana została cofnięta."
-      },
       "merges": "Scalone automatycznie",
-      "met": "Spełniony",
       "noMerges": "Nic jeszcze nie zostało scalone automatycznie.",
-      "noProjects": "Dodaj najpierw projekt.",
-      "notMet": "Niespełniony",
-      "project": "Scalaj automatycznie: {{project}}",
-      "requiredOf": "Zatwierdzenia z rzędu bez poprawek: {{project}}",
-      "save": "Zapisz liczbę",
       "title": "Automatyczne scalanie"
     },
     "builtIn": {
@@ -1531,15 +1537,6 @@ export default interface Resources {
       "none": "brak",
       "title": "Dane i kopie",
       "version": "Wersja aplikacji"
-    },
-    "discovery": {
-      "done": "Propozycje z ostatnich 30 dni: {{total}}, zrobione: {{done}}.",
-      "hint": "Włączasz je w konfiguracji Brygadzisty. Łowca tylko czyta i dodaje najwyżej 3 propozycje naraz.",
-      "notes": "Folder notatek: {{project}}",
-      "notesHint": "Pełna ścieżka do notatek o tym projekcie. Są tylko czytane. Puste pole oznacza, że łowca nie widzi żadnych.",
-      "save": "Zapisz folder",
-      "saved": "Folder zapisany",
-      "title": "Szukanie ulepszeń"
     },
     "groups": {
       "autonomy": "Samodzielność",

@@ -41,12 +41,13 @@ export function foremanWork(
   { routines, runs }: { routines: ReadonlyArray<Routine>; runs: ReadonlyArray<RunSummary> },
   now: Date
 ): ForemanWork {
+  const activeIds = new Set(activeRunIds);
   const held = waiting.filter((task): task is HeldTask => isOnHold(task.reason));
   /** Sent back while there was no room: it has begun, so the foreman does not list it with the tasks. */
   const resuming = runs.filter((run) => run.status === RunStatus.WAITING_SLOT).length;
   return {
     active: runs
-      .filter((run) => activeRunIds.includes(run.id))
+      .filter((run) => activeIds.has(run.id))
       .toSorted((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt)),
     free: enabled ? Math.max(0, limits.maxRuns - activeRunIds.length) : 0,
     held,

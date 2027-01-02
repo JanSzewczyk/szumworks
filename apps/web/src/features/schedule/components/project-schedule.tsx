@@ -163,12 +163,7 @@ export function ProjectSchedule({
           <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
             {t("projectOff")}
             <Button asChild size="sm" variant="outline">
-              <Link
-                className="no-underline!"
-                params={{ projectId: project.id }}
-                search={{ tab: "overview" }}
-                to="/projects/$projectId"
-              >
+              <Link className="no-underline!" params={{ projectId: project.id }} to="/projects/$projectId">
                 {t("viewProject")}
               </Link>
             </Button>
