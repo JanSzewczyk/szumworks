@@ -167,7 +167,14 @@ export const Graph = meta.story({});
 Graph.test("Has nowhere to add a step while nothing is missing", async ({ canvas }) => {
   await expect(await canvas.findByRole("button", { name: /^Review Reviewer/ })).toBeVisible();
   await expect(canvas.queryByRole("button", { name: /^Add a step/ })).not.toBeInTheDocument();
+  await expect(canvas.getByRole("heading", { name: "Whole flow" })).toBeVisible();
   await expect(canvas.getByRole("combobox", { name: "Rounds of fixes" })).toBeVisible();
+});
+
+Graph.test("Marks the steps that cannot be removed or moved", async ({ canvas }) => {
+  await canvas.findByRole("button", { name: /^Review Reviewer/ });
+  const names = canvas.getAllByRole("button", { name: /Always stays$/ }).map((step) => step.dataset.id);
+  await expect(names).toEqual(["prepare", "baseline", "build", "gate", "fixes", "decision", "publish"]);
 });
 
 Graph.test("Changes who does a step and what its gate can do", async ({ canvas, userEvent }) => {
@@ -264,6 +271,7 @@ GraphWithMissingStep.test("Only shows an earlier version", async ({ canvas, user
   await userEvent.click(await screen.findByRole("option", { name: "0, built in" }));
   await expect(await canvas.findByRole("button", { name: "Restore this version" })).toBeVisible();
   await expect(canvas.queryByRole("button", { name: /^Add a step/ })).not.toBeInTheDocument();
+  await expect(canvas.queryByRole("button", { name: /Always stays$/ })).not.toBeInTheDocument();
   await userEvent.click(canvas.getByRole("button", { name: /^Tests/ }));
   await expect(canvas.getByRole("heading", { name: "Tests" })).toBeVisible();
   await expect(canvas.queryByRole("button", { name: /^(Move|Remove)/ })).not.toBeInTheDocument();
