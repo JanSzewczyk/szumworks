@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.11.0](https://github.com/JanSzewczyk/szumworks/compare/v0.10.0...v0.11.0) (2027-01-02)
+
+### Features
+
+* **work:** reorder the queue by dragging, with pins and a button that restores the order ([9dac0ad](https://github.com/JanSzewczyk/szumworks/commit/9dac0adb8741e61db06c966cdd4173bbfed5f4cc))
+
+### Documentation
+
+* link the pull request of step 15 in the plan ([a037888](https://github.com/JanSzewczyk/szumworks/commit/a0378886692a0ed9d6119ffb1787db314cf85008))
+
 ## [0.10.0](https://github.com/JanSzewczyk/szumworks/compare/v0.9.0...v0.10.0) (2027-01-02)
 
 ### Features
