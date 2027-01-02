@@ -123,9 +123,9 @@ export function RepositoryStep({
             </Button>
           </div>
           <RepositoryBrowser
+            initialPath={main?.path ?? "~"}
             onSelect={(chosen) => onQueryChange(chosen.label)}
             query={query}
-            start={main?.path ?? "~"}
           />
         </>
       );

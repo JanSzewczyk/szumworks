@@ -10,14 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
   Stepper,
-  StepperContent,
-  StepperDescription,
-  StepperIndicator,
-  StepperItem,
-  StepperList,
-  StepperSeparator,
-  StepperTitle,
-  StepperTrigger
+  StepperContent
 } from "@szum-tech/design-system";
 import { useIsMobile } from "@szum-tech/design-system/hooks";
 import { ServiceError } from "@szumworks/shared/lib/service-error";
@@ -36,10 +29,8 @@ import { repositoryQuery } from "../utils/repository-query";
 import { LineFields } from "./line-fields";
 import { ModulesStep } from "./wizard-modules-step";
 import { type ProjectsFolderState, RepositoryStep } from "./wizard-repository-step";
-
-const STEPS = ["repository", "modules", "lines"] as const;
-
-type Step = (typeof STEPS)[number];
+import { STEPS, type Step, WizardStepList } from "./wizard-step-list";
+import { WizardSubmitButton } from "./wizard-submit-button";
 
 type AddProjectWizardProps = {
   folder: ProjectsFolderState;
@@ -156,49 +147,6 @@ export function AddProjectWizard({
   }
 
   const active = lines ? LINE_ORDER.filter((kind) => lineMode(lines[kind]) !== "off").length : 0;
-  const commands = (modules ?? []).flatMap((module) =>
-    module.gateCommands.split("\n").filter((line) => line.trim() !== "")
-  ).length;
-  const summaries: Record<Step, string | null> = {
-    lines:
-      step === "lines"
-        ? active === 0
-          ? t("add.allOff")
-          : t("add.linesOn", { count: active, total: LINE_ORDER.length })
-        : null,
-    modules:
-      scanned && step !== "repository"
-        ? [
-            t("add.summaryModules", { count: modules?.length ?? 0 }),
-            t("add.summaryCommands", { count: commands })
-          ].join(", ")
-        : null,
-    repository: scanned?.source ?? scanning
-  };
-  const titles: Record<Step, string> = {
-    lines: t("lines.title"),
-    modules: t("add.modules"),
-    repository: t("add.repository")
-  };
-
-  function primary(): React.ReactNode {
-    if (step === "modules") return <Button type="submit">{t("add.next")}</Button>;
-    if (step === "lines") {
-      return (
-        <Button loading={isSubmitting} type="submit">
-          {t("add.submit")}
-        </Button>
-      );
-    }
-    if (current) return <Button type="submit">{t("add.next")}</Button>;
-    const clones = parsed.kind === "github";
-    return (
-      <Button disabled={clones ? !target : parsed.kind !== "path"} loading={scanning !== null} type="submit">
-        {scanning !== null ? t("add.scanning") : clones ? t("add.cloneAndScan") : t("add.scan")}
-      </Button>
-    );
-  }
-
   return (
     /* Closing while the project is being added would leave its page to open over whatever came next. */
     <Dialog onOpenChange={(open) => (open || isSubmitting ? undefined : onClose())} open>
@@ -219,22 +167,13 @@ export function AddProjectWizard({
             orientation={isMobile ? "horizontal" : "vertical"}
             value={step}
           >
-            <StepperList className="md:w-52 md:shrink-0 md:self-start">
-              {STEPS.map((value) => (
-                <StepperItem key={value} value={value}>
-                  <StepperTrigger className="md:not-last:pb-6">
-                    <StepperIndicator />
-                    <div className="flex min-w-0 flex-col items-start gap-0.5 text-left max-md:sr-only">
-                      <StepperTitle>{titles[value]}</StepperTitle>
-                      {summaries[value] ? (
-                        <StepperDescription className="break-all">{summaries[value]}</StepperDescription>
-                      ) : null}
-                    </div>
-                  </StepperTrigger>
-                  <StepperSeparator className="md:absolute md:inset-y-0 md:top-5 md:left-3.5 md:-z-10 md:-order-1 md:h-full md:-translate-x-1/2" />
-                </StepperItem>
-              ))}
-            </StepperList>
+            <WizardStepList
+              lines={lines}
+              modules={modules}
+              repository={scanned?.source ?? scanning}
+              scanned={scanned !== null}
+              step={step}
+            />
             {STEPS.map((value) => (
               <StepperContent
                 /* `StepperContent` is `flex-1`, which in the column of a phone overrides the height: no scrolling. */
@@ -318,7 +257,14 @@ export function AddProjectWizard({
                   {t("add.back")}
                 </Button>
               )}
-              {primary()}
+              <WizardSubmitButton
+                adding={isSubmitting}
+                kind={parsed.kind}
+                scanned={current}
+                scanning={scanning !== null}
+                step={step}
+                target={target}
+              />
             </div>
           </DialogFooter>
         </form>
