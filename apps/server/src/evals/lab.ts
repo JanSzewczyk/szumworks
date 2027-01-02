@@ -171,7 +171,7 @@ function createLab(storage: Storage, options: LabOptions) {
       team = members;
       flows = own;
       const at = now();
-      const { folderState: _, modules: parts, ...fields } = project;
+      const { folderState: _, modules: parts, pathLabel: __, ...fields } = project;
       const row = {
         ...fields,
         createdAt: at,

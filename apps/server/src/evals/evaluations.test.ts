@@ -232,7 +232,7 @@ describe("cases", () => {
     const id = await run();
     await decide(id, "approve");
     await mergeRun(id);
-    const { folderState: _, id: projectId, remoteUrl, status, ...input } = project;
+    const { folderState: _, id: projectId, pathLabel: __, remoteUrl, status, ...input } = project;
     ok(world.projects.update(projectId, { ...input, gateCommands: ["echo no luck && false"] }, remoteUrl));
 
     const saved = ok(await evals.saveCase({ description: "", runId: id, set: "regression", tests: [TEST] }));

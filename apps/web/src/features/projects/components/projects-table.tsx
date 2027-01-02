@@ -6,8 +6,8 @@ import type * as React from "react";
 import { useTranslation } from "react-i18next";
 
 import { formatDuration } from "~/utils/format";
-import { busiestWeek, weekRows } from "../utils/activity";
-import { useNow } from "../utils/use-now";
+import { useNow } from "~/utils/use-now";
+import { busiestWeek, latestFirst, weekRows } from "../utils/activity";
 import { ActivitySpark } from "./activity-spark";
 import { useEventWords } from "./event-words";
 import { StatusBadges } from "./status-badges";
@@ -20,7 +20,7 @@ type LatestProps = {
 
 /** The gate that runs now, or else the newest event. */
 function Latest({ project, activity, now }: LatestProps) {
-  const { t } = useTranslation("projects");
+  const { t } = useTranslation(["projects", "common"]);
   const words = useEventWords(now);
   const event = activity?.events[0];
   const running = activity?.gateStartedAt ?? null;
@@ -28,7 +28,7 @@ function Latest({ project, activity, now }: LatestProps) {
 
   const what = running ? t("latest.running") : event ? words.brief(event, project.mainBranch) : "";
   const when = running
-    ? t("latest.since", { duration: formatDuration(Math.max(0, now.getTime() - Date.parse(running))) })
+    ? t("common:since", { duration: formatDuration(Math.max(0, now.getTime() - Date.parse(running))) })
     : event
       ? words.when(event.at)
       : "";
@@ -55,7 +55,7 @@ export function ProjectsTable({ projects, overview, renderActions, now: fixed }:
     overview.projects.some((item) => item.gateStartedAt),
     fixed
   );
-  const rows = projects.map((project) => {
+  const rows = latestFirst(projects, overview.projects).map((project) => {
     const activity = overview.projects.find((item) => item.projectId === project.id);
     return { activity, project, weeks: weekRows(overview.weeks, activity) };
   });
@@ -86,7 +86,7 @@ export function ProjectsTable({ projects, overview, renderActions, now: fixed }:
                 >
                   {project.name}
                 </Link>
-                <span className="text-small font-code! break-all">{project.path}</span>
+                <span className="text-small font-code! break-all">{project.pathLabel}</span>
               </div>
             </TableCell>
             <TableCell className="py-4 max-md:p-0">

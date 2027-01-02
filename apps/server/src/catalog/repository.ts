@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
+import { homedir } from "node:os";
 import path from "node:path";
 import {
   categorizeServiceError,
@@ -13,6 +14,7 @@ import type { GateRun, GateRunSummary, Project, ProjectInput } from "@szumworks/
 import { FolderState, ProjectStatus, StepStatus } from "@szumworks/shared/types/project";
 import { asc, desc, eq } from "drizzle-orm";
 import i18next from "i18next";
+import { folderLabel, homeRoot } from "#catalog/home-folder";
 import { defaultProfiles } from "#catalog/profiles";
 import type { AppDatabase } from "#db/client";
 import { hasOpenRun } from "#db/open-runs";
@@ -59,7 +61,8 @@ function gateDefinition(input: ProjectInput): string {
 
 export type CatalogRepository = ReturnType<typeof createCatalogRepository>;
 
-export function createCatalogRepository({ orm }: AppDatabase) {
+export function createCatalogRepository({ orm }: AppDatabase, home = homedir()) {
+  const root = homeRoot(home);
   function toProject(row: ProjectRow): Project {
     const { createdAt, updatedAt, ...project } = row;
     const projectModules = orm
@@ -70,7 +73,12 @@ export function createCatalogRepository({ orm }: AppDatabase) {
       .all()
       .map(({ projectId, position, ...module }) => module);
     const present = existsSync(path.join(row.path, ".git"));
-    return { ...project, folderState: present ? FolderState.OK : FolderState.MISSING, modules: projectModules };
+    return {
+      ...project,
+      folderState: present ? FolderState.OK : FolderState.MISSING,
+      modules: projectModules,
+      pathLabel: folderLabel(root, project.path)
+    };
   }
 
   function find(id: string): Result<Project> {

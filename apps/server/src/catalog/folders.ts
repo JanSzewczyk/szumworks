@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, realpathSync, statSync } from "node:fs";
+import { existsSync, readdirSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 import {
@@ -10,6 +10,7 @@ import {
 import type { FolderEntry, FolderListing, ProjectsFolder } from "@szumworks/shared/schemas/folder";
 import i18next from "i18next";
 
+import { folderLabel, homeRoot, isInside, realPath } from "#catalog/home-folder";
 import type { CatalogRepository } from "#catalog/repository";
 import type { AppDatabase } from "#db/client";
 import { createSettingsStore } from "#system/settings-store";
@@ -18,20 +19,6 @@ const SETTING_KEY = "projects-folder";
 
 /** What moves when a repository is committed to, checked out or pulled; the first that exists counts. */
 const CHANGE_MARKS = [".git/logs/HEAD", ".git/HEAD", ".git"];
-
-function isInside(root: string, target: string): boolean {
-  const relative = path.relative(root, target);
-  return relative !== ".." && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
-}
-
-/** The path with links resolved and the file system's own letter case, or `null` when there is nothing there. */
-function realPath(target: string): string | null {
-  try {
-    return realpathSync.native(target);
-  } catch {
-    return null;
-  }
-}
 
 function isFolder(target: string): boolean {
   try {
@@ -69,14 +56,8 @@ export type Folders = ReturnType<typeof createFolders>;
 export function createFolders({ database, projects, home = homedir() }: FoldersOptions) {
   const settings = createSettingsStore(database);
 
-  function homeRoot(): string {
-    return realPath(home) ?? path.resolve(home);
-  }
-
   function label(folder: string): string {
-    const relative = path.relative(homeRoot(), folder);
-    if (!isInside(homeRoot(), folder)) return folder;
-    return relative ? `~/${relative}` : "~";
+    return folderLabel(homeRoot(home), folder);
   }
 
   /**
@@ -89,7 +70,7 @@ export function createFolders({ database, projects, home = homedir() }: FoldersO
       return refused(ServiceErrorCode.VALIDATION, i18next.t("errors:fullPathRequired"));
     }
     const typed = path.resolve(typedFromHome ? path.join(home, input.slice(1)) : input);
-    const root = homeRoot();
+    const root = homeRoot(home);
     /** Before anything is read, so the answer says nothing about what exists outside. */
     if (!isInside(path.resolve(home), typed) && !isInside(root, typed)) {
       return refused(ServiceErrorCode.PERMISSION_DENIED, i18next.t("errors:outsideHome"));
@@ -120,7 +101,7 @@ export function createFolders({ database, projects, home = homedir() }: FoldersO
         null
       ];
     }
-    const root = homeRoot();
+    const root = homeRoot(home);
     const found = entries.flatMap((entry): Array<FolderEntry> => {
       if (entry.name.startsWith(".")) return [];
       const joined = path.join(parent, entry.name);
@@ -191,7 +172,7 @@ export function createFolders({ database, projects, home = homedir() }: FoldersO
       const [listError, entries] = children(folder, added);
       if (listError) return [listError, null];
 
-      const root = homeRoot();
+      const root = homeRoot(home);
       const names = path.relative(root, folder).split(path.sep).filter(Boolean);
       const trail = ["~", ...names].map((name, depth) => {
         const at = path.join(root, ...names.slice(0, depth));

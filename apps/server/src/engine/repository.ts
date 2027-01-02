@@ -353,7 +353,12 @@ export function createRunRepository({ orm }: AppDatabase, now: () => Date = () =
           .get();
         const current =
           last && isRunOpen(row.status)
-            ? { kind: last.kind, memberId: last.memberId, memberName: last.memberName }
+            ? {
+                kind: last.kind,
+                memberId: last.memberId,
+                memberName: last.memberName,
+                startedAt: last.startedAt.toISOString()
+              }
             : null;
         const working = rows.filter((step) => step.status === RunStepStatus.RUNNING).map((step) => step.memberId);
         return {

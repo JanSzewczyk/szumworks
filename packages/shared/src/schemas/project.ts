@@ -89,6 +89,8 @@ export type ProjectInput = z.infer<typeof ProjectInputSchema>;
 export const ProjectSchema = ProjectInputSchema.extend({
   folderState: z.enum(FolderState),
   id: z.string(),
+  /** The folder as shown, from the home folder: `~/Projects/store`. */
+  pathLabel: z.string(),
   remoteUrl: z.string().nullable(),
   status: z.enum(ProjectStatus)
 });
@@ -135,6 +137,8 @@ export const GateStepSchema = z.object({
   /** Module path; `null` for a step of the whole repository. */
   module: z.string().nullable(),
   output: z.string(),
+  /** Absent before the step starts, and in steps stored before this was kept. */
+  startedAt: z.iso.datetime().optional(),
   status: z.enum(StepStatus)
 });
 

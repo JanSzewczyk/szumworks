@@ -28,7 +28,8 @@ export function project(values: Partial<Project> = {}): Project {
       }
     ],
     name: "store",
-    path: "/projects/store",
+    path: "/home/me/projects/store",
+    pathLabel: "~/projects/store",
     prepareCommand: "npm ci",
     remoteUrl: "git@github.com:acme/store.git",
     startCommand: "",

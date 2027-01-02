@@ -71,7 +71,7 @@ function run(id: string, patch: Partial<RunSummary>): RunSummary {
 }
 
 function step(kind: NonNullable<RunSummary["currentStep"]>["kind"]): RunSummary["currentStep"] {
-  return { kind, memberId: null, memberName: null };
+  return { kind, memberId: null, memberName: null, startedAt: "2026-03-02T10:00:00.000Z" };
 }
 
 test("shows the runs that wait on you, a question first, and not their tasks again", () => {
@@ -142,4 +142,21 @@ test("a specification and a plan are named as what they are", () => {
     "Plan do zatwierdzenia: eksport"
   ]);
   expect(only?.reasons.map(({ kind }) => kind)).toEqual(["spec", "plan"]);
+});
+
+test("says which check opened a task, while the task itself asks for nothing", () => {
+  const [only] = attention({
+    checks: [],
+    projects: [project("p")],
+    runs: [],
+    tasks: [
+      task("nazwy", { checkKind: "names", projectId: "p", state: "idea" }),
+      task("alerty", { checkKind: "security", projectId: "p", state: "review" })
+    ]
+  });
+
+  expect(only?.reasons.map(({ kind, checkKind }) => [kind, checkKind])).toEqual([
+    ["check-task", "names"],
+    ["task-review", null]
+  ]);
 });

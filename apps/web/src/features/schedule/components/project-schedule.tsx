@@ -5,12 +5,13 @@ import { ROUTINE_INTERVALS } from "@szumworks/shared/constants/routine";
 import type { Check } from "@szumworks/shared/schemas/check";
 import type { Project } from "@szumworks/shared/schemas/project";
 import type { Routine } from "@szumworks/shared/schemas/routine";
-import { CheckOutcome } from "@szumworks/shared/types/check";
+import { CheckKind, CheckOutcome } from "@szumworks/shared/types/check";
 import { Link } from "@tanstack/react-router";
 import { InfoIcon, PlayIcon, PowerOffIcon } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 
+import { Elapsed } from "~/components/ui/elapsed";
 import { formatTime } from "../utils/labels";
 import { CheckStateBadge } from "./check-state-badge";
 import { RoutineMember } from "./routine-member";
@@ -32,7 +33,7 @@ type CheckItemProps = {
 };
 
 function CheckItem({ check, projectName, onRun }: CheckItemProps) {
-  const { t } = useTranslation("schedule");
+  const { t } = useTranslation(["schedule", "common"]);
   const interval = CHECK_INTERVALS.find((minutes) => minutes === check.intervalMinutes);
   const frequency = interval ? t(`intervals.${interval}`) : "–";
 
@@ -50,6 +51,11 @@ function CheckItem({ check, projectName, onRun }: CheckItemProps) {
           <div className="flex items-center gap-3">
             <CheckStateBadge check={check} className={check.enabled || check.running ? undefined : "opacity-50"} />
             {check.running ? null : <span className="text-small">{formatTime(check.lastRunAt)}</span>}
+            {check.runningSince ? (
+              <span className="text-small tabular-nums">
+                <Elapsed since={check.runningSince}>{(duration) => t("common:since", { duration })}</Elapsed>
+              </span>
+            ) : null}
           </div>
         ) : (
           <span className="text-small">{t("never")}</span>
@@ -58,7 +64,13 @@ function CheckItem({ check, projectName, onRun }: CheckItemProps) {
       <TableCell className={NEXT}>{check.enabled ? formatTime(check.nextRunAt) : "–"}</TableCell>
       <TableCell className={CELL}>
         <div className="flex items-center justify-end gap-2">
-          {check.taskId ? (
+          {check.kind === CheckKind.NAMES && check.outcome === CheckOutcome.PROBLEM ? (
+            <Button asChild size="sm" variant="ghost">
+              <Link params={{ projectId: check.projectId }} to="/team/$projectId">
+                {t("viewTeam")}
+              </Link>
+            </Button>
+          ) : check.taskId ? (
             <Button asChild size="sm" variant="ghost">
               <Link search={{ task: check.taskId }} to="/tasks">
                 {t("openTask")}

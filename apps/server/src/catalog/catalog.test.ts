@@ -148,6 +148,8 @@ test("a red gate marks the project to be fixed and still runs the later steps", 
   expect(run.status).toBe("failed");
   expect(run.steps[0]).toMatchObject({ exitCode: 3, output: "broken\n", status: "failed" });
   expect(run.steps[1]?.status).toBe("passed");
+  /** One after another, so the page can say how long the one under way takes. */
+  expect(Date.parse(run.steps[1]?.startedAt ?? "")).toBeGreaterThanOrEqual(Date.parse(run.steps[0]?.startedAt ?? ""));
   expect(await status(project)).toBe("needs-fix");
 });
 
@@ -199,6 +201,14 @@ test("rejects the same folder twice and a module path outside the repository", a
 
   expect(again.status).toBe(409);
   expect(outside.status).toBe(422);
+});
+
+test("shows the folder from the home folder, and the whole path outside it", async () => {
+  const project = await addProject();
+  const inHome = createCatalogRepository(storage.database, tmp).find(project.id);
+
+  expect(project.pathLabel).toBe(repo);
+  expect(inHome[1]?.pathLabel).toBe("~/repo");
 });
 
 test("keeps a project whose folder moved, and lets it point at the new one", async () => {

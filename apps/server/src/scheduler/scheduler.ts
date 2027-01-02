@@ -47,6 +47,8 @@ export function createScheduler(options: {
   const { database, repository, tasks, probes, catalogFingerprint, published, now = () => new Date() } = options;
   const { orm } = database;
   const running = new Map<string, Promise<void>>();
+  /** When each check that is past the queue started. */
+  const startedAt = new Map<string, Date>();
   /** Gates take minutes, so they wait in their own line and never hold up the quick checks. */
   const queues = { gate: Promise.resolve(), quick: Promise.resolve() };
   let timer: NodeJS.Timeout | undefined;
@@ -91,6 +93,7 @@ export function createScheduler(options: {
       lastRunAt: row.lastRunAt?.toISOString() ?? null,
       nextRunAt: row.nextRunAt?.toISOString() ?? null,
       running: running.has(keyOf(row.projectId, row.kind)),
+      runningSince: startedAt.get(keyOf(row.projectId, row.kind))?.toISOString() ?? null,
       taskId: tasks.openFromCheck(row.projectId, row.kind)[0]?.id ?? null
     };
   }
@@ -156,6 +159,7 @@ export function createScheduler(options: {
     if (stopped) return;
     const [projectError, project] = repository.find(projectId);
     if (projectError) return;
+    startedAt.set(keyOf(projectId, kind), now());
     const fingerprint = kind === CheckKind.NAMES ? catalogFingerprint() : null;
     let probe: Probe;
     try {
@@ -199,7 +203,10 @@ export function createScheduler(options: {
     const done = queues[line]
       .then(() => execute(projectId, kind))
       .catch((error: unknown) => log.error("Save check result failed", { error, kind, projectId }))
-      .finally(() => running.delete(key));
+      .finally(() => {
+        startedAt.delete(key);
+        running.delete(key);
+      });
     queues[line] = done;
     running.set(key, done);
   }

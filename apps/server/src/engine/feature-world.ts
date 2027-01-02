@@ -105,7 +105,7 @@ export function useMonorepo(): void {
   sh(world.repo, "commit", "--quiet", "-m", "modules");
   sh(world.repo, "push", "--quiet", "origin", "main");
   const project = ok(world.projects.find(world.task.projectId));
-  const { folderState: _, id, remoteUrl, status: __, ...input } = project;
+  const { folderState: _, id, pathLabel: __, remoteUrl, status: ___, ...input } = project;
   const needs: Record<string, Array<string>> = { "apps/web": ["packages/client"], "packages/client": ["apps/api"] };
   ok(
     world.projects.update(

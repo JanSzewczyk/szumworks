@@ -125,7 +125,9 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
         {missing && (tab !== "overview" || !project.enabled) ? (
           <Alert variant="destructive">
             <CircleAlertIcon />
-            <AlertTitle className="min-w-0 wrap-anywhere">{t("page.noRepository", { path: project.path })}</AlertTitle>
+            <AlertTitle className="min-w-0 wrap-anywhere">
+              {t("page.noRepository", { path: project.pathLabel })}
+            </AlertTitle>
             <AlertDescription>
               <p>{t("attention.noFolderHint")}</p>
               <Button onClick={(event) => pointFolder(event.currentTarget)} size="sm" variant="outline">
@@ -159,6 +161,7 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
         <TabsContent value="config">
           <ConfigTab
             autonomy={<AutonomyCard projectId={project.id} />}
+            describedOnGitHub={Boolean(details.data?.description)}
             onRescan={scanAgain}
             onSave={save.mutateAsync}
             profiles={profiles}

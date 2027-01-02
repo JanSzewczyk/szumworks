@@ -26,7 +26,9 @@ function Lines({ values }: { values: Array<string> }) {
   );
 }
 
-function RepositoryFacts({ project }: { project: Project }) {
+type RepositoryFactsProps = Pick<ConfigTabProps, "describedOnGitHub" | "project">;
+
+function RepositoryFacts({ project, describedOnGitHub }: RepositoryFactsProps) {
   const { t } = useTranslation(["projects", "common"]);
   const none = <span className="text-muted-foreground">{t("config.none")}</span>;
   const variables = Object.entries(project.env).map(([name, value]) => `${name}=${value}`);
@@ -38,10 +40,16 @@ function RepositoryFacts({ project }: { project: Project }) {
   return (
     <Facts
       rows={[
-        { label: t("common:folder"), value: <Code>{project.path}</Code> },
+        { label: t("common:folder"), value: <Code>{project.pathLabel}</Code> },
         {
           label: t("form.description"),
-          value: project.description ? <span className="whitespace-pre-line">{project.description}</span> : none
+          value: project.description ? (
+            <span className="whitespace-pre-line">{project.description}</span>
+          ) : describedOnGitHub ? (
+            t("config.fromGitHub")
+          ) : (
+            none
+          )
         },
         {
           label: t("form.mainBranch"),
@@ -131,6 +139,8 @@ function WorkLines({ lines }: { lines: Project["lines"] }) {
 type ConfigTabProps = {
   project: Project;
   profiles: Array<Profile>;
+  /** GitHub has a description, which the overview shows while the project has none of its own. */
+  describedOnGitHub: boolean;
   /** The card of what is set in the settings; it reads its own data, so only when this tab is shown. */
   autonomy: React.ReactNode;
   onSave(change: ProjectChange): Promise<unknown>;
@@ -138,7 +148,7 @@ type ConfigTabProps = {
 };
 
 /** What the project is set to, read-only; each card has its own dialog to change it. */
-export function ConfigTab({ project, profiles, autonomy, onSave, onRescan }: ConfigTabProps) {
+export function ConfigTab({ project, profiles, describedOnGitHub, autonomy, onSave, onRescan }: ConfigTabProps) {
   const { t } = useTranslation(["projects", "common"]);
 
   return (
@@ -152,7 +162,7 @@ export function ConfigTab({ project, profiles, autonomy, onSave, onRescan }: Con
             </CardAction>
           </CardHeader>
           <CardContent>
-            <RepositoryFacts project={project} />
+            <RepositoryFacts describedOnGitHub={describedOnGitHub} project={project} />
           </CardContent>
         </Card>
         {autonomy}

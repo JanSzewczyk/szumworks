@@ -18,6 +18,7 @@ import type { Check } from "@szumworks/shared/schemas/check";
 import type { GateRun, Project } from "@szumworks/shared/schemas/project";
 import type { RunSummary } from "@szumworks/shared/schemas/run";
 import type { Task } from "@szumworks/shared/schemas/task";
+import { CheckKind } from "@szumworks/shared/types/check";
 import { FolderState, GateStatus, ProjectStatus, StepStatus } from "@szumworks/shared/types/project";
 import { RunStatus } from "@szumworks/shared/types/run";
 import { Link } from "@tanstack/react-router";
@@ -25,6 +26,7 @@ import { CircleXIcon, HandIcon, PowerOffIcon, TriangleAlertIcon } from "lucide-r
 import * as React from "react";
 import { Trans, useTranslation } from "react-i18next";
 
+import { Elapsed } from "~/components/ui/elapsed";
 import { type Reason, ReasonKind } from "~/utils/attention";
 import { formatNumber } from "~/utils/format";
 import { totals, weekRows } from "../utils/activity";
@@ -34,13 +36,18 @@ import { RecentEvents } from "./recent-events";
 
 const SHOWN_TASKS = 5;
 
+/** Rows joined into one panel. */
+const PANEL = "border-border bg-card gap-0 rounded border";
+const PANEL_ROW = "not-first:border-t-border gap-4 rounded-none border-x-0 border-b-0 p-4 first:border-t-0";
+const PANEL_ICON = "self-center! translate-y-0!";
+
 /** The chart library is heavy, so it comes only when a chart is drawn. */
 const ActivityChart = React.lazy(() => import("./activity-chart"));
 
 const ICONS = {
-  error: <CircleXIcon aria-hidden="true" className="text-error" />,
-  warning: <TriangleAlertIcon aria-hidden="true" className="text-warning-text" />,
-  you: <HandIcon aria-hidden="true" className="text-primary-text" />
+  error: <CircleXIcon aria-hidden="true" className="text-error size-5" />,
+  warning: <TriangleAlertIcon aria-hidden="true" className="text-warning-text size-5" />,
+  you: <HandIcon aria-hidden="true" className="text-primary-text size-5" />
 };
 
 const KIND_ICONS: Record<ReasonKind, keyof typeof ICONS> = {
@@ -68,7 +75,7 @@ function useWording(project: Project, latestRun: GateRun | null): (reason: Reaso
   return ({ kind, subject, checkKind }) => {
     switch (kind) {
       case ReasonKind.NO_FOLDER:
-        return { detail: t("attention.noFolderHint"), title: t("page.noRepository", { path: project.path }) };
+        return { detail: t("attention.noFolderHint"), title: t("page.noRepository", { path: project.pathLabel }) };
       case ReasonKind.GATE_FAILS: {
         const failed = latestRun?.steps.find((step) => step.status === StepStatus.FAILED);
         return {
@@ -76,9 +83,13 @@ function useWording(project: Project, latestRun: GateRun | null): (reason: Reaso
             latestRun && failed ? (
               <Trans
                 components={{ command: <code className="text-code" /> }}
-                i18nKey="attention.commandFailed"
+                i18nKey={failed.exitCode === null ? "attention.commandFailed" : "attention.commandExited"}
                 t={t}
-                values={{ command: failed.command, time: formatDateTime(latestRun.startedAt, "medium") }}
+                values={{
+                  code: failed.exitCode,
+                  command: failed.command,
+                  time: formatDateTime(latestRun.startedAt, "medium")
+                }}
               />
             ) : (
               t("attention.gateFailsHint")
@@ -107,8 +118,15 @@ type TargetProps = {
   children?: React.ReactNode;
 };
 
+/** A name no agent has any more is put right in the team. */
+function isOutdatedName({ kind, checkKind }: Reason): boolean {
+  return kind === ReasonKind.CHECK_TASK && checkKind === CheckKind.NAMES;
+}
+
 /** The link to where the reason can be dealt with. */
-function ReasonLink({ project, reason: { kind, runId, taskId }, ...props }: TargetProps) {
+function ReasonLink({ project, reason, ...props }: TargetProps) {
+  const { kind, runId, taskId } = reason;
+  if (isOutdatedName(reason)) return <Link {...props} params={{ projectId: project.id }} to="/team/$projectId" />;
   if (runId) return <Link {...props} params={{ runId }} to="/runs/$runId" />;
   if (taskId) return <Link {...props} search={{ projectId: project.id, task: taskId }} to="/tasks" />;
   const tabs: Partial<Record<ReasonKind, ProjectTab>> = {
@@ -290,7 +308,7 @@ export function ProjectOverview({
   onSwitchOn,
   onPointFolder
 }: ProjectOverviewProps) {
-  const { t } = useTranslation(["projects", "dashboard", "runs"]);
+  const { t } = useTranslation(["projects", "common", "dashboard", "runs"]);
   const wording = useWording(project, latestRun);
   const openTasks = tasks.filter((task) => task.state !== "done");
   const gate = latestRun?.status === GateStatus.RUNNING ? gateProgress(latestRun.steps) : null;
@@ -324,16 +342,20 @@ export function ProjectOverview({
 
         {reasons.length > 0 ? (
           <Section title={t("attention.title")}>
-            <ItemGroup>
+            <ItemGroup className={PANEL}>
               {reasons.map((reason) => {
                 const { title, detail } = wording(reason);
                 return (
-                  <Item key={reason.key} role="listitem" variant="outline">
-                    <ItemMedia variant="icon">{ICONS[KIND_ICONS[reason.kind]]}</ItemMedia>
+                  <Item className={PANEL_ROW} key={reason.key} role="listitem">
+                    <ItemMedia className={PANEL_ICON} variant="icon">
+                      {ICONS[KIND_ICONS[reason.kind]]}
+                    </ItemMedia>
                     <ItemContent className="min-w-0 basis-60">
-                      <ItemTitle className="flex-wrap wrap-anywhere">
+                      <ItemTitle className="text-body-default flex-wrap font-medium wrap-anywhere">
                         {title}
-                        {reason.urgent ? <Badge variant="error">{t("dashboard:urgent")}</Badge> : null}
+                        {reason.kind === ReasonKind.QUESTION ? (
+                          <Badge variant="error">{t("dashboard:urgent")}</Badge>
+                        ) : null}
                       </ItemTitle>
                       <ItemDescription className="wrap-anywhere">{detail}</ItemDescription>
                     </ItemContent>
@@ -345,7 +367,9 @@ export function ProjectOverview({
                       ) : (
                         <Button asChild size="sm" variant="outline">
                           <ReasonLink project={project} reason={reason}>
-                            {t(`attention.kinds.${reason.kind}.action`)}
+                            {isOutdatedName(reason)
+                              ? t("attention.viewTeam")
+                              : t(`attention.kinds.${reason.kind}.action`)}
                           </ReasonLink>
                         </Button>
                       )}
@@ -382,14 +406,14 @@ export function ProjectOverview({
 
         {working.length > 0 ? (
           <Section title={t("dashboard:working")}>
-            <ItemGroup>
+            <ItemGroup className={PANEL}>
               {working.map((run) => (
-                <Item key={run.id} role="listitem" variant="outline">
-                  <ItemMedia variant="icon">
-                    <Spinner aria-label={t("marks.running")} className="text-primary-text" />
+                <Item className={PANEL_ROW} key={run.id} role="listitem">
+                  <ItemMedia className={PANEL_ICON} variant="icon">
+                    <Spinner aria-label={t("marks.running")} className="text-primary-text size-5" />
                   </ItemMedia>
                   <ItemContent className="min-w-0">
-                    <ItemTitle className="wrap-anywhere">
+                    <ItemTitle className="text-body-default font-medium wrap-anywhere">
                       <Link className="hover:underline" params={{ runId: run.id }} to="/runs/$runId">
                         {run.task.title}
                       </Link>
@@ -400,6 +424,13 @@ export function ProjectOverview({
                         : t(`runs:status.${run.status}`)}
                     </ItemDescription>
                   </ItemContent>
+                  {run.status === RunStatus.RUNNING && run.currentStep ? (
+                    <span className="text-small shrink-0 tabular-nums">
+                      <Elapsed rough since={run.currentStep.startedAt}>
+                        {(duration) => t("common:since", { duration })}
+                      </Elapsed>
+                    </span>
+                  ) : null}
                 </Item>
               ))}
             </ItemGroup>

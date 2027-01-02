@@ -6,6 +6,11 @@ export function formatDuration(ms: number): string {
   return seconds < 60 ? `${seconds} s` : `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
 }
 
+/** Whole minutes, at least one. */
+export function formatMinutes(ms: number): string {
+  return `${Math.max(1, Math.floor(ms / 60_000))} min`;
+}
+
 /** Small steps cost fractions of a cent, which two digits would show as nothing. */
 export function formatUsd(value: number): string {
   const digits = value > 0 && value < 1 ? 3 : 2;

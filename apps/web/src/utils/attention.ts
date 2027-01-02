@@ -37,7 +37,7 @@ export type Reason = {
   text: string;
   /** What it is about without its kind: a task's title or a check's message. */
   subject: string;
-  /** Set for a check that could not run. */
+  /** Set for a check that could not run, and for a task a check opened. */
   checkKind: CheckKind | null;
   urgent: boolean;
   /** At most one of the ids is set: where the reason leads. */
@@ -120,7 +120,7 @@ function reasonsFor(project: Project, { tasks, checks, runs }: Data): Array<Reas
       if (!waiting && !task.checkKind) return [];
       return [
         {
-          checkKind: null,
+          checkKind: waiting ? null : task.checkKind,
           key: task.id,
           kind: waiting?.kind ?? ReasonKind.CHECK_TASK,
           runId: null,

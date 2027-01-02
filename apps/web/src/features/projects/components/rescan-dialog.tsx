@@ -135,7 +135,7 @@ export function RescanDialog({ project, profiles, scan, error, returnFocusRef, o
         }}
         width="3xl"
       >
-        <DialogHeader>
+        <DialogHeader className="border-border -mx-4 border-b px-4 pb-4">
           <DialogTitle className="text-heading-h3">{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>

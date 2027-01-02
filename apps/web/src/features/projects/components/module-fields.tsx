@@ -1,4 +1,13 @@
-import { Button, Card, CardAction, CardContent, CardHeader, CardTitle, FieldGroup } from "@szum-tech/design-system";
+import {
+  Button,
+  Card,
+  CardAction,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  FieldDescription,
+  FieldGroup
+} from "@szum-tech/design-system";
 import type { Profile } from "@szumworks/shared/schemas/profile";
 import type { ProjectInput } from "@szumworks/shared/schemas/project";
 import { Trash2Icon } from "lucide-react";
@@ -9,6 +18,7 @@ import { FormTextField } from "~/components/ui/form-fields";
 import { SelectField } from "~/components/ui/select-field";
 
 import type { ProjectValues } from "../schemas/project-form-values";
+import { DependsOnField } from "./depends-on-field";
 import { CommandsField } from "./list-fields";
 
 type ModuleFieldsProps = {
@@ -56,13 +66,8 @@ export function ModuleInputs({ control, index, profiles }: Omit<ModuleFieldsProp
         legend={t("module.gate")}
         name={`modules.${index}.gateCommands`}
       />
-      <FormTextField
-        control={control}
-        description={implementer ? t("module.implementer", { name: implementer }) : ""}
-        label={t("module.dependsOn")}
-        name={`modules.${index}.dependsOn`}
-        placeholder="packages/shared, packages/ui"
-      />
+      <DependsOnField control={control} index={index} />
+      {implementer ? <FieldDescription>{t("module.implementer", { name: implementer })}</FieldDescription> : null}
     </FieldGroup>
   );
 }

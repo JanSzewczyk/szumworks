@@ -71,11 +71,32 @@ Scheduled.test("Adds the hunter that looking for improvements needs", async ({ a
 });
 
 export const CheckRunning = meta.story({
-  args: { checks: [check("dependabot", { ...ran, running: true })] }
+  args: {
+    checks: [
+      check("dependabot", {
+        ...ran,
+        running: true,
+        runningSince: new Date(Date.now() - 65_000).toISOString()
+      })
+    ]
+  }
+});
+
+CheckRunning.test("Counts how long it has been running", async ({ canvas }) => {
+  await expect(canvas.getByText(/^for 1 min/)).toBeVisible();
 });
 
 CheckRunning.test("Cannot start it again", async ({ canvas }) => {
   await expect(canvas.getByRole("button", { name: "Run now: Waiting Dependabot PRs, store" })).toBeDisabled();
+});
+
+export const OutdatedName = meta.story({
+  args: { checks: [check("names", { ...ran, outcome: "problem", taskId: "task" })] }
+});
+
+OutdatedName.test("Leads to the team", async ({ canvas }) => {
+  await expect(canvas.getByRole("link", { name: "View team" })).toHaveAttribute("href", "/team/store");
+  await expect(canvas.queryByRole("link", { name: "Open task" })).not.toBeInTheDocument();
 });
 
 export const CouldNotCheck = meta.story({

@@ -85,7 +85,7 @@ export function ProjectHeader({
         ) : null}
         <span className="flex min-w-0 items-center gap-2">
           <FolderIcon aria-hidden="true" className="size-4 shrink-0" />
-          <code className="text-code break-all">{project.path}</code>
+          <code className="text-code break-all">{project.pathLabel}</code>
         </span>
         {technologies ? <span>{technologies}</span> : null}
       </div>

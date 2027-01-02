@@ -14,6 +14,7 @@ function check(values: Partial<Check>): Check {
     outcome: "ok",
     projectId: "store",
     running: false,
+    runningSince: null,
     taskId: null,
     ...values
   };

@@ -27,7 +27,7 @@ Ready.test("Names the project, its state and where it lives", async ({ canvas })
     "href",
     "https://github.com/acme/store"
   );
-  await expect(canvas.getByText("/projects/store")).toBeVisible();
+  await expect(canvas.getByText("~/projects/store")).toBeVisible();
 });
 
 Ready.test("Offers to scan again, switch off and remove", async ({ args, canvas, userEvent }) => {

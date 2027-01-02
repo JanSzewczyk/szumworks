@@ -50,11 +50,11 @@ Set in Settings → General, or from the first step when none is set. It must be
 
 | Setting | Use |
 | --- | --- |
-| Description | The user's own words, shown at the top of the overview |
+| Description | The user's own words, shown at the top of the overview; while empty, the one from GitHub |
 | Main branch | Base of runs and target of pull requests |
 | Prepare command | Runs before the gate, e.g. installing dependencies |
 | Gate commands | Of the repository and of each module |
-| Module dependencies (`dependsOn`) | Order of work in changes across modules |
+| Module dependencies (`dependsOn`) | Order of work in changes across modules; chosen among the other modules |
 | Variables | Set for commands; only harmless ones reach an agent |
 | Start command and URL | Starts the app for QA; `{port}` becomes a free port |
 | Lines and levels | What the factory may do here |
@@ -63,7 +63,9 @@ Project state: `unchecked` (gate not run), `ready` (gate passed), `needs-fix` (g
 
 ## Project list
 
-`/projects`. A row per project: name and folder, activity of 13 weeks, the latest event (or the running gate and how long it runs), state, and a menu that switches the project off or on and removes it.
+`/projects`. A row per project: name and folder, activity of 13 weeks, the latest event (or the running gate and how long it runs), state, and a menu that switches the project off or on and removes it. The project with the latest event comes first; a running gate counts from its start, and projects without events are last, by name.
+
+A folder inside the home folder is shown from `~`, here and on the project page.
 
 ## Activity
 
@@ -79,12 +81,16 @@ Project state: `unchecked` (gate not run), `ready` (gate passed), `needs-fix` (g
 
 | Tab | Content |
 | --- | --- |
-| Overview | Description, what needs attention, runs in progress, a running gate, numbers (commits in 3 months, open tasks, enabled checks, latest release), activity chart, recent events, open tasks |
+| Overview | Description, what needs attention, runs in progress with the time of their current step, a running gate, numbers (commits in 3 months, open tasks, enabled checks, latest release), activity chart, recent events, open tasks |
 | Gate | The last result, running the gate, its steps: preparation, whole repository, modules; previous runs |
 | Schedule | Guard checks and recurring work with their last and next run; "Run now" |
 | Configuration | Cards: repository, modules, lines, automatic merging and notes folder |
 
-"Change schedule" on the Schedule tab switches checks and recurring work, sets frequencies and who does the work; each change is saved at once. The tab is marked while a check runs, or when an enabled check found a problem or could not run.
+Each thing that needs attention has a link to where it is dealt with: the run, the task, the gate, the schedule or, for an outdated agent name, the team. Only a question from the team is marked as urgent.
+
+A gate step under way shows its running time. A finished one opens its output: the exit code, the last 15 lines, "Show whole output" (the stored end, up to 20,000 characters) and "Copy". The output of a failed step is open at once.
+
+"Change schedule" on the Schedule tab switches checks and recurring work, sets frequencies and who does the work; each change is saved at once. A running check shows for how long; one waiting in the queue does not. The tab is marked while a check runs, or when an enabled check found a problem or could not run.
 
 Previous runs are taken from the newest 20, without the one shown above and those still running: when, result with the failed command, commit, duration (none for an interrupted run).
 

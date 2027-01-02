@@ -9,7 +9,13 @@ import { FolderField } from "./folder-field";
 import { VariablesField } from "./list-fields";
 
 /** Where the code comes from and how a copy of it is prepared for work. */
-export function RepositoryFields({ control }: { control: Control<ProjectValues, unknown, ProjectInput> }) {
+type RepositoryFieldsProps = {
+  control: Control<ProjectValues, unknown, ProjectInput>;
+  /** The folder the project has now. */
+  ownPath: string;
+};
+
+export function RepositoryFields({ control, ownPath }: RepositoryFieldsProps) {
   const { t } = useTranslation(["projects", "common"]);
 
   return (
@@ -20,8 +26,9 @@ export function RepositoryFields({ control }: { control: Control<ProjectValues, 
         description={t("form.descriptionHint")}
         label={t("form.description")}
         name="description"
+        placeholder={t("form.descriptionPlaceholder")}
       />
-      <FolderField control={control} />
+      <FolderField control={control} ownPath={ownPath} />
       <FormTextField
         control={control}
         description={t("form.mainBranchHint")}

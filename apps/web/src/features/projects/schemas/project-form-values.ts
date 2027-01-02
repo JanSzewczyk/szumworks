@@ -4,10 +4,7 @@ import type { Resolver } from "react-hook-form";
 
 import { fieldErrors, type Issue } from "~/utils/form-errors";
 
-export type ModuleValues = Omit<ModuleInput, "gateCommands" | "dependsOn"> & {
-  gateCommands: string;
-  dependsOn: string;
-};
+export type ModuleValues = Omit<ModuleInput, "gateCommands"> & { gateCommands: string };
 
 /** The form keeps multi-value fields as the text the user types. */
 export type ProjectValues = Omit<ProjectInput, "gateCommands" | "env" | "modules"> & {
@@ -28,7 +25,7 @@ function lines(text: string): Array<string> {
 
 export function emptyModule(): ModuleValues {
   return {
-    dependsOn: "",
+    dependsOn: [],
     gateCommands: "",
     implementer: null,
     name: "",
@@ -48,7 +45,6 @@ export function toValues(input: ProjectInput): ProjectValues {
     gateCommands: gateCommands.join("\n"),
     modules: modules.map((module) => ({
       ...module,
-      dependsOn: module.dependsOn.join(", "),
       gateCommands: module.gateCommands.join("\n")
     }))
   };
@@ -75,10 +71,6 @@ export function toInput(values: ProjectValues): FormResult {
     gateCommands: lines(values.gateCommands),
     modules: values.modules.map((module) => ({
       ...module,
-      dependsOn: module.dependsOn
-        .split(",")
-        .map((path) => path.trim())
-        .filter(Boolean),
       gateCommands: lines(module.gateCommands)
     }))
   });

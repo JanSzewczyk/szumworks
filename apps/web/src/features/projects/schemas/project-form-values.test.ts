@@ -46,7 +46,7 @@ test("puts an error on the field it belongs to", () => {
   const [module] = values.modules;
   if (!module) throw new Error("setup failed");
 
-  const result = toInput({ ...values, env: "1BAD=x", modules: [{ ...module, dependsOn: "../x", path: "" }] });
+  const result = toInput({ ...values, env: "1BAD=x", modules: [{ ...module, dependsOn: ["../x"], path: "" }] });
 
   expect(result.errors).toEqual([
     { field: "env", message: "Niepoprawna nazwa zmiennej" },

@@ -74,6 +74,7 @@ export function AddProjectWizard({
   const [scanned, setScanned] = React.useState<Scanned | null>(null);
   const [scanning, setScanning] = React.useState<string | null>(null);
   const [failure, setFailure] = React.useState<Failure | null>(null);
+  const search = React.useRef<HTMLInputElement>(null);
   /** Only the last scan asked for counts. */
   const attempt = React.useRef(0);
   const { control, handleSubmit, reset, getValues, setError, clearErrors, trigger } = useForm<
@@ -153,17 +154,21 @@ export function AddProjectWizard({
     <Dialog onOpenChange={(open) => (open || isSubmitting ? undefined : onClose())} open>
       {/* A click beside the dialog would drop what was chosen. */}
       <DialogContent
-        className="max-h-svh overflow-auto"
+        className="max-h-svh gap-0 overflow-auto p-0"
         onInteractOutside={(event) => event.preventDefault()}
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          search.current?.focus();
+        }}
         width="5xl"
       >
-        <DialogHeader>
+        <DialogHeader className="border-border border-b px-6 py-5">
           <DialogTitle className="text-heading-h3">{t("common:addProject")}</DialogTitle>
           <DialogDescription className="sr-only">{t("add.description")}</DialogDescription>
         </DialogHeader>
-        <form className="flex min-w-0 flex-col gap-4" noValidate onSubmit={(event) => void submit(event)}>
+        <form className="flex min-w-0 flex-col" noValidate onSubmit={(event) => void submit(event)}>
           <Stepper
-            className="min-w-0 gap-4 md:gap-6"
+            className="min-w-0 gap-0"
             nonInteractive
             orientation={isMobile ? "horizontal" : "vertical"}
             value={step}
@@ -178,7 +183,7 @@ export function AddProjectWizard({
             {STEPS.map((value) => (
               <StepperContent
                 /* `StepperContent` is `flex-1`, which in the column of a phone overrides the height: no scrolling. */
-                className="h-[min(28rem,55vh)] min-w-0 flex-none overflow-y-auto p-1 md:flex-1"
+                className="h-[min(28rem,55vh)] min-w-0 flex-none overflow-y-auto p-6 md:flex-1"
                 key={value}
                 value={value}
               >
@@ -195,6 +200,7 @@ export function AddProjectWizard({
                       onTargetChange={setTypedTarget}
                       query={query}
                       scanning={scanning}
+                      searchRef={search}
                       target={target}
                     />
                     <SaveError messages={[failure?.message]} title={t("add.scanFailed")} />
@@ -243,7 +249,7 @@ export function AddProjectWizard({
               </StepperContent>
             ))}
           </Stepper>
-          <DialogFooter className="sm:justify-between">
+          <DialogFooter className="mx-0 mb-0 px-6 sm:justify-between">
             <Button disabled={isSubmitting} onClick={onClose} type="button" variant="ghost">
               {t("common:cancel")}
             </Button>

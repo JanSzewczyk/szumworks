@@ -1,4 +1,5 @@
 import type { Check } from "@szumworks/shared/schemas/check";
+import type { GateRun } from "@szumworks/shared/schemas/project";
 import type { Task } from "@szumworks/shared/schemas/task";
 import { expect, fn } from "storybook/test";
 import preview from "#.storybook/preview";
@@ -28,6 +29,12 @@ const TASKS = [
 ] as Array<Task>;
 
 const CHECKS = [{ enabled: true }, { enabled: true }, { enabled: false }] as Array<Check>;
+
+/** A failed gate whose command left a code, as most do. */
+function failedGate(): GateRun {
+  const run = gateRun("failed", ["passed", "passed", "failed"]);
+  return { ...run, steps: run.steps.map((step) => (step.status === "failed" ? { ...step, exitCode: 2 } : step)) };
+}
 
 const RELEASE = { tag: "v1.18.3", url: "https://github.com/acme/store/releases/tag/v1.18.3" };
 
@@ -79,11 +86,12 @@ NothingWaits.test("Leads to the tasks and runs of this project", async ({ canvas
 
 export const NeedsAttention = meta.story({
   args: {
-    latestRun: gateRun("failed", ["passed", "passed", "failed"]),
+    latestRun: failedGate(),
     project: project({ status: "needs-fix" }),
     reasons: [
       reason(ReasonKind.GATE_FAILS, "", { urgent: true }),
-      reason(ReasonKind.CHECK_TASK, "Security alerts: 32", { taskId: "security" })
+      reason(ReasonKind.CHECK_TASK, "Security alerts: 32", { checkKind: "security", taskId: "security" }),
+      reason(ReasonKind.CHECK_TASK, "Agent names: 1", { checkKind: "names", taskId: "names" })
     ]
   }
 });
@@ -91,8 +99,11 @@ export const NeedsAttention = meta.story({
 NeedsAttention.test("Says what is wrong and leads to it", async ({ canvas }) => {
   await expect(canvas.getByText("The gate fails")).toBeVisible();
   await expect(canvas.getByText("npm run test", { selector: "code" })).toBeVisible();
+  await expect(canvas.getByText(/ended with code 2/)).toBeVisible();
+  await expect(canvas.queryByText("Urgent")).not.toBeInTheDocument();
   await expect(canvas.getByRole("link", { name: "View gate" })).toBeVisible();
   await expect(canvas.getByRole("link", { name: "Open task" })).toBeVisible();
+  await expect(canvas.getByRole("link", { name: "View team" })).toHaveAttribute("href", "/team/store");
 });
 
 export const Runs = meta.story({
@@ -110,7 +121,12 @@ export const Runs = meta.story({
     ],
     working: [
       {
-        currentStep: { kind: "build", memberId: null, memberName: null },
+        currentStep: {
+          kind: "build",
+          memberId: null,
+          memberName: null,
+          startedAt: new Date(Date.now() - 270_000).toISOString()
+        },
         id: "9",
         status: "running",
         task: { title: "Filter clients by status" }
@@ -129,6 +145,7 @@ Runs.test("Lists what waits and what is under way", async ({ canvas }) => {
     "/projects/store?tab=schedule"
   );
   await expect(canvas.getByRole("link", { name: "Filter clients by status" })).toBeVisible();
+  await expect(canvas.getByText("for 4 min")).toBeVisible();
   await expect(canvas.getByRole("link", { name: "Export the timeline to PDF" })).toBeVisible();
 });
 
@@ -151,7 +168,7 @@ export const MissingFolder = meta.story({
 });
 
 MissingFolder.test("Asks where the repository is now", async ({ args, canvas, userEvent }) => {
-  await expect(canvas.getByText("There is no repository in /projects/store")).toBeVisible();
+  await expect(canvas.getByText("There is no repository in ~/projects/store")).toBeVisible();
   await userEvent.click(canvas.getByRole("button", { name: "Point to folder" }));
   await expect(args.onPointFolder).toHaveBeenCalledOnce();
 });

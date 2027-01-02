@@ -40,6 +40,10 @@ function added(onAdd: unknown): ProjectInput {
 
 export const Repository = meta.story({});
 
+Repository.test("Starts in the search field", async () => {
+  await waitFor(() => expect(screen.getByRole("textbox", { name: "Repository" })).toHaveFocus());
+});
+
 Repository.test("Filters the list, scans the chosen one and adds it", async ({ args, userEvent }) => {
   await expect(await screen.findByRole("button", { name: "Scan" })).toBeDisabled();
   await userEvent.type(screen.getByRole("textbox", { name: "Repository" }), "form");
