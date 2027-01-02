@@ -1,0 +1,24 @@
+# Decisions
+
+Add a row when a choice closes off alternatives.
+
+| Decision | Why |
+| --- | --- |
+| Local web app on `127.0.0.1` | Repositories and sign-ins stay on the computer |
+| SQLite in one file | One user, simple backup and restore |
+| Node native TypeScript for server and `shared` | No build step |
+| Flows are data, the server plans steps | Code decides the order; restarts continue from saved steps |
+| The server alone uses git and GitHub | Agents hold no credentials and cannot publish their own work |
+| The server runs the gate and verifies evidence | An agent's claim is not proof |
+| One admission function for all starts | Buttons, Foreman and routines cannot disagree on limits |
+| Foreman without a model | Predictable and free |
+| Sessions ignore user and repository settings | Same behaviour everywhere; a repository cannot add hooks |
+| Pinned Agent SDK, stored configuration versions | Results can be compared |
+| Runs keep snapshots instead of foreign keys | History survives deletions |
+| Evaluations in a second engine | Same guards, no effect on real data |
+| One narrow class for automatic merging, read from files | Verifiable without trusting a model |
+| Repository audit by the server, not a skill | A list of settings needs no judgement; agents do not reach GitHub |
+| Contained runs keep the session on the host | No sign-in goes into a container |
+| QA browser owned by the server behind a proxy | The session itself has no network |
+| Board names in Polish in every language | They are read back from GitHub |
+| Feature documents in the `sdd` format, English headings | The plugin reads them |

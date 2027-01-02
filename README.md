@@ -1,6 +1,6 @@
 # Szumworks
 
-A local software factory built on Claude Code. Plan (in Polish): [Claude Doc](https://claude.ai/artifact/JuXnvbh4ds4393WD8mRmu7).
+A local software factory built on Claude Code. Full documentation: [docs/](docs/README.md). Plan (in Polish): [Claude Doc](https://claude.ai/artifact/JuXnvbh4ds4393WD8mRmu7).
 
 ## Running
 
@@ -166,7 +166,7 @@ An evaluation runs saved cases several times with the current team and with vari
 - **Choice:** one button applies the better variant to the team; another restores it. Every member keeps its earlier versions.
 - After the agents, skills or the SDK change, Evaluations proposes a regression run with its estimated cost. It never starts by itself.
 
-Limits: the merged solution of a public repository can be fetched from GitHub by a gate command; other clones of it on this computer are not closed to trials; on Linux agents' commands have no sandbox.
+Limits: the merged solution of a public repository can be fetched from GitHub by a gate command; other clones of it on this computer are not closed to trials; on Linux the gate's commands have no sandbox.
 
 ## Data
 

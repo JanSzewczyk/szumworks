@@ -1,0 +1,74 @@
+# Projects and team
+
+## Adding a project
+
+1. Give a local folder, or a GitHub URL and a folder to clone into.
+2. The server scans one commit and proposes modules, technologies and gate commands.
+3. The user corrects the form and saves.
+4. A team is proposed from the module technologies.
+5. A trial gate runs in a separate worktree; the user's checkout is not touched.
+
+Nothing is written into the project's repository at this point.
+
+### What the scan reads
+
+| Information | Source |
+| --- | --- |
+| Modules | Workspaces of `package.json`, Nx, Turbo, pnpm files, folders with `pyproject.toml`; `node_modules`, fixtures, templates, examples and test data are skipped |
+| Technology | Dependencies |
+| Gate commands | npm scripts (`generate:check`, `type-check`, lint, tests) or a `make check` target |
+| Suggested implementer | `specs/capabilities.yml`, if present |
+| GitHub repository | The `origin` remote |
+
+## Project settings
+
+| Setting | Use |
+| --- | --- |
+| Main branch | Base of runs and target of pull requests |
+| Prepare command | Runs before the gate, e.g. installing dependencies |
+| Gate commands | Of the repository and of each module |
+| Module dependencies (`dependsOn`) | Order of work in changes across modules |
+| Variables | Set for commands; only harmless ones reach an agent |
+| Start command and URL | Starts the app for QA; `{port}` becomes a free port |
+| Lines and levels | What the factory may do here |
+
+Project state: `unchecked` (gate not run), `ready` (gate passed), `needs-fix` (gate failed). A missing folder is reported.
+
+## Members
+
+| Field | Notes |
+| --- | --- |
+| Role | Decides permissions and duties |
+| Description | What this project needs from the member; added to its instructions |
+| Base | `agent`, `skill`, `command` or `none` |
+| Scope | Whole project or chosen modules |
+| Model | `haiku`, `sonnet` or `opus` |
+| Limits | Cost, turns and minutes per step. Defaults: 5 USD, 60 turns, 30 min, `sonnet` |
+| Default developer | Takes a module's tasks when the task names no one |
+
+- A value comes from the defaults, then the template, then the project; the form shows which.
+- Every change adds a version. Restoring an earlier one creates a newer version.
+- A member whose base is gone from the catalog is marked.
+
+### Roles and permissions
+
+Permissions can only be removed from a role, never added.
+
+| Role | Read | Edit code | Edit tests | Commands | Run app | Write notes | Add cards |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Developer | ✓ | ✓ | ✓ | ✓ | | | |
+| Tester | ✓ | | ✓ | ✓ | | | |
+| Reviewer | ✓ | | | ✓ | | | |
+| QA | ✓ | | | ✓ | ✓ | | |
+| Researcher | ✓ | | | | | ✓ | |
+| Architect | ✓ | | | | | ✓ | |
+| Specialist | ✓ | | | | | | ✓ |
+
+### Ready-made additions
+
+- **Feature crew:** architect, plan reviewer, researchers and verifier; built on agents of the `sdd` plugin when installed.
+- **Triage** and **improvement hunter:** specialists.
+
+## Agent catalog
+
+Reads agents and skills from local plugin marketplaces, `~/.claude` and each project's `.claude`. Shows description, tools, model, source and which members use each. The name check reports names used by projects or members that no source defines, with suggestions.

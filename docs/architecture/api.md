@@ -1,0 +1,83 @@
+# HTTP API
+
+Base: `http://127.0.0.1:4310`. No authentication; host and origin are checked ([security](../security/security.md#http)). Paths: [constants/api.ts](../../packages/shared/src/constants/api.ts). Bodies are validated with the schemas in [shared/schemas](../../packages/shared/src/schemas/). Unknown `/api/` paths return 404.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/system/status` | Data folder and database status |
+| GET | `/api/identity` | GitHub name and avatar |
+| GET | `/api/claude-usage` | Claude plan limits |
+| GET, PUT | `/api/language` | Language choice |
+| GET, POST | `/api/projects` | List, add |
+| GET, PUT, DELETE | `/api/projects/:id` | One project |
+| POST | `/api/projects/scan` | Propose from a folder |
+| POST | `/api/projects/clone` | Clone, then scan |
+| POST | `/api/projects/:id/gate-runs` | Run the gate |
+| PUT | `/api/projects/:id/service` | Lines and levels |
+| GET | `/api/profiles` | Technology profiles |
+| PUT | `/api/profiles/:id` | Edit a profile |
+| GET | `/api/agent-catalog` | Agents and skills |
+| GET | `/api/name-check` | Names nothing defines |
+| GET, PUT | `/api/member-defaults` | Default limits |
+| GET, POST | `/api/team-templates` | Templates |
+| PUT, DELETE | `/api/team-templates/:id` | One template |
+| GET, POST | `/api/projects/:id/team` | Team, add a member |
+| POST | `/api/projects/:id/team/proposal` | Fill an empty team |
+| POST | `/api/projects/:id/team/crew` | Add the feature crew |
+| POST | `/api/projects/:id/team/triage` | Add the triage member |
+| POST | `/api/projects/:id/team/hunter` | Add the improvement hunter |
+| PUT, DELETE | `/api/members/:id` | One member |
+| POST | `/api/members/:id/versions/:version/restore` | Restore a version |
+| GET, POST | `/api/tasks` | Tasks |
+| PUT, DELETE | `/api/tasks/:id` | One task |
+| GET | `/api/tasks/:id/card` | Its board card |
+| POST | `/api/tasks/:id/issue` | Turn into an issue |
+| GET, POST, DELETE | `/api/board` | State, create, forget |
+| POST | `/api/board/sync` | Synchronize now |
+| GET, POST | `/api/runs` | List, start |
+| GET | `/api/runs/:id` | Details |
+| GET | `/api/runs/:id/diff` | Changed files |
+| GET | `/api/runs/:id/events` | Log stream (SSE) |
+| GET | `/api/runs/:id/evidence/:evidenceId` | Screenshot |
+| POST | `/api/runs/:id/stop` | Stop |
+| POST | `/api/runs/:id/retry` | Retry |
+| POST | `/api/runs/:id/answer` | Answer a question |
+| POST | `/api/runs/:id/decision` | `approve`, `send-back`, `discard` |
+| POST | `/api/runs/:id/merge` | Merge the pull request |
+| PUT | `/api/runs/:id/outcome` | Mark a bug or revert |
+| GET | `/api/factory` | Factory state |
+| PUT | `/api/factory/switch` | On or off |
+| PUT | `/api/factory/limits` | Limits |
+| GET | `/api/routines` | Recurring work |
+| PUT | `/api/projects/:id/routines/:kind` | Configure |
+| POST | `/api/projects/:id/routines/:kind/run` | Run now |
+| GET | `/api/checks` | Guard checks |
+| PUT | `/api/projects/:id/guard` | All checks on or off |
+| PUT | `/api/projects/:id/checks/:kind` | Configure |
+| POST | `/api/projects/:id/checks/:kind/run` | Run now |
+| GET | `/api/flows` | Flows |
+| PUT | `/api/flows/:flow` | Save a version |
+| POST | `/api/flows/:flow/restore` | Restore a version |
+| GET | `/api/autonomy` | Level 2 state and conditions |
+| PUT | `/api/autonomy/switch` | Global switch |
+| PUT | `/api/autonomy/projects/:id` | Per project |
+| GET | `/api/discovery` | Discovery settings |
+| PUT | `/api/discovery/:id` | Per project |
+| GET | `/api/improvements` | Proposals |
+| POST | `/api/improvements/:id/answer` | Accept or reject |
+| GET, PUT | `/api/container` | Container settings |
+| GET | `/api/statistics` | All views |
+| GET | `/api/statistics/members/:id` | One member |
+| GET, POST | `/api/evaluations` | List, start |
+| GET, DELETE | `/api/evaluations/:id` | One evaluation |
+| POST | `/api/evaluations/:id/stop` | Stop |
+| POST | `/api/evaluations/:id/resume` | Resume |
+| POST | `/api/evaluations/:id/choice` | Apply a variant |
+| POST | `/api/evaluations/:id/undo` | Undo the choice |
+| POST | `/api/evaluations/cases` | Save a case |
+| GET | `/api/evaluations/cases/draft/:runId` | Case from a run |
+| PUT, DELETE | `/api/evaluations/cases/:id` | One case |
+| GET | `/api/evaluations/runs/:id/transcripts/:file` | Trial transcript |
+| PUT | `/api/evaluations/trials/:id/verdict` | User's verdict |
+
+Runs of trials are read under `/api/evaluations/runs/:id`, with the same `diff`, `events` and `evidence/:evidenceId` as `/api/runs/:id`.

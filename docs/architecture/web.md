@@ -1,0 +1,32 @@
+# Web
+
+Code: [apps/web/src](../../apps/web/src/). The structure and import rules are in [CLAUDE.md](../../CLAUDE.md); Biome enforces them.
+
+## Layers
+
+`shared layer → features → app`
+
+| Layer | Content |
+| --- | --- |
+| `app/` | `router.tsx`, layout, styles, fonts |
+| `features/{domain}/` | `pages`, `components`, `api`, `queries`, `mutations`, `schemas`, `utils`, `constants`, `test`, `index.ts` |
+| `components/ui`, `lib`, `utils`, `test` | Shared |
+
+Slices: `autonomy`, `board`, `claude-usage`, `dashboard`, `evaluations`, `factory`, `flows`, `projects`, `runs`, `schedule`, `settings`, `statistics`, `tasks`, `team`.
+
+## Routes
+
+[router.tsx](../../apps/web/src/app/router.tsx): `/`, `/dashboard`, `/tasks`, `/runs`, `/runs/$runId`, `/schedule`, `/statistics`, `/evaluations`, `/evaluations/new`, `/evaluations/$evaluationId`, `/evaluations/runs/$runId`, `/flows`, `/projects`, `/projects/new`, `/projects/$projectId`, `/team`, `/team/$projectId`, `/team/$projectId/new`, `/team/$projectId/$memberId`, `/team/catalog`, `/team/templates/$templateId`, `/settings`.
+
+## Data
+
+- TanStack Query; keys and `queryOptions` live in each slice's `api/query-options.ts`.
+- Lists poll while something moves; a run's log streams over server-sent events.
+- Mutation hooks own invalidation, toasts and navigation.
+- Forms: React Hook Form with the shared Zod schemas.
+
+## UI
+
+Only `@szum-tech/design-system` ([AGENTS.md](../../AGENTS.md)); `npm run ds:check` verifies. Views are minimalist: no legends, status icons or decorative tooltips.
+
+Stories (`*.stories.tsx`) next to components are the component tests; not every component and page has one yet.
