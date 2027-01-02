@@ -9,8 +9,9 @@ import type * as React from "react";
 import { useTranslation } from "react-i18next";
 
 import { PriorityIcon } from "~/features/tasks";
+import { stateText, type WorkStateValue } from "../utils/state-text";
 import { WorkHandle } from "./work-handle";
-import { stateText, WorkState, WorkStateIcon, type WorkStateValue } from "./work-state";
+import { WorkState, WorkStateIcon } from "./work-state";
 
 const AGENT_ICONS: Record<WorkAgent, LucideIcon> = {
   [WorkAgent.FOREMAN]: HardHatIcon,
