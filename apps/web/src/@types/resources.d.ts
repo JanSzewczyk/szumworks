@@ -332,6 +332,7 @@ export default interface Resources {
     "added": "Dodano krok: {{step}}, po kroku: {{before}}.",
     "advice": "Opinia dla Ciebie",
     "afterStep": "Po kroku: {{step}}",
+    "alwaysStays": "Zawsze zostaje",
     "backTo": "Wraca do: {{step}}",
     "blocking": "Może cofnąć zmianę",
     "changed": "Zmieniony",
@@ -476,7 +477,8 @@ export default interface Resources {
       "repair": "Po zastrzeżeniach",
       "repairModule": "Po zastrzeżeniach, w modułach, których dotyczą",
       "together": "Wszyscy naraz"
-    }
+    },
+    "wholeFlow": "Cały przepływ"
   },
   "nav": {
     "dashboard": "Pulpit",
