@@ -35,8 +35,8 @@ export function ProjectsFolderRow({ data, error, children }: ProjectsFolderRowPr
       label={t("mainFolder.title")}
       labelId={id}
     >
-      <div aria-labelledby={id} className="flex min-w-0 items-center justify-end gap-4" role="group">
-        <div className="flex min-w-0 flex-col items-end text-right">
+      <div aria-labelledby={id} className="flex min-w-0 items-center gap-4 sm:justify-end" role="group">
+        <div className="flex min-w-0 flex-col items-start sm:items-end sm:text-right">
           {data ? (
             <>
               {data.folder ? <code className="text-code break-all">{data.folder.label}</code> : null}

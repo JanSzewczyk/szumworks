@@ -109,6 +109,7 @@ export function FolderPickerDialog({
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
       <DialogContent
+        className="max-h-svh overflow-auto"
         onCloseAutoFocus={(event) => {
           if (!returnFocusRef?.current) return;
           event.preventDefault();
