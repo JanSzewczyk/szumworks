@@ -101,6 +101,8 @@ export function AgentFormDialog({
   function changeKind(kind: BaseKind): void {
     setRefs({ ...refs, [base.kind]: base.ref });
     changeBase({ kind, ref: refs[kind] ?? "" });
+    /** Whether it is required depends on the kind. */
+    if (errors.description) void trigger("description");
   }
 
   function hasChanges(): boolean {

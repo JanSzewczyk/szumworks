@@ -134,6 +134,16 @@ Default.test("Adds an agent with its own description in one step", async ({ args
   await expect(args.onSave).toHaveBeenCalledWith({ description: "Reads the texts", name: "Editor", role: "reviewer" });
 });
 
+Default.test("A base makes the description optional again", async ({ userEvent }) => {
+  await userEvent.click(screen.getByRole("tab", { name: "Own description" }));
+  await userEvent.click(screen.getByRole("button", { name: "Add agent" }));
+  await waitFor(() => expect(screen.getByRole("textbox", { name: "What it is responsible for" })).toBeInvalid());
+  await userEvent.click(screen.getByRole("tab", { name: "Claude subagent" }));
+  await userEvent.click(screen.getByRole("option", { name: /^tester/ }));
+  await userEvent.click(screen.getByRole("button", { name: "Next" }));
+  await expect(await screen.findByRole("textbox", { name: "Extra instructions" })).toBeValid();
+});
+
 Default.test("Adds an agent that runs a command", async ({ args, userEvent }) => {
   await userEvent.click(screen.getByRole("tab", { name: "Command" }));
   await userEvent.type(screen.getByRole("textbox", { name: "Name" }), "Generator");
