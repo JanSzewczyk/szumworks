@@ -12,14 +12,12 @@ Base: `http://127.0.0.1:4310`. No authentication; host and origin are checked ([
 | GET | `/api/projects-overview` | Per project: 13 weeks of commits on the main branch, tasks created and check days, the newest 5 events, the start of a running gate |
 | GET | `/api/projects/:id/github` | Description, homepage and latest release through `gh`, kept 10 min (1 min after a failure); all `null` for a remote outside GitHub, 503 when `gh` fails |
 | GET, PUT, DELETE | `/api/projects/:id` | One project with `pathLabel`, its folder from `~`; removal is refused while a run is open and answers after a running gate |
-| POST | `/api/projects/scan` | Propose from a folder |
-| POST | `/api/projects/clone` | Clone, then scan |
+| POST | `/api/projects/scan` | Propose from `{ path, branch?, projectId? }`; `projectId` is the project scanned again. Takes up to 6 minutes and stops when the client disconnects. 200 also without the model's answer, with the reason in `problem` |
+| POST | `/api/projects/clone` | Clone, then scan; the same answer |
 | GET | `/api/folders?path=` | Subfolders of a folder inside the home folder (`~` without `path`), without hidden ones; 403 outside it |
 | GET, PUT | `/api/projects-folder` | The projects folder, its repositories that are not projects and the number of those that are; PUT `{ path }`, inside the home folder |
 | GET, POST | `/api/projects/:id/gate-runs` | Newest 20 runs without steps; run the gate |
 | PUT | `/api/projects/:id/service` | Switches of the project and its lines |
-| GET | `/api/profiles` | Technology profiles |
-| PUT | `/api/profiles/:id` | Edit a profile |
 | GET | `/api/agent-catalog` | Agents and skills |
 | GET | `/api/name-check` | Names nothing defines |
 | GET, PUT | `/api/member-defaults` | Default limits |

@@ -17,6 +17,8 @@ Add a row when a choice closes off alternatives.
 | Runs keep snapshots instead of foreign keys | History survives deletions |
 | Evaluations in a second engine | Same guards, no effect on real data |
 | One narrow class for automatic merging, read from files | Verifiable without trusting a model |
+| A model reads a repository that is added; code checks its evidence | Fixed rules knew a few npm scripts and Python tools, missed CI and aged. The price is a paid scan that can fail |
+| Agents chosen by the scan instead of technology profiles | A list of technologies in the code ages the same way |
 | Repository audit by the server, not a skill | A list of settings needs no judgement; agents do not reach GitHub |
 | Contained runs keep the session on the host | No sign-in goes into a container |
 | QA browser owned by the server behind a proxy | The session itself has no network |
