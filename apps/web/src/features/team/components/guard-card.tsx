@@ -53,9 +53,14 @@ export function GuardCard({ projectId, checks }: GuardCardProps) {
             </li>
           ))}
         </ul>
-        <Button asChild className="text-primary-text self-start px-0" variant="link">
-          <Link to="/schedule">{t("schedule:title")}</Link>
-        </Button>
+        <div className="flex flex-wrap gap-x-6">
+          <Button asChild className="text-primary-text px-0" variant="link">
+            <Link to="/team/guard">{t("guard.view")}</Link>
+          </Button>
+          <Button asChild className="text-primary-text px-0" variant="link">
+            <Link to="/schedule">{t("schedule:title")}</Link>
+          </Button>
+        </div>
       </CardContent>
     </Card>
   );

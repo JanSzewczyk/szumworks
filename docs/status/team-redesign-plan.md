@@ -75,7 +75,7 @@ numbered sections below.
 | 5 | Foreman page with the overview and the factory switch; the dashboard only shows the state | 5 | [46](https://github.com/JanSzewczyk/szumworks/pull/46) |
 | 6 | Foreman, tab "Configuration": limits and unattended work, moved from Settings | 5 | [48](https://github.com/JanSzewczyk/szumworks/pull/48) |
 | 7 | Foreman configuration: table of projects and the project dialog; recurring work read-only elsewhere | 5 | [49](https://github.com/JanSzewczyk/szumworks/pull/49) |
-| 8 | Guard page with the overview; a waiting check is shown as waiting | 6 | |
+| 8 | Guard page with the overview; a waiting check is shown as waiting | 6 | [51](https://github.com/JanSzewczyk/szumworks/pull/51) |
 | 9 | Guard, tab "Configuration": table of projects and the project dialog; checks read-only elsewhere | 6 | |
 | 10 | `/team` is the global list of agents and built-ins | 3 | |
 | 11 | Agent page `/team/$agentId` with its projects and "Add to project" | 3 | |
@@ -158,6 +158,11 @@ The first tab. Nothing is edited here except the factory switch in the header.
 | Then | "On hold", with a button that helps; rows of the work table. Empty: "Nothing is on hold" | Last results per project |
 | Then | Last three runs that finished or wait for a decision | |
 
+On the guard's overview only the enabled checks of projects that are on count; such a project with at least one of them is
+guarded. "In the queue" counts every waiting check, also one started by hand. A problem shows the message the server keeps (the title
+of its task), not the shorter texts of the board. With no guarded project there is only the reason and a button: to the team (the guard's
+configuration from step 9), to the foreman's table when the projects are off, or to adding a project.
+
 With the factory off the foreman's overview has a notice, and every waiting task counts as queued (see below). "Now" stays only
 while runs under way finish, without the free places; "On hold" is hidden, because no reason is known.
 
@@ -185,7 +190,8 @@ a routine or a check), agent, project, state, time or action. A click on a row o
 - With the factory off a notice names the foreman and links to its page. Its rows have the state "Factory off"; the guard's
   rows are as usual, because the factory switch does not stop checks.
 - The tables on the overviews use the same rows, without the handle and the agent: `WorkTable` in the slice `features/work`. A row
-  takes its state and the content of its last column from the slice that shows it.
+  takes its state and the content of its last column from the slice that shows it. The guard's overview adds the state "problem"
+  (`error`, cross) and calls the rows checks.
 
 ### Priority icon
 
@@ -357,7 +363,8 @@ Data:
 
 ## 6. Guard page
 
-- The same two tabs. Includes the state "waiting" of a check.
+- The same two tabs. Includes the state "waiting" of a check. New slice `features/guard`; the header and the tiles are shared with
+  the foreman's page (`components/ui/built-in-header.tsx`, `stats.tsx`).
 - Checks become read-only on `/schedule` and on the project's schedule tab, with "Run now" and "Change" (opens the project
   dialog).
 - Checks are off in a new project; the dialog starts from `DEFAULT_INTERVALS`.
@@ -393,7 +400,7 @@ Data:
 | `built-in-section.tsx` in Settings | "projects" in the foreman's description; the guard's row | 7, 9 |
 | `ready-list.tsx` on the dashboard | `PriorityIcon` before the title | 4 |
 | `tasks-page.tsx` | `PriorityIcon` instead of the priority `Badge`; remove `PRIORITY_VARIANTS` | 4 |
-| `checkState` | State "waiting" | 8 |
+| `checkState`, `scheduleMark` (the mark on the schedule tab) | State "waiting"; a check that only waits does not mark the tab as running | 8 |
 | `schedule-page.tsx`, `schedule-tab.tsx`, `routines-table.tsx`, `schedule-dialog.tsx` | Read-only settings, "Change" link | 7, 9 |
 | `dashboard-page.tsx`, `guardOffHint` | Link and text → `/team/guard?tab=config` | 9 |
 | `team.json` and the other web texts, `errors.json` in `shared` (`pl`, `en`) | "Wzorzec" / "Template" → "Agent" | 10 |

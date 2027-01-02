@@ -45,6 +45,7 @@ A project sets each line on or off with a level: 0 read and report, 1 prepare a 
 | Flows | `/flows`, `/flows/$flowId`, `/flows/$flowId/edit` | Sees every flow and which ones differ from the built-in; reads a flow as a graph or a list; edits its steps on either of them, restores a version |
 | Projects | `/projects`, `/projects/$projectId` and its `/gate`, `/schedule`, `/config` | Adds repositories; sees a project's state, activity, gate and schedule; sets modules, gate commands, the levels of lines, automatic merging and the notes folder; switches a project off or removes it |
 | Team | `/team`, `/projects/$projectId/team` | Manages members, templates, the agent catalog |
+| Guard | `/team/guard` | Sees problems, the next check and how every guarded project stands |
 | Foreman | `/team/foreman` | Switches the factory; sees what runs, what is on hold and why; sets the limits, lines and recurring work per project, and unattended work |
 | Settings | `/settings` | Language, theme, projects folder, automatic merging, default member limits, data |
 

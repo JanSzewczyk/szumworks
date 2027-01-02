@@ -90,7 +90,8 @@ function CheckItem({ check, projectName, onRun }: CheckItemProps) {
           <Button
             aria-label={t("runNowLabel", { label: `${t(`checks.${check.kind}`)}, ${projectName}` })}
             className={RUN}
-            loading={check.running}
+            disabled={check.running}
+            loading={check.runningSince !== null}
             onClick={onRun}
             size="icon-sm"
             title={t("runNow")}

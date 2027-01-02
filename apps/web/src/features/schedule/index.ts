@@ -1,5 +1,5 @@
 export { checksQueryOptions } from "./api/query-options";
-export { CheckStateBadge } from "./components/check-state-badge";
+export { CheckStateBadge, OutcomeBadge } from "./components/check-state-badge";
 export { ScheduleTab } from "./components/schedule-tab";
 export { useSetGuard } from "./mutations/use-set-guard";
 export { SchedulePage } from "./pages/schedule-page";

@@ -101,5 +101,6 @@
   "runNowLabel": "Run now: {{label}}",
   "title": "Schedule",
   "viewProject": "View project",
-  "viewTeam": "View team"
+  "viewTeam": "View team",
+  "waiting": "In the queue"
 }

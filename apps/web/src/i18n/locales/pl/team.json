@@ -32,7 +32,8 @@
   "guard": {
     "enabled": "Strażnik włączony",
     "hint": "Wbudowany, bez modelu. Zgłasza problemy jako zadania.",
-    "title": "Strażnik projektu"
+    "title": "Strażnik projektu",
+    "view": "Zobacz Strażnika"
   },
   "history": {
     "approved": "Zatwierdzone",

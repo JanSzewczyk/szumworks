@@ -31,6 +31,7 @@ export default defineConfig({
       "flows:names.*",
       "flows:starts.*",
       "flows:when.*",
+      "guard:idle.*",
       "nav:*",
       "projects:attention.kinds.*",
       "projects:gate.step.*",

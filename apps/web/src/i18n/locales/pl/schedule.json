@@ -101,5 +101,6 @@
   "runNowLabel": "Uruchom teraz: {{label}}",
   "title": "Harmonogram",
   "viewProject": "Zobacz projekt",
-  "viewTeam": "Zobacz zespół"
+  "viewTeam": "Zobacz zespół",
+  "waiting": "W kolejce"
 }

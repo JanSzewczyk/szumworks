@@ -50,6 +50,14 @@ const meta = preview.meta({
         projectName: "store",
         state: { phase: "planned", text: "today at 21:00" },
         title: "Security alerts"
+      },
+      {
+        key: "problem",
+        priority: "high",
+        projectName: "store",
+        state: { phase: "problem", text: "Red CI on main" },
+        taskId: "ci",
+        title: "Red CI on the main branch"
       }
     ],
     label: "Work",
@@ -67,6 +75,14 @@ EveryState.test("A row opens its run or its task", async ({ canvas }) => {
   await expect(canvas.queryByRole("link", { name: "Dead code" })).not.toBeInTheDocument();
 });
 
+EveryState.test("The link of the row does not cover its button", async ({ canvas }) => {
+  const button = canvas.getByRole("button", { name: "Review" });
+  button.scrollIntoView({ block: "center" });
+  const { x, y, width, height } = button.getBoundingClientRect();
+
+  await expect(document.elementFromPoint(x + width / 2, y + height / 2)).toBe(button);
+});
+
 EveryState.test("The reason in the queue shows on hover only", async ({ canvas, userEvent }) => {
   await expect(screen.queryByText("This project already has a run under way.")).not.toBeInTheDocument();
   await userEvent.hover(canvas.getByText("In the queue"));
@@ -79,7 +95,17 @@ EveryState.test("The reason on hold is always visible", async ({ canvas }) => {
 });
 
 EveryState.test("Names a priority only where it is known", async ({ canvas }) => {
-  await expect(canvas.getAllByRole("img")).toHaveLength(4);
+  await expect(canvas.getAllByRole("img")).toHaveLength(5);
+});
+
+EveryState.test("Calls the rows tasks unless told otherwise", async ({ canvas }) => {
+  await expect(canvas.getByRole("columnheader", { name: "Task" })).toBeInTheDocument();
+});
+
+export const Checks = meta.story({ args: { heading: "Check" } });
+
+Checks.test("Names what the rows are", async ({ canvas }) => {
+  await expect(canvas.getByRole("columnheader", { name: "Check" })).toBeInTheDocument();
 });
 
 export const Nothing = meta.story({ args: { items: [] } });
