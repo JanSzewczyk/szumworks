@@ -46,9 +46,11 @@ Set them in the shell; no `.env` file is loaded.
 | --- | --- |
 | General | Theme, language |
 | Factory | Limits and daily budget |
-| Autonomy | Automatic merging, discovery, containers |
+| Autonomy | Automatic merging for all projects, containers |
 | Team | Default member limits, agent sources |
 | Data | App version, data folder status |
+
+These apply to all projects. What belongs to one project is on its [Configuration tab](../product/projects-and-team.md#project-settings).
 
 ## First use
 
