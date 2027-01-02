@@ -51,6 +51,10 @@ Ready.test("Leads to a new task of this project", async ({ canvas }) => {
   );
 });
 
+Ready.test("Leads to the team of this project", async ({ canvas }) => {
+  await expect(canvas.getByRole("link", { name: "Team" })).toHaveAttribute("href", "/projects/store/team");
+});
+
 export const SwitchedOff = meta.story({ args: { project: project({ enabled: false, status: "needs-fix" }) } });
 
 SwitchedOff.test("Offers to switch the project on", async ({ args, canvas, userEvent }) => {

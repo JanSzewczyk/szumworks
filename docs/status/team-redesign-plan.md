@@ -70,7 +70,7 @@ numbered sections below.
 | --- | --- | --- | --- |
 | 1 | This plan. `usedIn` of an agent lists members with their project | 1 | [38](https://github.com/JanSzewczyk/szumworks/pull/38) |
 | 2 | Crew, triage and hunter are created as agents at server start | 1 | [39](https://github.com/JanSzewczyk/szumworks/pull/39) |
-| 3 | Project team under `/projects/$projectId/team`, without a visual change | 2 | |
+| 3 | Project team under `/projects/$projectId/team`, without a visual change | 2 | [42](https://github.com/JanSzewczyk/szumworks/pull/42) |
 | 4 | `PriorityIcon` on the task list and the dashboard; priority in `WaitingTaskSchema`; priorities of checks in `shared` | 5 | |
 | 5 | Foreman page with the overview and the factory switch; the dashboard only shows the state | 5 | |
 | 6 | Foreman, tab "Configuration": limits and unattended work, moved from Settings | 5 | |
@@ -284,7 +284,9 @@ Data:
 ## 2. Project team under the project
 
 - Move today's project team, new member and member pages to the new routes, without a visual change. Link them from the
-  project page.
+  project page: a button in its header.
+- The sidebar marks "Projects" on these pages, as their address and breadcrumbs say, also after a click on "Team", which
+  leads to the first project until step 10.
 - The foreman card stays here until step 7, the guard card until step 9: their switches move to the new pages.
 
 ## 3. Global list and agent page
@@ -349,7 +351,8 @@ Data:
   differences. Member pages stay at `/projects/$projectId/team/$memberId`.
 - "Add agent" offers the global agents first, then this repository's own subagents. Crew, triage, hunter and the team proposal
   keep their actions.
-- `/projects/$projectId/team` redirects to the tab. Remove `member-card.tsx`.
+- `/projects/$projectId/team` redirects to the tab. Remove `member-card.tsx` and the button "Team" in the
+  project header, which leads to the team until then.
 
 ## 8. Work tab
 

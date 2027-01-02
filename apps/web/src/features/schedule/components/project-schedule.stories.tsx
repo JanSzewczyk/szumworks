@@ -95,7 +95,7 @@ export const OutdatedName = meta.story({
 });
 
 OutdatedName.test("Leads to the team", async ({ canvas }) => {
-  await expect(canvas.getByRole("link", { name: "View team" })).toHaveAttribute("href", "/team/store");
+  await expect(canvas.getByRole("link", { name: "View team" })).toHaveAttribute("href", "/projects/store/team");
   await expect(canvas.queryByRole("link", { name: "Open task" })).not.toBeInTheDocument();
 });
 

@@ -126,7 +126,8 @@ function isOutdatedName({ kind, checkKind }: Reason): boolean {
 /** The link to where the reason can be dealt with. */
 function ReasonLink({ project, reason, ...props }: TargetProps) {
   const { kind, runId, taskId } = reason;
-  if (isOutdatedName(reason)) return <Link {...props} params={{ projectId: project.id }} to="/team/$projectId" />;
+  if (isOutdatedName(reason))
+    return <Link {...props} params={{ projectId: project.id }} to="/projects/$projectId/team" />;
   if (runId) return <Link {...props} params={{ runId }} to="/runs/$runId" />;
   if (taskId) return <Link {...props} search={{ projectId: project.id, task: taskId }} to="/tasks" />;
   const tabs: Partial<Record<ReasonKind, ProjectTab>> = {

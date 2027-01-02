@@ -53,7 +53,7 @@ export function RoutineMember({
   if (fitting.length === 0 && assigned === null) {
     return (
       <Button asChild className="text-primary-text px-0" size="sm" variant="link">
-        <Link params={{ projectId: routine.projectId }} to="/team/$projectId">
+        <Link params={{ projectId: routine.projectId }} to="/projects/$projectId/team">
           {t("addMember")}
         </Link>
       </Button>

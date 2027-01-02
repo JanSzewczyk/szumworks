@@ -103,7 +103,7 @@ NeedsAttention.test("Says what is wrong and leads to it", async ({ canvas }) => 
   await expect(canvas.queryByText("Urgent")).not.toBeInTheDocument();
   await expect(canvas.getByRole("link", { name: "View gate" })).toHaveAttribute("href", "/projects/store/gate");
   await expect(canvas.getByRole("link", { name: "Open task" })).toBeVisible();
-  await expect(canvas.getByRole("link", { name: "View team" })).toHaveAttribute("href", "/team/store");
+  await expect(canvas.getByRole("link", { name: "View team" })).toHaveAttribute("href", "/projects/store/team");
 });
 
 export const Runs = meta.story({
