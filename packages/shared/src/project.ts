@@ -96,7 +96,16 @@ export const ProjectInputSchema = z.object({
     .string()
     .trim()
     .min(1, { error: () => i18next.t("validation:folder") }),
-  prepareCommand: z.string().trim()
+  prepareCommand: z.string().trim(),
+  /** Starts the app for the QA member. Empty when there is nothing to start. */
+  startCommand: z.string().trim(),
+  /** Where the started app answers. `{port}` stands for the free port the server picked. */
+  startUrl: z
+    .string()
+    .trim()
+    .regex(/^(http:\/\/(localhost|127\.0\.0\.1)(:(\d{2,5}|\{port\}))?(\/\S*)?)?$/, {
+      error: () => i18next.t("validation:startUrl")
+    })
 });
 
 export type ProjectInput = z.infer<typeof ProjectInputSchema>;

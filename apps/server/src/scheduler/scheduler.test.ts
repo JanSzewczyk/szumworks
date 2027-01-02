@@ -5,7 +5,7 @@ import path from "node:path";
 import { CheckKind } from "@szumworks/shared/check-kind";
 import { DEFAULT_LINES, type Project } from "@szumworks/shared/project";
 import type { Result } from "@szumworks/shared/service-error";
-import { type Task, type TaskInput, TaskState } from "@szumworks/shared/task";
+import { inputOf, TaskState } from "@szumworks/shared/task";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
 import { createTaskRepository, type TaskRepository } from "#board/repository";
@@ -32,10 +32,6 @@ const PROBLEM: Probe = {
 function ok<T>([error, data]: Result<T>): T {
   if (error) throw error;
   return data;
-}
-
-function asInput({ checkKind, createdAt, id, updatedAt, ...input }: Task): TaskInput {
-  return input;
 }
 
 function makeScheduler(): Scheduler {
@@ -89,7 +85,9 @@ beforeEach(async () => {
         ],
         name: "repo",
         path: folder,
-        prepareCommand: ""
+        prepareCommand: "",
+        startCommand: "",
+        startUrl: ""
       },
       null
     )
@@ -146,7 +144,7 @@ test("does not open a second task after you move a closed one back", async () =>
   await run(scheduler);
   const [task] = ok(tasks.list());
   if (!task) throw new Error("setup failed");
-  ok(tasks.update(task.id, { ...asInput(task), state: TaskState.IDEA }));
+  ok(tasks.update(task.id, { ...inputOf(task), state: TaskState.IDEA }));
 
   probe = PROBLEM;
   await run(scheduler);
@@ -161,7 +159,7 @@ test("keeps a task of the guard in its project", async () => {
   const other = ok(repository.create({ ...project, name: "other", path: path.join(tmp, "other") }, null));
   if (!task) throw new Error("setup failed");
 
-  const [error] = tasks.update(task.id, { ...asInput(task), projectId: other.id });
+  const [error] = tasks.update(task.id, { ...inputOf(task), projectId: other.id });
 
   expect(error?.code).toBe("validation");
 });
@@ -171,7 +169,7 @@ test("leaves the text of a task you have taken on", async () => {
   await run(scheduler);
   const [task] = ok(tasks.list());
   if (!task) throw new Error("setup failed");
-  ok(tasks.update(task.id, { ...asInput(task), description: "moje notatki", state: TaskState.DOING }));
+  ok(tasks.update(task.id, { ...inputOf(task), description: "moje notatki", state: TaskState.DOING }));
 
   await run(scheduler);
 
@@ -184,7 +182,7 @@ test("keeps a security task local even when asked otherwise", async () => {
   const [task] = ok(tasks.list());
   if (!task) throw new Error("setup failed");
 
-  const updated = ok(tasks.update(task.id, { ...asInput(task), localOnly: false }));
+  const updated = ok(tasks.update(task.id, { ...inputOf(task), localOnly: false }));
 
   expect([task.localOnly, updated.localOnly]).toEqual([true, true]);
 });

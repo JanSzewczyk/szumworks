@@ -1,5 +1,6 @@
 import { type FactoryLimits, HoldReason } from "@szumworks/shared/factory";
-import { isRunOpen, makesChange, type RunFlow, RunStatus, RunStepKind, RunStepStatus } from "@szumworks/shared/run";
+import { makesChange, RunFlow, RunStepKind } from "@szumworks/shared/flow";
+import { isRunOpen, RunStatus, RunStepStatus } from "@szumworks/shared/run";
 import { ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
 import i18next from "i18next";
 
@@ -13,7 +14,7 @@ export type OpenRun = {
 };
 
 const Place = {
-  /** Stopped or blocked: nothing happens until the user decides. */
+  /** Stopped, blocked or a feature that waits for an answer: nothing happens until the user decides. */
   HALTED: "halted",
   /** Goes on as soon as there is room. */
   QUEUED: "queued",
@@ -31,7 +32,13 @@ export function isPublishing({ lastStep }: Pick<OpenRun, "lastStep">): boolean {
   return lastStep?.kind === RunStepKind.DECISION && lastStep.status === RunStepStatus.PASSED;
 }
 
+/** A feature can wait for days for an answer or an approval. Meanwhile it costs nothing and reviews nothing. */
+export function isIdea({ flow, status }: Pick<OpenRun, "flow" | "status">): boolean {
+  return flow === RunFlow.FEATURE && (status === RunStatus.WAITING_ANSWER || status === RunStatus.WAITING_DECISION);
+}
+
 function placeOf(run: OpenRun): Place {
+  if (isIdea(run)) return Place.HALTED;
   switch (run.status) {
     case RunStatus.BLOCKED:
     case RunStatus.STOPPED:
@@ -107,6 +114,7 @@ export function holdError(reason: HoldReason, limits: FactoryLimits): HoldError 
     [HoldReason.PROJECT_RUNS]: () => i18next.t("errors:limitProjectRuns", { limit: limits.maxRunsPerProject }),
     [HoldReason.REFUSED]: () => i18next.t("errors:runCannot"),
     [HoldReason.REVIEWS]: () => i18next.t("errors:limitReviews", { limit: limits.maxReviewsPerProject }),
+    [HoldReason.SLICE]: () => i18next.t("errors:sliceWaits"),
     [HoldReason.RUNS]: () => i18next.t("errors:limitRuns", { limit: limits.maxRuns })
   };
   return new HoldError(reason, messages[reason]());

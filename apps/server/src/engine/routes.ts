@@ -23,6 +23,17 @@ export function runRoutes({ engine, runs }: { engine: Engine; runs: RunRepositor
 
   app.get(`${ApiPath.RUNS}/:id/diff`, async (c) => reply(c, await engine.diff(c.req.param("id"))));
 
+  app.get(`${ApiPath.RUNS}/:id/evidence/:evidenceId`, (c) => {
+    const [error, image] = engine.screen(c.req.param("id"), Number(c.req.param("evidenceId")));
+    if (error) return fail(c, error);
+    return c.body(new Uint8Array(image), 200, {
+      /** A picture never changes once it is taken. */
+      "Cache-Control": "private, max-age=31536000, immutable",
+      "Content-Type": "image/png",
+      "X-Content-Type-Options": "nosniff"
+    });
+  });
+
   /**
    * `log` events carry a line of the log; the same id again replaces the line. `change` says that the run itself
    * is to be read again. A new connection gets the whole log, so a line finished in between is never missed.

@@ -12,6 +12,7 @@ afterEach(async () => {
 const EMPTY_TASK = {
   criteria: [],
   description: "",
+  kind: "task",
   line: "maintenance",
   localOnly: false,
   memberId: null,

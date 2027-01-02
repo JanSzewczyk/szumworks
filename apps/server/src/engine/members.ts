@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { type AgentCatalog, CatalogSource, catalogFor } from "@szumworks/shared/agent-catalog";
+import { RunStepKind } from "@szumworks/shared/flow";
 import type { Project } from "@szumworks/shared/project";
 import type { ConfigVersion } from "@szumworks/shared/run";
 import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
@@ -17,6 +18,8 @@ export type Worker = {
   role: MemberRole;
   version: number;
   description: string;
+  /** Name of the agent it is built on, without its plugin, or `null` for any other base. */
+  agent: string | null;
   model: Member["settings"]["model"];
   limits: { maxCostUsd: number; maxTurns: number; timeoutMinutes: number };
   permissions: Array<Permission>;
@@ -39,6 +42,17 @@ export type Team = {
   config: ConfigVersion;
 };
 
+/** Everyone who takes part in a run, whatever its flow. */
+export type Staff = {
+  workers: Array<Worker>;
+  plugins: Array<Plugin>;
+  config: ConfigVersion;
+  /** `null` when the team has no one for the step, which is then left out. */
+  workerFor(step: { kind: RunStepKind; modulePath: string | null; part: string | null }): Worker | null;
+  /** Members who each have a share of a step. */
+  partsOf(kind: RunStepKind): Array<string>;
+};
+
 export type TeamSources = {
   project: Project;
   members: Array<Member>;
@@ -59,11 +73,23 @@ function invalid(message: string): ServiceError {
   return new ServiceError(ServiceErrorCode.VALIDATION, message);
 }
 
+/** Agents of the `sdd` plugin with a duty of their own, whatever role they have in the team. */
+function isBuiltOn(member: Member, agent: string): boolean {
+  return member.settings.base.ref.split(":").at(-1) === agent;
+}
+
+const PLAN_REVIEWER = "plan-reviewer";
+const SPEC_VERIFIER = "spec-verifier";
+
 /** The module's own member comes before one of the whole project, and the default developer before both. */
 function pick(members: Array<Member>, role: MemberRole, paths: Array<string>): Member | null {
   const fitting = members.filter(
     (member) =>
-      member.enabled && member.settings.role === role && paths.every((modulePath) => inScope(member.scope, modulePath))
+      member.enabled &&
+      member.settings.role === role &&
+      !isBuiltOn(member, PLAN_REVIEWER) &&
+      !isBuiltOn(member, SPEC_VERIFIER) &&
+      paths.every((modulePath) => inScope(member.scope, modulePath))
   );
   return (
     fitting.find((member) => member.isDefault) ??
@@ -108,6 +134,7 @@ function qualifySkill(name: string, own: string | null, plugins: Array<Plugin>):
 function toWorker(member: Member, { catalog, claudeDir, project }: TeamSources): Result<Worker> {
   const { base, description, maxCostUsd, maxTurns, model, name, role, timeoutMinutes } = member.settings;
   const common = {
+    agent: base.kind === BaseKind.AGENT ? (base.ref.split(":").at(-1) ?? null) : null,
     basePrompt: "",
     command: null,
     description,
@@ -234,6 +261,138 @@ export function resolveTeam(sources: TeamSources, skill?: string): Result<Team> 
   const workers = [developer, ...(tester ? [tester] : []), reviewer];
   const plugins = uniquePlugins(workers.flatMap((worker) => worker.plugins));
   return [null, { config: configOf(workers, plugins, sdk), developer, plugins, reviewer, tester }];
+}
+
+/** The same in the shape every flow has. */
+export function staffOfTeam({ config, developer, plugins, reviewer, tester }: Team): Staff {
+  return {
+    config,
+    partsOf: () => [],
+    plugins,
+    workerFor({ kind }) {
+      if (kind === RunStepKind.TESTS) return tester;
+      return kind === RunStepKind.REVIEW ? reviewer : developer;
+    },
+    workers: [developer, ...(tester ? [tester] : []), reviewer]
+  };
+}
+
+/** Reads each member once, however many modules it has. */
+function hiring(sources: TeamSources) {
+  const hired = new Map<string, Worker>();
+  return {
+    hire(member: Member | null): Worker | null {
+      if (!member) return null;
+      const known = hired.get(member.id);
+      if (known) return known;
+      const [error, worker] = toWorker(member, sources);
+      if (error) throw error;
+      hired.set(member.id, worker);
+      return worker;
+    },
+    staff(values: Pick<Staff, "partsOf" | "workerFor">): Staff {
+      const workers = [...hired.values()];
+      const plugins = uniquePlugins(workers.flatMap((worker) => worker.plugins));
+      return { ...values, config: configOf(workers, plugins, sources.sdk), plugins, workers };
+    }
+  };
+}
+
+function attempt<T>(work: () => T): Result<T> {
+  try {
+    return [null, work()];
+  } catch (error) {
+    if (error instanceof ServiceError) return [error, null];
+    throw error;
+  }
+}
+
+function needed<T>(value: T | null, message: string): T {
+  if (value === null) throw invalid(message);
+  return value;
+}
+
+/**
+ * Who works on a change in several modules: a developer and a tester for each, every reviewer responsible for one of
+ * them, and one verifier and one QA for the whole. A member the task names does the modules in its scope.
+ */
+export function resolveModulesStaff(sources: TeamSources, modulePaths: ReadonlyArray<string>): Result<Staff> {
+  return attempt(() => {
+    const { memberId, members } = sources;
+    const { hire, staff } = hiring(sources);
+    const named = memberId === null ? null : (members.find((member) => member.id === memberId) ?? null);
+    const covered = modulePaths.filter((path) => named && inScope(named.scope, path));
+    if (memberId !== null && !(named?.enabled && named.settings.role === MemberRole.DEVELOPER && covered.length > 0)) {
+      throw invalid(i18next.t("errors:namedMemberCannot", { member: named?.settings.name ?? memberId }));
+    }
+    const developers = new Map<string, Worker>();
+    const testers = new Map<string, Worker | null>();
+    const reviewers = new Map<string, Worker>();
+    for (const path of modulePaths) {
+      const developer = covered.includes(path) ? named : pick(members, MemberRole.DEVELOPER, [path]);
+      if (!developer) throw invalid(i18next.t("errors:noDeveloperFor", { path }));
+      developers.set(path, needed(hire(developer), path));
+      testers.set(path, hire(pick(members, MemberRole.TESTER, [path])));
+      const reviewer = pick(members, MemberRole.REVIEWER, [path]);
+      if (!reviewer) throw invalid(i18next.t("errors:noReviewerFor", { path }));
+      reviewers.set(reviewer.id, needed(hire(reviewer), path));
+    }
+    const all = [...modulePaths];
+    const verifier = hire(
+      members.find(
+        (member) => member.enabled && member.settings.role === MemberRole.REVIEWER && isBuiltOn(member, SPEC_VERIFIER)
+      ) ?? null
+    );
+    const qa = hire(pick(members, MemberRole.QA, all) ?? pick(members, MemberRole.QA, []));
+    return staff({
+      partsOf: (kind) => (kind === RunStepKind.REVIEW ? [...reviewers.keys()] : []),
+      workerFor({ kind, modulePath, part }) {
+        switch (kind) {
+          case RunStepKind.TESTS:
+            return testers.get(modulePath ?? "") ?? null;
+          case RunStepKind.REVIEW:
+            return reviewers.get(part ?? "") ?? null;
+          case RunStepKind.VERIFY:
+            return verifier;
+          case RunStepKind.QA:
+            return qa;
+          default:
+            return developers.get(modulePath ?? "") ?? null;
+        }
+      }
+    });
+  });
+}
+
+/**
+ * Who prepares a feature: an architect, another one who judges the plan, and everyone who does research. They read
+ * and write documents, so none of them may be a plain command.
+ */
+export function resolveFeatureStaff(sources: TeamSources): Result<Staff> {
+  return attempt(() => {
+    const { hire, staff } = hiring(sources);
+    const enabled = sources.members.filter((member) => member.enabled);
+    const planner = needed(hire(pick(enabled, MemberRole.ARCHITECT, [])), i18next.t("errors:noArchitect"));
+    const architects = enabled.filter(
+      (member) => member.settings.role === MemberRole.ARCHITECT && member.id !== planner.id
+    );
+    const critic = hire(architects.find((member) => isBuiltOn(member, PLAN_REVIEWER)) ?? architects[0] ?? null);
+    const researchers = new Map(
+      enabled
+        .filter((member) => member.settings.role === MemberRole.RESEARCHER)
+        .map((member) => [member.id, needed(hire(member), member.id)])
+    );
+    for (const worker of [planner, critic, ...researchers.values()]) {
+      if (worker?.command != null) throw invalid(i18next.t("errors:routineNeedsModel", { member: worker.name }));
+    }
+    return staff({
+      partsOf: (kind) => (kind === RunStepKind.RESEARCH ? [...researchers.keys()] : []),
+      workerFor({ kind, part }) {
+        if (kind === RunStepKind.RESEARCH) return researchers.get(part ?? "") ?? null;
+        return kind === RunStepKind.PLAN_REVIEW ? critic : planner;
+      }
+    });
+  });
 }
 
 export type Reporter = { worker: Worker; plugins: Array<Plugin>; config: ConfigVersion };

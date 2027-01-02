@@ -56,6 +56,7 @@ export default interface Resources {
       "guardTaskStays": "zadanie Strażnika zostaje w projekcie",
       "noModule": "nie ma takiego modułu",
       "noProject": "nie ma takiego projektu",
+      "sliceFixed": "zakres części funkcji wynika z zatwierdzonego planu",
       "unknownColumn": "nieznana kolumna",
       "unknownValue": "nieznana wartość"
     },
@@ -95,6 +96,7 @@ export default interface Resources {
   "errors": {
     "alreadyPublic": "To zadanie jest już publicznym issue",
     "appClosing": "Aplikacja się zamyka",
+    "appNotStarted": "Aplikacja się nie uruchomiła: {{output}}",
     "baseMissing": "{{member}} opiera się na {{ref}}, a tego już nie ma",
     "cannotPublish": "Tego zadania nie można zamienić na issue",
     "ciNotGreen": "CI nie przeszło na pull requeście",
@@ -102,7 +104,11 @@ export default interface Resources {
     "commandStopped": "Przerwano.",
     "commandTimedOut": "Przerwano po {{seconds}} s.",
     "criteriaRequired": "Bez kryteriów akceptacji zadanie nie może ruszyć",
+    "decisionStale": "W międzyczasie powstała nowa wersja. Obejrzyj ją przed decyzją.",
+    "documentNotReady": "Dokument ma błędy, więc nie można go zatwierdzić. Odeślij go do poprawy.",
     "factoryOff": "Fabryka jest wyłączona",
+    "featureByUser": "Przygotowanie funkcji zaczynasz Ty",
+    "featureHasSlices": "Ta funkcja jest już podzielona na części. Usuń je, żeby zaplanować ją od nowa.",
     "fullPathRequired": "Podaj pełną ścieżkę, np. ~/Projekty/nazwa",
     "gateNotGreen": "Bramka nie jest zielona na ostatnim commicie, więc zmiany nie można zatwierdzić",
     "gateRunning": "Bramka tego projektu już działa",
@@ -110,6 +116,7 @@ export default interface Resources {
     "githubSilent": "GitHub nie odpowiada",
     "githubUnknownFormat": "GitHub odpowiedział w nieznanym formacie",
     "guardTaskProject": "Zadanie Strażnika zostaje w swoim projekcie",
+    "hasCrew": "Ten projekt ma już wszystkich do przygotowania funkcji",
     "hasSpecialist": "Ten projekt ma już specjalistę",
     "invalidYaml": "Niepoprawny YAML: {{reason}}",
     "limitBudget": "Dzienny budżet jest wyczerpany. Nowy przebieg ruszy po północy albo po podniesieniu budżetu.",
@@ -118,12 +125,17 @@ export default interface Resources {
     "limitRuns": "Trwa już tyle przebiegów, na ile pozwala limit fabryki ({{limit}})",
     "lineOff": "Linia pracy jest wyłączona w tym projekcie",
     "lineOnlyReports": "Ta linia w tym projekcie tylko zgłasza. Podnieś jej poziom, żeby uruchamiać zadania.",
+    "mayNotRunApp": "QA nie ma uprawnienia do uruchamiania aplikacji.",
     "missingBoardField": "Na tablicy brakuje pola {{name}}",
     "missingBoardOption": "Na tablicy brakuje opcji {{name}}",
     "namedMemberCannot": "{{member}} nie może zrobić tego zadania: jest wyłączony, ma inną rolę albo inne moduły",
+    "noArchitect": "W zespole nie ma architekta, który napisze specyfikację i plan. Dodaj zespół do funkcji na stronie Zespół.",
     "noBranch": "Nie ma gałęzi {{branch}} z commitem",
+    "noBrowser": "Na tym komputerze nie ma przeglądarki dla QA. Zainstaluj Chrome albo uruchom npx playwright install chromium.",
     "noCheck": "Nie ma takiej kontroli",
     "noDeveloper": "W zespole nie ma developera dla modułów tego zadania",
+    "noDeveloperFor": "W zespole nie ma developera dla modułu {{path}}",
+    "noEvidence": "Nie ma takiego dowodu",
     "noFolder": "Nie ma takiego folderu",
     "noFolderAt": "Nie ma folderu {{folder}}",
     "noFolderInCommit": "Nie ma folderu {{folder}} w commicie {{commit}}.",
@@ -134,13 +146,15 @@ export default interface Resources {
     "noProfile": "Nie ma takiego profilu",
     "noProject": "Nie ma takiego projektu",
     "noReviewer": "W zespole nie ma recenzenta dla modułów tego zadania",
+    "noReviewerFor": "W zespole nie ma recenzenta dla modułu {{path}}",
     "noRoutine": "Nie ma takiej pracy cyklicznej",
     "noRoutineMember": "W zespole nie ma nikogo, kto może się tym zająć",
     "noRun": "Nie ma takiego przebiegu",
+    "noStartCommand": "Projekt nie ma polecenia startu aplikacji, więc QA nie obejrzy jej w działaniu.",
     "noTask": "Nie ma takiego zadania",
     "noTemplate": "Nie ma takiego wzorca",
     "notGitRepository": "To nie jest repozytorium Gita",
-    "oneModule": "Przebieg zmienia jeden moduł. Wybierz jeden albo zostaw cały projekt.",
+    "planNotApproved": "Plan tej funkcji nie jest zatwierdzony",
     "pluginsMissing": "{{member}} potrzebuje pluginów, których nie ma na tym komputerze: {{plugins}}",
     "pluginsNotLoaded": "Claude Code nie wczytał pluginów: {{plugins}}",
     "projectDisabled": "Projekt jest wyłączony",
@@ -152,6 +166,9 @@ export default interface Resources {
     "routineHasRun": "Poprzedni przebieg tej pracy jest jeszcze otwarty",
     "routineNeedsModel": "{{member}} to polecenie, a ta praca wymaga modelu",
     "runCannot": "Przebieg jest już w innym stanie, więc nie można tego zrobić",
+    "sliceByPlan": "Części funkcji powstają tylko z zatwierdzonego planu",
+    "sliceFixed": "Zakres tego zadania wynika z zatwierdzonego planu. Żeby go zmienić, zmień plan funkcji.",
+    "sliceWaits": "Ta część funkcji czeka, aż wejdą części przed nią",
     "targetExists": "Folder docelowy już istnieje",
     "taskChanged": "Zadanie zmieniło się w tym czasie. Zamknij panel i otwórz je ponownie.",
     "taskChangedAtStart": "Zadanie zmieniło się w chwili startu. Sprawdź je i uruchom ponownie.",
@@ -161,9 +178,40 @@ export default interface Resources {
     "taskTextChanged": "Tekst zadania zmienił się w międzyczasie. Sprawdź go jeszcze raz przed publikacją.",
     "teamExists": "Projekt ma już zespół",
     "templateInUse": "Wzorzec jest używany w zespole, więc nie można go usunąć",
-    "unknownModules": "Projekt nie ma modułu: {{paths}}"
+    "unknownModules": "Projekt nie ma modułu: {{paths}}",
+    "urlTaken": "Pod adresem {{url}} coś już działa, więc aplikacja nie została uruchomiona."
   },
   "member": {
+    "crew": {
+      "architect": {
+        "description": "Pisze z Tobą specyfikację funkcji, a potem plan podzielony na małe części. Nie zmienia kodu.",
+        "name": "Architekt"
+      },
+      "codebase-surveyor": {
+        "description": "Szuka miejsc w kodzie, których dotknie funkcja, wzorców i gotowych elementów do użycia.",
+        "name": "Badacz kodu"
+      },
+      "docs-researcher": {
+        "description": "Sprawdza wersje i dokumentację bibliotek oraz dokumenty w repozytorium.",
+        "name": "Badacz dokumentacji"
+      },
+      "history-analyst": {
+        "description": "Sprawdza w historii podobne zmiany i powody obecnego kształtu kodu.",
+        "name": "Badacz historii"
+      },
+      "plan-reviewer": {
+        "description": "Ocenia plan, zanim powstanie kod: pokrycie kryteriów, kontrakty między modułami, brakującą pracę i wielkość części.",
+        "name": "Recenzent planu"
+      },
+      "risk-analyst": {
+        "description": "Szuka tego, co funkcja może zepsuć albo pominąć: testów, migracji, konfiguracji i uprawnień.",
+        "name": "Analityk ryzyka"
+      },
+      "spec-verifier": {
+        "description": "Porównuje zmianę ze specyfikacją i sprawdza każde kryterium.",
+        "name": "Weryfikator specyfikacji"
+      }
+    },
     "describe": "Członek bez podstawy potrzebuje opisu",
     "limits": "Limity muszą być dodatnimi liczbami, a tury i minuty całkowitymi",
     "name": "Podaj nazwę",
@@ -210,7 +258,13 @@ export default interface Resources {
     "neutralBody": "Szczegóły tej zmiany są poza GitHubem.",
     "neutralTitle": "Zmiana utrzymaniowa",
     "notJudged": "nieocenione",
-    "notes": "Uwagi z przeglądu"
+    "notes": "Uwagi z przeglądu",
+    "proof": {
+      "command": "Polecenie: `{{ref}}`",
+      "screenshot": "Zrzut ekranu w Szumworks: {{name}}",
+      "test": "Test: „{{name}}” w `{{ref}}`"
+    },
+    "unproven": "**Bez dowodu**"
   },
   "routine": {
     "dependencies": {
@@ -230,6 +284,26 @@ export default interface Resources {
       "repository": "Ustawienia repozytorium",
       "triage": "Selekcja zgłoszeń"
     }
+  },
+  "specs": {
+    "emptyCriterion": "Jedno z kryteriów nie ma treści",
+    "emptySlice": "Część {{slice}} nie ma zadań",
+    "moduleCycle": "Moduły projektu zależą od siebie w kółko: {{modules}}",
+    "noCriteria": "Specyfikacja nie ma żadnego kryterium akceptacji",
+    "noDocument": "Agent skończył bez dokumentu",
+    "noSlices": "W planie nie ma części, które da się odczytać",
+    "repeatedCriteria": "Kryteria o tym samym numerze: {{ids}}",
+    "repeatedTasks": "Dwa zadania mają ten sam numer",
+    "sliceCycle": "Części zależą od siebie w kółko: {{slices}}",
+    "sliceNumbers": "Części planu nie są ponumerowane po kolei od 1",
+    "sliceTitle": "Część {{slice}} nie ma tytułu",
+    "sliceWithoutCriteria": "Część {{slice}} nie spełnia żadnego kryterium",
+    "taskCycle": "Zadania zależą od siebie w kółko: {{tasks}}",
+    "unknownCriteria": "Zadania podają kryteria, których nie ma w specyfikacji: {{ids}}",
+    "unknownModules": "Plan podaje moduły, których nie ma w projekcie: {{names}}. Są: {{known}}",
+    "unknownSlice": "Część {{slice}} zależy od części, których nie ma: {{missing}}",
+    "unknownTasks": "Zadania zależą od zadań, których nie ma: {{ids}}",
+    "unservedCriteria": "Żadne zadanie nie spełnia kryteriów: {{ids}}"
   },
   "validation": {
     "answer": "Wpisz odpowiedź",
@@ -254,6 +328,7 @@ export default interface Resources {
     "projectName": "Podaj nazwę projektu",
     "routineInterval": "Częstotliwość to od 1 do 366 dni",
     "sendBackNote": "Napisz, co trzeba zmienić",
+    "startUrl": "Podaj adres na tym komputerze, np. http://localhost:{port}",
     "targetFolder": "Podaj folder docelowy",
     "timePositive": "Limit czasu musi być dodatnią liczbą całkowitą",
     "title": "Podaj tytuł",

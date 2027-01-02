@@ -4,5 +4,11 @@
   "neutralBody": "The details of this change are kept outside GitHub.",
   "neutralTitle": "Maintenance change",
   "notes": "Notes of the review",
-  "notJudged": "not judged"
+  "notJudged": "not judged",
+  "proof": {
+    "command": "Command: `{{ref}}`",
+    "screenshot": "Screenshot kept in Szumworks: {{name}}",
+    "test": "Test: “{{name}}” in `{{ref}}`"
+  },
+  "unproven": "**Unproven**"
 }

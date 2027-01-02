@@ -2,42 +2,44 @@ import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { getLogger } from "@logtape/logtape";
-import type { HoldReason } from "@szumworks/shared/factory";
+import { HoldReason } from "@szumworks/shared/factory";
+import { flowStep, makesChange, RunFlow, RunStepKind, StepActor } from "@szumworks/shared/flow";
 import { FolderState, LineKind, type Project } from "@szumworks/shared/project";
-import type { RoutineKind } from "@szumworks/shared/routine";
+import { RoutineKind } from "@szumworks/shared/routine";
 import {
   type AnswerInput,
   CiState,
   type DecisionInput,
   DecisionKind,
+  EvidenceKind,
   FailureCode,
   type FileChange,
   isRunOpen,
-  makesChange,
   type Run,
   type RunDetails,
-  RunFlow,
   RunStatus,
-  RunStepKind,
   RunStepStatus,
   type RunSummary,
   type RunTask
 } from "@szumworks/shared/run";
 import { categorizeServiceError, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
-import { type Task, TaskPriority, TaskState } from "@szumworks/shared/task";
+import { type Task, TaskKind, TaskPriority, TaskState } from "@szumworks/shared/task";
 import i18next from "i18next";
 import { PullState } from "#adapters/code-host";
 import { gateSteps } from "#catalog/gate";
 import { git, resolveBranch } from "#catalog/git";
-import { holdError, isPublishing, limitReached, startOfDay } from "#engine/admission";
+import { holdError, isIdea, isPublishing, limitReached, startOfDay } from "#engine/admission";
 import { agentEnv, emptyConfigDir } from "#engine/environment";
-import { nextStep } from "#engine/flow";
-import { emptyConfig, type Team } from "#engine/members";
+import { evidenceNow, screenFile } from "#engine/evidence";
+import { type FlowRules, nextSteps, type PlannedStep } from "#engine/flow";
+import { emptyConfig, type Staff } from "#engine/members";
 import { lastOf, type NewRun, type RunRow, type StepRow, toStep } from "#engine/repository";
 import { createStepRunner, type StepEnd, type StepOptions } from "#engine/steps";
 import { openWorktree, parsePatch, readPatch, removeWorktree, worktreeFolder } from "#engine/worktree";
 import type { FactorySettings } from "#foreman/settings";
 import { repositorySlug } from "#scheduler/github";
+import { criteriaOf, DocumentName, withHeader } from "#specs/documents";
+import { inOrder } from "#specs/plan-check";
 
 const log = getLogger(["app", "engine"]);
 
@@ -54,6 +56,8 @@ const TASK_STATES: Record<RunStatus, TaskState> = {
   [RunStatus.CLOSED]: TaskState.IDEA,
   [RunStatus.DISCARDED]: TaskState.IDEA,
   [RunStatus.MERGED]: TaskState.DONE,
+  /** Goes on in its slices, and is done with the last of them. */
+  [RunStatus.PLANNED]: TaskState.DOING,
   [RunStatus.PUBLISHED]: TaskState.REVIEW,
   /** The card of an earlier change that turned out to need nothing any more. */
   [RunStatus.REPORTED]: TaskState.DONE,
@@ -99,6 +103,7 @@ export type StartOptions = {
 type Order = {
   flow: RunFlow;
   modulePath: string | null;
+  modulePaths: Array<string>;
   project: Project;
   task: RunTask;
   taskId: string;
@@ -113,6 +118,16 @@ function refusal(message: string, code: ServiceErrorCode = ServiceErrorCode.VALI
   return [new ServiceError(code, message), null];
 }
 
+function isRoutine(flow: RunFlow): flow is RoutineKind {
+  return Object.values<RunFlow>(RoutineKind).includes(flow);
+}
+
+/** Which steps a task goes through. Everything a plan has cut out goes module by module, even when it is one. */
+function flowOf({ kind, modulePaths }: Pick<Task, "kind" | "modulePaths">): RunFlow {
+  if (kind === TaskKind.FEATURE) return RunFlow.FEATURE;
+  return kind === TaskKind.SLICE || modulePaths.length > 1 ? RunFlow.MODULES : RunFlow.TASK;
+}
+
 /** What a run of a routine is called, and for a change what it has to meet. */
 function routineTask(kind: RoutineKind, memberId: string | null): RunTask {
   const isChange = makesChange(kind);
@@ -125,9 +140,12 @@ function routineTask(kind: RoutineKind, memberId: string | null): RunTask {
         ]
       : [],
     description: "",
+    kind: TaskKind.TASK,
     line: LineKind.MAINTENANCE,
     localOnly: false,
     memberId,
+    parentId: null,
+    parts: [],
     title: i18next.t(`routine:titles.${kind}`)
   };
 }
@@ -138,12 +156,38 @@ function isGateGreen(run: RunRow, steps: ReadonlyArray<StepRow>): boolean {
   return gate?.status === RunStepStatus.PASSED && gate.endCommit === run.headCommit;
 }
 
+/** What the user would be approving, which depends on the step that waits for them. */
+function approvalRefusal(run: RunRow, steps: ReadonlyArray<StepRow>): string | null {
+  const waiting = steps.at(-1)?.kind;
+  if (waiting !== RunStepKind.SPEC_APPROVAL && waiting !== RunStepKind.PLAN_APPROVAL) {
+    return isGateGreen(run, steps) ? null : i18next.t("errors:gateNotGreen");
+  }
+  const author = waiting === RunStepKind.SPEC_APPROVAL ? RunStepKind.SPECIFICATION : RunStepKind.PLAN;
+  const isWhole = lastOf(steps, author)?.status === RunStepStatus.PASSED;
+  return isWhole ? null : i18next.t("errors:documentNotReady");
+}
+
+/** The saved step a planned one goes on with. */
+function waitingFor(
+  steps: ReadonlyArray<StepRow>,
+  { kind, modulePath, part, round }: PlannedStep
+): StepRow | undefined {
+  return steps.findLast(
+    (step) =>
+      step.status === RunStepStatus.WAITING &&
+      step.kind === kind &&
+      step.modulePath === modulePath &&
+      step.part === part &&
+      step.round === round
+  );
+}
+
 /**
  * Runs tasks from the button to the merged pull request. Everything it knows is in the database: a run goes on
  * after a restart from its last finished step, and two servers never share a run because they never share a port.
  */
 export function createEngine(options: EngineOptions) {
-  const { agents, codeHost, dataDir, factory, projects, routines, runs, tasks } = options;
+  const { agents, codeHost, dataDir, factory, projects, routines, runs, specs, tasks } = options;
   const { transcriptsDir, worktreesDir } = options;
   const { now = () => new Date(), tickMs = TICK_MS } = options;
   const steps = createStepRunner(options);
@@ -160,51 +204,82 @@ export function createEngine(options: EngineOptions) {
     return saved;
   }
 
-  function closeStep(run: RunRow, step: StepRow, end: StepEnd, startedAt: number): void {
+  function closeStep(step: StepRow, end: StepEnd, startedAt: number): void {
     const time = { durationMs: (step.durationMs ?? 0) + (Date.now() - startedAt), finishedAt: now() };
     if (end.kind === "interrupted") {
       runs.updateStep(step.id, { ...time, status: RunStepStatus.INTERRUPTED });
       return;
     }
     const values = { failure: null, ...end.values, ...time };
-    if (end.kind === "blocked") {
-      runs.updateStep(step.id, { ...values, failure: end.failure, status: RunStepStatus.FAILED });
-      setStatus(run, RunStatus.BLOCKED, { failure: end.failure });
-    } else if (end.kind === "waiting") {
-      runs.updateStep(step.id, { ...values, status: RunStepStatus.WAITING });
-      setStatus(run, end.status, { resumeAt: end.resumeAt ?? null });
-    } else {
-      const status = { failed: RunStepStatus.FAILED, passed: RunStepStatus.PASSED, skipped: RunStepStatus.SKIPPED };
-      runs.updateStep(step.id, { ...values, status: status[end.kind] });
-    }
+    const status = {
+      blocked: RunStepStatus.FAILED,
+      failed: RunStepStatus.FAILED,
+      passed: RunStepStatus.PASSED,
+      skipped: RunStepStatus.SKIPPED,
+      waiting: RunStepStatus.WAITING
+    };
+    const failure = end.kind === "blocked" ? { failure: end.failure } : {};
+    runs.updateStep(step.id, { ...values, ...failure, status: status[end.kind] });
   }
 
-  /** Opens the next step, or goes on with the one that was waiting. */
-  function openStep(run: RunRow, history: Array<StepRow>): { step: StepRow; isContinued: boolean } | null {
-    const last = history.at(-1);
-    if (last?.status === RunStepStatus.WAITING) {
-      runs.updateStep(last.id, { status: RunStepStatus.RUNNING });
-      /** As it was saved: when it paused tells an answer from a renewed limit. */
-      return { isContinued: true, step: last };
+  /** What steps that ran together leave the run with. Returns whether it goes on by itself. */
+  function settle(run: RunRow, ends: ReadonlyArray<StepEnd>): boolean {
+    if (ends.some((end) => end.kind === "interrupted")) return false;
+    const failure = ends.find((end) => end.kind === "blocked")?.failure;
+    if (failure) {
+      setStatus(run, RunStatus.BLOCKED, { failure });
+      return false;
     }
-    const planned = nextStep(history, { flow: run.flow, maxFixRounds: factory.limits().maxFixRounds });
-    if (!planned) return null;
-    const { kind, round } = planned;
-    const status = kind === RunStepKind.DECISION ? RunStepStatus.WAITING : RunStepStatus.RUNNING;
+    const waiting = ends.filter((end) => end.kind === "waiting");
+    /** A question needs the user; the rest goes on together with the answer. */
+    const first = waiting.find((end) => end.status === RunStatus.WAITING_ANSWER) ?? waiting[0];
+    if (!first) return true;
+    const times = waiting.flatMap((end) => end.resumeAt?.getTime() ?? []);
+    setStatus(run, first.status, { resumeAt: times.length > 0 ? new Date(Math.max(...times)) : null });
+    return false;
+  }
+
+  function rulesOf(run: RunRow): FlowRules<StepRow> {
     return {
-      isContinued: false,
-      step: runs.addStep({ kind, round, runId: run.id, startCommit: run.headCommit, status })
+      affectedBy: (objections) => steps.affectedBy(run, objections),
+      flow: run.flow,
+      maxFixRounds: factory.limits().maxFixRounds,
+      modules: run.modulePaths,
+      partsOf: (kind) => steps.partsOf(run, kind)
     };
+  }
+
+  /** Opens a planned step, or goes on with the one that was waiting. */
+  function openStep(
+    run: RunRow,
+    history: ReadonlyArray<StepRow>,
+    planned: PlannedStep,
+    status: RunStepStatus
+  ): { step: StepRow; isContinued: boolean } {
+    const waiting = waitingFor(history, planned);
+    if (!waiting) {
+      const step = runs.addStep({ ...planned, runId: run.id, startCommit: run.headCommit, status });
+      return { isContinued: false, step };
+    }
+    if (status !== waiting.status) runs.updateStep(waiting.id, { status });
+    /** As it was saved: when it paused tells an answer from a renewed limit. */
+    return { isContinued: true, step: waiting };
+  }
+
+  function openQuestions(runId: string): Set<string> {
+    const open = runs.questions(runId).filter((question) => question.answer === null);
+    return new Set(open.map((question) => question.stepId));
   }
 
   /** A routine has no card until it has a change for the user to look at. */
   function showChange({ flow, id, projectId, task, taskId }: RunRow, history: ReadonlyArray<StepRow>): void {
-    if (flow === RunFlow.TASK || !makesChange(flow) || tasks.find(taskId)) return;
+    if (!(isRoutine(flow) && makesChange(flow)) || tasks.find(taskId)) return;
     const build = history.findLast((step) => step.kind === RunStepKind.BUILD && step.changedFiles.length > 0);
     if (build?.status !== RunStepStatus.PASSED) return;
     routines.addChange({ id, projectId, taskId }, flow, {
       criteria: task.criteria,
       description: build.result?.notes ?? "",
+      kind: TaskKind.TASK,
       line: task.line,
       localOnly: task.localOnly,
       memberId: null,
@@ -225,37 +300,56 @@ export function createEngine(options: EngineOptions) {
       const head = history.findLast((step) => step.endCommit !== null)?.endCommit;
       if (head && head !== run.headCommit) run = runs.update(runId, { headCommit: head });
       showChange(run, history);
-      const opened = openStep(run, history);
-      if (!opened) {
-        await finish(run, RunStatus.REPORTED);
+      const planned = nextSteps(history, rulesOf(run));
+      if (!planned) {
+        await finish(run, run.flow === RunFlow.FEATURE ? RunStatus.PLANNED : RunStatus.REPORTED);
         return;
       }
-      const { isContinued, step } = opened;
-      if (step.kind === RunStepKind.DECISION) {
+      const [first] = planned;
+      if (first && flowStep(run.flow, first.kind)?.actor === StepActor.USER) {
+        openStep(run, history, first, RunStepStatus.WAITING);
         setStatus(run, RunStatus.WAITING_DECISION);
         return;
       }
-
-      const startedAt = Date.now();
-      let end: StepEnd;
-      try {
-        end = await steps.perform({
-          history: history.filter((item) => item.id !== step.id),
-          isContinued,
-          run,
-          signal,
-          step
-        });
-      } catch (error) {
-        log.error("Run step failed", { error, kind: step.kind, runId });
-        const detail = error instanceof Error ? error.message : String(error);
-        end = { failure: { code: FailureCode.INTERNAL, detail }, kind: "blocked" };
+      const unanswered = openQuestions(runId);
+      const ready = planned.filter((item) => !unanswered.has(waitingFor(history, item)?.id ?? ""));
+      if (ready.length === 0) {
+        setStatus(run, RunStatus.WAITING_ANSWER);
+        return;
       }
-      if (signal.aborted && end.kind !== "passed") end = { kind: "interrupted" };
-      closeStep(run, step, end, startedAt);
-      log.info("Run step finished", { end: end.kind, kind: step.kind, round: step.round, runId });
-      if (end.kind === "blocked" || end.kind === "waiting" || end.kind === "interrupted") return;
+      const opened = ready.map((item) => openStep(run, history, item, RunStepStatus.RUNNING));
+      const ends = await Promise.all(opened.map((item) => perform(run, history, item, signal)));
+      if (!settle(run, ends)) return;
     }
+  }
+
+  /** One step from its opening to its saved end. */
+  async function perform(
+    run: RunRow,
+    history: ReadonlyArray<StepRow>,
+    { isContinued, step }: { step: StepRow; isContinued: boolean },
+    signal: AbortSignal
+  ): Promise<StepEnd> {
+    const { id: runId } = run;
+    const startedAt = Date.now();
+    let end: StepEnd;
+    try {
+      end = await steps.perform({
+        history: history.filter((item) => item.id !== step.id),
+        isContinued,
+        run,
+        signal,
+        step
+      });
+    } catch (error) {
+      log.error("Run step failed", { error, kind: step.kind, runId });
+      const detail = error instanceof Error ? error.message : String(error);
+      end = { failure: { code: FailureCode.INTERNAL, detail }, kind: "blocked" };
+    }
+    if (signal.aborted && end.kind !== "passed") end = { kind: "interrupted" };
+    closeStep(step, end, startedAt);
+    log.info("Run step finished", { end: end.kind, kind: step.kind, round: step.round, runId });
+    return end;
   }
 
   function launch(runId: string): void {
@@ -277,10 +371,22 @@ export function createEngine(options: EngineOptions) {
     return limitReached(request, { limits: factory.limits(), open: runs.open(), spentUsd });
   }
 
+  /**
+   * Slices of a feature go one at a time and in the order of the plan: each starts from a main branch that already
+   * has what it builds on. A slice the user has deleted holds nobody.
+   */
+  function sliceHold({ dependsOn, id, parentId }: Task): HoldReason | null {
+    if (parentId === null) return null;
+    const isBusy = tasks.slices(parentId).some((slice) => slice.id !== id && tasks.hasRun(slice.id));
+    const isEarly = dependsOn.some((needed) => (tasks.find(needed)?.state ?? TaskState.DONE) !== TaskState.DONE);
+    return isBusy || isEarly ? HoldReason.SLICE : null;
+  }
+
   function hasRoom({ flow, id, projectId, status }: RunRow): boolean {
     const last = runs.steps(id).at(-1);
     const lastStep = last ? { kind: last.kind, status: last.status } : null;
-    return KEEPS_PLACE.has(status) || isPublishing({ lastStep }) || !holdOf({ flow, projectId, runId: id });
+    const keepsPlace = KEEPS_PLACE.has(status) && !isIdea({ flow, status });
+    return keepsPlace || isPublishing({ lastStep }) || !holdOf({ flow, projectId, runId: id });
   }
 
   /** Goes on at once, or as soon as the limits leave room. Looking and taking the place are one transaction. */
@@ -318,20 +424,19 @@ export function createEngine(options: EngineOptions) {
     return patchError ? "" : patch;
   }
 
+  function closeWaiting(runId: string, status: RunStepStatus): void {
+    for (const step of runs.steps(runId)) {
+      if (step.status === RunStepStatus.WAITING) runs.updateStep(step.id, { finishedAt: now(), status });
+    }
+  }
+
   /** Keeps the change as a file, because its commits go with the checkout and the branch. */
   async function finish(run: RunRow, status: RunStatus): Promise<RunRow> {
     const patch = await patchOf(run);
     const folder = path.join(transcriptsDir, run.id);
     mkdirSync(folder, { mode: 0o700, recursive: true });
     writeFileSync(path.join(folder, PATCH_FILE), patch, { mode: 0o600 });
-    const last = runs.steps(run.id).at(-1);
-    if (last?.status === RunStepStatus.WAITING) {
-      const isDone = status === RunStatus.MERGED;
-      runs.updateStep(last.id, {
-        finishedAt: now(),
-        status: isDone ? RunStepStatus.PASSED : RunStepStatus.INTERRUPTED
-      });
-    }
+    closeWaiting(run.id, status === RunStatus.MERGED ? RunStepStatus.PASSED : RunStepStatus.INTERRUPTED);
     const saved = setStatus(run, status, { finishedAt: now() });
     const [, project] = projects.find(run.projectId);
     if (project) await removeWorktree(project.path, worktreeFolder(worktreesDir, run.id), run.branch);
@@ -375,7 +480,8 @@ export function createEngine(options: EngineOptions) {
   }
 
   function projectRefusal(project: Project, flow: RunFlow, line: LineKind): string | null {
-    const isChange = makesChange(flow);
+    /** A feature is prepared only where its slices could be built. */
+    const isChange = makesChange(flow) || flow === RunFlow.FEATURE;
     const needsGithub = isChange || flow === RunFlow.REPOSITORY || flow === RunFlow.TRIAGE;
     if (!project.enabled) return i18next.t("errors:projectDisabled");
     if (isChange && project.lines[line].level < 1) return i18next.t("errors:lineOnlyReports");
@@ -384,12 +490,19 @@ export function createEngine(options: EngineOptions) {
     return isChange && gateSteps(project).length === 0 ? i18next.t("errors:noGateCommand") : null;
   }
 
-  function taskRefusal(task: Task): string | null {
-    if (task.state !== TaskState.READY) return i18next.t("errors:taskNotReady");
-    return task.modulePaths.length > 1 ? i18next.t("errors:oneModule") : null;
+  function taskRefusal(task: Task, project: Project): string | null {
+    const { id, kind, modulePaths, parentId, state } = task;
+    if (state !== TaskState.READY) return i18next.t("errors:taskNotReady");
+    if (kind === TaskKind.FEATURE) return tasks.slices(id).length > 0 ? i18next.t("errors:featureHasSlices") : null;
+    if (kind === TaskKind.SLICE && !(parentId && specs.find(parentId)?.planApprovedAt)) {
+      return i18next.t("errors:planNotApproved");
+    }
+    const known = project.modules.map((module) => module.path);
+    const unknown = modulePaths.filter((path) => !known.includes(path));
+    return unknown.length > 0 ? i18next.t("errors:unknownModules", { paths: unknown.join(", ") }) : null;
   }
 
-  async function missingPlugins({ plugins }: Pick<Team, "plugins">, project: Project): Promise<Result<true>> {
+  async function missingPlugins({ plugins }: Pick<Staff, "plugins">, project: Project): Promise<Result<true>> {
     try {
       const names = await agents.missingPlugins({
         cwd: dataDir,
@@ -407,11 +520,17 @@ export function createEngine(options: EngineOptions) {
   }
 
   /** Who would do it. The server audits a repository by itself. */
-  function crewFor({ flow, modulePath, project, task: { memberId } }: Order): Result<Pick<Team, "config" | "plugins">> {
+  function crewFor({
+    flow,
+    modulePath,
+    modulePaths,
+    project,
+    task: { memberId }
+  }: Order): Result<Pick<Staff, "config" | "plugins">> {
     if (flow === RunFlow.REPOSITORY) return [null, { config: emptyConfig(agents.version), plugins: [] }];
-    return makesChange(flow) || flow === RunFlow.TASK
-      ? steps.teamFor(project, { flow, memberId, modulePath })
-      : steps.reporterFor(project, flow, memberId);
+    return isRoutine(flow) && !makesChange(flow)
+      ? steps.reporterFor(project, flow, memberId)
+      : steps.teamFor(project, { flow, memberId, modulePath, modulePaths });
   }
 
   function refusalOf({ flow, project: { id }, recheck, task }: Order): ServiceError | null {
@@ -431,7 +550,7 @@ export function createEngine(options: EngineOptions) {
    * and anything may have changed in it.
    */
   async function begin(order: Order): Promise<Result<Run>> {
-    const { flow, modulePath, onCreated, project, task, taskId } = order;
+    const { flow, modulePath, modulePaths, onCreated, project, task, taskId } = order;
     const refused = refusalOf(order);
     if (refused) return [refused, null];
     const [crewError, crew] = crewFor(order);
@@ -447,6 +566,7 @@ export function createEngine(options: EngineOptions) {
       configVersionId: runs.saveConfig(crew.config),
       flow,
       modulePath,
+      modulePaths,
       projectId: project.id,
       projectName: project.name,
       task,
@@ -466,28 +586,58 @@ export function createEngine(options: EngineOptions) {
     return [null, runs.toRun(run)];
   }
 
+  /** The approval the slices are made and built on. A document sent back loses the one it had. */
+  function approveDocument({ taskId }: RunRow, step: StepRow, isApproved: boolean): void {
+    if (step.kind === RunStepKind.PLAN_APPROVAL) specs.approve(taskId, "plan", isApproved);
+    if (step.kind !== RunStepKind.SPEC_APPROVAL) return;
+    specs.approve(taskId, "spec", isApproved);
+    const spec = specs.read(taskId, DocumentName.SPEC);
+    if (!(isApproved && spec)) return;
+    tasks.setCriteria(
+      taskId,
+      criteriaOf(spec).map(({ id, text }) => `${id}: ${text}`)
+    );
+    const content = withHeader(spec, "Status", "clarified");
+    specs.save(taskId, { content, name: DocumentName.SPEC, runId: step.runId, stepId: step.id });
+  }
+
+  function closeDecision(run: RunRow, last: StepRow | undefined, isApproved: boolean): void {
+    let step = last;
+    if (last?.kind === RunStepKind.PUBLISH) {
+      runs.updateStep(last.id, { finishedAt: now(), status: RunStepStatus.PASSED });
+      const { headCommit: startCommit, id: runId } = run;
+      const status = RunStepStatus.WAITING;
+      step = runs.addStep({ kind: RunStepKind.DECISION, round: last.round, runId, startCommit, status });
+    }
+    const status = isApproved ? RunStepStatus.PASSED : RunStepStatus.FAILED;
+    if (step) runs.updateStep(step.id, { finishedAt: now(), status });
+  }
+
   function guarded(project: Project, { guard }: StartOptions): ServiceError | null {
     const reason = guard?.(project);
     return reason ? holdError(reason, factory.limits()) : null;
   }
 
   function orderFor(task: Task, project: Project, startOptions: StartOptions): Order {
-    const { criteria, description, line, localOnly, memberId, title } = task;
+    const { criteria, description, kind, line, localOnly, memberId, modulePaths, parentId, parts, title } = task;
+    const flow = flowOf(task);
     return {
-      flow: RunFlow.TASK,
-      modulePath: task.modulePaths[0] ?? null,
+      flow,
+      modulePath: flow === RunFlow.TASK ? (modulePaths[0] ?? null) : null,
+      modulePaths: flow === RunFlow.FEATURE ? [] : inOrder(modulePaths, project.modules),
       project,
       recheck(current) {
         const latest = tasks.find(task.id);
         if (!latest) return new ServiceError(ServiceErrorCode.NOT_FOUND, i18next.t("errors:noTask"));
-        const refused = taskRefusal(latest);
+        const refused = taskRefusal(latest, current);
         if (refused) return new ServiceError(ServiceErrorCode.VALIDATION, refused);
         if (latest.updatedAt !== task.updatedAt) {
           return new ServiceError(ServiceErrorCode.ALREADY_EXISTS, i18next.t("errors:taskChangedAtStart"));
         }
-        return guarded(current, startOptions);
+        const held = sliceHold(latest);
+        return held ? holdError(held, factory.limits()) : guarded(current, startOptions);
       },
-      task: { criteria, description, line, localOnly, memberId, title },
+      task: { criteria, description, kind, line, localOnly, memberId, parentId, parts, title },
       taskId: task.id
     };
   }
@@ -512,7 +662,10 @@ export function createEngine(options: EngineOptions) {
       if (!runs.answer(runId, questionId, answer)) {
         return refusal(i18next.t("errors:questionAnswered"), ServiceErrorCode.ALREADY_EXISTS);
       }
-      return [null, goOn(run)];
+      /** Research can leave several questions; the run goes on when the last one is answered. */
+      const waiting = runs.steps(runId).filter((step) => step.status === RunStepStatus.WAITING);
+      const unanswered = openQuestions(runId);
+      return [null, waiting.some((step) => unanswered.has(step.id)) ? runs.toRun(run) : goOn(run)];
     },
 
     /** Leaves the runs as they are, so the next start goes on with them. */
@@ -525,7 +678,7 @@ export function createEngine(options: EngineOptions) {
       await ticking;
     },
 
-    async decide(runId: string, { kind, openedAt, reason }: DecisionInput): Promise<Result<Run>> {
+    async decide(runId: string, { kind, openedAt, reason, stepId }: DecisionInput): Promise<Result<Run>> {
       const allowed = {
         [DecisionKind.APPROVE]: new Set<RunStatus>([RunStatus.WAITING_DECISION]),
         [DecisionKind.DISCARD]: DISCARDABLE,
@@ -536,26 +689,26 @@ export function createEngine(options: EngineOptions) {
       if (error) return [error, null];
       const history = runs.steps(runId);
       const last = history.at(-1);
-      if (kind === DecisionKind.APPROVE && !isGateGreen(run, history)) {
-        return refusal(i18next.t("errors:gateNotGreen"));
+      /** The page may still show the version before this one. */
+      if (stepId && stepId !== last?.id) {
+        return refusal(i18next.t("errors:decisionStale"), ServiceErrorCode.ALREADY_EXISTS);
       }
+      const refused = kind === DecisionKind.APPROVE ? approvalRefusal(run, history) : null;
+      if (refused) return refusal(refused);
       const time = now().getTime();
       const readyAt = (last?.finishedAt ?? last?.startedAt ?? now()).getTime();
       const reviewMs = Math.max(0, time - Math.max(readyAt, Date.parse(openedAt)));
-      runs.addDecision(runId, { kind, reason, reviewMs, waitingMs: Math.max(0, time - readyAt) });
-      if (kind === DecisionKind.DISCARD) return [null, runs.toRun(await finish(run, RunStatus.DISCARDED))];
+      const decision = { kind, reason, reviewMs, stepId: last?.id ?? null, waitingMs: Math.max(0, time - readyAt) };
+      if (kind === DecisionKind.DISCARD) {
+        runs.addDecision(runId, decision);
+        return [null, runs.toRun(await finish(run, RunStatus.DISCARDED))];
+      }
 
-      let step = last;
-      if (last?.kind === RunStepKind.PUBLISH) {
-        runs.updateStep(last.id, { finishedAt: now(), status: RunStepStatus.PASSED });
-        const { headCommit: startCommit } = run;
-        const status = RunStepStatus.WAITING;
-        step = runs.addStep({ kind: RunStepKind.DECISION, round: last.round, runId, startCommit, status });
-      }
-      if (step) {
-        const status = kind === DecisionKind.APPROVE ? RunStepStatus.PASSED : RunStepStatus.FAILED;
-        runs.updateStep(step.id, { finishedAt: now(), status });
-      }
+      runs.transaction(() => {
+        runs.addDecision(runId, decision);
+        if (last) approveDocument(run, last, kind === DecisionKind.APPROVE);
+        closeDecision(run, last, kind === DecisionKind.APPROVE);
+      });
       return [null, goOn(run)];
     },
 
@@ -567,9 +720,11 @@ export function createEngine(options: EngineOptions) {
       return [
         null,
         {
-          canApprove: run.status === RunStatus.WAITING_DECISION && isGateGreen(run, history),
+          canApprove: run.status === RunStatus.WAITING_DECISION && approvalRefusal(run, history) === null,
           cards: routines.cardsOf(runId),
           decisions: runs.decisions(runId),
+          documents: specs.latest(run.flow === RunFlow.FEATURE ? run.taskId : (run.task.parentId ?? "")),
+          evidence: evidenceNow(runs.evidence(runId), { headCommit: run.headCommit, steps: history }),
           hold:
             run.status === RunStatus.WAITING_SLOT
               ? holdOf({ flow: run.flow, projectId: run.projectId, runId: run.id })
@@ -591,6 +746,10 @@ export function createEngine(options: EngineOptions) {
 
     /** What keeps the work from starting now, or nothing. */
     holdOf,
+
+    /** The same for a task of the board, which also waits for the slices before it. */
+    holdOfTask: (task: Task): HoldReason | null =>
+      sliceHold(task) ?? holdOf({ flow: flowOf(task), projectId: task.projectId }),
 
     /** Resolves when the run has nothing more to do by itself. */
     async idle(runId: string): Promise<void> {
@@ -623,7 +782,8 @@ export function createEngine(options: EngineOptions) {
       if (current?.status !== RunStatus.PUBLISHED) return refusal(i18next.t("errors:runCannot"));
       const publishedAt = runs.steps(runId).at(-1)?.finishedAt ?? now();
       const waitingMs = Math.max(0, now().getTime() - publishedAt.getTime());
-      runs.addDecision(runId, { kind: DecisionKind.MERGE, reason: "", reviewMs: 0, waitingMs });
+      const stepId = runs.steps(runId).at(-1)?.id ?? null;
+      runs.addDecision(runId, { kind: DecisionKind.MERGE, reason: "", reviewMs: 0, stepId, waitingMs });
       const merged = await finish(runs.update(runId, { ci: pull.ci }), RunStatus.MERGED);
       await codeHost.deleteBranch(repository, run.branch);
       if (project) await git(project.path, ["branch", "--delete", "--remotes", `origin/${run.branch}`]);
@@ -650,6 +810,15 @@ export function createEngine(options: EngineOptions) {
     retry(runId: string): Result<Run> {
       const [error, run] = open(runId, RETRYABLE);
       return error ? [error, null] : [null, goOn(run)];
+    },
+
+    /** The picture behind a piece of evidence. */
+    screen(runId: string, evidenceId: number): Result<Buffer> {
+      const found = runs.evidence(runId).find((item) => item.id === evidenceId);
+      const isScreen = found?.kind === EvidenceKind.SCREENSHOT && found.isVerified;
+      const file = isScreen ? screenFile(transcriptsDir, runId, found.ref) : null;
+      if (!(file && existsSync(file))) return refusal(i18next.t("errors:noEvidence"), ServiceErrorCode.NOT_FOUND);
+      return [null, readFileSync(file)];
     },
 
     async start(taskId: string, startOptions: StartOptions = {}): Promise<Result<Run>> {
@@ -684,6 +853,7 @@ export function createEngine(options: EngineOptions) {
         begin({
           flow: kind,
           modulePath: null,
+          modulePaths: [],
           onCreated,
           project,
           recheck: (current) =>
@@ -705,10 +875,7 @@ export function createEngine(options: EngineOptions) {
       const current = runs.find(runId) ?? run;
       /** It reached a place where nothing runs before it heard the stop. */
       if (!STOPPABLE.has(current.status)) return [null, runs.toRun(current)];
-      const last = runs.steps(runId).at(-1);
-      if (last?.status === RunStepStatus.WAITING) {
-        runs.updateStep(last.id, { finishedAt: now(), status: RunStepStatus.INTERRUPTED });
-      }
+      closeWaiting(runId, RunStepStatus.INTERRUPTED);
       return [null, runs.toRun(setStatus(current, RunStatus.STOPPED))];
     },
 

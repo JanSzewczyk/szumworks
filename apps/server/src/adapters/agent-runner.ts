@@ -1,4 +1,5 @@
 import type { Tokens } from "@szumworks/shared/run";
+import type { z } from "zod";
 import type { Verdict } from "#engine/access";
 
 export type AgentPlugin = { name: string; folder: string };
@@ -11,6 +12,22 @@ export const NOTHING_SPENT: AgentSpend = {
   tokens: { cacheRead: 0, cacheWrite: 0, input: 0, output: 0 },
   turns: 0
 };
+
+/** A tool the server itself carries out for a session, such as looking at the running app. */
+export type AgentTool = {
+  /** As the session sees it, see `appTool`. */
+  name: string;
+  description: string;
+  input: z.ZodRawShape;
+  run(input: Record<string, unknown>): Promise<{ text: string; image?: Buffer; isError?: boolean }>;
+};
+
+export const TOOL_SERVER = "app";
+
+/** What a session calls one of the server's tools. */
+export function appTool(name: string): string {
+  return `mcp__${TOOL_SERVER}__${name}`;
+}
 
 export type AgentEvent =
   | { type: "text"; text: string }
@@ -27,6 +44,8 @@ export type AgentRequest = {
   plugins: ReadonlyArray<AgentPlugin>;
   model: string;
   tools: ReadonlyArray<string>;
+  /** Carried out by the server, outside the session's sandbox. Most sessions have none. */
+  appTools: ReadonlyArray<AgentTool>;
   /** Decides every tool call; the session itself allows nothing. */
   decide(tool: string, input: Record<string, unknown>): Verdict;
   /** JSON schema of the result. */

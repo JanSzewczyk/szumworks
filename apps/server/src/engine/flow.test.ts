@@ -1,24 +1,29 @@
-import { FailureCode, RunFlow, RunStepStatus } from "@szumworks/shared/run";
+import { RunFlow } from "@szumworks/shared/flow";
+import { FailureCode, RunStepStatus } from "@szumworks/shared/run";
 import { expect, test } from "vitest";
-import { type FlowStep, nextStep } from "#engine/flow";
+import { nextSteps, type PastStep } from "#engine/flow";
 
 const FAILURE = { code: FailureCode.TURN_LIMIT, detail: "" };
 
-function step(kind: FlowStep["kind"], status: FlowStep["status"] = "passed", round = 0): FlowStep {
-  return { changedFiles: ["src/a.ts"], failure: null, kind, round, status };
+function step(kind: PastStep["kind"], status: PastStep["status"] = "passed", round = 0): PastStep {
+  return { changedFiles: ["src/a.ts"], failure: null, kind, modulePath: null, part: null, round, status };
 }
 
-function planned(steps: Array<FlowStep>, flow: RunFlow = RunFlow.TASK, maxFixRounds = 2) {
-  return nextStep(steps, { flow, maxFixRounds });
+function planned(steps: Array<PastStep>, flow: RunFlow = RunFlow.TASK, maxFixRounds = 2) {
+  const next = nextSteps(steps, { affectedBy: () => [], flow, maxFixRounds, modules: [], partsOf: () => [] });
+  if (!next) return null;
+  expect(next).toHaveLength(1);
+  const [{ kind, round } = { kind: null, round: 0 }] = next;
+  return { kind, round };
 }
 
 const BUILT = [step("prepare"), step("baseline"), step("build"), step("tests")];
 
 test("goes through the steps in order when everything passes", () => {
-  const done: Array<FlowStep> = [];
+  const done: Array<PastStep> = [];
   for (let count = 0; count < 8; count += 1) {
     const next = planned(done);
-    if (next) done.push(step(next.kind));
+    if (next?.kind) done.push(step(next.kind));
   }
 
   expect(done.map((item) => item.kind)).toEqual([
@@ -112,4 +117,91 @@ test("a routine that reports ends with its report", () => {
   expect(planned([], RunFlow.COVERAGE)).toEqual({ kind: "prepare", round: 0 });
   expect(planned([step("prepare")], RunFlow.COVERAGE)).toEqual({ kind: "report", round: 0 });
   expect(planned([step("report")], RunFlow.TRIAGE)).toBeNull();
+});
+
+const MODULE_STEPS = ["build", "tests", "module-gate"] as const;
+
+function inModule(modulePath: string, values: Partial<PastStep>): PastStep {
+  return { ...step("build"), modulePath, ...values };
+}
+
+function plannedOf(steps: Array<PastStep>, affected: Array<string> = [], flow: RunFlow = RunFlow.MODULES) {
+  return nextSteps(steps, {
+    affectedBy: () => affected,
+    flow,
+    maxFixRounds: 2,
+    modules: flow === RunFlow.MODULES ? ["api", "web"] : [],
+    partsOf: () => ["a", "b"]
+  })?.map(({ kind, modulePath, part, round }) =>
+    [kind, modulePath, part, round].filter((item) => item !== null).join(" ")
+  );
+}
+
+const MODULES_BUILT = [
+  step("prepare"),
+  step("baseline"),
+  ...["api", "web"].flatMap((path) => MODULE_STEPS.map((kind) => inModule(path, { kind })))
+];
+
+test("each module is finished before the next one starts", () => {
+  expect(plannedOf(MODULES_BUILT.slice(0, 2))).toEqual(["build api 0"]);
+  expect(plannedOf(MODULES_BUILT.slice(0, 5))).toEqual(["build web 0"]);
+  expect(plannedOf(MODULES_BUILT)).toEqual(["gate 0"]);
+});
+
+test("a red gate repairs the modules it names, one after another, and the others are left alone", () => {
+  const red = [...MODULES_BUILT, step("gate", "failed")];
+  const repaired = [
+    ...red,
+    inModule("web", { kind: "fixes", round: 1 }),
+    inModule("web", { kind: "module-gate", round: 1 })
+  ];
+  expect(plannedOf(red, ["web"])).toEqual(["fixes web 1"]);
+  expect(plannedOf(repaired, ["web"])).toEqual(["gate 1"]);
+  expect(plannedOf(red)).toEqual(["fixes api 1"]);
+  const first = [
+    ...red,
+    inModule("api", { kind: "fixes", round: 1 }),
+    inModule("api", { kind: "module-gate", round: 1 })
+  ];
+  expect(plannedOf(first)).toEqual(["fixes web 1"]);
+});
+
+test("verdicts of everyone are heard before anything goes back", () => {
+  const green = [...MODULES_BUILT, step("gate")];
+  const verified = [...green, step("verify", "failed")];
+  const reviewed = [...verified, { ...step("review"), part: "a" }];
+  expect(plannedOf(green)).toEqual(["verify 0"]);
+  expect(plannedOf(verified)).toEqual(["review a 0"]);
+  expect(plannedOf(reviewed)).toEqual(["review b 0"]);
+  expect(plannedOf([...reviewed, { ...step("review"), part: "b" }])).toEqual(["qa 0"]);
+  expect(plannedOf([...reviewed, { ...step("review"), part: "b" }, step("qa")], ["api"])).toEqual(["fixes api 1"]);
+});
+
+test("research runs at the same time and only what is missing is done again", () => {
+  const approved = [step("prepare"), step("specification"), step("spec-approval")];
+  const interrupted = { ...step("research", "interrupted"), part: "b" };
+  expect(plannedOf(approved, [], RunFlow.FEATURE)).toEqual(["research a 0", "research b 0"]);
+  expect(plannedOf([...approved, { ...step("research"), part: "a" }, interrupted], [], RunFlow.FEATURE)).toEqual([
+    "research b 0"
+  ]);
+});
+
+test("a feature ends with its slices, and each of its documents returns to the one who wrote it", () => {
+  const specified = [step("prepare"), step("specification"), step("spec-approval")];
+  const researched = [
+    ...specified,
+    { ...step("research"), part: "a" },
+    { ...step("research"), part: "b" },
+    step("questions")
+  ];
+  const plan = [...researched, step("plan"), step("plan-review")];
+  function at(steps: Array<PastStep>) {
+    return plannedOf(steps, [], RunFlow.FEATURE);
+  }
+
+  expect(at([step("prepare"), step("specification"), step("spec-approval", "failed")])).toEqual(["specification 1"]);
+  expect(at([...plan, step("plan-approval", "failed")])).toEqual(["plan 1"]);
+  expect(at([...plan, step("plan-approval"), step("split", "failed")])).toEqual(["plan 1"]);
+  expect(at([...plan, step("plan-approval"), step("split")])).toBeUndefined();
 });

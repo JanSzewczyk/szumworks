@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { CiState } from "@szumworks/shared/run";
+import { inputOf } from "@szumworks/shared/task";
 import { expect, test } from "vitest";
 import { decide, details, ok, run, sh, startWorld, taskState, walked, world, writes } from "#engine/test-world";
 
@@ -119,7 +120,7 @@ test("nothing secret reaches the prompts, the environment, the log or the pull r
 });
 
 test("a task kept on this machine gives nothing away in its pull request", async () => {
-  const { id: _, checkKind, createdAt, updatedAt, ...input } = world.task;
+  const input = inputOf(world.task);
   ok(world.tasks.update(world.task.id, { ...input, localOnly: true }));
   const id = await run();
   await decide(id, "approve");

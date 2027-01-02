@@ -3,7 +3,15 @@ import { BOARD_LINES, BOARD_PRIORITIES, BOARD_STATES, type BoardStatus, type Tas
 import { CheckKind } from "@szumworks/shared/check-kind";
 import type { Project } from "@szumworks/shared/project";
 import { categorizeServiceError, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
-import { missingCriteria, TASK_STATES, type Task, type TaskInput, TaskState } from "@szumworks/shared/task";
+import {
+  inputOf,
+  missingCriteria,
+  TASK_STATES,
+  type Task,
+  type TaskInput,
+  TaskKind,
+  TaskState
+} from "@szumworks/shared/task";
 import { asc, eq } from "drizzle-orm";
 import i18next from "i18next";
 import { z } from "zod";
@@ -108,13 +116,23 @@ type PullContext = {
 };
 
 /** Puts the card's changes on a task, by the same rules as a change made in the app. */
-function pulled(task: Task, changes: Partial<CardValues>, { hasRun, isIssue, projects }: PullContext): Pulled {
-  const { checkKind, createdAt, id, updatedAt, ...before } = task;
+function pulled(task: Task, offered: Partial<CardValues>, { hasRun, isIssue, projects }: PullContext): Pulled {
+  const { checkKind } = task;
+  const before = inputOf(task);
   const input: TaskInput = { ...before };
   const refused: Pulled["refused"] = [];
   function refuse(field: CardField, reason: string): void {
     refused.push({ field, reason });
   }
+
+  /** The plan the user approved says what a slice covers; its card does not change that. */
+  const fixed: ReadonlyArray<CardField> = task.kind === TaskKind.SLICE ? ["criteria", "modules", "project"] : [];
+  for (const field of fixed) {
+    if (offered[field] !== undefined) refuse(field, i18next.t("boardSync:reasons.sliceFixed"));
+  }
+  const changes: Partial<CardValues> = Object.fromEntries(
+    Object.entries(offered).filter(([field]) => !fixed.includes(field as CardField))
+  );
 
   if (changes.title !== undefined) input.title = changes.title.trim();
   if (changes.description !== undefined) input.description = changes.description;
@@ -363,9 +381,8 @@ export function createBoardSync(options: {
       } else if (!item || item.archived) {
         forgetCard(card.itemId);
         if (task.state !== TaskState.DONE) {
-          const { checkKind, createdAt, id, updatedAt, ...input } = task;
-          check(tasks.update(id, { ...input, localOnly: true }));
-          note(id, i18next.t("boardSync:cardGone"));
+          check(tasks.update(task.id, { ...inputOf(task), localOnly: true }));
+          note(task.id, i18next.t("boardSync:cardGone"));
         }
       } else {
         await refusals.guard(task.title, () => reconcile(board, task, card, item, projects));
@@ -405,6 +422,7 @@ export function createBoardSync(options: {
       const input: TaskInput = {
         criteria: (remote.criteria ?? "").split("\n").filter(Boolean),
         description: remote.description ?? "",
+        kind: TaskKind.TASK,
         line: keyOf(BOARD_LINES, item.fields.line ?? undefined) ?? "maintenance",
         localOnly: false,
         memberId: null,

@@ -181,7 +181,9 @@ beforeEach(async () => {
         ],
         name: "app",
         path: path.join(tmp, "app"),
-        prepareCommand: ""
+        prepareCommand: "",
+        startCommand: "",
+        startUrl: ""
       },
       "git@github.com:me/app.git"
     )
@@ -192,6 +194,7 @@ beforeEach(async () => {
   input = {
     criteria: ["działa"],
     description: "cel",
+    kind: "task",
     line: "features",
     localOnly: false,
     memberId: null,
@@ -532,10 +535,11 @@ test("the column of a task with an open run follows the run, and other fields st
     configVersionId,
     flow: "task",
     modulePath: null,
+    modulePaths: [],
     projectId,
     projectName: "app",
     status: "running",
-    task: { criteria, description, line, localOnly, memberId, title },
+    task: { criteria, description, kind: "task", line, localOnly, memberId, parentId: null, parts: [], title },
     taskId: task.id
   });
   tasks.move(task.id, "doing");

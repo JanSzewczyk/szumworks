@@ -1,7 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { CheckKind } from "@szumworks/shared/check-kind";
 import { categorizeServiceError, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
-import { missingCriteria, type Task, type TaskInput, TaskState } from "@szumworks/shared/task";
+import {
+  missingCriteria,
+  type SlicePart,
+  type Task,
+  type TaskInput,
+  TaskKind,
+  TaskState
+} from "@szumworks/shared/task";
 import { and, asc, eq, ne } from "drizzle-orm";
 import i18next from "i18next";
 
@@ -17,6 +24,21 @@ function toTask(row: TaskRow): Task {
 
 function notFound(): ServiceError {
   return new ServiceError(ServiceErrorCode.NOT_FOUND, i18next.t("errors:noTask"));
+}
+
+/** What makes a task a slice: where it belongs and what the plan says about it. */
+export type SliceInput = {
+  input: TaskInput;
+  dependsOn: Array<string>;
+  id: string;
+  parts: Array<SlicePart>;
+  position: number;
+};
+
+const NO_SLICE = { dependsOn: [], parentId: null, parts: [], position: 0 };
+
+function isSame(first: ReadonlyArray<string>, second: ReadonlyArray<string>): boolean {
+  return first.length === second.length && first.every((item, index) => item === second[index]);
 }
 
 export type TaskRepository = ReturnType<typeof createTaskRepository>;
@@ -72,12 +94,46 @@ export function createTaskRepository(
     return checkKind === CheckKind.SECURITY || input.localOnly;
   }
 
+  function slicesOf(parentId: string): Array<TaskRow> {
+    return orm.select().from(tasks).where(eq(tasks.parentId, parentId)).orderBy(asc(tasks.position)).all();
+  }
+
+  /** A feature is done with its last slice, and not before. */
+  function followSlices(parentId: string | null): void {
+    const parent = parentId === null ? undefined : row(parentId);
+    if (!parent || hasRun(parent.id)) return;
+    const slices = slicesOf(parent.id);
+    if (slices.length === 0) return;
+    const state = slices.every((slice) => slice.state === TaskState.DONE) ? TaskState.DONE : TaskState.DOING;
+    if (state === parent.state) return;
+    orm.update(tasks).set({ state, updatedAt: now() }).where(eq(tasks.id, parent.id)).run();
+  }
+
+  /** What the user approved in the plan is not changed on a card. */
+  function kindRefusal(input: TaskInput, current: TaskRow): string | null {
+    if (current.kind === TaskKind.SLICE) {
+      const isKept =
+        input.kind === TaskKind.SLICE &&
+        input.projectId === current.projectId &&
+        isSame(input.criteria, current.criteria) &&
+        isSame(input.modulePaths, current.modulePaths);
+      return isKept ? null : i18next.t("errors:sliceFixed");
+    }
+    if (input.kind === TaskKind.SLICE) return i18next.t("errors:sliceByPlan");
+    const isMoved = input.kind !== current.kind || input.projectId !== current.projectId;
+    return isMoved && slicesOf(current.id).length > 0 ? i18next.t("errors:featureHasSlices") : null;
+  }
+
   function insert(input: TaskInput, checkKind: CheckKind | null, id: string = randomUUID()): Result<Task> {
     try {
+      if (input.kind === TaskKind.SLICE) {
+        return [new ServiceError(ServiceErrorCode.VALIDATION, i18next.t("errors:sliceByPlan")), null];
+      }
       const refused = refusal(input);
       if (refused) return [refused, null];
       const time = now();
       const values = {
+        ...NO_SLICE,
         ...input,
         checkKind,
         createdAt: time,
@@ -98,6 +154,20 @@ export function createTaskRepository(
     create: (input: TaskInput, id?: string): Result<Task> => insert(input, null, id),
 
     createFromCheck: (input: TaskInput, checkKind: CheckKind): Result<Task> => insert(input, checkKind),
+
+    /** Makes the slices of an approved plan, all of them or none. Call it in a transaction. Throws. */
+    createSlices(parentId: string, slices: ReadonlyArray<SliceInput>): void {
+      for (const { input, ...slice } of slices) {
+        const refused = refusal(input);
+        if (refused) throw refused;
+        const time = now();
+        orm
+          .insert(tasks)
+          .values({ ...input, ...slice, checkKind: null, createdAt: time, parentId, updatedAt: time })
+          .run();
+      }
+      onChange();
+    },
 
     find(id: string): Task | null {
       const found = row(id);
@@ -122,7 +192,9 @@ export function createTaskRepository(
         .set({ state, updatedAt: now() })
         .where(and(eq(tasks.id, id), ne(tasks.state, state)))
         .run();
-      if (changes > 0) onChange();
+      if (changes === 0) return;
+      followSlices(row(id)?.parentId ?? null);
+      onChange();
     },
 
     /**
@@ -144,7 +216,9 @@ export function createTaskRepository(
         if (hasRun(id)) {
           return [new ServiceError(ServiceErrorCode.ALREADY_EXISTS, i18next.t("errors:taskHasRun")), null];
         }
+        const parentId = row(id)?.parentId ?? null;
         const { changes } = orm.delete(tasks).where(eq(tasks.id, id)).run();
+        followSlices(parentId);
         if (changes > 0) onChange();
         return changes > 0 ? [null, true] : [notFound(), null];
       } catch (error) {
@@ -152,12 +226,22 @@ export function createTaskRepository(
       }
     },
 
+    /** The criteria the user approved in the specification. */
+    setCriteria(id: string, criteria: Array<string>): void {
+      orm.update(tasks).set({ criteria, updatedAt: now() }).where(eq(tasks.id, id)).run();
+      onChange();
+    },
+
+    slices: (parentId: string): Array<Task> => slicesOf(parentId).map(toTask),
+
     update(id: string, input: TaskInput): Result<Task> {
       try {
         const current = row(id);
         if (!current) return [notFound(), null];
         const refused = refusal(input, current);
         if (refused) return [refused, null];
+        const unkind = kindRefusal(input, current);
+        if (unkind) return [new ServiceError(ServiceErrorCode.VALIDATION, unkind), null];
         if ((input.state !== current.state || input.projectId !== current.projectId) && hasRun(id)) {
           return [new ServiceError(ServiceErrorCode.ALREADY_EXISTS, i18next.t("errors:taskFollowsRun")), null];
         }
@@ -166,6 +250,7 @@ export function createTaskRepository(
         }
         const values = { ...input, localOnly: localOnly(input, current.checkKind), updatedAt: now() };
         orm.update(tasks).set(values).where(eq(tasks.id, id)).run();
+        followSlices(current.parentId);
         onChange();
         return [null, toTask({ ...current, ...values })];
       } catch (error) {

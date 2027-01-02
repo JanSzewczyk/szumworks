@@ -56,6 +56,8 @@ export type ChangeRules = {
   permissions: ReadonlyArray<Permission>;
   /** Folders of the modules in scope, relative to the repository. `.` is all of it. */
   folders: ReadonlyArray<string>;
+  /** Folders inside them that only the server writes, such as the documents the user approved. */
+  closed?: ReadonlyArray<string>;
 };
 
 function inFolders(file: string, folders: ReadonlyArray<string>): boolean {
@@ -63,8 +65,8 @@ function inFolders(file: string, folders: ReadonlyArray<string>): boolean {
 }
 
 /** Whether a member may change a file, given relative to the repository. */
-export function mayChange(file: string, { permissions, folders }: ChangeRules): boolean {
-  if (isProtected(file)) return false;
+export function mayChange(file: string, { closed = [], folders, permissions }: ChangeRules): boolean {
+  if (isProtected(file) || (closed.length > 0 && inFolders(file, closed))) return false;
   const canEditCode = permissions.includes(Permission.EDIT_CODE);
   if (canEditCode && LOCK_FILES.has(path.basename(file))) return true;
   if (!inFolders(file, folders)) return false;
@@ -91,6 +93,8 @@ export type AccessOptions = ChangeRules & {
   worktree: string;
   /** Folders outside it that may be read, such as the plugins'. */
   readable: ReadonlyArray<string>;
+  /** Tools of the server that this session was given, by the names it uses. */
+  appTools?: ReadonlyArray<string>;
 };
 
 const ALLOWED: Verdict = { allowed: true };
@@ -145,7 +149,8 @@ export function createAccess(options: AccessOptions) {
     const real = realPath(path.resolve(worktree, target));
     if (!isInside(worktree, real)) return refuse(`You can change files only in this repository checkout.`);
     const file = path.relative(worktree, real);
-    if (isProtected(file)) return refuse(`${file} is protected. Only the user changes it.`);
+    const isClosed = options.closed?.length && inFolders(file, options.closed);
+    if (isProtected(file) || isClosed) return refuse(`${file} is protected. Only the user changes it.`);
     if (mayChange(file, options)) return ALLOWED;
     return refuse(
       options.permissions.includes(Permission.EDIT_CODE)
@@ -165,6 +170,7 @@ export function createAccess(options: AccessOptions) {
   return function decide(tool: string, input: Record<string, unknown>): Verdict {
     /** How a session hands in its result. */
     if (tool === "StructuredOutput") return ALLOWED;
+    if (options.appTools?.includes(tool)) return ALLOWED;
     if (!tools.has(tool)) return refuse(`Your role does not have the ${tool} tool.`);
     switch (tool) {
       case "Read":

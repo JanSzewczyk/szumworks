@@ -3,7 +3,7 @@ import { type Check, CheckOutcome, type CheckSettings, DEFAULT_INTERVALS } from 
 import { CHECK_KINDS, CheckKind } from "@szumworks/shared/check-kind";
 import { FolderState, LineKind } from "@szumworks/shared/project";
 import { categorizeServiceError, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
-import { TaskState } from "@szumworks/shared/task";
+import { inputOf, TaskKind, TaskState } from "@szumworks/shared/task";
 import { and, eq } from "drizzle-orm";
 import i18next from "i18next";
 
@@ -95,10 +95,10 @@ export function createScheduler(options: {
     if (probe.outcome === CheckOutcome.UNKNOWN) return;
     const open = tasks.openFromCheck(projectId, kind);
     if (probe.outcome === CheckOutcome.OK) {
-      for (const { checkKind, createdAt, id, updatedAt, ...input } of open) {
+      for (const task of open) {
         /** Its run decides where it stands; the next check closes it if it is still open then. */
-        if (tasks.hasRun(id)) continue;
-        const [error] = tasks.update(id, { ...input, state: TaskState.DONE });
+        if (tasks.hasRun(task.id)) continue;
+        const [error] = tasks.update(task.id, { ...inputOf(task), state: TaskState.DONE });
         if (error) throw error;
       }
       return;
@@ -111,8 +111,7 @@ export function createScheduler(options: {
       /** Nor is what a check says now published without you. */
       if (published?.(first.id)) return;
       if (first.title === title && first.description === description) return;
-      const { checkKind, createdAt, id, updatedAt, ...input } = first;
-      const [error] = tasks.update(id, { ...input, description, title });
+      const [error] = tasks.update(first.id, { ...inputOf(first), description, title });
       if (error) throw error;
       return;
     }
@@ -120,6 +119,7 @@ export function createScheduler(options: {
       {
         criteria,
         description,
+        kind: TaskKind.TASK,
         line: LineKind.MAINTENANCE,
         localOnly: false,
         memberId: null,

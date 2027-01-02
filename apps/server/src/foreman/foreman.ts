@@ -1,10 +1,11 @@
 import { getLogger } from "@logtape/logtape";
 import { type FactoryState, HoldReason, type Service, type WaitingTask } from "@szumworks/shared/factory";
+import { makesChange, RunFlow } from "@szumworks/shared/flow";
 import { LineKind, type Project, ProjectStatus } from "@szumworks/shared/project";
 import { ROUTINE_ROLES, type Routine, type RoutineKind, type RoutineSettings } from "@szumworks/shared/routine";
-import { makesChange, type Run, RunFlow } from "@szumworks/shared/run";
+import type { Run } from "@szumworks/shared/run";
 import { categorizeServiceError, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
-import { type Task, TaskPriority, TaskState } from "@szumworks/shared/task";
+import { type Task, TaskKind, TaskPriority, TaskState } from "@szumworks/shared/task";
 import i18next from "i18next";
 import type { TaskRepository } from "#board/repository";
 import type { CatalogRepository } from "#catalog/repository";
@@ -66,12 +67,15 @@ export function createForeman(options: {
     return project.status === ProjectStatus.READY ? null : HoldReason.GATE_NOT_GREEN;
   }
 
-  /** The Ready column in the order it is taken: the highest priority, then the oldest. */
+  /**
+   * The Ready column in the order it is taken: the highest priority, then the oldest. A feature is not in it, because
+   * its preparation is a conversation the user begins; its slices are, once the user has approved the plan.
+   */
   function queue(): Array<Task> {
     const [error, all] = tasks.list();
     if (error) throw error;
     return all
-      .filter((task) => task.state === TaskState.READY)
+      .filter((task) => task.state === TaskState.READY && task.kind !== TaskKind.FEATURE)
       .sort(
         (a, b) =>
           PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority] || Date.parse(a.createdAt) - Date.parse(b.createdAt)
@@ -149,7 +153,7 @@ export function createForeman(options: {
       const refused = refusedRecently(id, task.updatedAt);
       const reason =
         switchHold(project, task.line, RunFlow.TASK) ??
-        engine.holdOf({ flow: RunFlow.TASK, projectId }) ??
+        engine.holdOfTask(task) ??
         (refused ? HoldReason.REFUSED : null);
       const detail = reason === HoldReason.REFUSED ? (refused?.detail ?? "") : "";
       return [{ detail, projectId, reason, taskId: id, title }];

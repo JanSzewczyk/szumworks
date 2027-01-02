@@ -1,0 +1,20 @@
+{
+  "emptyCriterion": "One of the criteria has no text",
+  "emptySlice": "Slice {{slice}} has no tasks",
+  "moduleCycle": "The project's modules depend on each other in a circle: {{modules}}",
+  "noCriteria": "The specification has no acceptance criterion",
+  "noDocument": "The agent finished without the document",
+  "noSlices": "The plan has no slices that can be read",
+  "repeatedCriteria": "Criteria with the same id: {{ids}}",
+  "repeatedTasks": "Two tasks have the same id",
+  "sliceCycle": "Slices depend on each other in a circle: {{slices}}",
+  "sliceNumbers": "The slices are not numbered in order from 1",
+  "sliceTitle": "Slice {{slice}} has no title",
+  "sliceWithoutCriteria": "Slice {{slice}} serves no criterion",
+  "taskCycle": "Tasks depend on each other in a circle: {{tasks}}",
+  "unknownCriteria": "Tasks name criteria that are not in the specification: {{ids}}",
+  "unknownModules": "The plan names modules the project does not have: {{names}}. It has: {{known}}",
+  "unknownSlice": "Slice {{slice}} depends on slices that do not exist: {{missing}}",
+  "unknownTasks": "Tasks depend on tasks that do not exist: {{ids}}",
+  "unservedCriteria": "No task serves these criteria: {{ids}}"
+}

@@ -1,0 +1,20 @@
+{
+  "emptyCriterion": "Jedno z kryteriów nie ma treści",
+  "emptySlice": "Część {{slice}} nie ma zadań",
+  "moduleCycle": "Moduły projektu zależą od siebie w kółko: {{modules}}",
+  "noCriteria": "Specyfikacja nie ma żadnego kryterium akceptacji",
+  "noDocument": "Agent skończył bez dokumentu",
+  "noSlices": "W planie nie ma części, które da się odczytać",
+  "repeatedCriteria": "Kryteria o tym samym numerze: {{ids}}",
+  "repeatedTasks": "Dwa zadania mają ten sam numer",
+  "sliceCycle": "Części zależą od siebie w kółko: {{slices}}",
+  "sliceNumbers": "Części planu nie są ponumerowane po kolei od 1",
+  "sliceTitle": "Część {{slice}} nie ma tytułu",
+  "sliceWithoutCriteria": "Część {{slice}} nie spełnia żadnego kryterium",
+  "taskCycle": "Zadania zależą od siebie w kółko: {{tasks}}",
+  "unknownCriteria": "Zadania podają kryteria, których nie ma w specyfikacji: {{ids}}",
+  "unknownModules": "Plan podaje moduły, których nie ma w projekcie: {{names}}. Są: {{known}}",
+  "unknownSlice": "Część {{slice}} zależy od części, których nie ma: {{missing}}",
+  "unknownTasks": "Zadania zależą od zadań, których nie ma: {{ids}}",
+  "unservedCriteria": "Żadne zadanie nie spełnia kryteriów: {{ids}}"
+}

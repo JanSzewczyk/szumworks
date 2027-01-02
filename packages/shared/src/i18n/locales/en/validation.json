@@ -21,6 +21,7 @@
   "projectName": "Enter a project name",
   "routineInterval": "The frequency is from 1 to 366 days",
   "sendBackNote": "Write what should be changed",
+  "startUrl": "Enter an address on this computer, such as http://localhost:{port}",
   "targetFolder": "Enter a target folder",
   "timePositive": "The time limit must be a positive whole number",
   "title": "Enter a title",

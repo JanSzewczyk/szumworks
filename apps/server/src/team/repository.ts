@@ -24,6 +24,7 @@ import i18next from "i18next";
 
 import type { AppDatabase } from "#db/client";
 import { members, memberTemplates, memberVersions, projects, settings } from "#db/schema";
+import { missingCrew } from "#team/crew";
 import { proposeTeam } from "#team/proposal";
 
 const LIMITS_KEY = "member-defaults";
@@ -195,7 +196,36 @@ export function createTeamRepository({ orm }: AppDatabase) {
     return row;
   }
 
+  function agentNames(catalog: AgentCatalog, project: Project): Set<string> {
+    const { entries } = catalogFor(catalog, project.id);
+    return new Set(entries.filter((entry) => entry.kind === BaseKind.AGENT).map((entry) => entry.name));
+  }
+
   return {
+    /** Adds whoever is missing to prepare features. Their templates are shared by projects, like any other. */
+    addCrew(project: Project, catalog: AgentCatalog): Result<Array<Member>> {
+      return attempt("Add feature crew", () => {
+        const present = rowsOf(project.id).map((row) => resolved(row));
+        const missing = missingCrew(present, agentNames(catalog, project));
+        if (missing.length === 0) refuse(ServiceErrorCode.ALREADY_EXISTS, i18next.t("errors:hasCrew"));
+        const now = Date.now();
+        for (const [index, settings] of missing.entries()) {
+          const known = listTemplates().find(
+            (template) =>
+              template.settings.role === settings.role &&
+              template.settings.name === settings.name &&
+              isDeepStrictEqual(template.settings.base, settings.base)
+          );
+          const templateId = known?.id ?? insertTemplate(settings);
+          const scope = { kind: "project" as const };
+          const input = { enabled: true, isDefault: false, overrides: {}, scope, templateId };
+          /** Distinct times keep the order: the architect comes before the one who judges the plan. */
+          write(randomUUID(), project, input, new Date(now + index));
+        }
+        return rowsOf(project.id).map((row) => toMember(row, project, catalog));
+      });
+    },
+
     /**
      * Adds the member who turns issues and check results into draft tasks. Its template is made once and is then
      * the user's, like any other.
@@ -252,13 +282,9 @@ export function createTeamRepository({ orm }: AppDatabase) {
     propose(project: Project, profiles: Array<Profile>, catalog: AgentCatalog): Result<Array<Member>> {
       return attempt("Propose team", () => {
         if (rowsOf(project.id).length > 0) refuse(ServiceErrorCode.ALREADY_EXISTS, i18next.t("errors:teamExists"));
-        const agentNames = new Set(
-          catalogFor(catalog, project.id)
-            .entries.filter((entry) => entry.kind === BaseKind.AGENT)
-            .map((entry) => entry.name)
-        );
         const now = Date.now();
-        for (const [index, proposed] of proposeTeam(project, profiles, listTemplates(), agentNames).entries()) {
+        const proposal = proposeTeam(project, profiles, listTemplates(), agentNames(catalog, project));
+        for (const [index, proposed] of proposal.entries()) {
           const templateId =
             "id" in proposed.template ? proposed.template.id : insertTemplate(proposed.template.settings);
           const { scope, isDefault } = proposed;

@@ -225,7 +225,9 @@ export async function scanTree(tree: Tree, options: ScanOptions): Promise<Result
         modules,
         name: repositoryName,
         path: options.root,
-        prepareCommand: prepareCommand(files, dirs)
+        prepareCommand: prepareCommand(files, dirs),
+        startCommand: "",
+        startUrl: ""
       }
     ];
   } catch (error) {
