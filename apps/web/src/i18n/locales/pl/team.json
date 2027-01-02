@@ -45,6 +45,23 @@
     "hint": "Wbudowany, bez modelu. Zgłasza problemy jako zadania.",
     "title": "Strażnik projektu"
   },
+  "history": {
+    "approved": "Zatwierdzone",
+    "cost": "Koszt zatwierdzonej zmiany",
+    "current": "obecna",
+    "failed": "Nie udało się odczytać statystyk",
+    "notes": "Najczęstsze uwagi z recenzji",
+    "recent": "Ostatnie przebiegi",
+    "restore": "Przywróć",
+    "restored": "Przywrócono wersję",
+    "restoreHint": "Zapisze się jako nowa wersja; obecna zostanie w historii.",
+    "restoreTitle": "Przywrócić wersję {{number}}?",
+    "restoreVersion": "Przywróć wersję {{number}}",
+    "runs": "Przebiegi",
+    "times": "{{times}}×",
+    "title": "Wyniki według wersji",
+    "version": "Wersja"
+  },
   "idle": "Wolny",
   "incomplete": "Zespół jest niekompletny",
   "invalidTemplate": "Podaj nazwę i popraw limity: muszą być dodatnimi liczbami.",
@@ -56,7 +73,6 @@
   "none": "Projekt nie ma zespołu",
   "noneHint": "Przyjmij propozycję z technologii modułów albo dodawaj po jednym.",
   "noProposal": "Profile modułów nie mają domyślnego zespołu",
-  "noRuns": "Przebiegi i ich koszt są na stronie Przebiegi.",
   "noTemplate": "Bez wzorca",
   "off": "Wyłączony",
   "origins": {
@@ -92,7 +108,6 @@
     "specialist": "Specjalista",
     "tester": "Tester"
   },
-  "runs": "Przebiegi i koszt",
   "saveAsTemplate": "Zapisz jako wzorzec",
   "saveTemplate": "Zapisz wzorzec",
   "scope": "Zakres",
@@ -108,8 +123,6 @@
   "title": "Zespół",
   "unknownName": "Tej nazwy nie ma w katalogu.",
   "usedIn": ", w projektach: {{projects}}",
-  "version": "Wersja {{number}}",
-  "versions": "Wersje",
   "waitingMember": "Czeka na innego członka",
   "waitingUser": "Czeka na Ciebie",
   "wholeProject": "Cały projekt",

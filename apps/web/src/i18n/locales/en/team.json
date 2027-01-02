@@ -45,6 +45,23 @@
     "hint": "Built in, uses no model. Reports problems as tasks.",
     "title": "Project Guard"
   },
+  "history": {
+    "approved": "Approved",
+    "cost": "Cost per approved change",
+    "current": "current",
+    "failed": "Could not read the statistics",
+    "notes": "Commonest review notes",
+    "recent": "Recent runs",
+    "restore": "Restore",
+    "restored": "Version restored",
+    "restoreHint": "It is saved as a new version; the current one stays in the history.",
+    "restoreTitle": "Restore version {{number}}?",
+    "restoreVersion": "Restore version {{number}}",
+    "runs": "Runs",
+    "times": "{{times}}×",
+    "title": "Results by version",
+    "version": "Version"
+  },
   "idle": "Idle",
   "incomplete": "The team is incomplete",
   "invalidTemplate": "Enter a name and fix the limits: they must be positive numbers.",
@@ -56,7 +73,6 @@
   "none": "The project has no team",
   "noneHint": "Accept a proposal based on the modules' technologies, or add members one by one.",
   "noProposal": "The module profiles have no default team",
-  "noRuns": "Runs and their cost are on the Runs page.",
   "noTemplate": "No template",
   "off": "Off",
   "origins": {
@@ -92,7 +108,6 @@
     "specialist": "Specialist",
     "tester": "Tester"
   },
-  "runs": "Runs and cost",
   "saveAsTemplate": "Save as template",
   "saveTemplate": "Save template",
   "scope": "Scope",
@@ -108,8 +123,6 @@
   "title": "Team",
   "unknownName": "This name is not in the catalog.",
   "usedIn": ", in projects: {{projects}}",
-  "version": "Version {{number}}",
-  "versions": "Versions",
   "waitingMember": "Waiting for another member",
   "waitingUser": "Waiting for you",
   "wholeProject": "Whole project",

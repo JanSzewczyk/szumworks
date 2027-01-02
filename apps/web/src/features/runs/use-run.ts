@@ -4,6 +4,7 @@ import type { Result } from "@szumworks/shared/service-error";
 import { useMutation } from "@tanstack/react-query";
 import * as React from "react";
 
+import { TRIAL_RUNS } from "~/api/evaluations";
 import { queries, queryClient, unwrap } from "~/api/queries";
 import { watchRun } from "~/api/runs";
 
@@ -26,18 +27,21 @@ export function useRunAction() {
 }
 
 /** The log of a run as it grows, and a fresh copy of the run whenever it changes. */
-export function useRunLog(runId: string): Array<RunEvent> {
+export function useRunLog(runId: string, isTrial = false): Array<RunEvent> {
   const [log, setLog] = React.useState<ReadonlyMap<number, RunEvent>>(new Map());
 
-  React.useEffect(
-    () =>
-      watchRun(runId, {
-        onChange: () => void queryClient.invalidateQueries({ queryKey: queries.run(runId).queryKey }),
+  React.useEffect(() => {
+    const { queryKey } = isTrial ? queries.trialRun(runId) : queries.run(runId);
+    return watchRun(
+      runId,
+      {
+        onChange: () => void queryClient.invalidateQueries({ queryKey }),
         onLog: (events) =>
           setLog((current) => new Map([...current, ...events.map((event) => [event.id, event] as const)]))
-      }),
-    [runId]
-  );
+      },
+      isTrial ? TRIAL_RUNS : undefined
+    );
+  }, [runId, isTrial]);
 
   return [...log.values()].sort((a, b) => a.id - b.id);
 }

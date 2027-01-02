@@ -17,3 +17,14 @@ export function formatUsd(value: number): string {
     style: "currency"
   }).format(value);
 }
+
+/** A share from 0 to 1. */
+export function formatPercent(value: number): string {
+  // react-doctor-disable-next-line react-doctor/js-hoist-intl -- the language is known only at the call
+  return new Intl.NumberFormat(getLanguage(), { maximumFractionDigits: 0, style: "percent" }).format(value);
+}
+
+export function formatNumber(value: number): string {
+  // react-doctor-disable-next-line react-doctor/js-hoist-intl -- the language is known only at the call
+  return new Intl.NumberFormat(getLanguage(), { maximumFractionDigits: 1 }).format(value);
+}

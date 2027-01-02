@@ -1,6 +1,8 @@
+import { CaseSet, CaseState, EvaluationStatus } from "@szumworks/shared/evaluation";
 import { GateStatus } from "@szumworks/shared/project";
 import { isRunOpen, type RunSummary } from "@szumworks/shared/run";
 import { ServiceError } from "@szumworks/shared/service-error";
+import { type StatisticsFilter, StatisticsFilterSchema } from "@szumworks/shared/statistics";
 import type { Task } from "@szumworks/shared/task";
 import { type FetchQueryOptions, type QueryKey, useQueries, useSuspenseQuery } from "@tanstack/react-query";
 import { createRootRoute, createRoute, createRouter, notFound, redirect } from "@tanstack/react-router";
@@ -10,6 +12,10 @@ import { live, queries, queryClient } from "./api/queries";
 import { AppShell } from "./components/app-shell";
 import { PageError, PageNotFound, PagePending } from "./components/load-states";
 import { DashboardPage } from "./features/dashboard/dashboard-page";
+import { EvaluationPage } from "./features/evaluations/evaluation-page";
+import { EvaluationsPage } from "./features/evaluations/evaluations-page";
+import { NewEvaluationPage } from "./features/evaluations/new-evaluation-page";
+import { TrialRunPage } from "./features/evaluations/trial-run-page";
 import { FlowsPage } from "./features/flows/flows-page";
 import { NewProjectPage } from "./features/projects/new-project-page";
 import { ProjectPage } from "./features/projects/project-page";
@@ -19,6 +25,8 @@ import { RunsPage } from "./features/runs/runs-page";
 import { SchedulePage } from "./features/schedule/schedule-page";
 import { parseSettingsGroup, type SettingsGroup } from "./features/settings/settings-group";
 import { SettingsPage } from "./features/settings/settings-page";
+import { StatisticsPage } from "./features/statistics/statistics-page";
+import { parseStatisticsView, type StatisticsView } from "./features/statistics/statistics-view";
 import { TasksPage } from "./features/tasks/tasks-page";
 import { CatalogPage } from "./features/team/catalog-page";
 import { MemberPage, NewMemberPage } from "./features/team/member-page";
@@ -190,6 +198,131 @@ const scheduleRoute = createRoute({
     await Promise.all(projects.map((project) => load(queries.team(project.id))));
   },
   path: "/schedule"
+});
+
+const statisticsRoute = createRoute({
+  component: function StatisticsRoute() {
+    const navigate = statisticsRoute.useNavigate();
+    const { view, ...filter } = statisticsRoute.useSearch();
+    const { data } = useSuspenseQuery({ ...queries.statistics(filter), ...live(REFRESH_MS) });
+    return (
+      <StatisticsPage
+        filter={filter}
+        onFilterChange={(next) => void navigate({ replace: true, search: view ? { ...next, view } : next })}
+        onViewChange={(next) => void navigate({ replace: true, search: { ...filter, view: next } })}
+        statistics={data}
+        view={parseStatisticsView(view)}
+      />
+    );
+  },
+  getParentRoute: () => rootRoute,
+  loader: ({ deps }) => load(queries.statistics(deps)),
+  loaderDeps: ({ search: { view, ...filter } }) => filter,
+  path: "/statistics",
+  validateSearch: (search: Record<string, unknown>): StatisticsFilter & { view?: StatisticsView } => {
+    const filter = StatisticsFilterSchema.safeParse(search).data ?? {};
+    return search.view === undefined ? filter : { ...filter, view: parseStatisticsView(search.view) };
+  }
+});
+
+const evaluationsRoute = createRoute({
+  component: function EvaluationsRoute() {
+    const navigate = evaluationsRoute.useNavigate();
+    const { tab } = evaluationsRoute.useSearch();
+    const { data } = useSuspenseQuery({
+      ...queries.evaluations(),
+      refetchInterval: (query) =>
+        query.state.data?.cases.some((item) => item.state === CaseState.CHECKING) ||
+        query.state.data?.evaluations.some((item) => item.status === EvaluationStatus.RUNNING)
+          ? RUN_OPEN_MS
+          : REFRESH_MS,
+      refetchOnWindowFocus: true
+    });
+    return (
+      <EvaluationsPage
+        data={data}
+        onTabChange={(next) => void navigate({ replace: true, search: { tab: next } })}
+        tab={tab ?? "evaluations"}
+      />
+    );
+  },
+  getParentRoute: () => rootRoute,
+  loader: () => load(queries.evaluations()),
+  path: "/evaluations",
+  validateSearch: (search: Record<string, unknown>): { tab?: "cases" | "evaluations" } =>
+    search.tab === "cases" ? { tab: "cases" } : {}
+});
+
+const newEvaluationRoute = createRoute({
+  component: function NewEvaluationRoute() {
+    const navigate = newEvaluationRoute.useNavigate();
+    const search = newEvaluationRoute.useSearch();
+    const { data: projects } = useSuspenseQuery(queries.projects());
+    const { data: catalog } = useSuspenseQuery(queries.catalog());
+    const { data } = useSuspenseQuery(queries.evaluations());
+    const members = useQueries({
+      combine: (results) => results.flatMap((result) => result.data ?? []),
+      queries: projects.map((project) => queries.team(project.id))
+    });
+    const set = search.set ?? CaseSet.REGRESSION;
+    const withCase = data.cases.find((item) => item.state === CaseState.READY && item.set === set);
+    const projectId = search.projectId ?? withCase?.projectId ?? projects[0]?.id ?? "";
+    return (
+      <NewEvaluationPage
+        cases={data.cases}
+        catalog={catalog}
+        key={`${projectId}:${set}`}
+        members={members.filter((member) => member.projectId === projectId)}
+        onScopeChange={(next) => void navigate({ replace: true, search: next })}
+        projectId={projectId}
+        projects={projects}
+        set={set}
+      />
+    );
+  },
+  getParentRoute: () => rootRoute,
+  loader: async () => {
+    const [projects] = await Promise.all([
+      load(queries.projects()),
+      load(queries.catalog()),
+      load(queries.evaluations())
+    ]);
+    await Promise.all(projects.map((project) => load(queries.team(project.id))));
+  },
+  path: "/evaluations/new",
+  validateSearch: (search: Record<string, unknown>): { projectId?: string; set?: CaseSet } => {
+    const set = Object.values(CaseSet).find((value) => value === search.set);
+    return {
+      ...(typeof search.projectId === "string" ? { projectId: search.projectId } : {}),
+      ...(set ? { set } : {})
+    };
+  }
+});
+
+const evaluationRoute = createRoute({
+  component: function EvaluationRoute() {
+    const { evaluationId } = evaluationRoute.useParams();
+    const { data } = useSuspenseQuery({
+      ...queries.evaluation(evaluationId),
+      refetchInterval: (query) => (query.state.data?.status === EvaluationStatus.RUNNING ? RUN_OPEN_MS : REFRESH_MS),
+      refetchOnWindowFocus: true
+    });
+    return <EvaluationPage evaluation={data} key={evaluationId} />;
+  },
+  getParentRoute: () => rootRoute,
+  loader: ({ params }) => load(queries.evaluation(params.evaluationId)),
+  path: "/evaluations/$evaluationId"
+});
+
+const trialRunRoute = createRoute({
+  component: function TrialRunRoute() {
+    const { runId } = trialRunRoute.useParams();
+    const { data } = useSuspenseQuery({ ...queries.trialRun(runId), ...live(REFRESH_MS) });
+    return <TrialRunPage details={data} key={runId} />;
+  },
+  getParentRoute: () => rootRoute,
+  loader: ({ params }) => load(queries.trialRun(params.runId)),
+  path: "/evaluations/runs/$runId"
 });
 
 const flowsRoute = createRoute({
@@ -417,6 +550,11 @@ export const router = createRouter({
     runRoute,
     scheduleRoute,
     flowsRoute,
+    statisticsRoute,
+    evaluationsRoute,
+    newEvaluationRoute,
+    evaluationRoute,
+    trialRunRoute,
     projectsRoute,
     newProjectRoute,
     projectRoute,

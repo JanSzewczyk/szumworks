@@ -1,6 +1,5 @@
-import { Card, CardContent, CardHeader, CardTitle, toast } from "@szum-tech/design-system";
+import { toast } from "@szum-tech/design-system";
 import type { AgentCatalog } from "@szumworks/shared/agent-catalog";
-import { formatDateTime } from "@szumworks/shared/i18n/language";
 import type { Project } from "@szumworks/shared/project";
 import type { RunSummary } from "@szumworks/shared/run";
 import {
@@ -21,6 +20,7 @@ import { ConfirmButton } from "~/components/confirm-button";
 
 import { MemberState } from "./member-card";
 import { MemberForm } from "./member-form";
+import { MemberHistory } from "./member-history";
 import { memberStatus } from "./member-state";
 
 type PageData = {
@@ -123,31 +123,7 @@ export function MemberPage({ member, runs, ...data }: MemberPageProps) {
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("runs")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-mute">{t("noRuns")}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("versions")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ul className="max-h-32 overflow-auto">
-              {member.versions.map((item) => (
-                <li key={item.version}>
-                  {t("version", { number: item.version })}{" "}
-                  <span className="text-mute">{formatDateTime(item.createdAt, "medium")}</span>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
-      </div>
+      <MemberHistory member={member} onRestored={adopt} />
 
       <MemberForm
         {...data}

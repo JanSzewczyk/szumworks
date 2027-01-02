@@ -1,6 +1,32 @@
 {
+  "after": {
+    "bug": "W tej zmianie znalazł się błąd",
+    "bugNote": "Co nie działa",
+    "ci": "CI na głównej gałęzi",
+    "ciUnknown": "Jeszcze nieznane",
+    "revert": "Cofnięta",
+    "revertFound": "Znaleziono commit cofający: {{commit}}",
+    "saved": "Zapisano",
+    "title": "Po scaleniu"
+  },
   "attempt": "Runda {{round}}, podejście {{attempt}}",
   "branch": "Gałąź",
+  "case": {
+    "description": "Zadanie w brzmieniu, jakie dostaną agenci",
+    "failed": "Nie udało się odczytać przebiegu",
+    "hint": "Zachowuje commit bazowy, opis, kryteria i testy sprawdzające.",
+    "isCase": "Zapisany jako przypadek",
+    "noTests": "Zmiana nie ma plików testów, więc kryteria oceni model.",
+    "notSaved": "Nie zapisano przypadku",
+    "save": "Zapisz jako przypadek",
+    "saved": "Zapisano przypadek",
+    "set": "Zestaw",
+    "submit": "Zapisz przypadek",
+    "tests": "Ukryte testy",
+    "testsHint": "Agenci ich nie widzą. Służą do oceny wyniku.",
+    "title": "Zapisz jako przypadek ewaluacji",
+    "unsolved": "Zmiana nie została scalona, więc nie ma znanego dobrego rozwiązania."
+  },
   "changes": {
     "diffOf": "Zmiany w pliku {{path}}",
     "failed": "Nie udało się odczytać zmian",
@@ -269,6 +295,7 @@
   "task": "Zadanie",
   "title": "Przebiegi",
   "toTasks": "Przejdź do zadań",
+  "transcript": "Transkrypt sesji",
   "turns_few": "{{count}} tury",
   "turns_many": "{{count}} tur",
   "turns_one": "{{count}} tura",

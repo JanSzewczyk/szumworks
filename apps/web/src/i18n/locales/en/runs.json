@@ -1,6 +1,32 @@
 {
+  "after": {
+    "bug": "A bug was found in this change",
+    "bugNote": "What is wrong",
+    "ci": "CI on the main branch",
+    "ciUnknown": "Not known yet",
+    "revert": "Reverted",
+    "revertFound": "Found a revert commit: {{commit}}",
+    "saved": "Saved",
+    "title": "After the merge"
+  },
   "attempt": "Round {{round}}, attempt {{attempt}}",
   "branch": "Branch",
+  "case": {
+    "description": "Task as the agents will get it",
+    "failed": "Could not read the run",
+    "hint": "Keeps the base commit, the description, the criteria and the checking tests.",
+    "isCase": "Saved as a case",
+    "noTests": "The change has no test files, so a model will judge the criteria.",
+    "notSaved": "The case was not saved",
+    "save": "Save as case",
+    "saved": "Saved as a case",
+    "set": "Set",
+    "submit": "Save case",
+    "tests": "Hidden tests",
+    "testsHint": "Agents never see them. They score the result.",
+    "title": "Save as an evaluation case",
+    "unsolved": "The change was not merged, so there is no known good answer."
+  },
   "changes": {
     "diffOf": "Changes in {{path}}",
     "failed": "The changes could not be read",
@@ -267,6 +293,7 @@
   "task": "Task",
   "title": "Runs",
   "toTasks": "Go to tasks",
+  "transcript": "Session transcript",
   "turns_one": "{{count}} turn",
   "turns_other": "{{count}} turns",
   "work": {
