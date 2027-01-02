@@ -132,12 +132,20 @@ Repository.test("Shows where a value is from until it is edited", async ({ userE
   await userEvent.click(await screen.findByRole("button", { name: /^blog/ }));
   await userEvent.click(screen.getByRole("button", { name: "Scan" }));
   await userEvent.click(await screen.findByRole("button", { name: "Change: web" }));
-  await expect(screen.getByText(".github/workflows/ci.yml:24")).toBeInTheDocument();
+  const command = screen.getByRole("textbox", { name: "Command 2, web" });
+  /** Of the technology and the two commands. */
+  await expect(screen.getAllByRole("button", { name: "Source of the value" })).toHaveLength(3);
 
-  await userEvent.type(screen.getByRole("textbox", { name: "Command 2, web" }), ":unit");
+  await userEvent.type(command, ":unit");
 
-  await expect(screen.queryByText(".github/workflows/ci.yml:24")).not.toBeInTheDocument();
-  await expect(screen.getByText("package.json:8")).toBeInTheDocument();
+  /** The icon goes at the first letter, and the field keeps the focus for the rest. */
+  await expect(command).toHaveFocus();
+  await expect(command).toHaveValue("npm run test:unit");
+  const [technology, first, ...others] = screen.getAllByRole("button", { name: "Source of the value" });
+  await expect(technology).toBeInTheDocument();
+  await expect(others).toHaveLength(0);
+  await userEvent.hover(first as HTMLElement);
+  await expect(await screen.findByRole("tooltip")).toHaveTextContent("package.json:8");
 });
 
 Repository.test("Says when no line is on", async ({ userEvent }) => {
@@ -291,10 +299,30 @@ Contradictions.test("Takes the summary of a row away while its fields are open",
 /** Three modules, so that removing one moves the others. */
 export const ManyModules = meta.story({
   args: {
-    onScan: fn(() => {
+    onScan: fn((): Promise<ScanResult> => {
       const [web] = INPUT.modules;
-      const modules = web ? ["web", "api", "docs"].map((name) => ({ ...web, name, path: `apps/${name}` })) : [];
-      return Promise.resolve({ ...SCAN, input: { ...INPUT, modules }, sources: [] });
+      const modules = web
+        ? ["web", "api", "docs"].map((name) => ({
+            ...web,
+            dependsOn: name === "web" ? ["apps/api"] : [],
+            name,
+            path: `apps/${name}`
+          }))
+        : [];
+      return Promise.resolve({
+        ...SCAN,
+        input: { ...INPUT, modules },
+        sources: [
+          {
+            field: "depends-on",
+            file: "apps/web/package.json",
+            line: 14,
+            module: "apps/web",
+            replaces: null,
+            value: "apps/api"
+          }
+        ]
+      });
     })
   }
 });
@@ -313,6 +341,18 @@ ManyModules.test("Removes the first and the last module while the others are ope
   await userEvent.click(screen.getByRole("button", { name: "Next" }));
   await userEvent.click(await screen.findByRole("button", { name: "Add and run the gate" }));
   await waitFor(() => expect(added(args.onAdd).modules.map((module) => module.path)).toEqual(["apps/api"]));
+});
+
+ManyModules.test("Shows where a dependency is from while it is chosen", async ({ userEvent }) => {
+  await userEvent.click(await screen.findByRole("button", { name: /^blog/ }));
+  await userEvent.click(screen.getByRole("button", { name: "Scan" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Change: web" }));
+
+  await userEvent.hover(screen.getByRole("button", { name: "Source of the value" }));
+  await expect(await screen.findByRole("tooltip")).toHaveTextContent("apps/web/package.json:14");
+
+  await userEvent.click(screen.getByRole("checkbox", { name: "api" }));
+  await expect(screen.queryByRole("button", { name: "Source of the value" })).not.toBeInTheDocument();
 });
 
 export const AddFails = meta.story({

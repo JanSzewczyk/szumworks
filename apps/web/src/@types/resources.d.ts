@@ -926,6 +926,7 @@ export default interface Resources {
       "conflicts": "Repozytorium przeczy samo sobie",
       "noProposal": "Skan nie dał propozycji"
     },
+    "source": "Źródło wartości",
     "state": "Stan",
     "status": {
       "needs-fix": "Do poprawy",

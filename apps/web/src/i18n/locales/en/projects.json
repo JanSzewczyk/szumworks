@@ -405,6 +405,7 @@
     "conflicts": "The repository contradicts itself",
     "noProposal": "The scan gave no proposal"
   },
+  "source": "Source of the value",
   "state": "Status",
   "status": {
     "needs-fix": "Needs fixing",

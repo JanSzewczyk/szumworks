@@ -1,4 +1,13 @@
-import { Field, FieldDescription, FieldError, FieldLabel, Input, Textarea } from "@szum-tech/design-system";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  Input,
+  InputGroup,
+  InputGroupInput,
+  Textarea
+} from "@szum-tech/design-system";
 import * as React from "react";
 
 import { FieldRow } from "./field-row";
@@ -21,25 +30,41 @@ type RowProps = {
   row?: boolean;
 };
 
+type AddonProps = {
+  /**
+   * An `InputGroupAddon` inside the field. `null` for none at the moment: the field stays a group, because swapping
+   * the input for another one would take the focus away while typing.
+   */
+  addon?: React.ReactNode;
+};
+
 export function TextField({
+  addon,
   label,
   onValueChange,
   description,
   error,
   row = false,
   ...control
-}: TextFieldProps & RowProps) {
+}: TextFieldProps & RowProps & AddonProps) {
   const id = React.useId();
   const errorId = `${id}-error`;
-  const input = (
-    <Input
-      {...control}
-      aria-describedby={error ? errorId : undefined}
-      id={id}
-      invalid={Boolean(error)}
-      onChange={(event) => onValueChange(event.target.value)}
-    />
-  );
+  const props: React.ComponentProps<typeof Input> = {
+    ...control,
+    "aria-describedby": error ? errorId : undefined,
+    id,
+    invalid: Boolean(error),
+    onChange: (event) => onValueChange(event.target.value)
+  };
+  const input =
+    addon === undefined ? (
+      <Input {...props} />
+    ) : (
+      <InputGroup>
+        <InputGroupInput {...props} />
+        {addon}
+      </InputGroup>
+    );
 
   return row ? (
     <FieldRow controlId={id} description={description} error={error} errorId={errorId} label={label}>

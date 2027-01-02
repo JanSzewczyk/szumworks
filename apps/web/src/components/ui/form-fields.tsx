@@ -1,3 +1,4 @@
+import type * as React from "react";
 import { type Control, type FieldPath, type FieldValues, useController } from "react-hook-form";
 
 import { NumberField, TextAreaField, TextField } from "./text-fields";
@@ -26,7 +27,14 @@ function useTextControl<T extends FieldValues, Output>(control: Control<T, unkno
   };
 }
 
-export function FormTextField<T extends FieldValues, Output>({ control, name, ...props }: FormFieldProps<T, Output>) {
+export function FormTextField<T extends FieldValues, Output>({
+  control,
+  name,
+  ...props
+}: FormFieldProps<T, Output> & {
+  /** See `TextField`. */
+  addon?: React.ReactNode;
+}) {
   const { value, ...bound } = useTextControl(control, name);
   return <TextField {...props} {...bound} value={value as string} />;
 }

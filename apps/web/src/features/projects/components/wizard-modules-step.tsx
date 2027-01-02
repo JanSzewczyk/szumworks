@@ -14,7 +14,7 @@ import { ConflictsAlert } from "./conflicts-alert";
 import { CommandsField, VariablesField } from "./list-fields";
 import { ModuleInputs } from "./module-fields";
 import { Scanning } from "./scanning";
-import { SourceText } from "./source-text";
+import { SourceAddon } from "./source-hint";
 
 type FormControl = Control<ProjectValues, unknown, ProjectInput>;
 
@@ -145,12 +145,14 @@ function Proposal({ control, scan, onScan }: ProposalProps) {
           title={t("config.prepare")}
         >
           <FormTextField
+            addon={
+              <SourceAddon source={sourceOf(scan.sources, ScanField.PREPARE, null, values.prepareCommand ?? "")} />
+            }
             control={control}
             description={t("form.prepareHint")}
             label={t("form.prepare")}
             name="prepareCommand"
           />
-          <SourceText>{sourceOf(scan.sources, ScanField.PREPARE, null, values.prepareCommand ?? "")}</SourceText>
         </ProposalRow>
         <ProposalRow
           {...row("gate", errors.gateCommands)}
@@ -221,19 +223,19 @@ function Proposal({ control, scan, onScan }: ProposalProps) {
         >
           <FieldGroup>
             <FormTextField
+              addon={<SourceAddon source={sourceOf(scan.sources, ScanField.START, null, values.startCommand ?? "")} />}
               control={control}
               description={t("form.startHint")}
               label={t("form.start")}
               name="startCommand"
             />
-            <SourceText>{sourceOf(scan.sources, ScanField.START, null, values.startCommand ?? "")}</SourceText>
             <FormTextField
+              addon={<SourceAddon source={sourceOf(scan.sources, ScanField.START_URL, null, values.startUrl ?? "")} />}
               control={control}
               description={t("form.startUrlHint")}
               label={t("form.startUrl")}
               name="startUrl"
             />
-            <SourceText>{sourceOf(scan.sources, ScanField.START_URL, null, values.startUrl ?? "")}</SourceText>
           </FieldGroup>
         </ProposalRow>
       </ul>
