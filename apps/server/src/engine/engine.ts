@@ -36,7 +36,7 @@ import {
 import { TaskKind, TaskPriority, TaskState } from "@szumworks/shared/types/task";
 import { flowStep, makesChange, stepsOf } from "@szumworks/shared/utils/flow";
 import { gateSteps } from "@szumworks/shared/utils/gate-steps";
-import { lineOfRoutine } from "@szumworks/shared/utils/routine";
+import { isRoutine, lineOfRoutine } from "@szumworks/shared/utils/routine";
 import { isRunOpen } from "@szumworks/shared/utils/run-status";
 import i18next from "i18next";
 import { type PullRequest, PullState } from "#adapters/code-host";
@@ -144,10 +144,6 @@ export type Engine = ReturnType<typeof createEngine>;
 
 function refusal(message: string, code: ServiceErrorCode = ServiceErrorCode.VALIDATION): [ServiceError, null] {
   return [new ServiceError(code, message), null];
-}
-
-function isRoutine(flow: RunFlow): flow is RoutineKind {
-  return Object.values<RunFlow>(RoutineKind).includes(flow);
 }
 
 /** Which steps a task goes through. Everything a plan has cut out goes module by module, even when it is one. */

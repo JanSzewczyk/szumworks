@@ -28,7 +28,7 @@
   "emptyHint": "Checks appear once you add a project.",
   "enabled": "Enabled",
   "enabledLabel": "Enabled: {{label}}",
-  "factoryOff": "The factory is off on the dashboard, so recurring work does not start by itself.",
+  "factoryOff": "The factory is off, so recurring work does not start by itself. Turn it on at the <foremanLink>Foreman</foremanLink>.",
   "frequency": "Frequency",
   "frequencyLabel": "Frequency: {{label}}",
   "headline": {

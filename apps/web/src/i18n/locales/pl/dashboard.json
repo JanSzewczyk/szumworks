@@ -5,11 +5,11 @@
   "factory": {
     "cost": "Dziś {{cost}}",
     "costOfBudget": "Dziś {{cost}} z {{budget}}",
-    "limits": "Limity",
-    "off": "Nic nowego nie ruszy samo. Trwające przebiegi kończą pracę i czekają na Twoją decyzję.",
-    "on": "Sama bierze zadania z kolumny Gotowe i pilnuje prac cyklicznych.",
-    "setBudget": "Ustaw budżet",
-    "title": "Fabryka"
+    "link": "Przejdź do Brygadzisty",
+    "off": "Fabryka wyłączona",
+    "offHint": "Nic nowego nie ruszy samo. Trwające przebiegi kończą pracę i czekają na Twoją decyzję.",
+    "on": "Fabryka włączona",
+    "onHint": "Sama bierze zadania z kolumny Gotowe i pilnuje prac cyklicznych."
   },
   "gateFails": "Bramka nie przechodzi",
   "guardOff": "Strażnik jest wyłączony we wszystkich projektach",

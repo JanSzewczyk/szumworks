@@ -49,7 +49,7 @@ Base: `http://127.0.0.1:4310`. No authentication; host and origin are checked ([
 | POST | `/api/runs/:id/decision` | `approve`, `send-back`, `discard` |
 | POST | `/api/runs/:id/merge` | Merge the pull request |
 | PUT | `/api/runs/:id/outcome` | Mark a bug or revert |
-| GET | `/api/factory` | Factory state |
+| GET | `/api/factory` | Factory state: switch, limits, cost of the day, ids of the runs that take a place, waiting tasks with reasons |
 | PUT | `/api/factory/switch` | On or off |
 | PUT | `/api/factory/limits` | Limits |
 | GET | `/api/routines` | Recurring work |

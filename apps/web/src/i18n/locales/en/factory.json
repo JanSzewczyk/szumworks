@@ -1,0 +1,47 @@
+{
+  "foreman": {
+    "changeLimits": "Change limits",
+    "cost": "Cost today",
+    "costOfBudget": "{{cost}} of {{budget}}",
+    "factory": "Factory",
+    "finished": "Finished",
+    "free_one": "{{count}} free place",
+    "free_other": "{{count}} free places",
+    "hint": "Starts ready tasks and recurring work. Uses no model.",
+    "lastRuns": "Last runs",
+    "now": "Now",
+    "off": "Factory off",
+    "offHint": "Ready tasks and recurring work do not start by themselves.",
+    "offTitle": "The factory is off",
+    "on": "Factory on",
+    "onHold": "On hold",
+    "places": "Places taken",
+    "placesOf": "{{taken}} of {{total}}",
+    "queued": "In the queue",
+    "result": "Result",
+    "setBudget": "Set a budget",
+    "title": "Foreman",
+    "waits": "Waits for you"
+  },
+  "holds": {
+    "actionFor": "{{action}}: {{title}}",
+    "actions": {
+      "budget": "Change limits",
+      "gate-not-green": "See the gate",
+      "line-off": "Change lines",
+      "project-off": "Open the project",
+      "reviews": "Review"
+    },
+    "budget": "Today's budget is used up",
+    "container": "Docker is not running",
+    "gate-not-green": "The gate is not green",
+    "line-off": "The line is off",
+    "line-off-named": "Line “{{line}}” is off",
+    "line-reports": "Line “{{line}}” only reports",
+    "project-off": "The project is off",
+    "refused": "Could not start",
+    "reviews_one": "{{count}} change to decide",
+    "reviews_other": "{{count}} changes to decide",
+    "reviews_zero": "The limit of changes is reached"
+  }
+}

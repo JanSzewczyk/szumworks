@@ -28,7 +28,7 @@
   "emptyHint": "Kontrole pojawią się po dodaniu projektu.",
   "enabled": "Włączona",
   "enabledLabel": "Włączona: {{label}}",
-  "factoryOff": "Fabryka jest wyłączona na pulpicie, więc prace cykliczne nie ruszą same.",
+  "factoryOff": "Fabryka jest wyłączona, więc prace cykliczne nie ruszą same. Włączysz ją na stronie <foremanLink>Brygadzisty</foremanLink>.",
   "frequency": "Częstotliwość",
   "frequencyLabel": "Częstotliwość: {{label}}",
   "headline": {

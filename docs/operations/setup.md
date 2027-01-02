@@ -55,4 +55,4 @@ Set them in the shell; no `.env` file is loaded.
 1. Add a project and check its gate commands.
 2. Review the proposed team.
 3. Write a task with criteria, move it to Ready, press Run.
-4. Only then switch on the factory, lines and routines.
+4. Only then switch on the factory (Team → Foreman, `/team/foreman`), lines and routines.

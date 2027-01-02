@@ -430,10 +430,5 @@
     "remove": "Remove variable {{number}}",
     "value": "Variable value {{number}}",
     "valuePlaceholder": "value"
-  },
-  "when": {
-    "today": "today at {{time}}",
-    "yesterday": "yesterday at {{time}}",
-    "yesterdayShort": "yesterday"
   }
 }

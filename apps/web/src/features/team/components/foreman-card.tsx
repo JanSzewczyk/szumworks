@@ -16,7 +16,7 @@ import type { Project } from "@szumworks/shared/schemas/project";
 import { LineKind } from "@szumworks/shared/types/project";
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 
 /** Discovery has nothing the foreman could start yet. */
 const SERVED_LINES = [LineKind.MAINTENANCE, LineKind.FEATURES] as const;
@@ -49,7 +49,11 @@ export function ForemanCard({ factory, project, pending, onChange }: ForemanCard
           <AvatarFallback>{t("foreman.initials")}</AvatarFallback>
         </Avatar>
         <div className="flex flex-col">
-          <CardTitle>{t("foreman.title")}</CardTitle>
+          <CardTitle>
+            <Link className="hover:underline" to="/team/foreman">
+              {t("foreman.title")}
+            </Link>
+          </CardTitle>
           <span className="text-mute">{t("foreman.hint")}</span>
         </div>
         <CardAction className="ml-auto">
@@ -63,7 +67,15 @@ export function ForemanCard({ factory, project, pending, onChange }: ForemanCard
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         {service.enabled ? null : <p className="text-body-sm">{t("foreman.projectOff")}</p>}
-        {service.enabled && !factory.enabled ? <p className="text-body-sm">{t("foreman.factoryOff")}</p> : null}
+        {service.enabled && !factory.enabled ? (
+          <p className="text-body-sm">
+            <Trans
+              components={{ foremanLink: <Link className="text-primary-text hover:underline" to="/team/foreman" /> }}
+              i18nKey="foreman.factoryOff"
+              t={t}
+            />
+          </p>
+        ) : null}
         {SERVED_LINES.map((line) => (
           <Field key={line} orientation="horizontal">
             <Switch

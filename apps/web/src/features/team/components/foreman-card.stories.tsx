@@ -31,6 +31,9 @@ export const FactoryOff = meta.story({ args: { factory: factoryState({ enabled: 
 
 FactoryOff.test("Says that nothing starts by itself", async ({ canvas }) => {
   await expect(canvas.getByText(/nothing starts by itself/)).toBeVisible();
+  for (const link of canvas.getAllByRole("link", { name: "Foreman" })) {
+    await expect(link).toHaveAttribute("href", "/team/foreman");
+  }
 });
 
 export const ProjectOff = meta.story({ args: { project: { enabled: false, lines: DEFAULT_LINES } } });

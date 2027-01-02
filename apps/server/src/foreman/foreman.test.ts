@@ -143,9 +143,11 @@ test("one run per project, and two in the whole factory", async () => {
   const { release, work } = held(greets);
   world.script.developer = [work];
 
-  expect(titles(await look())).toEqual(["Polite greeting", "In the other project"]);
+  const started = await look();
+  expect(titles(started)).toEqual(["Polite greeting", "In the other project"]);
+  expect(ok(world.foreman.state()).activeRunIds).toHaveLength(2);
   expect(ok(world.foreman.state())).toMatchObject({
-    activeRuns: 2,
+    activeRunIds: expect.arrayContaining(started),
     waiting: [
       { reason: "project-runs", title: "Second here" },
       { reason: "runs", title: "In the third project" }
@@ -168,7 +170,10 @@ test("changes waiting for the user stop new ones, and a decision lets the next o
   await settle();
   expect(statuses()).toEqual([RunStatus.WAITING_DECISION, RunStatus.WAITING_DECISION]);
   expect(await look()).toEqual([]);
-  expect(ok(world.foreman.state()).waiting).toMatchObject([{ reason: "reviews", title: "Third" }]);
+  expect(ok(world.foreman.state())).toMatchObject({
+    activeRunIds: [],
+    waiting: [{ reason: "reviews", title: "Third" }]
+  });
 
   await decide(ok(world.engine.list())[0]?.id ?? "", "discard");
   expect(titles(await look())).toEqual(["Third"]);

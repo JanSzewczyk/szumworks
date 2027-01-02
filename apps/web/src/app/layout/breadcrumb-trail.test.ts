@@ -24,6 +24,7 @@ test.each([
   ["/projects/$projectId/team", [PROJECTS, PROJECT, { label: "Zespół" }]],
   ["/projects/$projectId/team/new", [PROJECTS, PROJECT, PROJECT_TEAM, { label: "Nowy członek zespołu" }]],
   ["/projects/$projectId/team/$memberId", [PROJECTS, PROJECT, PROJECT_TEAM, { label: "Tester" }]],
+  ["/team/foreman", [TEAM, { label: "Brygadzista" }]],
   ["/team/catalog", [TEAM, { label: "Katalog agentów i skilli" }]],
   ["/team/templates/$templateId", [TEAM, { label: "Recenzent" }]]
 ])("the trail of %s", (path, trail) => {

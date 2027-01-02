@@ -31,7 +31,7 @@
   "foreman": {
     "changeLimits": "Factory limits",
     "enabled": "Project enabled",
-    "factoryOff": "The factory is off on the dashboard, so nothing starts by itself.",
+    "factoryOff": "The factory is off, so nothing starts by itself. Turn it on at the <foremanLink>Foreman</foremanLink>.",
     "hint": "Built in, uses no model. Starts ready tasks and recurring work.",
     "initials": "FO",
     "limits": "In this project: runs at once {{runs}}, changes for your decision {{reviews}}.",

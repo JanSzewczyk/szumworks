@@ -4,9 +4,25 @@
 
 Built-in rules, no model. Every minute it tries routines first, then ready tasks by priority, then age. Features are excluded; their slices are not.
 
-It starts work only when the factory (dashboard), the project and the line (Team page) are on, the project gate is green, the limits leave room, and Docker is there when the run must be [contained](../security/security.md#containers). Work that changes code also needs line level 1 or higher; reports run at level 0. Work refused for another reason is tried again after 15 minutes.
+It starts work only when the factory, the project and the line (Team page) are on, the project gate is green, the limits leave room, and Docker is there when the run must be [contained](../security/security.md#containers). Work that changes code also needs line level 1 or higher; reports run at level 0. Work refused for another reason is tried again after 15 minutes.
 
 Switching the factory or a project off stops new runs of the Foreman at once; runs under way finish and wait for the decision. A run started by hand (also "Run now") ignores the factory switch but obeys the limits.
+
+### Page
+
+`/team/foreman` switches the factory, off by default, and shows:
+
+- places taken, today's cost against the budget, work in the queue and on hold,
+- the runs that take a place, and how many places are free,
+- the tasks on hold, each with its reason and, where the app can help, a link to where it can be changed,
+- the last three runs that finished or wait for the user's decision.
+
+| State of waiting work | What it is |
+| --- | --- |
+| In the queue: starts by itself | Ready tasks that wait for a place or an earlier slice, recurring work whose time has come, runs sent back that wait for a place |
+| On hold: needs a change | Ready tasks with any [other reason](../operations/data-and-troubleshooting.md#why-work-does-not-start) |
+
+With the factory off the other reasons are not known, so every task counts as queued.
 
 ## Limits
 

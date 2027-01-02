@@ -57,8 +57,9 @@ function placeOf(run: OpenRun): Place {
   }
 }
 
-export function countActive(open: ReadonlyArray<OpenRun>): number {
-  return open.filter((run) => isRunOpen(run.status) && placeOf(run) === Place.WORKING).length;
+/** The runs that take a place: an agent works, or will without anyone's decision. */
+export function activeRuns(open: ReadonlyArray<OpenRun>): Array<OpenRun> {
+  return open.filter((run) => isRunOpen(run.status) && placeOf(run) === Place.WORKING);
 }
 
 export type Request = {

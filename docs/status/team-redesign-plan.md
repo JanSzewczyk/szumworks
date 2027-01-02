@@ -154,9 +154,13 @@ The first tab. Nothing is edited here except the factory switch in the header.
 | Four numbers; "in the queue" links to the work tab | Places taken, cost today against the budget, in the queue, on hold | Projects guarded, problems, in the queue, next planned check |
 | Then | "Now": one tile per run (task, project, agent, step, time) and one dashed tile with the number of free places | "Problems": check, project, message, button to the open task (`taskId`); rows of the work table |
 | Then | "Waits for you": the work on hold, with a button; rows of the work table | Last results per project |
-| Then | Last three finished runs | |
+| Then | Last three runs that finished or wait for a decision | |
 
-With the factory off the foreman's overview has a notice, and every waiting task counts as queued (see below).
+With the factory off the foreman's overview has a notice, and every waiting task counts as queued (see below). "Now" stays only
+while runs under way finish, without the free places; "Waits for you" is hidden, because no reason is known.
+
+The cost leads to the limits. A run that waits for an answer or a Claude limit keeps its place, so it is in "Now" too, with its state
+in place of the step and the time. The time is that of the current step. "In the queue" also counts the runs in `waiting-slot`.
 
 ## Work of the built-ins
 
@@ -173,12 +177,13 @@ a routine or a check), agent, project, state, time or action. A click on a row o
 - Built as one `Table` with a `TableBody` per group; only the one of the queue is a `SortableContent asChild`, so nothing can be
   dropped outside the queue and the columns stay aligned.
 - Why a queued row waits is in a tooltip on its state. On hold the reason is always visible.
-- On a phone the agent, the project and the state text go under the name, and the first column has the icon of the state.
+- Below 1024 px the agent, the project and the state text go under the name, and the first column has the icon of the state.
 - No filter by agent: dragging in a filtered list would be ambiguous.
 - Nothing to show: `Empty` with "Nothing is waiting".
 - With the factory off a notice names the foreman and links to its page. Its rows have the state "Factory off"; the guard's
   rows are as usual, because the factory switch does not stop checks.
-- The tables on the overviews use the same rows, without the handle and the agent.
+- The tables on the overviews use the same rows, without the handle and the agent: `WorkTable` in the slice `features/work`. A row
+  takes its state and the content of its last column from the slice that shows it.
 
 ### Priority icon
 
@@ -248,13 +253,21 @@ Foreman, which state a waiting task has (`HoldReason`):
 
 `budget` ends by itself at midnight and `refused` is tried again after 15 minutes; both stay on hold, because the user can
 act sooner. With the factory off every task has the reason `factory-off` and the real one is not known: all the foreman's work
-is in the queue, without reasons. A reason the user can act on has a button: review the changes, change the lines.
+is in the queue, without reasons. Which reasons mean "on hold" is in `shared` (`isOnHold`). A reason the user can act on has a button:
+
+| Reason | Button leads to |
+| --- | --- |
+| `reviews` | The change, or the project's runs when there are several |
+| `line-off` | The switches of the lines; the project's configuration when the line is on and its level only reports |
+| `budget` | Limits |
+| `gate-not-green`, `project-off` | The project |
+| `container`, `refused` | No button: Docker is started outside the app, and a refusal shows its own message |
 
 Data:
 
 - Foreman: `waiting` in `GET /api/factory` has the tasks in order, with reasons (texts `runs:holds.*`, already used by
   `ready-list.tsx` on the dashboard). Which open runs count against the limit is decided only on the server
-  (`countActive`), so add their ids to `FactoryState`; the rest comes from `useRuns`.
+  (`activeRuns` in `admission.ts`): `FactoryState` has their ids, and the rest comes from `useRuns`.
   A routine has only the `message` of its last failed start, no reason: it is in the queue, with that message when there
   is one.
 - Guard: `CheckSchema` already tells them apart. `running` without `runningSince` is a waiting check, with it a running one.
@@ -335,7 +348,7 @@ Data:
 - Recurring work becomes read-only on `/schedule` and on the project's schedule tab, with "Run now" and "Change" (opens the
   project dialog). `ScheduleDialog` edits checks and recurring work together today: its recurring part moves to the dialog of
   the foreman here, the checks to the one of the guard in step 9, and then it is removed.
-- Add the ids of active runs to `FactoryState`.
+- The ids of active runs in `FactoryState`, in place of their number, which nothing used.
 - Remove `foreman-card.tsx`.
 
 ## 6. Guard page

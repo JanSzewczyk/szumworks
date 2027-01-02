@@ -12,13 +12,15 @@ Code: [apps/web/src](../../apps/web/src/). The structure and import rules are in
 | `features/{domain}/` | `pages`, `components`, `api`, `queries`, `mutations`, `schemas`, `utils`, `constants`, `test`, `index.ts` |
 | `components/ui`, `lib`, `utils`, `test` | Shared |
 
-Slices: `autonomy`, `board`, `claude-usage`, `dashboard`, `evaluations`, `factory`, `flows`, `projects`, `runs`, `schedule`, `settings`, `statistics`, `tasks`, `team`.
+Slices: `autonomy`, `board`, `claude-usage`, `dashboard`, `evaluations`, `factory`, `flows`, `projects`, `runs`, `schedule`, `settings`, `statistics`, `tasks`, `team`, `work`.
+
+`work` has the table of what the foreman and the guard do. It knows only the states of a row; the slice that shows the table says what a row is about and what its button does.
 
 ## Routes
 
-[router.tsx](../../apps/web/src/app/router.tsx): `/`, `/dashboard`, `/tasks`, `/runs`, `/runs/$runId`, `/schedule`, `/statistics`, `/evaluations`, `/evaluations/new`, `/evaluations/$evaluationId`, `/evaluations/runs/$runId`, `/flows`, `/flows/$flowId`, `/flows/$flowId/edit`, `/projects`, `/projects/new` (the project list with the add-project dialog open), `/projects/$projectId`, `/projects/$projectId/team`, `/projects/$projectId/team/new`, `/projects/$projectId/team/$memberId`, `/team`, `/team/catalog`, `/team/templates/$templateId`, `/settings`.
+[router.tsx](../../apps/web/src/app/router.tsx): `/`, `/dashboard`, `/tasks`, `/runs`, `/runs/$runId`, `/schedule`, `/statistics`, `/evaluations`, `/evaluations/new`, `/evaluations/$evaluationId`, `/evaluations/runs/$runId`, `/flows`, `/flows/$flowId`, `/flows/$flowId/edit`, `/projects`, `/projects/new` (the project list with the add-project dialog open), `/projects/$projectId`, `/projects/$projectId/team`, `/projects/$projectId/team/new`, `/projects/$projectId/team/$memberId`, `/team`, `/team/foreman`, `/team/catalog`, `/team/templates/$templateId`, `/settings`.
 
-`/team` leads to the team of the first project, or asks for a project when there is none. The former addresses `/team/$projectId`, `/team/$projectId/new` and `/team/$projectId/$memberId` lead to the same pages under the project.
+`/team` leads to the team of the first project, or asks for a project when there is none. The former addresses `/team/$projectId`, `/team/$projectId/new` and `/team/$projectId/$memberId` lead to the same pages under the project; `/team/foreman` and `/team/catalog` go before the first of them.
 
 `?projectId=` narrows `/tasks`, `/runs` and `/statistics` to one project; `?task=` on `/tasks` opens a task, or a new one with `task=new`.
 

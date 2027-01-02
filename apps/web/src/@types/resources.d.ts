@@ -124,7 +124,12 @@ export default interface Resources {
     "save": "Zapisz",
     "saveChanges": "Zapisz zmiany",
     "savedChanges": "Zapisano zmiany",
-    "since": "od {{duration}}"
+    "since": "od {{duration}}",
+    "when": {
+      "today": "dziś o {{time}}",
+      "yesterday": "wczoraj o {{time}}",
+      "yesterdayShort": "wczoraj"
+    }
   },
   "dashboard": {
     "addFirst": "Dodaj pierwszy projekt",
@@ -133,11 +138,11 @@ export default interface Resources {
     "factory": {
       "cost": "Dziś {{cost}}",
       "costOfBudget": "Dziś {{cost}} z {{budget}}",
-      "limits": "Limity",
-      "off": "Nic nowego nie ruszy samo. Trwające przebiegi kończą pracę i czekają na Twoją decyzję.",
-      "on": "Sama bierze zadania z kolumny Gotowe i pilnuje prac cyklicznych.",
-      "setBudget": "Ustaw budżet",
-      "title": "Fabryka"
+      "link": "Przejdź do Brygadzisty",
+      "off": "Fabryka wyłączona",
+      "offHint": "Nic nowego nie ruszy samo. Trwające przebiegi kończą pracę i czekają na Twoją decyzję.",
+      "on": "Fabryka włączona",
+      "onHint": "Sama bierze zadania z kolumny Gotowe i pilnuje prac cyklicznych."
     },
     "gateFails": "Bramka nie przechodzi",
     "guardOff": "Strażnik jest wyłączony we wszystkich projektach",
@@ -313,6 +318,57 @@ export default interface Resources {
     "verdictOf": "Twoja ocena: {{title}}, wariant {{variant}}, próba {{number}}",
     "yes": "Tak",
     "yourVerdict": "Czy przyjmujesz zmianę?"
+  },
+  "factory": {
+    "foreman": {
+      "changeLimits": "Zmień limity",
+      "cost": "Koszt dziś",
+      "costOfBudget": "{{cost}} z {{budget}}",
+      "factory": "Fabryka",
+      "finished": "Koniec",
+      "free_few": "{{count}} wolne miejsca",
+      "free_many": "{{count}} wolnych miejsc",
+      "free_one": "{{count}} wolne miejsce",
+      "free_other": "{{count}} wolnego miejsca",
+      "hint": "Uruchamia gotowe zadania i prace cykliczne. Nie używa modelu.",
+      "lastRuns": "Ostatnie przebiegi",
+      "now": "Teraz",
+      "off": "Fabryka wyłączona",
+      "offHint": "Gotowe zadania i prace cykliczne nie ruszą same.",
+      "offTitle": "Fabryka jest wyłączona",
+      "on": "Fabryka włączona",
+      "onHold": "Wstrzymane",
+      "places": "Zajęte miejsca",
+      "placesOf": "{{taken}} z {{total}}",
+      "queued": "W kolejce",
+      "result": "Wynik",
+      "setBudget": "Ustaw budżet",
+      "title": "Brygadzista",
+      "waits": "Czeka na Ciebie"
+    },
+    "holds": {
+      "actionFor": "{{action}}: {{title}}",
+      "actions": {
+        "budget": "Zmień limity",
+        "gate-not-green": "Zobacz bramkę",
+        "line-off": "Zmień linie",
+        "project-off": "Otwórz projekt",
+        "reviews": "Przejrzyj"
+      },
+      "budget": "Budżet na dziś wyczerpany",
+      "container": "Docker nie działa",
+      "gate-not-green": "Bramka nie jest zielona",
+      "line-off": "Linia wyłączona",
+      "line-off-named": "Linia „{{line}}” wyłączona",
+      "line-reports": "Linia „{{line}}” tylko raportuje",
+      "project-off": "Projekt wyłączony",
+      "refused": "Nie udało się uruchomić",
+      "reviews_few": "{{count}} zmiany do decyzji",
+      "reviews_many": "{{count}} zmian do decyzji",
+      "reviews_one": "{{count}} zmiana do decyzji",
+      "reviews_other": "{{count}} zmiany do decyzji",
+      "reviews_zero": "Limit zmian wypełniony"
+    }
   },
   "flows": {
     "about": {
@@ -949,11 +1005,6 @@ export default interface Resources {
       "remove": "Usuń zmienną {{number}}",
       "value": "Wartość zmiennej {{number}}",
       "valuePlaceholder": "wartość"
-    },
-    "when": {
-      "today": "dziś o {{time}}",
-      "yesterday": "wczoraj o {{time}}",
-      "yesterdayShort": "wczoraj"
     }
   },
   "runs": {
@@ -1305,7 +1356,7 @@ export default interface Resources {
     "emptyHint": "Kontrole pojawią się po dodaniu projektu.",
     "enabled": "Włączona",
     "enabledLabel": "Włączona: {{label}}",
-    "factoryOff": "Fabryka jest wyłączona na pulpicie, więc prace cykliczne nie ruszą same.",
+    "factoryOff": "Fabryka jest wyłączona, więc prace cykliczne nie ruszą same. Włączysz ją na stronie <foremanLink>Brygadzisty</foremanLink>.",
     "frequency": "Częstotliwość",
     "frequencyLabel": "Częstotliwość: {{label}}",
     "headline": {
@@ -1707,7 +1758,7 @@ export default interface Resources {
     "foreman": {
       "changeLimits": "Limity fabryki",
       "enabled": "Projekt włączony",
-      "factoryOff": "Fabryka jest wyłączona na pulpicie, więc nic nie ruszy samo.",
+      "factoryOff": "Fabryka jest wyłączona, więc nic nie ruszy samo. Włączysz ją na stronie <foremanLink>Brygadzisty</foremanLink>.",
       "hint": "Wbudowany, nie używa modelu. Uruchamia gotowe zadania i prace cykliczne.",
       "initials": "BR",
       "limits": "W tym projekcie: przebiegi naraz {{runs}}, zmiany do Twojej decyzji {{reviews}}.",
@@ -1804,5 +1855,13 @@ export default interface Resources {
     "working": "Pracuje",
     "worksWhen_schedule": "Kiedy pracuje: według harmonogramu",
     "worksWhen_task": "Kiedy pracuje: w przebiegu zadania"
+  },
+  "work": {
+    "action": "Akcje",
+    "nothing": "Nic nie czeka",
+    "priority": "Priorytet",
+    "queued": "W kolejce",
+    "state": "Stan",
+    "task": "Zadanie"
   }
 }

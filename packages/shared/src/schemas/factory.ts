@@ -54,8 +54,8 @@ export const WaitingTaskSchema = z.object({
 export type WaitingTask = z.infer<typeof WaitingTaskSchema>;
 
 export const FactoryStateSchema = z.object({
-  /** Runs that work now or go on by themselves. */
-  activeRuns: z.number().int(),
+  /** Runs that take a place: they work now or go on by themselves. */
+  activeRunIds: z.array(z.string()),
   enabled: z.boolean(),
   limits: FactoryLimitsSchema,
   /** Cost of today's finished sessions, by the local day. */
