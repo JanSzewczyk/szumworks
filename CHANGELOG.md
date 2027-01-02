@@ -3,6 +3,21 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.3.0](https://github.com/JanSzewczyk/szumworks/compare/v0.2.0...v0.3.0) (2027-01-02)
+
+### Features
+
+* **web:** make each tab of the project page a page of its own ([1252aa8](https://github.com/JanSzewczyk/szumworks/commit/1252aa8d353f10a2d4a35a6d3b770a9a9beafcaa))
+* **web:** set a project's automatic merging and notes on its own page ([8f386d6](https://github.com/JanSzewczyk/szumworks/commit/8f386d6cc8ca8ed600309096263b41fc91ef2b0b))
+
+### Documentation
+
+* point the readme to the project's configuration ([d6f1f81](https://github.com/JanSzewczyk/szumworks/commit/d6f1f815242543f904a87460361bd07c205efb4a))
+
+### Continuous Integration
+
+* fail the release early when the deploy key is missing ([41456ec](https://github.com/JanSzewczyk/szumworks/commit/41456ec8c4834c64332cc38faf5c939f95074e17))
+
 ## [0.2.0](https://github.com/JanSzewczyk/szumworks/compare/v0.1.0...v0.2.0) (2027-01-02)
 
 ### Features
