@@ -11,5 +11,6 @@ export function doneCount(slices: Array<Task>): number {
 
 /** Numbers of the slices that have to be merged first. A removed one holds nothing back. */
 export function slicesBefore({ dependsOn }: Task, slices: Array<Task>): Array<number> {
-  return slices.filter((slice) => dependsOn.includes(slice.id)).map((slice) => slice.position);
+  const needed = new Set(dependsOn);
+  return slices.filter((slice) => needed.has(slice.id)).map((slice) => slice.position);
 }

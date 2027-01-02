@@ -18,7 +18,7 @@ import {
   StatusLabel
 } from "@szum-tech/design-system";
 import { makesChange, RunFlow, RunStepKind } from "@szumworks/shared/flow";
-import { formatDateTime, getLanguage } from "@szumworks/shared/i18n/language";
+import { formatDateTime, formatList } from "@szumworks/shared/i18n/language";
 import {
   CiState,
   DecisionKind,
@@ -389,8 +389,7 @@ function useWorkingText(steps: Array<RunStep>): string {
   const name = t(`steps.${step.kind}`);
   const members = running.flatMap((item) => item.memberName ?? []);
   if (members.length > 1) {
-    const list = new Intl.ListFormat(getLanguage(), { type: "conjunction" });
-    return t("nowSeveral", { members: list.format(members), step: name });
+    return t("nowSeveral", { members: formatList(members), step: name });
   }
   if (!step.memberName) return name;
   return step.modulePath
