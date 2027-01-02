@@ -6,6 +6,7 @@ import { redactSecrets, taskPrompt } from "@szumworks/shared/utils/task-prompt";
 import { expect, test } from "vitest";
 
 const PROJECT: Project = {
+  description: "",
   enabled: true,
   env: { API_TOKEN: "abc123", TZ: "UTC" },
   folderState: "ok",

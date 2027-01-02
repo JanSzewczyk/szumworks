@@ -218,6 +218,7 @@ export async function scanTree(tree: Tree, options: ScanOptions): Promise<Result
     return [
       null,
       {
+        description: "",
         enabled: true,
         env: validatesEnv ? { SKIP_ENV_VALIDATION: "true" } : {},
         gateCommands: !dirs.includes(".") && root.packageJson?.scripts?.check ? [`${runScript} check`] : [],

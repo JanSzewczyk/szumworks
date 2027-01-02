@@ -45,6 +45,8 @@ export const ModuleInputSchema = z.object({
 export type ModuleInput = z.infer<typeof ModuleInputSchema>;
 
 export const ProjectInputSchema = z.object({
+  /** The user's own words about the project; empty when there are none. */
+  description: z.string().trim(),
   enabled: z.boolean(),
   env: z.record(
     z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/, { error: () => i18next.t("validation:envName") }),

@@ -7,6 +7,7 @@ const AT = "2026-03-02T10:00:00.000Z";
 export function project(values: Partial<Project> = {}): Project {
   const line = { enabled: true, level: 1 };
   return {
+    description: "",
     enabled: true,
     env: {},
     folderState: "ok",
