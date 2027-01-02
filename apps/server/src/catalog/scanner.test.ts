@@ -325,10 +325,8 @@ function project(): Project {
         agents: {},
         dependsOn: [],
         gateCommands: [],
-        implementer: null,
         name: "shop",
         path: ".",
-        profileId: "other",
         technology: "Go"
       }
     ],

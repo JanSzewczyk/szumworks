@@ -71,7 +71,7 @@ export type ScanFacts = {
   folder: string;
 };
 
-export type Rejected = { field: ScanField | "agent" | "module"; module: string | null; reason: string };
+type Rejected = { field: ScanField | "agent" | "module"; module: string | null; reason: string };
 
 export type Proposal = Pick<
   ProjectInput,
@@ -198,10 +198,8 @@ export async function checkAnswer(answer: ScanAnswer, facts: ScanFacts): Promise
       agents: agentsOf(module.agents, own),
       dependsOn,
       gateCommands: await commands(module.gateCommands, own),
-      implementer: null,
       name: squash(module.name) || path.posix.basename(own),
       path: own,
-      profileId: "other",
       technology:
         (module.technology && technology
           ? await prove(module.technology, { field: ScanField.TECHNOLOGY, module: own, value: technology })

@@ -91,17 +91,6 @@
     "title": "Member defaults",
     "turns": "Turn limit"
   },
-  "profiles": {
-    "gate": "Gate scripts",
-    "gateHint": "Scripts for the gate, one per line. Separate alternatives with |.",
-    "hint": "The scan proposes a module's gate from them. A change applies at the next scan.",
-    "invalidTeam": "Fix the team: a role is e.g. developer, tester, reviewer or qa, then the name and the base.",
-    "save": "Save profile",
-    "saved": "Profile {{name}} saved",
-    "team": "Default team",
-    "teamHint": "One person per line: role | name | base.",
-    "title": "Technology profiles"
-  },
   "sources": {
     "counts": "agents: {{agents}}, skills: {{skills}}",
     "hint": "Plugin repositories added to Claude Code from a folder, ~/.claude and the .claude folder of every project.",

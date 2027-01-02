@@ -95,10 +95,8 @@ function emptyProposal(name: string): Pick<Proposal, "conflicts" | "sources"> & 
         agents: {},
         dependsOn: [],
         gateCommands: [],
-        implementer: null,
         name,
         path: ".",
-        profileId: "other",
         technology: ""
       }
     ],

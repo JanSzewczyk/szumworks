@@ -1,6 +1,5 @@
 import { ApiPath } from "@szumworks/shared/constants/api";
 import type { Result } from "@szumworks/shared/lib/service-error";
-import { type Profile, ProfileListSchema } from "@szumworks/shared/schemas/profile";
 import {
   type GateRun,
   GateRunListSchema,
@@ -86,17 +85,4 @@ export function listGateRuns(id: string, signal?: AbortSignal): Promise<Result<A
 
 export function startGateRun(id: string): Promise<Result<GateRun>> {
   return request("Gate run", `${projectPath(id)}/gate-runs`, (body) => GateRunSchema.parse(body), { method: "POST" });
-}
-
-export function listProfiles(signal?: AbortSignal): Promise<Result<Array<Profile>>> {
-  return request("Profiles", ApiPath.PROFILES, (body) => ProfileListSchema.parse(body), { signal });
-}
-
-export function saveProfile(profile: Profile): Promise<Result<Array<Profile>>> {
-  return request(
-    "Profile",
-    `${ApiPath.PROFILES}/${encodeURIComponent(profile.id)}`,
-    (body) => ProfileListSchema.parse(body),
-    { body: profile, method: "PUT" }
-  );
 }

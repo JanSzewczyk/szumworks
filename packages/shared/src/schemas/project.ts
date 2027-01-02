@@ -45,14 +45,11 @@ export const ModuleInputSchema = z.object({
   agents: ModuleAgentsSchema,
   dependsOn: z.array(ModulePathSchema),
   gateCommands: z.array(CommandSchema),
-  /** Who implements tasks according to the repository's `specs/capabilities.yml`. */
-  implementer: z.string().nullable(),
   name: z
     .string()
     .trim()
     .min(1, { error: () => i18next.t("validation:moduleName") }),
   path: ModulePathSchema,
-  profileId: z.string().min(1),
   technology: z.string().trim()
 });
 

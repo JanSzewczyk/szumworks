@@ -28,10 +28,8 @@ export function emptyModule(): ModuleValues {
     agents: {},
     dependsOn: [],
     gateCommands: "",
-    implementer: null,
     name: "",
     path: "",
-    profileId: "other",
     technology: ""
   };
 }

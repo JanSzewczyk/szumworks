@@ -45,10 +45,8 @@ function add(folder: string, values: Partial<ProjectInput> = {}): Project {
           agents: {},
           dependsOn: [],
           gateCommands: ["npm test"],
-          implementer: null,
           name: "web",
           path: ".",
-          profileId: "other",
           technology: ""
         }
       ],

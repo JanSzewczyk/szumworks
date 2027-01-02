@@ -8,10 +8,8 @@ const WEB: ModuleInput = {
   agents: {},
   dependsOn: [],
   gateCommands: ["npm run type-check", "npm run test", "npm run e2e"],
-  implementer: null,
   name: "My web",
   path: ".",
-  profileId: "react",
   technology: "React"
 };
 

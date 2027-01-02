@@ -46,10 +46,8 @@ function moduleAt(modulePath: string, technology: string, agents: ModuleAgents =
     agents,
     dependsOn: [],
     gateCommands: [],
-    implementer: null,
     name: modulePath,
     path: modulePath,
-    profileId: "other",
     technology
   };
 }

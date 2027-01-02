@@ -1,7 +1,6 @@
 import { getLogger } from "@logtape/logtape";
 import { ApiPath } from "@szumworks/shared/constants/api";
 import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/lib/service-error";
-import { ProfileSchema } from "@szumworks/shared/schemas/profile";
 import {
   CloneRequestSchema,
   type Project,
@@ -125,14 +124,6 @@ export function catalogRoutes({ repository, gate, scanner, onProjectCreated }: C
     const [projectError, project] = repository.find(c.req.param("id"));
     if (projectError) return fail(c, projectError);
     return reply(c, await gate.start(project));
-  });
-
-  app.get(ApiPath.PROFILES, (c) => reply(c, repository.profiles()));
-
-  app.put(`${ApiPath.PROFILES}/:id`, async (c) => {
-    const [bodyError, profile] = await readBody(c, ProfileSchema);
-    if (bodyError) return fail(c, bodyError);
-    return reply(c, repository.saveProfile({ ...profile, id: c.req.param("id") }));
   });
 
   return app;
