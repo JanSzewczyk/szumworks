@@ -1,0 +1,7 @@
+export const PROJECT_TABS = ["overview", "gate", "config"] as const;
+
+export type ProjectTab = (typeof PROJECT_TABS)[number];
+
+export function parseProjectTab(value: unknown): ProjectTab {
+  return PROJECT_TABS.find((tab) => tab === value) ?? "overview";
+}

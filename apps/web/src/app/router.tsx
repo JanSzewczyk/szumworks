@@ -24,6 +24,8 @@ import {
   NewProjectPage,
   ProjectPage,
   ProjectsPage,
+  type ProjectTab,
+  parseProjectTab,
   profilesQueryOptions,
   projectQueryOptions,
   projectsQueryOptions
@@ -271,12 +273,29 @@ const newProjectRoute = createRoute({
 
 const projectRoute = createRoute({
   component: function ProjectRoute() {
+    const navigate = projectRoute.useNavigate();
     const { projectId } = projectRoute.useParams();
-    return <ProjectPage key={projectId} projectId={projectId} />;
+    return (
+      <ProjectPage
+        key={projectId}
+        onTabChange={(tab) => void navigate({ replace: true, search: { tab } })}
+        projectId={projectId}
+        tab={projectRoute.useSearch().tab ?? "overview"}
+      />
+    );
   },
   getParentRoute: () => rootRoute,
-  loader: ({ params }) => Promise.all([load(projectQueryOptions(params.projectId)), load(profilesQueryOptions())]),
-  path: "/projects/$projectId"
+  loader: ({ params }) =>
+    Promise.all([
+      load(projectQueryOptions(params.projectId)),
+      load(profilesQueryOptions()),
+      load(tasksQueryOptions()),
+      load(checksQueryOptions()),
+      load(runsQueryOptions())
+    ]),
+  path: "/projects/$projectId",
+  validateSearch: (search: Record<string, unknown>): { tab?: ProjectTab } =>
+    search.tab === undefined ? {} : { tab: parseProjectTab(search.tab) }
 });
 
 const teamRoute = createRoute({

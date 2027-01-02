@@ -3,10 +3,11 @@ import path from "node:path";
 import type { Result } from "@szumworks/shared/lib/service-error";
 import type { GateStep, Project } from "@szumworks/shared/schemas/project";
 import { StepStatus } from "@szumworks/shared/types/project";
+import { gateSteps, prepareSteps } from "@szumworks/shared/utils/gate-steps";
 import { redactSecrets } from "@szumworks/shared/utils/task-prompt";
 import { sandboxWrapper } from "#adapters/command-sandbox";
 import type { ProcessRegistry } from "#adapters/processes";
-import { gateSteps, prepareSteps, runSteps } from "#catalog/gate";
+import { runSteps } from "#catalog/gate";
 import { emptyConfigDir, gateEnv } from "#engine/environment";
 import { createWorktree, removeWorktree, resetWorktree, type Worktree } from "#engine/worktree";
 

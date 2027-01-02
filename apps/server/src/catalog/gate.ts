@@ -5,6 +5,7 @@ import { getLogger } from "@logtape/logtape";
 import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/lib/service-error";
 import type { GateRun, GateStep, Project } from "@szumworks/shared/schemas/project";
 import { GateStatus, ProjectStatus, StepStatus } from "@szumworks/shared/types/project";
+import { gateSteps, prepareSteps } from "@szumworks/shared/utils/gate-steps";
 import i18next from "i18next";
 
 import type { ProcessRegistry } from "#adapters/processes";
@@ -20,24 +21,6 @@ const STEP_TIMEOUT_MS = 15 * 60_000;
 const SEPARATOR = "__";
 const UUID = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}";
 const GATE_FOLDER = new RegExp(`^(${UUID})${SEPARATOR}${UUID}$`);
-
-function step(command: string, cwd: string, module: string | null): GateStep {
-  return { command, cwd, durationMs: null, exitCode: null, module, output: "", status: StepStatus.PENDING };
-}
-
-export function prepareSteps(project: Project): Array<GateStep> {
-  return project.prepareCommand ? [step(project.prepareCommand, ".", null)] : [];
-}
-
-/** The gate of the whole repository, then of each module. */
-export function gateSteps(project: Project): Array<GateStep> {
-  return [
-    ...project.gateCommands.map((command) => step(command, ".", null)),
-    ...project.modules.flatMap((module) =>
-      module.gateCommands.map((command) => step(command, module.path, module.path))
-    )
-  ];
-}
 
 export type StepsOptions = {
   /** Checked-out commit the commands run on. */
@@ -116,7 +99,17 @@ export function createGateRunner(options: {
       mkdirSync(worktreesDir, { mode: 0o700, recursive: true });
       const [error] = await git(project.path, ["worktree", "add", "--detach", folder, run.commit]);
       if (error) {
-        run.steps = [{ ...step("git worktree add", ".", null), output: error.message, status: StepStatus.FAILED }];
+        run.steps = [
+          {
+            command: "git worktree add",
+            cwd: ".",
+            durationMs: null,
+            exitCode: null,
+            module: null,
+            output: error.message,
+            status: StepStatus.FAILED
+          }
+        ];
       } else {
         try {
           await runSteps(run.steps, {

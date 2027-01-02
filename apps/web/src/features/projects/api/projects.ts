@@ -17,6 +17,8 @@ import {
 import { request } from "~/lib/request";
 
 const CLONE_TIMEOUT_MS = 11 * 60_000;
+/** The server answers a removal only after a running gate ends, however long its commands take. */
+const REMOVE_TIMEOUT_MS = 2 * 60 * 60_000;
 
 function projectPath(id: string): string {
   return `${ApiPath.PROJECTS}/${encodeURIComponent(id)}`;
@@ -54,7 +56,10 @@ export function updateProject(id: string, input: ProjectInput): Promise<Result<P
 }
 
 export function removeProject(id: string): Promise<Result<unknown>> {
-  return request("Project", projectPath(id), (body) => body, { method: "DELETE" });
+  return request("Project", projectPath(id), (body) => body, {
+    method: "DELETE",
+    timeoutMs: REMOVE_TIMEOUT_MS
+  });
 }
 
 export function startGateRun(id: string): Promise<Result<GateRun>> {
