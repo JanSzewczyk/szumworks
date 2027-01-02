@@ -203,7 +203,11 @@ export function AddProjectWizard({
     /* Closing while the project is being added would leave its page to open over whatever came next. */
     <Dialog onOpenChange={(open) => (open || isSubmitting ? undefined : onClose())} open>
       {/* A click beside the dialog would drop what was chosen. */}
-      <DialogContent onInteractOutside={(event) => event.preventDefault()} width="5xl">
+      <DialogContent
+        className="max-h-svh overflow-auto"
+        onInteractOutside={(event) => event.preventDefault()}
+        width="5xl"
+      >
         <DialogHeader>
           <DialogTitle className="text-heading-h3">{t("common:addProject")}</DialogTitle>
           <DialogDescription className="sr-only">{t("add.description")}</DialogDescription>
@@ -233,7 +237,8 @@ export function AddProjectWizard({
             </StepperList>
             {STEPS.map((value) => (
               <StepperContent
-                className="h-[min(28rem,55vh)] min-w-0 flex-1 overflow-y-auto p-1"
+                /* `StepperContent` is `flex-1`, which in the column of a phone overrides the height: no scrolling. */
+                className="h-[min(28rem,55vh)] min-w-0 flex-none overflow-y-auto p-1 md:flex-1"
                 key={value}
                 value={value}
               >
