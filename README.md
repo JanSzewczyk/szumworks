@@ -134,7 +134,7 @@ Runs the factory starts by itself at night (22 to 7, a setting) run their comman
 
 ## Flows
 
-Each flow has a page with its graph; “Edit” there opens the page on which you change the steps, the roles, whether a verdict can send a change back, and the number of fix rounds. Your approval, the gate, the check of the changed files and publishing cannot be removed or moved. Every version is kept and can be restored, and a run keeps the version it started with.
+Each flow has a page with its graph. Flows that change code or prepare a feature also have “Edit”: there you change the steps, the roles, whether a verdict can send a change back, and the number of fix rounds. Your approval, the gate, the check of the changed files and publishing cannot be removed or moved. Every version is kept and can be restored, and a run keeps the version it started with.
 
 ## Statistics
 
