@@ -3,7 +3,7 @@ import { useIsMobile } from "@szum-tech/design-system/hooks";
 import { BotIcon, DatabaseIcon, SlidersHorizontalIcon, WorkflowIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { ProjectsFolderSetting, useProfiles } from "~/features/projects";
+import { ProjectsFolderSetting } from "~/features/projects";
 import { useAgentCatalog, useMemberDefaults } from "~/features/team";
 import { AutonomySection } from "../components/autonomy-section";
 import { BuiltInSection } from "../components/built-in-section";
@@ -11,7 +11,6 @@ import { DataSection } from "../components/data-section";
 import { DiscoverySection } from "../components/discovery-section";
 import { LanguageRow } from "../components/language-row";
 import { LimitsSection } from "../components/limits-section";
-import { ProfilesSection } from "../components/profiles-section";
 import { SettingsSection } from "../components/settings-section";
 import { SourcesSection } from "../components/sources-section";
 import { ThemeRow } from "../components/theme-row";
@@ -27,7 +26,6 @@ type SettingsPageProps = {
 export function SettingsPage({ group, onGroupChange }: SettingsPageProps) {
   const { t } = useTranslation(["settings", "common"]);
   const status = useSystemStatus();
-  const profiles = useProfiles();
   const limits = useMemberDefaults();
   const catalog = useAgentCatalog();
   const { language } = useLanguageSetting();
@@ -63,7 +61,6 @@ export function SettingsPage({ group, onGroupChange }: SettingsPageProps) {
         <>
           <BuiltInSection />
           <LimitsSection limits={limits} />
-          <ProfilesSection profiles={profiles} />
           <SourcesSection catalog={catalog} />
         </>
       ),

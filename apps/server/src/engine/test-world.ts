@@ -427,12 +427,11 @@ export function startWorld(): void {
           mainBranch: "main",
           modules: [
             {
+              agents: {},
               dependsOn: [],
               gateCommands: [],
-              implementer: null,
               name: "app",
               path: "app",
-              profileId: "node",
               technology: ""
             }
           ],

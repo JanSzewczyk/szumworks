@@ -9,7 +9,7 @@
 | `szumworks.db` | Database |
 | `backups/daily-*.db` | Daily copy, last 14 |
 | `backups/pre-migration-*.db` | Before a migration, last 5 |
-| `worktrees/` | Checkouts of runs and gate runs |
+| `worktrees/` | Checkouts of runs, gate runs and scans |
 | `transcripts/` | Session logs and screenshots |
 | `evals/` | Cases, hidden tests, trials |
 | `no-access/` | Empty configuration that stands in for `gh` |

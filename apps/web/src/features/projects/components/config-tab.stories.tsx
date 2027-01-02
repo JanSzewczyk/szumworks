@@ -1,4 +1,3 @@
-import type { Profile } from "@szumworks/shared/schemas/profile";
 import { type Project, type ProjectInput, ProjectInputSchema } from "@szumworks/shared/schemas/project";
 import { expect, fn, mocked, screen, waitFor } from "storybook/test";
 import preview from "#.storybook/preview";
@@ -17,8 +16,6 @@ const PROJECT = project({
   startCommand: "npm run dev"
 });
 
-const PROFILES = [{ gateScripts: [], id: "other", name: "Other", team: [] }] as Array<Profile>;
-
 /** What the server would store: the change applied to the project as it is. */
 function saved(change: unknown): ProjectInput {
   return (change as ProjectChange)(ProjectInputSchema.parse(PROJECT));
@@ -30,7 +27,6 @@ const meta = preview.meta({
     describedOnGitHub: false,
     onRescan: fn(),
     onSave: fn(() => Promise.resolve()),
-    profiles: PROFILES,
     project: PROJECT
   },
   component: ConfigTab
@@ -147,4 +143,26 @@ SeveralModules.test("Chooses what a module depends on", async ({ args, canvas, u
   const change = mocked(args.onSave).mock.lastCall?.[0] as ProjectChange;
   const input = change(ProjectInputSchema.parse(project({ modules: MODULES })));
   await expect(input.modules.map((module) => module.dependsOn)).toEqual([["packages/ui"], []]);
+});
+
+const [WEB] = PROJECT.modules;
+
+export const ManyModules = meta.story({
+  args: {
+    project: project({
+      modules: WEB ? ["web", "api", "docs"].map((name) => ({ ...WEB, name, path: `apps/${name}` })) : []
+    })
+  }
+});
+
+ManyModules.test("Removes the first and the last module", async ({ args, canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Change modules" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Remove module web" }));
+  await userEvent.click(screen.getByRole("button", { name: "Remove module docs" }));
+
+  await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+
+  await waitFor(() => expect(args.onSave).toHaveBeenCalledOnce());
+  const result = saved(mocked(args.onSave).mock.lastCall?.[0]);
+  await expect(result.modules.map((module) => module.path)).toEqual(["apps/api"]);
 });

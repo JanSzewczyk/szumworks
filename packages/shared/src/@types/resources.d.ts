@@ -222,7 +222,6 @@ export default interface Resources {
     "noGateCommand": "Projekt nie ma żadnego polecenia bramki",
     "noGithubRepository": "Projekt nie ma repozytorium na GitHubie",
     "noMember": "Nie ma takiego członka zespołu",
-    "noProfile": "Nie ma takiego profilu",
     "noProject": "Nie ma takiego projektu",
     "noProposal": "Nie ma takiej propozycji",
     "noReviewer": "W zespole nie ma recenzenta dla modułów tego zadania",
@@ -253,6 +252,11 @@ export default interface Resources {
     "routineHasRun": "Poprzedni przebieg tej pracy jest jeszcze otwarty",
     "routineNeedsModel": "{{member}} to polecenie, a ta praca wymaga modelu",
     "runCannot": "Przebieg jest już w innym stanie, więc nie można tego zrobić",
+    "scanFailed": "Repozytorium nie zostało odczytane: {{reason}}",
+    "scanLimit": "Czytanie repozytorium trwało za długo i zostało przerwane",
+    "scanNoAnswer": "Claude nie zwrócił propozycji, której da się użyć",
+    "scanSignedOut": "Claude Code nie jest zalogowany. Uruchom claude auth login w terminalu.",
+    "scanUsageLimit": "Limit użycia Twojego planu Claude jest wyczerpany",
     "sliceByPlan": "Części funkcji powstają tylko z zatwierdzonego planu",
     "sliceFixed": "Zakres tego zadania wynika z zatwierdzonego planu. Żeby go zmienić, zmień plan funkcji.",
     "sliceWaits": "Ta część funkcji czeka, aż wejdą części przed nią",
@@ -315,18 +319,20 @@ export default interface Resources {
     "name": "Podaj nazwę",
     "permissions": "Można odebrać tylko uprawnienia, które daje rola",
     "pickBase": "Wskaż podstawę",
+    "proposed": {
+      "developer": "Programista {{label}}",
+      "developer_plain": "Programista",
+      "qa": "QA {{label}}",
+      "qa_plain": "QA",
+      "reviewer": "Recenzent {{label}}",
+      "reviewer_plain": "Recenzent",
+      "tester": "Tester {{label}}",
+      "tester_plain": "Tester"
+    },
     "triage": {
       "description": "Czyta zgłoszenia z GitHuba i wyniki kontroli, szuka przyczyny w kodzie i proponuje zadania z kryteriami. Niczego nie zmienia.",
       "name": "Selekcjoner zgłoszeń"
     }
-  },
-  "profiles": {
-    "developer": "Programista {{label}}",
-    "other": "Inne",
-    "reviewer": "Recenzent {{label}}",
-    "tester": "Tester {{label}}",
-    "typescript": "TypeScript i Node",
-    "unknownTechnology": "Nieznana"
   },
   "prompt": {
     "agentHint": "Użyj subagenta `{{ref}}`.",

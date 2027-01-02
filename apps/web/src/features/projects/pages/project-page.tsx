@@ -25,11 +25,11 @@ import { useScanRepository } from "../mutations/use-scan-repository";
 import { useUpdateProject } from "../mutations/use-update-project";
 import { useActivity } from "../queries/use-activity";
 import { useGateRuns } from "../queries/use-gate-runs";
-import { useProfiles } from "../queries/use-profiles";
 import { useWatchedProject } from "../queries/use-project";
 import { useRepositoryDetails } from "../queries/use-repository-details";
 import { type ProjectTab, parseProjectTab } from "../utils/project-tab";
 import { scheduleMark } from "../utils/schedule-mark";
+import { useLastSignal } from "../utils/use-last-signal";
 
 type ProjectPageProps = {
   projectId: string;
@@ -41,7 +41,6 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
   const { t } = useTranslation(["projects", "common"]);
   const { project, latestRun } = useWatchedProject(projectId);
   const gateRuns = useGateRuns(projectId);
-  const profiles = useProfiles();
   const tasks = useTasks();
   const checks = useWatchedChecks();
   const runs = useRuns();
@@ -63,6 +62,7 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
 
   const gate = useRunGate(project.id, { onError: fail, onMutate: () => setError(null) });
   const scan = useScanRepository();
+  const { start, stop } = useLastSignal();
   const save = useUpdateProject(project.id, { onSaved: () => void toast.success(t("common:savedChanges")) });
   const serve = useSetService(project.id);
   const remove = useRemoveProject(project.id, { onRemoved: () => navigate({ to: "/projects" }) });
@@ -70,7 +70,7 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
   function scanAgain(opener: HTMLElement | null): void {
     rescanOpener.current = opener;
     setRescanning(true);
-    scan.mutate({ branch: project.mainBranch, path: project.path });
+    scan.mutate({ branch: project.mainBranch, path: project.path, projectId: project.id, signal: start() });
   }
 
   function pointFolder(opener: HTMLElement): void {
@@ -164,7 +164,6 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
             describedOnGitHub={Boolean(details.data?.description)}
             onRescan={scanAgain}
             onSave={save.mutateAsync}
-            profiles={profiles}
             project={project}
           />
         </TabsContent>
@@ -186,11 +185,11 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
           error={scan.error?.message ?? null}
           onClose={() => {
             setRescanning(false);
-            /** A scan still under way is dropped with its result. */
+            /** A scan still under way is stopped, and its failure is no news. */
+            stop();
             scan.reset();
           }}
           onSave={save.mutateAsync}
-          profiles={profiles}
           project={project}
           returnFocusRef={rescanOpener}
           scan={scan.data}

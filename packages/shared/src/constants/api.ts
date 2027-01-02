@@ -20,7 +20,6 @@ export const ApiPath = {
   MEMBER_DEFAULTS: "/api/member-defaults",
   MEMBERS: "/api/members",
   NAME_CHECK: "/api/name-check",
-  PROFILES: "/api/profiles",
   PROJECT_CLONE: "/api/projects/clone",
   PROJECT_SCAN: "/api/projects/scan",
   PROJECTS: "/api/projects",

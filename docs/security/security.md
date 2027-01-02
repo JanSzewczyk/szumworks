@@ -32,6 +32,15 @@ The app runs code written by a model on the user's computer, with the user's rep
 | Environment | Variables that look like credentials are removed; git and `gh` are signed out; only harmless project variables |
 | Afterwards | The server reverts every forbidden change before committing |
 
+### Repository scan
+
+Reads a repository before the user has accepted anything from it.
+
+- The session gets only `Read`, `Glob` and `Grep`, no plugins and no project variables, in a temporary checkout of the scanned commit that is removed afterwards, also after a crash.
+- Evidence is checked against the commit and not the checkout, so a link cannot lead out of it.
+- The configuration of a project that is scanned again is shown with its secrets masked. Values of variables are returned only when harmless.
+- A repository can still propose a harmful command with a true quote. Commands that publish are dropped; the others are shown before the project is saved, and none runs before that.
+
 ## Project commands
 
 The prepare and gate commands execute code an agent has just written.

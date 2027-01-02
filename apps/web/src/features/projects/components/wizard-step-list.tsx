@@ -19,17 +19,20 @@ type WizardStepListProps = {
   /** The repository that was scanned or is being read. */
   repository: string | null;
   scanned: boolean;
+  /** Of the whole repository. */
+  gate: string | undefined;
   modules: ProjectValues["modules"] | undefined;
   lines: ProjectValues["lines"] | undefined;
 };
 
 /** The steps of the wizard, each with what was decided in it. */
-export function WizardStepList({ step, repository, scanned, modules, lines }: WizardStepListProps) {
+export function WizardStepList({ step, repository, scanned, gate = "", modules = [], lines }: WizardStepListProps) {
   const { t } = useTranslation("projects");
   const active = lines ? LINE_ORDER.filter((kind) => lineMode(lines[kind]) !== "off").length : 0;
-  const commands = (modules ?? []).flatMap((module) =>
-    module.gateCommands.split("\n").filter((line) => line.trim() !== "")
-  ).length;
+  const commands = [gate, ...modules.map((module) => module.gateCommands)]
+    .join("\n")
+    .split("\n")
+    .filter((line) => line.trim() !== "").length;
 
   const summaries: Record<Step, string | null> = {
     lines:
@@ -40,10 +43,7 @@ export function WizardStepList({ step, repository, scanned, modules, lines }: Wi
         : null,
     modules:
       scanned && step !== "repository"
-        ? [
-            t("add.summaryModules", { count: modules?.length ?? 0 }),
-            t("add.summaryCommands", { count: commands })
-          ].join(", ")
+        ? [t("add.summaryModules", { count: modules.length }), t("add.summaryCommands", { count: commands })].join(", ")
         : null,
     repository
   };

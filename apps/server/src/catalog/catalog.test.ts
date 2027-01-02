@@ -4,6 +4,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readdirSync,
+  readFileSync,
   realpathSync,
   renameSync,
   rmSync,
@@ -19,6 +20,8 @@ import { commandEnv, runCommand } from "#catalog/command";
 import { createGateRunner, type GateRunner } from "#catalog/gate";
 import { type CatalogRepository, createCatalogRepository } from "#catalog/repository";
 import { catalogRoutes } from "#catalog/routes";
+import { answer, moduleAnswer, scriptedAgent } from "#catalog/scan-script";
+import { createScanner } from "#catalog/scanner";
 import { createApp } from "#http/app";
 import { openStorage, type Storage } from "#system/storage";
 
@@ -50,6 +53,14 @@ function repositoryState(): string {
   ].join("\n--\n");
 }
 
+/** Reads `package.json` in the folder it was given, as a model would. */
+const { requests, runner } = scriptedAgent(({ cwd }) => {
+  const file = "package.json";
+  const { name } = JSON.parse(readFileSync(path.join(cwd, file), "utf8")) as { name: string };
+  const gateCommands = [{ file, quote: '"test":"echo ok"', replaces: null, value: "npm run test" }];
+  return answer({ modules: [moduleAnswer(".", { gateCommands, name })] });
+});
+
 beforeEach(async () => {
   tmp = realpathSync(mkdtempSync(path.join(tmpdir(), "szumworks-catalog-")));
   repo = path.join(tmp, "repo");
@@ -70,7 +81,17 @@ beforeEach(async () => {
   gate = createGateRunner({ repository, worktreesDir: storage.worktreesDir });
   app = createApp({
     ports: [4310],
-    routes: catalogRoutes({ gate, repository }),
+    routes: catalogRoutes({
+      gate,
+      repository,
+      scanner: createScanner({
+        agents: runner,
+        claudeDir: path.join(tmp, "claude"),
+        dataDir: home,
+        transcriptsDir: storage.transcriptsDir,
+        worktreesDir: storage.worktreesDir
+      })
+    }),
     status: () => storage.status(),
     webDir: tmp
   });
@@ -245,14 +266,14 @@ test("removing a project leaves its repository on disk", async () => {
   expect(existsSync(path.join(repo, "package.json"))).toBe(true);
 });
 
-test("stores an edited profile and uses it in the next scan", async () => {
-  const profiles = await call<Array<{ id: string }>>("GET", ApiPath.PROFILES);
-  const typescript = profiles.data.find((profile) => profile.id === "typescript");
+test("scanning a project again shows its configuration to the model", async () => {
+  const project = await addProject({ gateCommands: ["npm run everything"] });
 
-  await call("PUT", `${ApiPath.PROFILES}/typescript`, { ...typescript, gateScripts: [["build"]] });
-  const scan = await call<ScanResult>("POST", ApiPath.PROJECT_SCAN, { path: repo });
+  const again = await call("POST", ApiPath.PROJECT_SCAN, { path: repo, projectId: project.id });
+  const unknown = await call("POST", ApiPath.PROJECT_SCAN, { path: repo, projectId: "missing" });
 
-  expect(scan.data.input.modules[0]?.gateCommands).toEqual([]);
+  expect([again.status, unknown.status]).toEqual([200, 404]);
+  expect(requests.at(-1)?.prompt).toContain("npm run everything");
 });
 
 test("gives a command a clean environment and stops it at the time limit", async () => {

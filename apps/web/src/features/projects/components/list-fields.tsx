@@ -1,9 +1,21 @@
 import { Button, FieldDescription, FieldError, FieldLegend, FieldSet, Input } from "@szum-tech/design-system";
 import type { ProjectInput } from "@szumworks/shared/schemas/project";
 import { PlusIcon, XIcon } from "lucide-react";
+import type * as React from "react";
 import { type Control, type FieldPath, useController } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import type { ProjectValues } from "../schemas/project-form-values";
+import { SourceText } from "./source-text";
+
+/** A row of inputs and, under it, where its value comes from. */
+function Row({ source, children }: { source: string | null; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="flex items-center gap-2">{children}</div>
+      <SourceText>{source}</SourceText>
+    </div>
+  );
+}
 
 type ListFieldProps = {
   control: Control<ProjectValues, unknown, ProjectInput>;
@@ -15,12 +27,15 @@ export function CommandsField({
   name,
   legend,
   description,
-  inputLabel
+  inputLabel,
+  sourceOf
 }: ListFieldProps & {
   name: FieldPath<ProjectValues>;
   legend: string;
   description: string;
   inputLabel(number: number): string;
+  /** `file:line` the scan read a command in. */
+  sourceOf?(command: string): string | null;
 }) {
   const { t } = useTranslation("projects");
   const { field, fieldState } = useController({ control, name });
@@ -34,10 +49,10 @@ export function CommandsField({
     <FieldSet className="gap-2" data-invalid={Boolean(fieldState.error)}>
       <FieldLegend variant="label">{legend}</FieldLegend>
       {rows.map((command, index) => (
-        <div
-          className="flex items-center gap-2"
+        <Row
           /* biome-ignore lint/suspicious/noArrayIndexKey: a line has no identity of its own, and the input keeps no state */
           key={index} // react-doctor-disable-line react-doctor/no-array-index-as-key
+          source={sourceOf?.(command) ?? null}
         >
           <Input
             aria-label={inputLabel(index + 1)}
@@ -57,7 +72,7 @@ export function CommandsField({
           >
             <XIcon />
           </Button>
-        </div>
+        </Row>
       ))}
       <Button
         className="self-start"
@@ -86,7 +101,13 @@ function toLine({ name, value }: Variable): string {
 }
 
 /** The same for `NAME=value` lines, with the name and the value apart. */
-export function VariablesField({ control }: ListFieldProps) {
+export function VariablesField({
+  control,
+  sourceOf
+}: ListFieldProps & {
+  /** `file:line` the scan read a name in. */
+  sourceOf?(name: string): string | null;
+}) {
   const { t } = useTranslation("projects");
   const { field, fieldState } = useController({ control, name: "env" });
   const rows = field.value.split("\n").map(toVariable);
@@ -99,10 +120,10 @@ export function VariablesField({ control }: ListFieldProps) {
     <FieldSet className="gap-2" data-invalid={Boolean(fieldState.error)}>
       <FieldLegend variant="label">{t("form.env")}</FieldLegend>
       {rows.map((variable, index) => (
-        <div
-          className="flex items-center gap-2"
+        <Row
           /* biome-ignore lint/suspicious/noArrayIndexKey: a line has no identity of its own, and the inputs keep no state */
           key={index} // react-doctor-disable-line react-doctor/no-array-index-as-key
+          source={sourceOf?.(variable.name) ?? null}
         >
           <Input
             aria-label={t("variables.name", { number: index + 1 })}
@@ -132,7 +153,7 @@ export function VariablesField({ control }: ListFieldProps) {
           >
             <XIcon />
           </Button>
-        </div>
+        </Row>
       ))}
       <Button
         className="self-start"

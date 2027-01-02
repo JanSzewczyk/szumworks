@@ -12,8 +12,7 @@ import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-  Skeleton,
-  Spinner
+  Skeleton
 } from "@szum-tech/design-system";
 import { formatDay } from "@szumworks/shared/i18n/language";
 import type { ProjectsFolder } from "@szumworks/shared/schemas/folder";
@@ -30,10 +29,11 @@ import * as React from "react";
 import { useTranslation } from "react-i18next";
 
 import { TextField } from "~/components/ui/text-fields";
-import { folderName, repositoryQuery } from "../utils/repository-query";
+import { repositoryQuery } from "../utils/repository-query";
 import { FolderPickerDialog } from "./folder-picker-dialog";
 import { FolderRow } from "./folder-row";
 import { RepositoryBrowser } from "./repository-browser";
+import { Scanning } from "./scanning";
 
 export type ProjectsFolderState = {
   data: ProjectsFolder | undefined;
@@ -87,17 +87,7 @@ export function RepositoryStep({
   const main = folder.data?.missing ? null : (folder.data?.folder ?? null);
 
   if (scanning !== null) {
-    return (
-      <Empty>
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <Spinner aria-hidden="true" />
-          </EmptyMedia>
-          <EmptyTitle role="status">{t("add.scanningTitle", { name: folderName(scanning) })}</EmptyTitle>
-          <EmptyDescription>{t("add.scanningHint")}</EmptyDescription>
-        </EmptyHeader>
-      </Empty>
-    );
+    return <Scanning repository={scanning} />;
   }
 
   const repositories = folder.data?.repositories ?? [];

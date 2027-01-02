@@ -16,21 +16,19 @@ const PROJECT: Project = {
   mainBranch: "main",
   modules: [
     {
+      agents: {},
       dependsOn: [],
       gateCommands: ["npm test"],
-      implementer: null,
       name: "Studio",
       path: "apps/studio",
-      profileId: "nextjs",
       technology: "Next.js"
     },
     {
+      agents: {},
       dependsOn: [],
       gateCommands: ["pytest"],
-      implementer: null,
       name: "API",
       path: "apps/api",
-      profileId: "python",
       technology: "Python"
     }
   ],

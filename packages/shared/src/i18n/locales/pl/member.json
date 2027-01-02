@@ -38,6 +38,16 @@
   "name": "Podaj nazwę",
   "permissions": "Można odebrać tylko uprawnienia, które daje rola",
   "pickBase": "Wskaż podstawę",
+  "proposed": {
+    "developer": "Programista {{label}}",
+    "developer_plain": "Programista",
+    "qa": "QA {{label}}",
+    "qa_plain": "QA",
+    "reviewer": "Recenzent {{label}}",
+    "reviewer_plain": "Recenzent",
+    "tester": "Tester {{label}}",
+    "tester_plain": "Tester"
+  },
   "triage": {
     "description": "Czyta zgłoszenia z GitHuba i wyniki kontroli, szuka przyczyny w kodzie i proponuje zadania z kryteriami. Niczego nie zmienia.",
     "name": "Selekcjoner zgłoszeń"

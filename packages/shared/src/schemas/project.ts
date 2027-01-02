@@ -1,5 +1,13 @@
 import { MAX_AUTONOMY_LEVEL } from "@szumworks/shared/constants/project";
-import { FolderState, GateStatus, LineKind, ProjectStatus, StepStatus } from "@szumworks/shared/types/project";
+import { MODULE_ROLES } from "@szumworks/shared/constants/team";
+import {
+  FolderState,
+  GateStatus,
+  LineKind,
+  ProjectStatus,
+  ScanField,
+  StepStatus
+} from "@szumworks/shared/types/project";
 import i18next from "i18next";
 import { z } from "zod";
 
@@ -28,17 +36,20 @@ const ModulePathSchema = z
     error: () => i18next.t("validation:pathInRepository")
   });
 
+const ModuleAgentsSchema = z.partialRecord(z.enum(MODULE_ROLES), z.string().trim().min(1));
+
+export type ModuleAgents = z.infer<typeof ModuleAgentsSchema>;
+
 export const ModuleInputSchema = z.object({
+  /** Agents the scan chose for the module, by role; a proposed team is built on them. */
+  agents: ModuleAgentsSchema,
   dependsOn: z.array(ModulePathSchema),
   gateCommands: z.array(CommandSchema),
-  /** Who implements tasks according to the repository's `specs/capabilities.yml`. */
-  implementer: z.string().nullable(),
   name: z
     .string()
     .trim()
     .min(1, { error: () => i18next.t("validation:moduleName") }),
   path: ModulePathSchema,
-  profileId: z.string().min(1),
   technology: z.string().trim()
 });
 
@@ -102,7 +113,9 @@ export const ScanRequestSchema = z.object({
   path: z
     .string()
     .trim()
-    .min(1, { error: () => i18next.t("validation:folder") })
+    .min(1, { error: () => i18next.t("validation:folder") }),
+  /** The project that is scanned again: the scan keeps what is still right in it. */
+  projectId: z.string().min(1).optional()
 });
 
 export const CloneRequestSchema = z.object({
@@ -118,13 +131,32 @@ export const CloneRequestSchema = z.object({
     })
 });
 
+/** Where in the scanned commit a proposed value comes from. */
+export const ScanSourceSchema = z.object({
+  field: z.enum(ScanField),
+  file: z.string(),
+  line: z.number().int().positive(),
+  /** Module path; `null` for a value of the whole repository. */
+  module: z.string().nullable(),
+  /** The command of the scanned project that this one stands in for. */
+  replaces: z.string().nullable(),
+  value: z.string()
+});
+
+export type ScanSource = z.infer<typeof ScanSourceSchema>;
+
 export const ScanResultSchema = z.object({
   branches: z.array(z.string()),
   commit: z.string(),
+  /** Where the files of the repository disagree, in the user's language. */
+  conflicts: z.array(z.string()),
   input: ProjectInputSchema,
+  /** Why there is no proposal; `input` then holds only what git knows and one empty module. */
+  problem: z.string().nullable(),
   /** Ref and commit the proposal was read from. */
   ref: z.string(),
-  remoteUrl: z.string().nullable()
+  remoteUrl: z.string().nullable(),
+  sources: z.array(ScanSourceSchema)
 });
 
 export type ScanResult = z.infer<typeof ScanResultSchema>;

@@ -46,7 +46,7 @@ Set them in the shell; no `.env` file is loaded.
 | --- | --- |
 | General | Theme, language |
 | Autonomy | Automatic merging, discovery |
-| Team | Link to the configuration of the Foreman, default member limits, technology profiles, agent sources |
+| Team | Link to the configuration of the Foreman, default member limits, agent sources |
 | Data | Data folder status |
 
 The limits, the daily budget and containers are set on the page of the [Foreman](../product/factory.md#limits).
