@@ -26,7 +26,9 @@ export default defineConfig({
           environment: "node",
           include: ["{apps/server,packages/*}/src/**/*.{test,spec}.ts"],
           name: "server",
-          setupFiles: ["apps/server/src/i18n.ts"]
+          setupFiles: ["apps/server/src/i18n.ts"],
+          /** Engine tests run whole flows with real git; a CI runner is several times slower. */
+          testTimeout: 20_000
         }
       },
       {
