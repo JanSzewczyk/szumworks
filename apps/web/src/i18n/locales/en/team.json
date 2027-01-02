@@ -56,7 +56,6 @@
     "restored": "Version restored",
     "restoreHint": "It is saved as a new version; the current one stays in the history.",
     "restoreTitle": "Restore version {{number}}?",
-    "restoreVersion": "Restore version {{number}}",
     "runs": "Runs",
     "times": "{{times}}×",
     "title": "Results by version",
