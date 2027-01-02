@@ -28,9 +28,9 @@ import { RunStatus, useRuns } from "~/features/runs";
 import { useChecks } from "~/features/schedule";
 import { useTasks } from "~/features/tasks";
 import { live, REFRESH_MS } from "~/lib/query-client";
+import { type Attention, attention, working } from "~/utils/attention";
 import { FactoryBar } from "../components/factory-bar";
 import { ReadyList } from "../components/ready-list";
-import { type Attention, attention, working } from "../utils/attention";
 
 type ReasonTextProps = {
   reason: Attention["reasons"][number];

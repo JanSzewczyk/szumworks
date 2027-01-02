@@ -403,6 +403,70 @@ export default interface Resources {
     "team": "Zespół"
   },
   "projects": {
+    "attention": {
+      "checkTaskHint": "Zadanie otworzyła kontrola.",
+      "commandFailed": "<command>{{command}}</command> nie przeszło, {{time}}",
+      "gateFailsHint": "Ostatnia bramka na głównej gałęzi nie przeszła.",
+      "kinds": {
+        "blocked": {
+          "action": "Otwórz przebieg",
+          "title": "Przebieg zablokowany"
+        },
+        "check-task": {
+          "action": "Otwórz zadanie"
+        },
+        "ci-failed": {
+          "action": "Otwórz przebieg",
+          "title": "CI nie przeszło"
+        },
+        "decision": {
+          "action": "Zobacz zmianę",
+          "title": "Zmiana do decyzji"
+        },
+        "gate-fails": {
+          "action": "Zobacz bramkę",
+          "title": "Bramka nie przechodzi"
+        },
+        "merge": {
+          "action": "Otwórz przebieg",
+          "title": "PR gotowy do scalenia"
+        },
+        "no-folder": {
+          "action": "Wskaż folder"
+        },
+        "plan": {
+          "action": "Zobacz plan",
+          "title": "Plan do zatwierdzenia"
+        },
+        "question": {
+          "action": "Odpowiedz",
+          "title": "Pytanie zespołu"
+        },
+        "spec": {
+          "action": "Zobacz specyfikację",
+          "title": "Specyfikacja do zatwierdzenia"
+        },
+        "stopped": {
+          "action": "Otwórz przebieg",
+          "title": "Przebieg zatrzymany"
+        },
+        "task-blocked": {
+          "action": "Otwórz zadanie",
+          "title": "Zadanie zablokowane"
+        },
+        "task-review": {
+          "action": "Otwórz zadanie",
+          "title": "Zadanie do przeglądu"
+        },
+        "unchecked": {
+          "action": "Zobacz harmonogram",
+          "title": "Nie udało się sprawdzić: {{check}}"
+        }
+      },
+      "noFolderHint": "Wskaż, gdzie teraz leży. Ustawienia, zespół i zadania zostaną bez zmian.",
+      "title": "Wymaga uwagi"
+    },
+    "checking": "Sprawdzany",
     "emptyHint": "Wskaż folder z repozytorium albo sklonuj je z GitHuba.",
     "form": {
       "addModule": "Dodaj moduł",
@@ -422,15 +486,24 @@ export default interface Resources {
     },
     "gate": {
       "exitCode": "kod {{code}}",
-      "never": "Bramka jeszcze nie działała",
-      "neverHint": "Uruchom ją na próbę. Twój folder roboczy pozostanie bez zmian.",
-      "output": "Wynik polecenia",
-      "run": {
-        "failed": "Czerwona",
-        "interrupted": "Przerwana",
-        "passed": "Zielona",
-        "running": "Trwa"
+      "headline": {
+        "failed": "Nie przeszło {{command}}",
+        "interrupted": "Bramka przerwana",
+        "passed": "Wszystkie polecenia przeszły",
+        "running": "Trwa polecenie {{current}} z {{total}}"
       },
+      "lead": {
+        "finished": "{{ref}} {{commit}}, {{time}}, {{duration}}",
+        "interrupted": "{{ref}} {{commit}}, {{time}}. Przerwana w trakcie, pozostałe polecenia pominięto.",
+        "never_few": "{{count}} polecenia na świeżej kopii {{branch}}",
+        "never_many": "{{count}} poleceń na świeżej kopii {{branch}}",
+        "never_one": "{{count}} polecenie na świeżej kopii {{branch}}",
+        "never_other": "{{count}} polecenia na świeżej kopii {{branch}}",
+        "running": "{{ref}} {{commit}}, w osobnej kopii"
+      },
+      "never": "Bramka jeszcze nie działała",
+      "output": "Wynik polecenia",
+      "running": "Bramka trwa",
       "step": {
         "failed": "Błąd",
         "passed": "OK",
@@ -438,8 +511,12 @@ export default interface Resources {
         "running": "Trwa",
         "skipped": "Pominięte"
       },
-      "title": "Bramka na próbę",
       "wholeRepository": "całe repozytorium"
+    },
+    "gateProgress": {
+      "first": "Pierwsza bramka trwa, polecenie {{current}} z {{total}}",
+      "label": "Postęp bramki",
+      "view": "Zobacz bramkę"
     },
     "lines": {
       "autonomy": "Samodzielność: {{line}}",
@@ -448,6 +525,16 @@ export default interface Resources {
         "1": "Poziom 1: przygotowuje zmianę"
       },
       "title": "Linie pracy"
+    },
+    "marks": {
+      "failed": "Nie przeszła",
+      "interrupted": "Przerwana",
+      "running": "Trwa"
+    },
+    "menu": {
+      "label": "Więcej działań",
+      "switchOff": "Wyłącz projekt",
+      "switchOn": "Włącz projekt"
     },
     "module": {
       "dependsOn": "Zależy od modułów",
@@ -482,6 +569,10 @@ export default interface Resources {
     "noFolder": "Brak folderu",
     "noOrigin": "Bez origin",
     "off": "Wyłączony",
+    "openTasks": {
+      "board": "Otwórz tablicę",
+      "title": "Otwarte zadania"
+    },
     "page": {
       "noRepository": "Nie ma repozytorium w {{path}}",
       "noRepositoryHint": "Wskaż nowy folder w polu „Folder” i zapisz. Ustawienia projektu zostaną zachowane.",
@@ -493,11 +584,31 @@ export default interface Resources {
       "runGate": "Uruchom bramkę na próbę",
       "settings": "Ustawienia projektu"
     },
+    "remove": {
+      "blocked": "Projekt ma otwarty przebieg. Najpierw go zakończ albo odrzuć.",
+      "pending": "Usuwam",
+      "viewRuns": "Zobacz przebiegi",
+      "waits": "Trwa bramka. Projekt zniknie, gdy się skończy."
+    },
     "state": "Stan",
     "status": {
       "needs-fix": "Do poprawy",
       "ready": "Gotowy",
       "unchecked": "Niesprawdzony"
+    },
+    "switchedOff": {
+      "hint": "Nic nowego nie ruszy, kontrole Strażnika też stoją. Trwające przebiegi kończą pracę i czekają na Twoją decyzję.",
+      "title": "Projekt jest wyłączony"
+    },
+    "tabs": {
+      "config": "Konfiguracja",
+      "gate": "Bramka",
+      "overview": "Przegląd"
+    },
+    "tiles": {
+      "checks": "Włączone kontrole",
+      "checksValue": "{{enabled}} z {{total}}",
+      "openTasks": "Otwarte zadania"
     }
   },
   "runs": {

@@ -35,12 +35,12 @@ import {
 } from "@szumworks/shared/types/run";
 import { TaskKind, TaskPriority, TaskState } from "@szumworks/shared/types/task";
 import { flowStep, makesChange, stepsOf } from "@szumworks/shared/utils/flow";
+import { gateSteps } from "@szumworks/shared/utils/gate-steps";
 import { lineOfRoutine } from "@szumworks/shared/utils/routine";
 import { isRunOpen } from "@szumworks/shared/utils/run-status";
 import i18next from "i18next";
 import { type PullRequest, PullState } from "#adapters/code-host";
 import type { AutonomyService } from "#autonomy/autonomy";
-import { gateSteps } from "#catalog/gate";
 import { git, resolveBranch } from "#catalog/git";
 import { holdError, isIdea, isPublishing, limitReached, startOfDay } from "#engine/admission";
 import { agentEnv, emptyConfigDir } from "#engine/environment";

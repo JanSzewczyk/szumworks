@@ -21,6 +21,7 @@ import {
 } from "@szumworks/shared/types/run";
 import { Permission } from "@szumworks/shared/types/team";
 import { flowStep } from "@szumworks/shared/utils/flow";
+import { gateSteps, prepareSteps } from "@szumworks/shared/utils/gate-steps";
 import { redactSecrets, shareableEnv } from "@szumworks/shared/utils/task-prompt";
 import i18next from "i18next";
 import { z } from "zod";
@@ -38,7 +39,7 @@ import type { ProcessRegistry } from "#adapters/processes";
 import { readToolPatches } from "#autonomy/tool-patch";
 import type { TaskRepository } from "#board/repository";
 import { type CommandResult, runCommand } from "#catalog/command";
-import { gateSteps, prepareSteps, runSteps } from "#catalog/gate";
+import { runSteps } from "#catalog/gate";
 import { git, resolveBranch } from "#catalog/git";
 import type { CatalogRepository } from "#catalog/repository";
 import { type Box, ContainerError, type Containers } from "#container/containers";

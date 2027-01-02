@@ -1,4 +1,68 @@
 {
+  "attention": {
+    "checkTaskHint": "A check opened this task.",
+    "commandFailed": "<command>{{command}}</command> failed, {{time}}",
+    "gateFailsHint": "The last gate run on the main branch did not pass.",
+    "kinds": {
+      "blocked": {
+        "action": "Open run",
+        "title": "Run blocked"
+      },
+      "check-task": {
+        "action": "Open task"
+      },
+      "ci-failed": {
+        "action": "Open run",
+        "title": "CI failed"
+      },
+      "decision": {
+        "action": "View change",
+        "title": "Change to decide on"
+      },
+      "gate-fails": {
+        "action": "View gate",
+        "title": "The gate fails"
+      },
+      "merge": {
+        "action": "Open run",
+        "title": "PR ready to merge"
+      },
+      "no-folder": {
+        "action": "Point to folder"
+      },
+      "plan": {
+        "action": "View plan",
+        "title": "Plan to approve"
+      },
+      "question": {
+        "action": "Answer",
+        "title": "Question from the team"
+      },
+      "spec": {
+        "action": "View specification",
+        "title": "Specification to approve"
+      },
+      "stopped": {
+        "action": "Open run",
+        "title": "Run stopped"
+      },
+      "task-blocked": {
+        "action": "Open task",
+        "title": "Task blocked"
+      },
+      "task-review": {
+        "action": "Open task",
+        "title": "Task in review"
+      },
+      "unchecked": {
+        "action": "View schedule",
+        "title": "Could not check: {{check}}"
+      }
+    },
+    "noFolderHint": "Point to where it is now. The settings, team and tasks stay as they are.",
+    "title": "Needs attention"
+  },
+  "checking": "Checking",
   "emptyHint": "Point to a folder with a repository, or clone one from GitHub.",
   "form": {
     "addModule": "Add module",
@@ -18,15 +82,22 @@
   },
   "gate": {
     "exitCode": "exit code {{code}}",
-    "never": "The gate has not run yet",
-    "neverHint": "Give it a trial run. Your working folder stays untouched.",
-    "output": "Command output",
-    "run": {
-      "failed": "Red",
-      "interrupted": "Interrupted",
-      "passed": "Green",
-      "running": "Running"
+    "headline": {
+      "failed": "{{command}} failed",
+      "interrupted": "The gate was interrupted",
+      "passed": "All commands passed",
+      "running": "Running command {{current}} of {{total}}"
     },
+    "lead": {
+      "finished": "{{ref}} {{commit}}, {{time}}, {{duration}}",
+      "interrupted": "{{ref}} {{commit}}, {{time}}. Interrupted midway; the remaining commands were skipped.",
+      "never_one": "{{count}} command on a fresh copy of {{branch}}",
+      "never_other": "{{count}} commands on a fresh copy of {{branch}}",
+      "running": "{{ref}} {{commit}}, in a separate copy"
+    },
+    "never": "The gate has not run yet",
+    "output": "Command output",
+    "running": "The gate is running",
     "step": {
       "failed": "Failed",
       "passed": "OK",
@@ -34,8 +105,12 @@
       "running": "Running",
       "skipped": "Skipped"
     },
-    "title": "Trial gate run",
     "wholeRepository": "whole repository"
+  },
+  "gateProgress": {
+    "first": "The first gate is running, command {{current}} of {{total}}",
+    "label": "Gate progress",
+    "view": "View gate"
   },
   "lines": {
     "autonomy": "Autonomy: {{line}}",
@@ -44,6 +119,16 @@
       "1": "Level 1: prepares the change"
     },
     "title": "Lines of work"
+  },
+  "marks": {
+    "failed": "Failed",
+    "interrupted": "Interrupted",
+    "running": "Running"
+  },
+  "menu": {
+    "label": "More actions",
+    "switchOff": "Switch project off",
+    "switchOn": "Switch project on"
   },
   "module": {
     "dependsOn": "Depends on modules",
@@ -78,6 +163,10 @@
   "noFolder": "Folder missing",
   "noOrigin": "No origin",
   "off": "Off",
+  "openTasks": {
+    "board": "Open board",
+    "title": "Open tasks"
+  },
   "page": {
     "noRepository": "There is no repository in {{path}}",
     "noRepositoryHint": "Enter the new folder in the “Folder” field and save. The project settings are kept.",
@@ -89,10 +178,30 @@
     "runGate": "Run the gate",
     "settings": "Project settings"
   },
+  "remove": {
+    "blocked": "The project has an open run. Finish or discard it first.",
+    "pending": "Removing",
+    "viewRuns": "View runs",
+    "waits": "The gate is running. The project disappears when it ends."
+  },
   "state": "Status",
   "status": {
     "needs-fix": "Needs fixing",
     "ready": "Ready",
     "unchecked": "Not checked"
+  },
+  "switchedOff": {
+    "hint": "Nothing new starts, and the Guard checks stop too. Runs under way finish and wait for your decision.",
+    "title": "The project is switched off"
+  },
+  "tabs": {
+    "config": "Configuration",
+    "gate": "Gate",
+    "overview": "Overview"
+  },
+  "tiles": {
+    "checks": "Enabled checks",
+    "checksValue": "{{enabled}} of {{total}}",
+    "openTasks": "Open tasks"
   }
 }

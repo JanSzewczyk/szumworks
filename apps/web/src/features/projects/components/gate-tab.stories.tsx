@@ -1,0 +1,56 @@
+import { expect, fn } from "storybook/test";
+import preview from "#.storybook/preview";
+
+import { gateRun, project } from "../test/story-data";
+import { GateTab } from "./gate-tab";
+
+const meta = preview.meta({
+  args: {
+    onRun: fn(),
+    project: project(),
+    run: gateRun("passed", ["passed", "passed", "passed"])
+  },
+  component: GateTab
+});
+
+export const Passed = meta.story({});
+
+Passed.test("Says that everything passed and runs the gate again", async ({ args, canvas, userEvent }) => {
+  await expect(canvas.getByRole("heading", { name: "All commands passed" })).toBeVisible();
+  await userEvent.click(canvas.getByRole("button", { name: "Run the gate" }));
+  await expect(args.onRun).toHaveBeenCalledOnce();
+});
+
+export const Failed = meta.story({ args: { run: gateRun("failed", ["passed", "failed", "skipped"]) } });
+
+Failed.test("Names the command that failed", async ({ canvas }) => {
+  await expect(canvas.getByRole("heading", { name: "npm run type-check failed" })).toBeVisible();
+});
+
+export const Running = meta.story({ args: { run: gateRun("running", ["passed", "running", "pending"]) } });
+
+Running.test("Counts the commands and does not start a second run", async ({ canvas }) => {
+  await expect(canvas.getByRole("heading", { name: "Running command 2 of 3" })).toBeVisible();
+  await expect(canvas.getByRole("button", { name: /The gate is running/ })).toBeDisabled();
+});
+
+export const Interrupted = meta.story({ args: { run: gateRun("interrupted", ["passed", "skipped", "skipped"]) } });
+
+Interrupted.test("Says the remaining commands were skipped", async ({ canvas }) => {
+  await expect(canvas.getByRole("heading", { name: "The gate was interrupted" })).toBeVisible();
+  await expect(canvas.getByText(/remaining commands were skipped/)).toBeVisible();
+});
+
+export const NeverRun = meta.story({ args: { run: null } });
+
+NeverRun.test("Lists the commands the gate will run", async ({ canvas }) => {
+  await expect(canvas.getByText("3 commands on a fresh copy of main")).toBeVisible();
+  await expect(canvas.getByText("npm ci")).toBeVisible();
+  await expect(canvas.getByText("npm run test")).toBeVisible();
+});
+
+export const NoFolder = meta.story({ args: { project: project({ folderState: "missing" }) } });
+
+NoFolder.test("Cannot run without the folder", async ({ canvas }) => {
+  await expect(canvas.getByRole("button", { name: "Run the gate" })).toBeDisabled();
+});
