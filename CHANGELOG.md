@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.12.0](https://github.com/JanSzewczyk/szumworks/compare/v0.11.0...v0.12.0) (2027-01-02)
+
+### Features
+
+* **team:** edit and remove an agent on its page ([6d734e6](https://github.com/JanSzewczyk/szumworks/commit/6d734e6e9f2014819e72f9319ce36eb6650a2c0b))
+
+### Documentation
+
+* link the pull request of step 16 in the plan ([4e480e8](https://github.com/JanSzewczyk/szumworks/commit/4e480e8bd0059e765ce80e66d524a837c9fe1a65))
+
 ## [0.11.0](https://github.com/JanSzewczyk/szumworks/compare/v0.10.0...v0.11.0) (2027-01-02)
 
 ### Features
