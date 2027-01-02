@@ -14,8 +14,6 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableHead,
-  TableHeader,
   TableRow,
   toast
 } from "@szum-tech/design-system";
@@ -35,6 +33,7 @@ import { queries, queryClient, unwrap } from "~/api/queries";
 
 import { checkState, formatTime } from "./labels";
 import { RoutinesTable } from "./routines-table";
+import { ScheduleHeader } from "./schedule-header";
 
 type CheckRowProps = {
   check: Check;
@@ -139,6 +138,7 @@ function Routines({ project, routines, members }: RoutinesProps) {
   const start = useMutation({
     mutationFn: ({ kind }: Routine) => unwrap(runRoutine(project.id, kind)),
     onError: (error) => toast.error(error.message),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: queries.routines().queryKey }),
     onSuccess: ({ id }) => navigate({ params: { runId: id }, to: "/runs/$runId" })
   });
 
@@ -181,18 +181,7 @@ export function SchedulePage({ projects, checks, routines, members, factoryEnabl
             <h2 className="text-heading-h3">{project.name}</h2>
             {project.enabled ? null : <p className="text-mute">{t("projectOff")}</p>}
             <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("check")}</TableHead>
-                  <TableHead>{t("enabled")}</TableHead>
-                  <TableHead>{t("frequency")}</TableHead>
-                  <TableHead>{t("lastRun")}</TableHead>
-                  <TableHead>{t("result")}</TableHead>
-                  <TableHead>
-                    <span className="sr-only">{t("common:actions")}</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
+              <ScheduleHeader columns={[t("check"), t("enabled"), t("frequency"), t("lastRun"), t("result")]} />
               <TableBody>
                 {checks
                   .filter((check) => check.projectId === project.id)

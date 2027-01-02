@@ -58,10 +58,33 @@ The “Create a board on GitHub” button in Tasks creates a private `Szumworks`
 
 “Run” on a task in Ready prepares a change for you to approve. The steps: prepare, gate before the change, build, tests, gate, review, fixes, your decision, publish.
 
-- The project needs a GitHub remote, the task's line at level 1 or higher, and a developer and a reviewer in the team; a tester is optional. A task has one open run at a time; runs of different tasks, also in one project, are not limited and do not see each other's changes.
+- The project needs a GitHub remote, the task's line at level 1 or higher, and a developer and a reviewer in the team; a tester is optional. A task has one open run at a time. The factory's limits apply to runs you start by hand too; at a limit the start is refused with the reason.
 - Agents work in a separate worktree, signed in through `claude auth login`. They cannot push, reach GitHub or this app, or read your own checkout except its `.git` folder. On macOS the gate's commands run in a sandbox too; on other systems they do not.
 - Approving pushes the branch `szumworks/<id>` and opens a pull request. Nothing is merged until you press Merge, which needs green CI or a repository without checks.
 - Stopping the server interrupts a run; the next start continues from the interrupted step.
+
+## Factory
+
+The Foreman takes tasks from Ready by itself: every minute, highest priority first, then the oldest. It uses no model. Everything is off in a new installation; you switch on the factory (dashboard), the project and its lines (team page), and only you move a task to Ready.
+
+- It starts work only in a project with a green gate, on a line at level 1 or higher.
+- Limits (Settings → Factory): 2 runs at once, 1 per project, 2 changes per project waiting for you (changes under way count), 2 rounds of fixes, and a daily budget you set yourself; after 10 runs an amount is suggested. The budget holds back new runs, so those under way may go over it.
+- Switching the factory or a project off stops new runs at once. Runs under way finish and wait for your decision.
+- A change you send back while its project is full waits for a place and goes on by itself.
+
+Recurring work, set per project in the schedule and off by default:
+
+| Work                | Default       | Who                | Result                                    |
+| ------------------- | ------------- | ------------------ | ----------------------------------------- |
+| Dependency updates  | weekly        | developer          | a change to approve; major versions are asked about |
+| Test gaps           | every 2 weeks | tester or reviewer | up to 5 ideas                             |
+| Dead code           | monthly       | reviewer or tester | one idea for a removal                    |
+| Repository settings | quarterly     | the server         | a report                                  |
+| Issue triage        | daily         | specialist         | ideas from GitHub issues and check results |
+
+- It needs the maintenance line and obeys the same limits, budget and switches. After sleep a missed time is caught up once.
+- The first three follow the skills `code-quality:update-deps`, `typescript:coverage-gaps` and `typescript:dead-code`, which have to be installed in Claude Code.
+- Agents never reach GitHub: the server reads the issues and the repository's settings and hands over what is needed. Issue text is treated as data, and triage can only add ideas.
 
 ## Data
 
