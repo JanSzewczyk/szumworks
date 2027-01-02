@@ -89,7 +89,7 @@
       "title": "Ustawienia repozytorium"
     },
     "triage": {
-      "result": "Issue i wyniki kontroli jako Pomysły",
+      "result": "Issue jako Pomysły, przyczyny w zadaniach Strażnika",
       "title": "Selekcja zgłoszeń"
     }
   },

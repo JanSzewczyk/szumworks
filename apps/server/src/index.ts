@@ -220,6 +220,7 @@ const foreman = createForeman({
 const scheduler = createScheduler({
   catalogFingerprint,
   database: storage.database,
+  enrichments: routines,
   probes: createProbes({ catalog: agentCatalog, gate, gh, repository, team }),
   published: board.published,
   repository,
