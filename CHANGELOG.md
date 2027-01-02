@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.6.0](https://github.com/JanSzewczyk/szumworks/compare/v0.5.0...v0.6.0) (2027-01-02)
+
+### Features
+
+* **team:** add the agent page with adding to a project ([f8a2af0](https://github.com/JanSzewczyk/szumworks/commit/f8a2af090b6253a60499e2450e498cd9bc4a4cd8))
+
+### Documentation
+
+* link the pull request of step 11 in the plan ([448b8bd](https://github.com/JanSzewczyk/szumworks/commit/448b8bd16abbb08ac3e4ddbf0fa95d4917b80966))
+
 ## [0.5.0](https://github.com/JanSzewczyk/szumworks/compare/v0.4.0...v0.5.0) (2027-01-02)
 
 ### Features
