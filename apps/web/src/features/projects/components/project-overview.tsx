@@ -110,7 +110,7 @@ type TargetProps = {
 /** The link to where the reason can be dealt with. */
 function ReasonLink({ project, reason: { kind, runId, taskId }, ...props }: TargetProps) {
   if (runId) return <Link {...props} params={{ runId }} to="/runs/$runId" />;
-  if (taskId) return <Link {...props} search={{ task: taskId }} to="/tasks" />;
+  if (taskId) return <Link {...props} search={{ projectId: project.id, task: taskId }} to="/tasks" />;
   const tabs: Partial<Record<ReasonKind, ProjectTab>> = {
     [ReasonKind.GATE_FAILS]: "gate",
     [ReasonKind.UNCHECKED]: "schedule"
@@ -177,7 +177,7 @@ function Tiles({ projectId, commits, openTasks, checks, details }: TilesProps) {
       <div className="flex flex-col gap-1">
         <dt className="text-mute">{t("tiles.openTasks")}</dt>
         <dd className="text-heading-h2">
-          <Link className="hover:underline" to="/tasks">
+          <Link className="hover:underline" search={{ projectId }} to="/tasks">
             {openTasks}
           </Link>
         </dd>
@@ -206,12 +206,13 @@ function Tiles({ projectId, commits, openTasks, checks, details }: TilesProps) {
 }
 
 type AsideProps = {
+  projectId: string;
   events: ProjectActivity["events"];
   openTasks: Array<Task>;
 };
 
 /** The column beside the overview: recent events above open tasks. */
-function Aside({ events, openTasks }: AsideProps) {
+function Aside({ projectId, events, openTasks }: AsideProps) {
   const { t } = useTranslation(["projects", "tasks"]);
   if (events.length === 0 && openTasks.length === 0) return null;
 
@@ -226,7 +227,9 @@ function Aside({ events, openTasks }: AsideProps) {
         <Section
           action={
             <Button asChild size="xs" variant="ghost">
-              <Link to="/tasks">{t("openTasks.board")}</Link>
+              <Link search={{ projectId }} to="/tasks">
+                {t("openTasks.board")}
+              </Link>
             </Button>
           }
           title={t("openTasks.title")}
@@ -239,7 +242,7 @@ function Aside({ events, openTasks }: AsideProps) {
               >
                 <Link
                   className="text-body-sm min-w-0 wrap-anywhere hover:underline"
-                  search={{ task: task.id }}
+                  search={{ projectId, task: task.id }}
                   to="/tasks"
                 >
                   {task.title}
@@ -413,7 +416,16 @@ export function ProjectOverview({
 
         {present ? (
           <Section
-            action={<span className="text-mute me-auto">{t("activity.length")}</span>}
+            action={
+              <>
+                <span className="text-mute me-auto">{t("activity.length")}</span>
+                <Button asChild size="xs" variant="ghost">
+                  <Link search={{ projectId: project.id }} to="/runs">
+                    {t("activity.runs")}
+                  </Link>
+                </Button>
+              </>
+            }
             title={t("activity.title")}
           >
             <React.Suspense fallback={<Skeleton className="h-52 w-full" />}>
@@ -423,7 +435,7 @@ export function ProjectOverview({
         ) : null}
       </div>
 
-      <Aside events={events} openTasks={openTasks} />
+      <Aside events={events} openTasks={openTasks} projectId={project.id} />
     </div>
   );
 }

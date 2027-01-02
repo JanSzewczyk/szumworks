@@ -899,9 +899,9 @@ export function createEngine(options: EngineOptions) {
       while (active.has(runId)) await active.get(runId)?.finished;
     },
 
-    list(): Result<Array<RunSummary>> {
+    list(projectId?: string): Result<Array<RunSummary>> {
       try {
-        return [null, runs.list()];
+        return [null, runs.list(projectId)];
       } catch (error) {
         return [categorizeServiceError(error, "List runs"), null];
       }

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { CiState } from "@szumworks/shared/types/run";
+import { CiState, RunStatus } from "@szumworks/shared/types/run";
 import { inputOf } from "@szumworks/shared/utils/task";
 import { expect, test } from "vitest";
 import { decide, details, ok, run, sh, startWorld, taskState, walked, world, writes } from "#engine/test-world";
@@ -136,4 +136,19 @@ test("a second run of the same task is refused", async () => {
   expect(second[0]?.code).toBe("already-exists");
   await world.engine.idle(first[1]?.id ?? "");
   expect(readFileSync(path.join(world.repo, "app/a.txt"), "utf8")).toBe("hello\n");
+});
+
+test("the runs of one project are listed even when newer ones of another fill the whole list", async () => {
+  const id = await run();
+  const [listed] = ok(world.engine.list());
+  const row = world.runs.find(id);
+  if (!row || !listed) throw new Error("The run is missing");
+  world.time += 1000;
+  for (let index = 0; index <= 100; index += 1) {
+    world.runs.create({ ...row, projectId: "other", status: RunStatus.DISCARDED });
+  }
+
+  expect(ok(world.engine.list()).filter((item) => item.status === RunStatus.DISCARDED)).toHaveLength(100);
+  expect(ok(world.engine.list(listed.projectId)).map((item) => item.id)).toEqual([id]);
+  expect(ok(world.engine.list("other"))).toHaveLength(100);
 });

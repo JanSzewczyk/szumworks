@@ -67,6 +67,16 @@ NothingWaits.test("Shows the counts and the open tasks only", async ({ canvas })
   await expect(canvas.queryByText("Something finished")).not.toBeInTheDocument();
 });
 
+NothingWaits.test("Leads to the tasks and runs of this project", async ({ canvas }) => {
+  await expect(canvas.getByRole("link", { name: "Open board" })).toHaveAttribute("href", "/tasks?projectId=store");
+  await expect(canvas.getByRole("link", { name: "1" })).toHaveAttribute("href", "/tasks?projectId=store");
+  await expect(canvas.getByRole("link", { name: "All runs" })).toHaveAttribute("href", "/runs?projectId=store");
+  await expect(canvas.getByRole("link", { name: "Describe the templates in the README" })).toHaveAttribute(
+    "href",
+    "/tasks?projectId=store&task=readme"
+  );
+});
+
 export const NeedsAttention = meta.story({
   args: {
     latestRun: gateRun("failed", ["passed", "passed", "failed"]),

@@ -2,6 +2,8 @@
 
 "Run" on a ready task prepares a change for the user to approve.
 
+`/runs` lists every open run and the newest 100 finished ones; `?projectId=`, set by the project filter, does the same for one project.
+
 ## Before a run starts
 
 - The project has a GitHub remote.

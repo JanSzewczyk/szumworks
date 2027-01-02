@@ -1,5 +1,7 @@
+import { Button } from "@szum-tech/design-system";
 import type { Project } from "@szumworks/shared/schemas/project";
-import { FolderGit2Icon, FolderIcon, GlobeIcon } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { FolderGit2Icon, FolderIcon, GlobeIcon, PlusIcon } from "lucide-react";
 import type * as React from "react";
 import { useTranslation } from "react-i18next";
 
@@ -30,7 +32,7 @@ export function ProjectHeader({
   onSwitch,
   onRemove
 }: ProjectHeaderProps) {
-  const { t } = useTranslation("projects");
+  const { t } = useTranslation(["projects", "tasks"]);
   const repository = project.remoteUrl === null ? null : repositoryLink(project.remoteUrl);
   const technologies = [...new Set(project.modules.map((module) => module.technology).filter(Boolean))].join(", ");
 
@@ -41,16 +43,24 @@ export function ProjectHeader({
           <h1 className="text-heading-h1">{project.name}</h1>
           <StatusBadges checking={checking} project={project} />
         </div>
-        <ProjectMenu
-          label={t("menu.label")}
-          menuRef={menuRef}
-          onRemove={onRemove}
-          onRescan={onRescan}
-          onSwitch={onSwitch}
-          project={project}
-          switching={switching}
-          variant="outline"
-        />
+        <div className="flex items-center gap-2">
+          <Button asChild variant="outline">
+            <Link search={{ projectId: project.id, task: "new" }} to="/tasks">
+              <PlusIcon />
+              {t("tasks:add")}
+            </Link>
+          </Button>
+          <ProjectMenu
+            label={t("menu.label")}
+            menuRef={menuRef}
+            onRemove={onRemove}
+            onRescan={onRescan}
+            onSwitch={onSwitch}
+            project={project}
+            switching={switching}
+            variant="outline"
+          />
+        </div>
       </div>
       <div className="text-mute flex flex-wrap items-center gap-x-5 gap-y-1">
         {repository ? (

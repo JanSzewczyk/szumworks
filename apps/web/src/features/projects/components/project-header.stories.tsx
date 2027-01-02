@@ -1,5 +1,6 @@
 import { expect, fn, screen } from "storybook/test";
 import preview from "#.storybook/preview";
+import { withRouter } from "#.storybook/with-router";
 
 import { project } from "../test/story-data";
 import { ProjectHeader } from "./project-header";
@@ -13,7 +14,8 @@ const meta = preview.meta({
     project: project(),
     switching: false
   },
-  component: ProjectHeader
+  component: ProjectHeader,
+  decorators: [withRouter]
 });
 
 export const Ready = meta.story({});
@@ -40,6 +42,13 @@ Ready.test("Offers to scan again, switch off and remove", async ({ args, canvas,
   await userEvent.click(await canvas.findByRole("button", { name: "More actions" }));
   await userEvent.click(await screen.findByRole("menuitem", { name: "Scan again" }));
   await expect(args.onRescan).toHaveBeenCalledOnce();
+});
+
+Ready.test("Leads to a new task of this project", async ({ canvas }) => {
+  await expect(canvas.getByRole("link", { name: "Add task" })).toHaveAttribute(
+    "href",
+    "/tasks?projectId=store&task=new"
+  );
 });
 
 export const SwitchedOff = meta.story({ args: { project: project({ enabled: false, status: "needs-fix" }) } });

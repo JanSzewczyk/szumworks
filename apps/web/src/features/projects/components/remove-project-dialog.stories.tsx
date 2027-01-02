@@ -13,7 +13,8 @@ const meta = preview.meta({
     onOpenChange: fn(),
     onRemove: fn(),
     open: true,
-    pending: false
+    pending: false,
+    projectId: "store"
   },
   component: RemoveProjectDialog,
   decorators: [withRouter]
@@ -34,7 +35,7 @@ OpenRun.test("Says why it cannot be removed and leads to the runs", async () => 
   /** The dialog fades in. */
   await waitFor(() => expect(message).toBeVisible());
   await expect(screen.getByRole("button", { name: "Remove project" })).toBeDisabled();
-  await expect(screen.getByRole("link", { name: "View runs" })).toBeVisible();
+  await expect(screen.getByRole("link", { name: "View runs" })).toHaveAttribute("href", "/runs?projectId=store");
 });
 
 export const WaitingForGate = meta.story({ args: { gateRunning: true, pending: true } });

@@ -3,8 +3,12 @@ import { queryOptions } from "@tanstack/react-query";
 import { unwrap } from "~/lib/query-client";
 import { getRun, getRunDiff, listRuns, TRIAL_RUNS } from "./runs";
 
-export function runsQueryOptions() {
-  return queryOptions({ queryFn: () => unwrap(listRuns()), queryKey: ["runs"] });
+/** The key of every list starts with that of the whole one, so invalidating it reaches them all. */
+export function runsQueryOptions(projectId?: string) {
+  return queryOptions({
+    queryFn: () => unwrap(listRuns(projectId)),
+    queryKey: projectId === undefined ? ["runs"] : ["runs", { projectId }]
+  });
 }
 
 export function runQueryOptions(id: string) {

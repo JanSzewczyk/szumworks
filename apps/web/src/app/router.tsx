@@ -104,13 +104,21 @@ const dashboardRoute = createRoute({
   path: "/dashboard"
 });
 
+/** `?projectId=` narrows a list to one project. */
+function projectSearch(search: Record<string, unknown>): { projectId?: string } {
+  return typeof search.projectId === "string" ? { projectId: search.projectId } : {};
+}
+
 const tasksRoute = createRoute({
   component: function TasksRoute() {
     const navigate = tasksRoute.useNavigate();
+    const { task, projectId } = tasksRoute.useSearch();
     return (
       <TasksPage
-        onOpenChange={(task) => void navigate({ replace: true, search: task ? { task } : {} })}
-        openId={tasksRoute.useSearch().task}
+        onOpenChange={(next) => void navigate({ replace: true, search: { projectId, task: next } })}
+        onProjectChange={(next) => void navigate({ replace: true, search: { projectId: next, task } })}
+        openId={task}
+        projectId={projectId}
       />
     );
   },
@@ -126,15 +134,31 @@ const tasksRoute = createRoute({
     await Promise.all(projects.map((project) => load(teamQueryOptions(project.id))));
   },
   path: "/tasks",
-  validateSearch: (search: Record<string, unknown>): { task?: string } =>
-    typeof search.task === "string" ? { task: search.task } : {}
+  validateSearch: (search: Record<string, unknown>): { projectId?: string; task?: string } => ({
+    ...projectSearch(search),
+    ...(typeof search.task === "string" ? { task: search.task } : {})
+  })
 });
 
 const runsRoute = createRoute({
-  component: RunsPage,
+  component: function RunsRoute() {
+    const navigate = runsRoute.useNavigate();
+    return (
+      <RunsPage
+        onProjectChange={(projectId) => void navigate({ replace: true, search: { projectId } })}
+        projectId={runsRoute.useSearch().projectId}
+      />
+    );
+  },
   getParentRoute: () => rootRoute,
-  loader: () => load(runsQueryOptions()),
-  path: "/runs"
+  /** Annotated: `loader` is sorted before `loaderDeps`, so its type cannot be inferred from there. */
+  loader: async ({ deps }: { deps: { projectId?: string | undefined } }) => {
+    const projects = await load(projectsQueryOptions());
+    await load(runsQueryOptions(projects.find((project) => project.id === deps.projectId)?.id));
+  },
+  loaderDeps: ({ search: { projectId } }) => ({ projectId }),
+  path: "/runs",
+  validateSearch: projectSearch
 });
 
 const runRoute = createRoute({

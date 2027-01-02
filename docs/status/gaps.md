@@ -16,6 +16,8 @@
 | Factory | No working hours for the Foreman |
 | Team | Agent sources are read-only |
 | Flows | Shared by all projects and name roles, not members |
+| Gate | A step's output has no exit code line, "Copy" or "Show whole output" |
+| Project page | No running time on a run in progress or a running check; an outdated agent name has no "View team" link; the repository card shows "None" instead of "From GitHub" for an empty description |
 
 ## Built differently than planned
 

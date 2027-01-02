@@ -18,6 +18,8 @@ Slices: `autonomy`, `board`, `claude-usage`, `dashboard`, `evaluations`, `factor
 
 [router.tsx](../../apps/web/src/app/router.tsx): `/`, `/dashboard`, `/tasks`, `/runs`, `/runs/$runId`, `/schedule`, `/statistics`, `/evaluations`, `/evaluations/new`, `/evaluations/$evaluationId`, `/evaluations/runs/$runId`, `/flows`, `/projects`, `/projects/new` (the project list with the add-project dialog open), `/projects/$projectId`, `/team`, `/team/$projectId`, `/team/$projectId/new`, `/team/$projectId/$memberId`, `/team/catalog`, `/team/templates/$templateId`, `/settings`.
 
+`?projectId=` narrows `/tasks`, `/runs` and `/statistics` to one project; `?task=` on `/tasks` opens a task, or a new one with `task=new`.
+
 ## Data
 
 - TanStack Query; keys and `queryOptions` live in each slice's `api/query-options.ts`.

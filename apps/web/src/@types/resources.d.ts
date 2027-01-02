@@ -406,6 +406,7 @@ export default interface Resources {
     "activity": {
       "length": "3 miesiące",
       "period": "Ostatnie 3 miesiące",
+      "runs": "Wszystkie przebiegi",
       "series": {
         "checks": "Kontrole",
         "commits": "Commity",
@@ -1006,6 +1007,8 @@ export default interface Resources {
     "moduleOrder": "Kolejność modułów",
     "none": "Nie było jeszcze żadnego przebiegu",
     "noneHint": "Otwórz zadanie w stanie Gotowe i naciśnij „Uruchom”.",
+    "noneOfProject": "Ten projekt nie ma przebiegów",
+    "noneOfProjectHint": "Wybierz inny projekt albo pokaż wszystkie.",
     "notes": {
       "earlier": "Uwagi do wcześniejszych wersji",
       "none": "Brak uwag do obecnej wersji zmiany.",
@@ -1079,6 +1082,7 @@ export default interface Resources {
       "title": "Raport"
     },
     "reverted": "Cofnięto zmiany w plikach, których ten członek zespołu nie może zmieniać",
+    "showAll": "Pokaż wszystkie przebiegi",
     "startedAt": "Start",
     "starting": "Przebieg się zaczyna",
     "state": "Stan",

@@ -80,7 +80,7 @@ export function runReadRoutes(root: string, source: RunSource): Hono {
 export function runRoutes({ engine, runs }: { engine: Engine; runs: RunRepository }): Hono {
   const app = new Hono();
 
-  app.get(ApiPath.RUNS, (c) => reply(c, engine.list()));
+  app.get(ApiPath.RUNS, (c) => reply(c, engine.list(c.req.query("projectId"))));
 
   app.post(ApiPath.RUNS, async (c) => {
     const [bodyError, input] = await readBody(c, RunStartSchema);
