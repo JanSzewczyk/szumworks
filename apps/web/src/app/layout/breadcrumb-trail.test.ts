@@ -32,15 +32,9 @@ test.each([
   ["/team/guard", [TEAM, { label: "Strażnik projektu" }]],
   ["/team/catalog", [TEAM, { label: "Katalog agentów i skilli" }]],
   ["/team/$agentId", [TEAM, { label: "Recenzent" }]],
-  ["/team/templates/$templateId", [TEAM, { label: "Recenzent" }]]
+  ["/team/templates/$templateId", [TEAM, { label: "Nowy agent" }]]
 ])("the trail of %s", (path, trail) => {
   expect(breadcrumbTrail(path, { flowId: "task", projectId: "p1", templateId: "t1" }, NAMES)).toEqual(trail);
-});
-
-test("an agent that does not exist yet has a name of its own", () => {
-  const trail = breadcrumbTrail("/team/templates/$templateId", { templateId: "new" }, {});
-
-  expect(trail).toEqual([TEAM, { label: "Nowy agent" }]);
 });
 
 test("a flow that does not exist leaves only the way back to the list", () => {

@@ -1,20 +1,15 @@
+import type { TemplateInput } from "@szumworks/shared/schemas/team";
 import { useMutation } from "@tanstack/react-query";
 import { queryClient, unwrap } from "~/lib/query-client";
 import { templatesQueryOptions } from "../api/query-options";
-import { removeTemplate } from "../api/team";
+import { createTemplate } from "../api/team";
 
-type Callbacks = {
-  onError(error: Error): void;
-  onRemoved(): Promise<void>;
-};
-
-export function useRemoveTemplate({ onError, onRemoved }: Callbacks) {
+export function useAddAgent({ onAdded }: { onAdded(): Promise<void> }) {
   return useMutation({
-    mutationFn: (id: string) => unwrap(removeTemplate(id)),
-    onError,
+    mutationFn: (input: TemplateInput) => unwrap(createTemplate(input)),
     onSuccess() {
       void queryClient.invalidateQueries({ queryKey: templatesQueryOptions().queryKey, refetchType: "none" });
-      return onRemoved();
+      return onAdded();
     }
   });
 }

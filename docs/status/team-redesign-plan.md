@@ -55,7 +55,7 @@ Each step is its own PR with tests or stories, `pl` + `en` texts, `npm run i18n:
 
 Redirects:
 
-- `/team/templates/$templateId` → `/team/$agentId`; `new` → `/team` with the dialog open.
+- `/team/templates/$templateId` → `/team/$agentId` (step 16); `new` → `/team` with the dialog open (step 17).
 - `/team/$projectId/new` and `/team/$projectId/$memberId` → the same page under `/projects/$projectId/team`.
 - `/team/$projectId` has the same shape as `/team/$agentId`: the loader looks for an agent first, then for a project, and
   redirects when it finds a project.
@@ -100,7 +100,7 @@ Every form uses React Hook Form with a Zod resolver, as the app does today.
   typed value differs from the saved one, like `FactoryFormSchema`; a custom resolver when the rules depend
   on data outside the form, like `memberResolver`. No `useState` for field values.
 - Fields through `Controller` and `components/ui/form-fields.tsx`. A new kind of field goes there, not into a page.
-- One `Controller` per field, with its error under the field. Today `template-page.tsx` keeps all settings in one
+- One `Controller` per field, with its error under the field. `template-page.tsx` keeps all settings in one
   `settings` field and shows its errors together at the bottom; the new agent form does not copy that.
   `settingsProblems` returns texts without a field, so the form schema names the field; the server keeps `settingsProblems`.
 - A failed save goes to `root.server` and is shown with `SaveError`; the dialog stays open with the typed values.
@@ -112,8 +112,8 @@ Every form uses React Hook Form with a Zod resolver, as the app does today.
 | Unattended work | `ContainerFormSchema`, moved from `settings` to `factory` | 6 |
 | Foreman in a project | `ForemanProjectSchema`: the switch of each line, and on, frequency and who per routine, turned into the bodies of `ServiceSchema` and `RoutineSettingsSchema` | 7 |
 | Guard in a project | `GuardProjectSchema`: `CheckSettingsSchema` per check | 9 |
-| Add an agent, both steps | One `useForm` for the whole dialog, form schema built on `TemplateInputSchema`: description required for "own description", reference for the other bases. Step 1 sets `base`, "Next" validates only it (`trigger`), "Back" loses nothing | 17 |
-| Edit an agent | The same form component, filled from the agent | 16 |
+| Add an agent, both steps | One `useForm` for the whole dialog with `AgentFormSchema` (built on `MemberSettingsSchema`, because the fields show the defaults): description required for "own description", reference for the other bases. Step 1 sets `base`, "Next" validates only it (`trigger`), "Back" loses nothing | 17 |
+| Edit an agent | The same `AgentFields` and `AgentFormSchema`, filled from the agent | 16 |
 | Add to project | Project plus `scope` and `isDefault` of `MemberInputSchema` | 11 |
 | Project team member | Existing `member-form.tsx` (`memberResolver`), moved without changes | 3 |
 
@@ -354,7 +354,7 @@ Data:
   dialog with the project, scope and, for a developer, "default" (no board yet). It creates a member without overrides.
   A project with one module is not asked about the scope; one that has the agent can be chosen again. The page marks a
   missing base at the base too: an agent in no project has no row to show it.
-- Until steps 16 and 17, "Edit" and "Add agent" open today's `/team/templates/$templateId`.
+- Until step 17, "Add agent" opens today's `/team/templates/new`.
 - "Base missing" exists only on `Member` (`baseMissing`). For an agent without projects compare its base with the catalog.
   A member that overrides the base says nothing about the agent's.
 - Removed: `no-projects.tsx`, the template list on the project team page, the project `Select`.
@@ -370,10 +370,12 @@ Data:
   that project, so they are added from its Team tab.
 - To check: whether the catalog lists the subagents built into Claude Code (Explore, Plan). They have no file, so
   probably not.
-- The `/team/templates/*` redirects come with step 17.
-- Edit: the same form. It names the projects that get the change; `updateTemplate` already records new member versions and
-  keeps the project's differences.
-- Delete: disabled with the reason while a project uses the agent (`errors:templateInUse`) or when it is built-in.
+- The redirect of `/team/templates/$templateId` comes with step 16, which removes the old editor; the one of `new` with step 17.
+- Edit: the same form (`AgentFields`). It names the projects that get the change; `updateTemplate` already records new
+  member versions and keeps the project's differences. The form shows the defaults for what the agent leaves out, and
+  `agentInput` keeps it left out. "Change" at the base opens today's kind and name until step 17 brings the catalog picker.
+- Delete: in the menu of the agent page. Its dialog is disabled with the reason while a project uses the agent or when it is
+  built-in: a disabled menu item could not give the reason by touch.
 - Saved agents live in Szumworks. No `.claude/agents` file is written.
 
 ## 5. Foreman page
@@ -425,7 +427,7 @@ Data:
 | Place | Change | Step |
 | --- | --- | --- |
 | Project configuration, lines | Line switches read-only, with a link to the foreman; the level stays editable | 7 |
-| `router.tsx`, `breadcrumb-trail.ts` and its test | New routes and redirects, search params | 3, 5, 8, 10, 11, 13, 17, 18 |
+| `router.tsx`, `breadcrumb-trail.ts` and its test | New routes and redirects, search params | 3, 5, 8, 10, 11, 13, 16, 17, 18 |
 | Links to `/team/$projectId` (`routine-member.tsx`, `project-schedule.tsx`, `project-overview.tsx`, `catalog-page.tsx`, `member-card.tsx`, `member-page.tsx`) | Lead to the project team | 3 |
 | `template-page.tsx` | Replaced by the agent page and the dialog | 11, 16, 17 |
 | `factory-bar.tsx` | No switch: state and a link to `/team/foreman` | 5 |

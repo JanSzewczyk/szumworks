@@ -25,6 +25,12 @@
     "prompts": "Different engine instructions",
     "sdk": "Claude Code {{from}} → {{to}}"
   },
+  "discard": {
+    "confirm": "Discard",
+    "hint": "What you changed here is not saved.",
+    "stay": "Keep editing",
+    "title": "Discard the changes?"
+  },
   "failed": "That did not work",
   "folder": "Folder",
   "model": "Model",

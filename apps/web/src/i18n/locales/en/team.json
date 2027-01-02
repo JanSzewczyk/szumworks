@@ -4,6 +4,11 @@
   "addTemplate": "Add agent",
   "addToProject": "Add to project",
   "addTriage": "Add issue triage",
+  "agentDialog": {
+    "extra": "Extra instructions",
+    "noBase": "This is the agent’s whole instruction, because it has no base.",
+    "noBaseLabel": "What it is responsible for"
+  },
   "base": "Base",
   "baseKind": "Base kind",
   "baseKinds": {
@@ -14,6 +19,8 @@
   },
   "builtIns": "Built-in",
   "catalogLink": "Agent and skill catalog",
+  "changeBase": "Change",
+  "changeBaseLabel": "Change the base",
   "chooseModule": "Choose a module",
   "clearFilters": "Clear filters",
   "command": "Command",
@@ -98,6 +105,7 @@
     "turns_other": "{{count}} turns"
   },
   "maybe": " Maybe: {{names}}.",
+  "moreActions": "More actions",
   "newMember": "New team member",
   "newTemplate": "New agent",
   "noBase": "Base missing",
@@ -134,11 +142,18 @@
   "places_one": "{{first}} and {{count}} other",
   "places_other": "{{first}} and {{count}} others",
   "propose": "Propose a team",
+  "removeAgent": {
+    "builtin": "This agent is built in, so it can only be edited.",
+    "done": "Agent removed",
+    "inUse": "It works in: {{projects}}. Remove it from the teams of these projects first.",
+    "label": "Remove agent",
+    "pending": "Removing…",
+    "title": "Remove {{name}}?",
+    "unused": "No project uses it. This cannot be undone."
+  },
   "removeMember": "Remove member",
   "removeMemberHint": "Its settings and version history are removed.",
   "removeMemberTitle": "Remove {{name}} from the team?",
-  "removeTemplate": "Remove agent",
-  "removeTemplateTitle": "Remove agent {{name}}?",
   "reset": "Reset",
   "role": "Role",
   "roles": {
@@ -161,13 +176,11 @@
     "work": "Work"
   },
   "template": "Agent",
-  "templateChange": "The change goes to the teams of: {{projects}}. It does not override project settings.",
+  "templateChange": "The change goes to the projects: {{projects}}. It does not override project settings.",
   "templateCreated": "Agent created",
   "templateNotCreated": "The agent was not created",
   "templateSaved": "Agent saved",
   "templates": "Agents",
-  "templateTitle": "Agent: {{name}}",
-  "templateUnused": "No team uses it.",
   "title": "Team",
   "unknownName": "This name is not in the catalog.",
   "waitingMember": "Waiting for another member",

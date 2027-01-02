@@ -1,4 +1,5 @@
 import type { Project } from "@szumworks/shared/schemas/project";
+import * as React from "react";
 import { expect, fn, mocked, screen, waitFor } from "storybook/test";
 import preview from "#.storybook/preview";
 
@@ -73,6 +74,39 @@ Open.test("Stays open with the reason when it was refused", async ({ args, userE
 
   await expect(await screen.findByRole("alert")).toHaveTextContent("There is no such project");
   await expect(screen.getByRole("combobox", { name: "Project" })).toHaveTextContent("blog");
+});
+
+/** The page knows about the new project before the dialog is told that it was added. */
+const answer: { send?(): void } = {};
+
+export const Adding = meta.story({
+  render: function Page(args) {
+    const [usedIn, setUsedIn] = React.useState(args.usedIn);
+    return (
+      <AddToProjectDialog
+        {...args}
+        onAdd={({ projectId }) => {
+          setUsedIn([...usedIn, projectId]);
+          return new Promise<void>((resolve) => {
+            answer.send = resolve;
+          });
+        }}
+        usedIn={usedIn}
+      />
+    );
+  }
+});
+
+Adding.test("Does not say that the project has the agent already", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Add to project" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Add to project" }));
+  await waitFor(() => expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled());
+  await expect(screen.getByRole("combobox", { name: "Project" })).toHaveTextContent(/^blog$/);
+
+  answer.send?.();
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  await userEvent.click(canvas.getByRole("button", { name: "Add to project" }));
+  await expect(await screen.findByRole("combobox", { name: "Project" })).toHaveTextContent(/^docs$/);
 });
 
 export const Reviewer = meta.story({ args: { agent: { name: "Web reviewer", role: "reviewer" } } });

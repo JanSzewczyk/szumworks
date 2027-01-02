@@ -25,6 +25,12 @@
     "prompts": "Inne instrukcje silnika",
     "sdk": "Claude Code {{from}} → {{to}}"
   },
+  "discard": {
+    "confirm": "Odrzuć",
+    "hint": "To, co tu zmieniono, nie jest zapisane.",
+    "stay": "Edytuj dalej",
+    "title": "Odrzucić zmiany?"
+  },
   "failed": "Nie udało się",
   "folder": "Folder",
   "model": "Model",

@@ -24,7 +24,7 @@ Only the `tbody` of the queue is a `SortableContent`, so nothing can be dropped 
 
 `/team` lists the two built-in agents and all others; it needs no project. `?tab=work` shows the work of the two built-in agents. `/team/$agentId` is the page of one agent; `/team/foreman`, `/team/guard` and `/team/catalog` go before it. The team of a project used to have the same address: when there is no such agent but there is such a project, the loader leads to `/projects/$projectId/team`. `/team/$projectId/new` and `/team/$projectId/$memberId` lead to the same pages under the project.
 
-`/team/foreman` and `/team/guard` keep their state in the address: `?tab=overview|config`, and `&project=<id>` opens the dialog of a project over the configuration. They share the tabs, the table of projects and the dialog (`components/ui/built-in-*.tsx`); their header is also the one of an agent (`components/ui/agent-header.tsx`). `useChangesForm` sends only what changed and keeps what was refused.
+`/team/foreman` and `/team/guard` keep their state in the address: `?tab=overview|config`, and `&project=<id>` opens the dialog of a project over the configuration. They share the tabs, the table of projects and the dialog (`components/ui/built-in-*.tsx`, on top of `components/ui/form-dialog.tsx`, which the editing of an agent uses too and which asks before it drops changes); their header is also the one of an agent (`components/ui/agent-header.tsx`). `useChangesForm` sends only what changed and keeps what was refused.
 
 `?projectId=` narrows `/tasks`, `/runs` and `/statistics` to one project; `?task=` on `/tasks` opens a task, or a new one with `task=new`.
 
