@@ -1,3 +1,6 @@
+/* The graph library's layer, which comes with a lazily loaded page, stays weaker than our utilities. */
+@layer theme, base, xyflow, components, utilities;
+
 @import "tailwindcss";
 @import "@szum-tech/design-system/tailwind/global.css";
 
