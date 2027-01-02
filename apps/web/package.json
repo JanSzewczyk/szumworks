@@ -1,6 +1,5 @@
 {
   "name": "@szumworks/web",
-  "version": "0.1.0",
   "private": true,
   "type": "module",
   "imports": {
@@ -24,7 +23,7 @@
     "@fontsource/poppins": "^6.0.0",
     "@hookform/resolvers": "^7.1.2",
     "@szum-tech/design-system": "^5.30.0",
-    "@szumworks/shared": "^0.1.0",
+    "@szumworks/shared": "*",
     "@tanstack/react-query": "^5.109.0",
     "@tanstack/react-router": "^1.172.1",
     "@xyflow/react": "^13.1.0",
