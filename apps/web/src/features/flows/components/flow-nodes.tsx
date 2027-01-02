@@ -133,7 +133,7 @@ export function Place({ data: { after, isOpen, onOpen } }: NodeProps<PlaceNode>)
       aria-expanded={isOpen}
       aria-label={t("addAfter", { step: t(`runs:steps.${after}`) })}
       className={cn(
-        "border-primary bg-background text-primary-text dark:border-primary dark:bg-background pointer-events-auto rounded-full",
+        "border-primary bg-background text-primary-text dark:border-primary dark:bg-background pointer-events-auto scroll-my-18 rounded-full",
         "aria-expanded:bg-primary aria-expanded:text-primary-foreground dark:aria-expanded:bg-primary"
       )}
       onClick={onOpen}
