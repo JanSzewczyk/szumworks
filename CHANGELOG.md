@@ -3,6 +3,24 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.5.0](https://github.com/JanSzewczyk/szumworks/compare/v0.4.0...v0.5.0) (2027-01-02)
+
+### Features
+
+* **team:** make the team page the global list of agents ([4e114fd](https://github.com/JanSzewczyk/szumworks/commit/4e114fd5ce8aa20bdd2dc4316a96f4d1bb1df8a8))
+
+### Bug Fixes
+
+* **team:** do not count a run that waits for the limit as working ([9966d57](https://github.com/JanSzewczyk/szumworks/commit/9966d570b60c0c2b4200f6d701e4a21fc0e291e4))
+
+### Documentation
+
+* link the pull request of step 10 in the plan ([0f9fa5a](https://github.com/JanSzewczyk/szumworks/commit/0f9fa5a286ccb4a0f3da4c3557425e51defa8e60))
+
+### Tests
+
+* **web:** give stories five seconds to find what appears late ([774a001](https://github.com/JanSzewczyk/szumworks/commit/774a001a9b97b0e47ab5d30a292be3f3fe2ee530))
+
 ## [0.4.0](https://github.com/JanSzewczyk/szumworks/compare/v0.3.0...v0.4.0) (2027-01-02)
 
 ### Features
