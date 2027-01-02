@@ -29,6 +29,7 @@ import {
   parseProjectTab,
   profilesQueryOptions,
   projectQueryOptions,
+  projectsFolderQueryOptions,
   projectsQueryOptions
 } from "~/features/projects";
 import { RunPage, RunsPage, runQueryOptions, runsQueryOptions, trialRunQueryOptions } from "~/features/runs";
@@ -268,7 +269,13 @@ const projectsRoute = createRoute({
 const newProjectRoute = createRoute({
   component: NewProjectPage,
   getParentRoute: () => rootRoute,
-  loader: () => load(profilesQueryOptions()),
+  loader: () =>
+    Promise.all([
+      load(projectsQueryOptions()),
+      load(profilesQueryOptions()),
+      /** The wizard says what went wrong itself, and still takes an address. */
+      queryClient.prefetchQuery(projectsFolderQueryOptions())
+    ]),
   path: "/projects/new"
 });
 
@@ -407,7 +414,9 @@ const settingsRoute = createRoute({
       load(memberDefaultsQueryOptions()),
       load(catalogQueryOptions()),
       load(languageQueryOptions()),
-      load(factoryQueryOptions())
+      load(factoryQueryOptions()),
+      /** The row says what went wrong itself. */
+      queryClient.prefetchQuery(projectsFolderQueryOptions())
     ]),
   path: "/settings",
   validateSearch: (search: Record<string, unknown>): { group?: SettingsGroup } =>

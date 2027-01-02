@@ -143,6 +143,8 @@ type ProjectOverviewProps = {
   checks: Array<Check>;
   switching: boolean;
   onSwitchOn(): void;
+  /** Opens the folder browser for a project whose folder is gone; `opener` gets the focus back. */
+  onPointFolder(opener: HTMLElement): void;
 };
 
 export function ProjectOverview({
@@ -153,7 +155,8 @@ export function ProjectOverview({
   tasks,
   checks,
   switching,
-  onSwitchOn
+  onSwitchOn,
+  onPointFolder
 }: ProjectOverviewProps) {
   const { t } = useTranslation(["projects", "dashboard", "runs", "tasks"]);
   const wording = useWording(project, latestRun);
@@ -198,11 +201,17 @@ export function ProjectOverview({
                       <ItemDescription className="wrap-anywhere">{detail}</ItemDescription>
                     </ItemContent>
                     <ItemActions>
-                      <Button asChild size="sm" variant="outline">
-                        <ReasonLink project={project} reason={reason}>
+                      {reason.kind === ReasonKind.NO_FOLDER ? (
+                        <Button onClick={(event) => onPointFolder(event.currentTarget)} size="sm" variant="outline">
                           {t(`attention.kinds.${reason.kind}.action`)}
-                        </ReasonLink>
-                      </Button>
+                        </Button>
+                      ) : (
+                        <Button asChild size="sm" variant="outline">
+                          <ReasonLink project={project} reason={reason}>
+                            {t(`attention.kinds.${reason.kind}.action`)}
+                          </ReasonLink>
+                        </Button>
+                      )}
                     </ItemActions>
                   </Item>
                 );

@@ -3,7 +3,7 @@ import type { Project, ProjectInput } from "@szumworks/shared/schemas/project";
 import { useMutation } from "@tanstack/react-query";
 import { queryClient, unwrap } from "~/lib/query-client";
 import { createProject, startGateRun } from "../api/projects";
-import { projectsQueryOptions } from "../api/query-options";
+import { projectsFolderQueryOptions, projectsQueryOptions } from "../api/query-options";
 
 /** Saves, then starts the trial run; the project page shows its progress. */
 export function useAddProject({ onAdded }: { onAdded(project: Project): Promise<void> }) {
@@ -16,6 +16,7 @@ export function useAddProject({ onAdded }: { onAdded(project: Project): Promise<
     },
     onSuccess(project) {
       void queryClient.invalidateQueries({ queryKey: projectsQueryOptions().queryKey, refetchType: "none" });
+      void queryClient.invalidateQueries({ queryKey: projectsFolderQueryOptions().queryKey });
       return onAdded(project);
     }
   });

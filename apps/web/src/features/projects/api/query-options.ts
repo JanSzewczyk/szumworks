@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { unwrap } from "~/lib/query-client";
+import { getProjectsFolder, listFolders } from "./folders";
 import { getProject, listGateRuns, listProfiles, listProjects } from "./projects";
 
 export function projectsQueryOptions() {
@@ -17,4 +18,13 @@ export function gateRunsQueryOptions(id: string) {
 
 export function profilesQueryOptions() {
   return queryOptions({ queryFn: () => unwrap(listProfiles()), queryKey: ["profiles"] });
+}
+
+/** The disk changes outside the app, so opening a list reads it again. */
+export function foldersQueryOptions(path: string) {
+  return queryOptions({ queryFn: () => unwrap(listFolders(path)), queryKey: ["folders", path], staleTime: 0 });
+}
+
+export function projectsFolderQueryOptions() {
+  return queryOptions({ queryFn: () => unwrap(getProjectsFolder()), queryKey: ["projects-folder"], staleTime: 0 });
 }
