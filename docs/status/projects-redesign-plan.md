@@ -21,7 +21,7 @@ Stacked PRs, one per row; each branch starts from the previous one, the first fr
 | 5 | 4b, gate history | [26](https://github.com/JanSzewczyk/szumworks/pull/26) |
 | 6 | 4c, configuration and rescan | [27](https://github.com/JanSzewczyk/szumworks/pull/27) |
 | 7 | 6, adding a project | [28](https://github.com/JanSzewczyk/szumworks/pull/28) |
-| 8 | 7, list and activity | — |
+| 8 | 7, list and activity | [30](https://github.com/JanSzewczyk/szumworks/pull/30) |
 | 9 | 8, project filter | — |
 
 The open decisions at the end are settled as recommended.
