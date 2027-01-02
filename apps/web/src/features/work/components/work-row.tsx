@@ -72,7 +72,10 @@ export function WorkRow({ item }: WorkRowProps) {
         <WorkState state={state} />
         {detail ? <span className="text-small mt-1 block wrap-anywhere">{detail}</span> : null}
       </TableCell>
-      <TableCell className="text-muted-foreground text-right max-lg:w-px">{end}</TableCell>
+      <TableCell className="text-muted-foreground text-right max-lg:w-px">
+        {/* A button has to lie above the link of the row. */}
+        {typeof end === "string" ? end : <span className="text-foreground relative z-10">{end}</span>}
+      </TableCell>
     </TableRow>
   );
 }
