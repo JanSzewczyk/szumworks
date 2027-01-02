@@ -1,8 +1,8 @@
 import { Button } from "@szum-tech/design-system";
 import { useTranslation } from "react-i18next";
 
+import type { Step } from "../constants/wizard-steps";
 import type { repositoryQuery } from "../utils/repository-query";
-import type { Step } from "./wizard-step-list";
 
 type WizardSubmitButtonProps = {
   step: Step;

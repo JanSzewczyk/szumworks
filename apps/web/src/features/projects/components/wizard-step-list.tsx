@@ -10,12 +10,9 @@ import {
 import { useTranslation } from "react-i18next";
 
 import { LINE_ORDER } from "../constants/lines";
+import { STEPS, type Step } from "../constants/wizard-steps";
 import type { ProjectValues } from "../schemas/project-form-values";
 import { lineMode } from "../utils/line-mode";
-
-export const STEPS = ["repository", "modules", "lines"] as const;
-
-export type Step = (typeof STEPS)[number];
 
 type WizardStepListProps = {
   step: Step;
