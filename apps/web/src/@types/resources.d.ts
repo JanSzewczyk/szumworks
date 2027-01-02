@@ -1739,7 +1739,7 @@ export default interface Resources {
     "newTemplate": "Nowy wzorzec",
     "noBase": "Brak podstawy",
     "noModule": "Brak modułu",
-    "noProposal": "Profile modułów nie mają domyślnego zespołu",
+    "noProposal": "Skan nie wybrał agentów dla modułów. Użyj „Skanuj ponownie” na stronie projektu.",
     "noTemplate": "Bez wzorca",
     "none": "Projekt nie ma zespołu",
     "noneHint": "Przyjmij propozycję z technologii modułów albo dodawaj po jednym.",

@@ -230,8 +230,7 @@ const routes = new Hono()
       gate,
       /** The project is saved either way; the team page offers the proposal again. */
       onProjectCreated(project) {
-        const [profilesError, profiles] = repository.profiles();
-        const [teamError] = profilesError ? [profilesError] : team.propose(project, profiles, agentCatalog());
+        const [teamError] = team.propose(project, agentCatalog());
         if (teamError) log.warn("Propose team failed", { error: teamError, projectId: project.id });
         /** Links the new repository to the board. */
         board?.request();

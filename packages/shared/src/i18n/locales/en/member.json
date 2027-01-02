@@ -38,6 +38,16 @@
   "name": "Enter a name",
   "permissions": "You can only remove permissions that the role gives",
   "pickBase": "Choose a base",
+  "proposed": {
+    "developer": "{{label}} developer",
+    "developer_plain": "Developer",
+    "qa": "{{label}} QA",
+    "qa_plain": "QA",
+    "reviewer": "{{label}} reviewer",
+    "reviewer_plain": "Reviewer",
+    "tester": "{{label}} tester",
+    "tester_plain": "Tester"
+  },
   "triage": {
     "description": "Reads GitHub issues and check results, looks for the cause in the code and proposes tasks with criteria. Changes nothing.",
     "name": "Issue triage"

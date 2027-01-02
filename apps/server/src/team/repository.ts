@@ -8,7 +8,6 @@ import {
   ServiceErrorCode
 } from "@szumworks/shared/lib/service-error";
 import type { AgentCatalog } from "@szumworks/shared/schemas/agent-catalog";
-import type { Profile } from "@szumworks/shared/schemas/profile";
 import type { Project } from "@szumworks/shared/schemas/project";
 import {
   type Limits,
@@ -322,11 +321,11 @@ export function createTeamRepository({ orm }: AppDatabase) {
     },
 
     /** Fills an empty team; a team the user already has is never touched. */
-    propose(project: Project, profiles: Array<Profile>, catalog: AgentCatalog): Result<Array<Member>> {
+    propose(project: Project, catalog: AgentCatalog): Result<Array<Member>> {
       return attempt("Propose team", () => {
         if (rowsOf(project.id).length > 0) refuse(ServiceErrorCode.ALREADY_EXISTS, i18next.t("errors:teamExists"));
         const now = Date.now();
-        const proposal = proposeTeam(project, profiles, listTemplates(), agentNames(catalog, project));
+        const proposal = proposeTeam(project, listTemplates(), agentNames(catalog, project));
         for (const [index, proposed] of proposal.entries()) {
           const templateId =
             "id" in proposed.template ? proposed.template.id : insertTemplate(proposed.template.settings);
