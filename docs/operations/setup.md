@@ -48,7 +48,7 @@ Set them in the shell; no `.env` file is loaded.
 | Factory | Limits and daily budget |
 | Autonomy | Automatic merging, discovery, containers |
 | Team | Default member limits, agent sources |
-| Data | Data folder status |
+| Data | App version, data folder status |
 
 ## First use
 

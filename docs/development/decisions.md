@@ -5,6 +5,8 @@ Add a row when a choice closes off alternatives.
 | Decision | Why |
 | --- | --- |
 | Local web app on `127.0.0.1` | Repositories and sign-ins stay on the computer |
+| One version for the whole app, in the root `package.json` | The parts start from one clone and are never released apart |
+| Releases are pushed to `main` with a deploy key that bypasses its ruleset | The version and the changelog are in the repository; only this key is excepted, not a user or every workflow |
 | SQLite in one file | One user, simple backup and restore |
 | Node native TypeScript for server and `shared` | No build step |
 | Flows are data, the server plans steps | Code decides the order; restarts continue from saved steps |

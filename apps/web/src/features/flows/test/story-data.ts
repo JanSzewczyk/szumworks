@@ -33,3 +33,8 @@ export function withTask(...contents: ReadonlyArray<FlowContent>): ReadonlyArray
 export function loadFlows(flows: ReadonlyArray<EditedFlow>): void {
   queryClient.setQueryData(flowsQueryOptions().queryKey, [...flows]);
 }
+
+/** The graph comes in its own file. On a slow computer that takes longer than a test waits for an element. */
+export async function loadFlowGraph(): Promise<void> {
+  await import("../components/flow-graph");
+}

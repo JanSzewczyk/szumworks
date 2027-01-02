@@ -44,7 +44,8 @@
     "lastBackup": "Ostatnia kopia",
     "migrations": "Zastosowane migracje",
     "none": "brak",
-    "title": "Dane i kopie"
+    "title": "Dane i kopie",
+    "version": "Wersja aplikacji"
   },
   "discovery": {
     "done": "Propozycje z ostatnich 30 dni: {{total}}, zrobione: {{done}}.",

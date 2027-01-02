@@ -49,7 +49,7 @@
     "tester_plain": "Tester"
   },
   "triage": {
-    "description": "Czyta zgłoszenia z GitHuba i wyniki kontroli, szuka przyczyny w kodzie i proponuje zadania z kryteriami. Niczego nie zmienia.",
+    "description": "Czyta zgłoszenia z GitHuba i wyniki kontroli, szuka przyczyny w kodzie, proponuje zadania z kryteriami i dopisuje przyczynę do zadań Strażnika. Nie zmienia kodu.",
     "name": "Selekcjoner zgłoszeń"
   }
 }
