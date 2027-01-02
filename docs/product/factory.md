@@ -14,7 +14,7 @@ Switching the factory or a project off stops new runs of the Foreman at once; ru
 
 The overview shows:
 
-- places taken, today's cost against the budget, work in the queue and on hold,
+- places taken, today's cost against the budget, work in the queue (with a link to [all of it](projects-and-team.md#work)) and on hold,
 - the runs that take a place, and how many places are free,
 - the tasks on hold, each with its reason and, where the app can help, a link to where it can be changed,
 - the last three runs that finished or wait for the user's decision.

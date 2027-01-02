@@ -48,6 +48,7 @@ test.each([
   [guard({ idle: "projects-off" }), "Nic nie sprawdza", null],
   [guard(), "Nic nie czeka", null],
   [guard({ nextRunAt: "2027-01-05T10:00:00.000Z" }), "Następna kontrola: 5 sty", null],
+  [guard({ nextRunAt: "2027-01-02T09:59:00.000Z" }), "Następna kontrola: wkrótce", null],
   [guard({ queued: 3, running: 2 }), "2 kontrole trwają, 3 w kolejce", { kind: "working" }],
   [guard({ problems: [problem, problem], running: 1 }), "1 kontrola trwa", { kind: "problem", text: "2 problemy" }]
 ])("the line of the guard %#", (overview, line, mark) => {

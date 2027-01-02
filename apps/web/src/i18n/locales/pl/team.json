@@ -176,6 +176,10 @@
   "search": "Szukaj",
   "searchAgent": "Szukaj agenta",
   "state": "Stan",
+  "tabs": {
+    "agents": "Agenci",
+    "work": "Praca"
+  },
   "template": "Agent",
   "templateChange": "Zmiana trafi do zespołów: {{projects}}. Nie nadpisze tego, co ustawiono w projekcie.",
   "templateCreated": "Utworzono agenta",

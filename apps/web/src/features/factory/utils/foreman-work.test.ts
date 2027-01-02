@@ -2,14 +2,14 @@ import { DEFAULT_LINES } from "@szumworks/shared/constants/project";
 import { describe, expect, test } from "vitest";
 
 import { factoryState } from "~/test/factory-story-data";
-import { project, routine, runSummary, task, waitingTask } from "../test/story-data";
+import { workItem } from "~/test/work-story-data";
+import { project, runSummary, task } from "../test/story-data";
 import { foremanWork, type HeldTask, holdFacts, lastRuns, priorityOf } from "./foreman-work";
 
-const NOW = new Date("2026-03-02T12:00:00.000Z");
-const NOTHING = { routines: [], runs: [] };
+const NOTHING = { runs: [], work: [] };
 
 function held(reason: HeldTask["reason"]): HeldTask {
-  return { ...waitingTask(), reason };
+  return { ...workItem({ state: "on-hold" }), reason, taskId: "waiting" };
 }
 
 describe("the work of the foreman", () => {
@@ -20,7 +20,7 @@ describe("the work of the foreman", () => {
       runSummary({ createdAt: "2026-03-02T09:00:00.000Z", id: "earlier" })
     ];
     const limits = { ...factoryState().limits, maxRuns: 3 };
-    const work = foremanWork(factoryState({ activeRunIds: ["later", "earlier"], limits }), { ...NOTHING, runs }, NOW);
+    const work = foremanWork(factoryState({ activeRunIds: ["later", "earlier"], limits }), { ...NOTHING, runs });
 
     expect(work.active.map(({ id }) => id)).toEqual(["earlier", "later"]);
     expect(work.free).toBe(1);
@@ -29,32 +29,24 @@ describe("the work of the foreman", () => {
   test("no place is free above a lowered limit or with the factory off", () => {
     const limits = { ...factoryState().limits, maxRuns: 1 };
 
-    expect(foremanWork(factoryState({ activeRunIds: ["a", "b"], limits }), NOTHING, NOW).free).toBe(0);
-    expect(foremanWork(factoryState({ enabled: false }), NOTHING, NOW).free).toBe(0);
+    expect(foremanWork(factoryState({ activeRunIds: ["a", "b"], limits }), NOTHING).free).toBe(0);
+    expect(foremanWork(factoryState({ enabled: false }), NOTHING).free).toBe(0);
   });
 
-  test("the queue holds what starts by itself: tasks, due recurring work and runs that wait for a place", () => {
-    const waiting = [waitingTask(), waitingTask({ reason: "runs" }), waitingTask({ reason: "budget", taskId: "held" })];
-    const routines = [
-      routine(),
-      routine({ nextRunAt: "2026-03-03T10:00:00.000Z" }),
-      routine({ enabled: false }),
-      routine({ nextRunAt: null })
+  test("counts only its own work in the queue and keeps the order of what is on hold", () => {
+    const work = [
+      workItem({ agent: "guard", checkKind: "ci", key: "check:store:ci", kind: "check", taskId: null }),
+      workItem({ key: "run:run", reason: "budget", runId: "run", runStatus: "waiting-slot" }),
+      workItem({ key: "routine:store:dead-code", kind: "routine", priority: null, taskId: null }),
+      workItem(),
+      workItem({ reason: "budget", state: "on-hold", taskId: "second" }),
+      workItem({ reason: "line-off", state: "on-hold", taskId: "first" }),
+      workItem({ key: "run:active", runId: "active", runStatus: "running", state: "working" })
     ];
-    const work = foremanWork(
-      factoryState({ waiting }),
-      { routines, runs: [runSummary({ status: "waiting-slot" }), runSummary({})] },
-      NOW
-    );
+    const { held, queued } = foremanWork(factoryState(), { runs: [], work });
 
-    expect(work.queued).toBe(4);
-    expect(work.held.map(({ taskId }) => taskId)).toEqual(["held"]);
-  });
-
-  test("with the factory off every task is in the queue", () => {
-    const waiting = [waitingTask({ reason: "factory-off" }), waitingTask({ reason: "factory-off" })];
-
-    expect(foremanWork(factoryState({ enabled: false, waiting }), NOTHING, NOW)).toMatchObject({ held: [], queued: 2 });
+    expect(queued).toBe(3);
+    expect(held.map(({ taskId }) => taskId)).toEqual(["second", "first"]);
   });
 });
 

@@ -4,11 +4,12 @@ import { expect } from "storybook/test";
 import preview from "#.storybook/preview";
 import { withRouter } from "#.storybook/with-router";
 
-import { project, runSummary, task, waitingTask } from "../test/story-data";
+import { workItem } from "~/test/work-story-data";
+import { project, runSummary, task } from "../test/story-data";
 import { HeldWork } from "./held-work";
 
 function held(reason: HeldReason, detail = "") {
-  return { ...waitingTask({ detail, taskId: reason, title: reason }), reason };
+  return { ...workItem({ detail, state: "on-hold", title: reason }), key: `task:${reason}`, reason, taskId: reason };
 }
 
 const meta = preview.meta({

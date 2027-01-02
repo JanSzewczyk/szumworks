@@ -78,11 +78,13 @@ import {
   memberDefaultsQueryOptions,
   NewMemberPage,
   nameCheckQueryOptions,
+  parseTeamSearch,
   TeamPage,
   TemplatePage,
   teamQueryOptions,
   templatesQueryOptions
 } from "~/features/team";
+import { workQueryOptions } from "~/features/work";
 import { queryClient } from "~/lib/query-client";
 import { parseBuiltInSearch } from "~/utils/built-in-tab";
 
@@ -443,7 +445,13 @@ const projectConfigRoute = createRoute({
 });
 
 const teamRoute = createRoute({
-  component: AgentsPage,
+  component: function TeamRoute() {
+    const navigate = teamRoute.useNavigate();
+    const { tab } = teamRoute.useSearch();
+    return (
+      <AgentsPage onTabChange={(tab) => void navigate({ replace: true, search: { tab } })} tab={tab ?? "agents"} />
+    );
+  },
   getParentRoute: () => rootRoute,
   loader: async () => {
     const [projects] = await Promise.all([
@@ -452,13 +460,15 @@ const teamRoute = createRoute({
       load(catalogQueryOptions()),
       load(memberDefaultsQueryOptions()),
       load(factoryQueryOptions()),
-      load(routinesQueryOptions()),
       load(runsQueryOptions()),
-      load(checksQueryOptions())
+      load(checksQueryOptions()),
+      load(tasksQueryOptions()),
+      load(workQueryOptions())
     ]);
     await Promise.all(projects.map((project) => load(teamQueryOptions(project.id))));
   },
-  path: "/team"
+  path: "/team",
+  validateSearch: parseTeamSearch
 });
 
 const projectTeamRoute = createRoute({
@@ -577,7 +587,8 @@ const foremanRoute = createRoute({
       load(runsQueryOptions()),
       load(routinesQueryOptions()),
       load(projectsQueryOptions()),
-      load(tasksQueryOptions())
+      load(tasksQueryOptions()),
+      load(workQueryOptions())
     ]),
   path: "/team/foreman",
   validateSearch: parseBuiltInSearch

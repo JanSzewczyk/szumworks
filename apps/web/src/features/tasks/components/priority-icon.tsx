@@ -14,10 +14,12 @@ const LOOKS: Record<TaskPriority | "routine", { Icon: LucideIcon; color: string 
 type PriorityIconProps = {
   /** `null` for recurring work, which has no priority. */
   priority: TaskPriority | null;
+  /** Off in a long table: one stop of the Tab key less in every row. Its name is read all the same. */
+  isFocusable?: boolean;
 };
 
 /** A shape and a color for each priority; the name shows on hover and focus only. */
-export function PriorityIcon({ priority }: PriorityIconProps) {
+export function PriorityIcon({ priority, isFocusable = true }: PriorityIconProps) {
   const { t } = useTranslation("tasks");
   const look = priority ?? "routine";
   const { Icon, color } = LOOKS[look];
@@ -26,7 +28,12 @@ export function PriorityIcon({ priority }: PriorityIconProps) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <span aria-label={name} className={cn("inline-flex shrink-0", color)} role="img" tabIndex={0}>
+        <span
+          aria-label={name}
+          className={cn("inline-flex shrink-0", color)}
+          role="img"
+          tabIndex={isFocusable ? 0 : undefined}
+        >
           <Icon aria-hidden="true" className="size-5" />
         </span>
       </TooltipTrigger>

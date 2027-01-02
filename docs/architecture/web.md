@@ -14,13 +14,13 @@ Code: [apps/web/src](../../apps/web/src/). The structure and import rules are in
 
 Slices: `autonomy`, `board`, `claude-usage`, `dashboard`, `evaluations`, `factory`, `flows`, `guard`, `projects`, `runs`, `schedule`, `settings`, `statistics`, `tasks`, `team`, `work`.
 
-`work` has the table of what the foreman and the guard do. It knows only the states of a row; the slice that shows the table says what a row is about and what its button does.
+`work` has the table of what the foreman and the guard do. The table knows only the states of a row, and each state has a `tbody`; who shows it says what a row is about and what its button does: `factory` for work on hold, `guard` for problems, `WorkTab` for the list of `GET /api/work`. The same list gives the foreman's numbers on its overview and on `/team`, so they match the tab.
 
 ## Routes
 
 [router.tsx](../../apps/web/src/app/router.tsx): `/`, `/dashboard`, `/tasks`, `/runs`, `/runs/$runId`, `/schedule`, `/statistics`, `/evaluations`, `/evaluations/new`, `/evaluations/$evaluationId`, `/evaluations/runs/$runId`, `/flows`, `/flows/$flowId`, `/flows/$flowId/edit`, `/projects`, `/projects/new` (the project list with the add-project dialog open), `/projects/$projectId` with `/gate`, `/schedule` and `/config`, `/projects/$projectId/team`, `/projects/$projectId/team/new`, `/projects/$projectId/team/$memberId`, `/team`, `/team/foreman`, `/team/guard`, `/team/catalog`, `/team/$agentId`, `/team/templates/$templateId`, `/settings`.
 
-`/team` lists the two built-in agents and all others; it needs no project. `/team/$agentId` is the page of one agent; `/team/foreman`, `/team/guard` and `/team/catalog` go before it. The team of a project used to have the same address: when there is no such agent but there is such a project, the loader leads to `/projects/$projectId/team`. `/team/$projectId/new` and `/team/$projectId/$memberId` lead to the same pages under the project.
+`/team` lists the two built-in agents and all others; it needs no project. `?tab=work` shows the work of the two built-in agents. `/team/$agentId` is the page of one agent; `/team/foreman`, `/team/guard` and `/team/catalog` go before it. The team of a project used to have the same address: when there is no such agent but there is such a project, the loader leads to `/projects/$projectId/team`. `/team/$projectId/new` and `/team/$projectId/$memberId` lead to the same pages under the project.
 
 `/team/foreman` and `/team/guard` keep their state in the address: `?tab=overview|config`, and `&project=<id>` opens the dialog of a project over the configuration. They share the tabs, the table of projects and the dialog (`components/ui/built-in-*.tsx`); their header is also the one of an agent (`components/ui/agent-header.tsx`). `useChangesForm` sends only what changed and keeps what was refused.
 

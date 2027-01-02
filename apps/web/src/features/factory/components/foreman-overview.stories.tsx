@@ -4,7 +4,8 @@ import preview from "#.storybook/preview";
 import { withRouter } from "#.storybook/with-router";
 
 import { factoryState } from "~/test/factory-story-data";
-import { project, routine, runSummary, task, waitingTask } from "../test/story-data";
+import { workItem } from "~/test/work-story-data";
+import { project, runSummary, task } from "../test/story-data";
 import { ForemanOverview } from "./foreman-overview";
 
 const NOW = new Date();
@@ -83,18 +84,25 @@ const meta = preview.meta({
     factory: factoryState({
       activeRunIds: ["filter-run", "export-run"],
       limits: LIMITS,
-      spentTodayUsd: 4.2,
-      waiting: [
-        waitingTask({ reason: "project-runs", taskId: "form" }),
-        waitingTask({ reason: "reviews", taskId: "header" }),
-        waitingTask({ priority: "low", projectId: "shop", reason: "line-off", taskId: "shortcuts", title: "Shortcuts" })
-      ]
+      spentTodayUsd: 4.2
     }),
     now: NOW,
     projects: PROJECTS,
-    routines: [routine({ nextRunAt: minutesAgo(1) })],
     runs: [...ACTIVE, ...DECISIONS, ...FINISHED],
-    tasks: TASKS
+    tasks: TASKS,
+    work: [
+      workItem({ key: "routine:store:dead-code", kind: "routine", priority: null, taskId: null, title: "Dead code" }),
+      workItem({ reason: "project-runs", taskId: "form" }),
+      workItem({ reason: "reviews", state: "on-hold", taskId: "header" }),
+      workItem({
+        priority: "low",
+        projectId: "shop",
+        reason: "line-off",
+        state: "on-hold",
+        taskId: "shortcuts",
+        title: "Shortcuts"
+      })
+    ]
   },
   component: ForemanOverview,
   decorators: [
@@ -115,6 +123,7 @@ Working.test("Shows places, cost, queue and work on hold", async ({ canvas }) =>
   await expect(canvas.getByRole("progressbar", { name: "Cost today" })).toHaveAttribute("aria-valuenow", "42");
   await expect(canvas.getByRole("progressbar", { name: "Places taken" })).toHaveAttribute("aria-valuetext", "2 of 3");
   await expect(canvas.getByText("In the queue").nextElementSibling).toHaveTextContent("2");
+  await expect(canvas.getByRole("link", { name: "See the queue" })).toHaveAttribute("href", "/team?tab=work");
   await expect(canvas.getByText("On hold", { selector: "dt" }).nextElementSibling).toHaveTextContent("2");
   await expect(canvas.getByRole("link", { name: "Change limits" })).toHaveAttribute("href", "/team/foreman?tab=config");
 });
@@ -149,7 +158,7 @@ Working.test("Work on hold says why and leads to where it can be changed", async
 });
 
 export const NothingWaits = meta.story({
-  args: { factory: factoryState(), routines: [], runs: FINISHED }
+  args: { factory: factoryState(), runs: FINISHED, work: [] }
 });
 
 NothingWaits.test("Says so, and offers every place", async ({ canvas }) => {
@@ -167,12 +176,9 @@ NothingWaits.test("Shows what has come of the last runs", async ({ canvas }) => 
 
 export const Off = meta.story({
   args: {
-    factory: factoryState({
-      enabled: false,
-      waiting: [waitingTask({ reason: "factory-off" }), waitingTask({ reason: "factory-off", taskId: "other" })]
-    }),
-    routines: [],
-    runs: FINISHED
+    factory: factoryState({ enabled: false }),
+    runs: FINISHED,
+    work: [workItem({ reason: "factory-off" }), workItem({ reason: "factory-off", taskId: "other" })]
   }
 });
 
@@ -184,7 +190,7 @@ Off.test("Says that nothing starts, and counts every task as queued", async ({ c
 });
 
 export const OffWithARunUnderWay = meta.story({
-  args: { factory: factoryState({ activeRunIds: ["filter-run"], enabled: false }), routines: [], runs: ACTIVE }
+  args: { factory: factoryState({ activeRunIds: ["filter-run"], enabled: false }), runs: ACTIVE, work: [] }
 });
 
 OffWithARunUnderWay.test("The run stays, but no place is offered", async ({ canvas }) => {

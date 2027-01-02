@@ -1,5 +1,4 @@
 import { DEFAULT_LINES } from "@szumworks/shared/constants/project";
-import type { WaitingTask } from "@szumworks/shared/schemas/factory";
 import type { Project } from "@szumworks/shared/schemas/project";
 import type { Routine } from "@szumworks/shared/schemas/routine";
 import type { RunSummary } from "@szumworks/shared/schemas/run";
@@ -52,18 +51,6 @@ export function runSummary({ title = "Filter invoices by date", ...values }: Par
     ...values
   };
   return run;
-}
-
-export function waitingTask(values: Partial<WaitingTask> = {}): WaitingTask {
-  return {
-    detail: "",
-    priority: "medium",
-    projectId: "store",
-    reason: null,
-    taskId: "waiting",
-    title: "New page header",
-    ...values
-  };
 }
 
 export function routine(values: Partial<Routine> = {}): Routine {

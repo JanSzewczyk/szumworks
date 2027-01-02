@@ -42,7 +42,9 @@
   "savedChanges": "Zapisano zmiany",
   "since": "od {{duration}}",
   "when": {
+    "soon": "wkrótce",
     "today": "dziś o {{time}}",
+    "tomorrow": "jutro {{time}}",
     "yesterday": "wczoraj o {{time}}",
     "yesterdayShort": "wczoraj"
   }

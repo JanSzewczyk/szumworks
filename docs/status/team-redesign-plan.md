@@ -80,7 +80,7 @@ numbered sections below.
 | 10 | `/team` is the global list of agents and built-ins | 3 | [54](https://github.com/JanSzewczyk/szumworks/pull/54) |
 | 11 | Agent page `/team/$agentId` with its projects and "Add to project" | 3 | [56](https://github.com/JanSzewczyk/szumworks/pull/56) |
 | 12 | Server: the guard's queue as one array, `GET /api/work` | 8 | [57](https://github.com/JanSzewczyk/szumworks/pull/57) |
-| 13 | Tab "Work" with the table, "See the queue" on both overviews | 8 | |
+| 13 | Tab "Work" with the table, "See the queue" on both overviews | 8 | [58](https://github.com/JanSzewczyk/szumworks/pull/58) |
 | 14 | Server: saved order, `PUT /api/work/order`, used by the foreman and the guard | 8 | |
 | 15 | Reordering by dragging, pins, "Restore order" | 8 | |
 | 16 | Editing and deleting an agent | 4 | |
@@ -183,10 +183,12 @@ a routine or a check), agent, project, state, time or action. A click on a row o
 
 - Built as one `Table` with a `TableBody` per group; only the one of the queue is a `SortableContent asChild`, so nothing can be
   dropped outside the queue and the columns stay aligned.
-- Why a queued row waits is in a tooltip on its state. On hold the reason is always visible.
+- Why a queued row waits is in a tooltip on its state, below 1024 px on the icon. On hold the reason is always visible.
 - Below 1024 px the agent, the project and the state text go under the name, and the first column has the icon of the state.
 - No filter by agent: dragging in a filtered list would be ambiguous.
 - Nothing to show: `Empty` with "Nothing is waiting".
+- A working run that waits for an answer has the hand, one that waits for the limit of Claude the pause; neither has a time.
+- A planned check whose hour has passed says "soon", here, on the guard's overview and on its row on `/team`.
 - With the factory off a notice names the foreman and links to its page. Its rows have the state "Factory off"; the guard's
   rows are as usual, because the factory switch does not stop checks.
 - The tables on the overviews use the same rows, without the handle and the agent: `WorkTable` in the slice `features/work`. A row
@@ -205,7 +207,8 @@ a routine or a check), agent, project, state, time or action. A click on a row o
 | None: a routine | `RepeatIcon` | `text-muted-foreground` |
 
 - It has an `aria-label` and a `Tooltip` with the full name (`tasks:priorityNames.*`: "High priority", "Recurring work"; `priorities.*` are the
-  short names for lists under a "Priority" label). No text next to it. It takes focus, so the keyboard shows the name too.
+  short names for lists under a "Priority" label). No text next to it. It takes focus, so the keyboard shows the name too,
+  except in the table of work, where it would be one more stop of the Tab key in every row.
 - A check has the priority of the task it reports: CI, security and gate high, Dependabot medium, names low. These values are
   in `probes.ts` today: move them to one constant in `shared` used by the probes and the page. They do not change the
   guard's automatic order.
@@ -286,7 +289,9 @@ Data:
   is one.
 - Guard: `CheckSchema` already tells them apart. `running` without `runningSince` is a waiting check, with it a running one.
   `checkState` gets the state "waiting", so the schedule stops showing "checking" for a waiting check.
-- The overviews and the rows on `/team` use these two. The work tab uses only `GET /api/work`, built from the same functions.
+- The guard's overview and its row on `/team` use the checks, the work tab only `GET /api/work`, built from the same functions.
+  The foreman's overview and its row take the queue and the work on hold from `GET /api/work` too, so the rule of what is
+  queued is only on the server.
   A run in `waiting-slot` is in the queue whatever its reason, also with the factory off: it goes on by itself. Its reason is
   what it waits for.
 - Row on `/team`: one line, such as "2 working, 1 in the queue".
@@ -321,7 +326,7 @@ Data:
 
 ## 3. Global list and agent page
 
-- Tabs "Agents" and "Work" in a search param; they come with step 13.
+- Tabs "Agents" and "Work" in a search param (step 13).
 - Two groups in one column layout: "Built-in" and "Agents". Row: role icon, name, base (or the start of the description),
   role, model, projects, state.
 - Search by name, role and the line under the name (the base or the description). Filter: all / from Claude (`agent`, `skill`) / own (`none`, `command`).
@@ -408,7 +413,7 @@ Data:
 | Place | Change | Step |
 | --- | --- | --- |
 | Project configuration, lines | Line switches read-only, with a link to the foreman; the level stays editable | 7 |
-| `router.tsx`, `breadcrumb-trail.ts` and its test | New routes and redirects | 3, 5, 8, 10, 11, 17, 18 |
+| `router.tsx`, `breadcrumb-trail.ts` and its test | New routes and redirects, search params | 3, 5, 8, 10, 11, 13, 17, 18 |
 | Links to `/team/$projectId` (`routine-member.tsx`, `project-schedule.tsx`, `project-overview.tsx`, `catalog-page.tsx`, `member-card.tsx`, `member-page.tsx`) | Lead to the project team | 3 |
 | `template-page.tsx` | Replaced by the agent page and the dialog | 11, 16, 17 |
 | `factory-bar.tsx` | No switch: state and a link to `/team/foreman` | 5 |

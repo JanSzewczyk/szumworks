@@ -18,3 +18,4 @@ export { useAgentCatalog } from "./queries/use-agent-catalog";
 export { useMemberDefaults } from "./queries/use-member-defaults";
 export { useTeam } from "./queries/use-team";
 export { useTeams } from "./queries/use-teams";
+export { parseTeamSearch } from "./utils/team-tab";
