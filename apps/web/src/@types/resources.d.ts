@@ -189,7 +189,7 @@ export default interface Resources {
       "description": "Opis",
       "estimate": "Szacowany koszt wszystkich prób: {{cost}}, na podstawie kosztu pierwotnych przebiegów.",
       "flow": "Przepływ",
-      "flowHint": "Przepływy zmieniasz na stronie Przepływy. Tu wybierasz zapisaną wersję.",
+      "flowHint": "Przepływ zmieniasz na jego stronie. Tu wybierasz zapisaną wersję.",
       "judge": "Model sędziego",
       "judgeHint": "Ocenia tylko kryteria, których nie obejmują ukryte testy.",
       "kind": "Co się zmienia",
