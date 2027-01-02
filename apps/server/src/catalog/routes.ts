@@ -15,7 +15,8 @@ import type { z } from "zod";
 import type { GateRunner } from "#catalog/gate";
 import { originUrl } from "#catalog/git";
 import type { CatalogRepository } from "#catalog/repository";
-import { cloneRepository, locateRepository, scanRepository } from "#catalog/source";
+import type { Scanner } from "#catalog/scanner";
+import { cloneRepository, locateRepository } from "#catalog/source";
 
 const log = getLogger(["app", "catalog", "api"]);
 
@@ -49,10 +50,11 @@ export async function readBody<T>(c: Context, schema: z.ZodType<T>): Promise<Res
 export type CatalogRoutesOptions = {
   repository: CatalogRepository;
   gate: GateRunner;
+  scanner: Pick<Scanner, "scan">;
   onProjectCreated?(project: Project): void;
 };
 
-export function catalogRoutes({ repository, gate, onProjectCreated }: CatalogRoutesOptions): Hono {
+export function catalogRoutes({ repository, gate, scanner, onProjectCreated }: CatalogRoutesOptions): Hono {
   const app = new Hono();
 
   app.get(ApiPath.PROJECTS, (c) => reply(c, repository.list()));
@@ -60,9 +62,10 @@ export function catalogRoutes({ repository, gate, onProjectCreated }: CatalogRou
   app.post(ApiPath.PROJECT_SCAN, async (c) => {
     const [bodyError, body] = await readBody(c, ScanRequestSchema);
     if (bodyError) return fail(c, bodyError);
-    const [profilesError, profiles] = repository.profiles();
-    if (profilesError) return fail(c, profilesError);
-    return reply(c, await scanRepository(body.path, profiles, body.branch));
+    const [projectError, project] = body.projectId ? repository.find(body.projectId) : [null, null];
+    if (projectError) return fail(c, projectError);
+    /** Aborted when the page that asked is gone: nobody waits for the answer, so nobody pays for it. */
+    return reply(c, await scanner.scan(body.path, { branch: body.branch, project, signal: c.req.raw.signal }));
   });
 
   app.post(ApiPath.PROJECT_CLONE, async (c) => {
@@ -70,9 +73,7 @@ export function catalogRoutes({ repository, gate, onProjectCreated }: CatalogRou
     if (bodyError) return fail(c, bodyError);
     const [cloneError, root] = await cloneRepository(body.url, body.targetPath);
     if (cloneError) return fail(c, cloneError);
-    const [profilesError, profiles] = repository.profiles();
-    if (profilesError) return fail(c, profilesError);
-    return reply(c, await scanRepository(root, profiles));
+    return reply(c, await scanner.scan(root, { signal: c.req.raw.signal }));
   });
 
   app.post(ApiPath.PROJECTS, async (c) => {
