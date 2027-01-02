@@ -16,7 +16,7 @@ A proposal holds a problem, evidence, a size and criteria. The user accepts (the
 
 Level 2 covers one class: newer patch versions of `devDependencies`, read from `package.json` and `package-lock.json` (lockfile version 3). Anything else, other package managers included, is outside the class.
 
-Off by default. It is turned on globally and per project in Settings → Autonomy, where each condition shows why it is or is not met.
+Off by default. It is turned on globally and per project in Settings → Autonomy, where each condition shows why it is or is not met. The project's [Configuration tab](projects-and-team.md#project-page) shows whether it is on.
 
 ### Conditions of the project
 

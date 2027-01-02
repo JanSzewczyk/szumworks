@@ -19,7 +19,7 @@ Stacked PRs, one per row; each branch starts from the previous one, the first fr
 | 3 | 4a, project page: tabs, overview, switch off, removal | [24](https://github.com/JanSzewczyk/szumworks/pull/24) |
 | 4 | 5, schedule tab | [25](https://github.com/JanSzewczyk/szumworks/pull/25) |
 | 5 | 4b, gate history | [26](https://github.com/JanSzewczyk/szumworks/pull/26) |
-| 6 | 4c, configuration and rescan | — |
+| 6 | 4c, configuration and rescan | [27](https://github.com/JanSzewczyk/szumworks/pull/27) |
 | 7 | 6, adding a project | — |
 | 8 | 7, list and activity | — |
 | 9 | 8, project filter | — |
