@@ -1033,7 +1033,7 @@ export function createStepRunner(options: StepOptions) {
   function openCheckout(context: StepContext, project: Project): ReturnType<typeof checkout> {
     const { id } = context.run;
     const known = checkouts.get(id);
-    if (known) return known;
+    if (known !== undefined) return known;
     const made = checkout(context, project).finally(() => checkouts.delete(id));
     checkouts.set(id, made);
     return made;
