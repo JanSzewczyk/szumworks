@@ -22,11 +22,12 @@ Slices: `autonomy`, `board`, `claude-usage`, `dashboard`, `evaluations`, `factor
 
 - TanStack Query; keys and `queryOptions` live in each slice's `api/query-options.ts`.
 - Lists poll while something moves; a run's log streams over server-sent events.
+- What GitHub says about a repository is a query of its own, outside the route loaders, so a page never waits for `gh`.
 - Mutation hooks own invalidation, toasts and navigation.
 - Forms: React Hook Form with the shared Zod schemas.
 
 ## UI
 
-Only `@szum-tech/design-system` ([AGENTS.md](../../AGENTS.md)); `npm run ds:check` verifies. Views are minimalist: no legends, status icons or decorative tooltips.
+Only `@szum-tech/design-system` ([AGENTS.md](../../AGENTS.md)); `npm run ds:check` verifies. Views are minimalist: no legends, status icons or decorative tooltips. Activity charts have no legend: the series are named in their tooltips.
 
 Stories (`*.stories.tsx`) next to components are the component tests; not every component and page has one yet.

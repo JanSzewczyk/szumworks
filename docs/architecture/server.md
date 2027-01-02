@@ -7,7 +7,7 @@ Modules in [apps/server/src](../../apps/server/src/). Each owns its repository a
 | `adapters` | Ports to the outside: Claude agent, code host (GitHub), processes, command sandbox |
 | `autonomy` | Level 2: conditions, the tool patch class, branch protection |
 | `board` | Tasks and the GitHub board synchronization |
-| `catalog` | Projects, repository scan, projects folder and folder browsing, gate runner, agent and skill catalog, profiles |
+| `catalog` | Projects, repository scan, projects folder and folder browsing, gate runner, agent and skill catalog, profiles, project activity and GitHub details |
 | `container` | Docker containers and the gateway proxy |
 | `db` | Schema, migrations, backups |
 | `discovery` | Evidence, proposals and the user's answers |

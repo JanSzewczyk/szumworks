@@ -3,7 +3,7 @@
 | Tool | Used for | Needs | When missing |
 | --- | --- | --- | --- |
 | `git` | Worktrees, commits, push | Installed | Runs cannot start |
-| `gh` | Reads for Guard, reports and outcomes; pull requests, merge, branch deletion; board | Signed in; `project` scope for the board (`gh auth refresh -s project`) | Checks change nothing and retry; publishing waits as `waiting-github` or blocks |
+| `gh` | Reads for Guard, reports, outcomes and the project page (description, homepage, latest release); pull requests, merge, branch deletion; board | Signed in; `project` scope for the board (`gh auth refresh -s project`) | Checks change nothing and retry; publishing waits as `waiting-github` or blocks; the project page shows a dash for the release |
 | Claude Agent SDK | Every member session and the judge | Pinned version in [package.json](../../apps/server/package.json); `claude auth login` once in a terminal | Runs block as `signed-out`; a usage limit pauses them |
 | `claude` CLI | `auth status` and `/usage`; no model is called | On the path | Plan limits are not shown |
 | Docker Engine 28+ | Contained runs | Running daemon | Such runs wait; they never run outside instead |
