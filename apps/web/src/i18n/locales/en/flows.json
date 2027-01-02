@@ -15,6 +15,7 @@
   "advice": "Advice for you",
   "backTo": "Back to: {{step}}",
   "blocking": "Can send the change back",
+  "close": "Close",
   "columns": {
     "back": "When it does not pass",
     "gate": "Gate",
@@ -22,22 +23,74 @@
     "when": "When",
     "who": "Who"
   },
+  "does": {
+    "baseline": "The project's commands, run before the change. A retried run starts from the preparation again.",
+    "build": "Makes the change in the code.",
+    "decision": "You approve the change, send it back with comments or reject it.",
+    "fixes": "Repairs what the tests, the gate, the verdicts or you found. When the rounds run out, you decide.",
+    "gate": "The engine itself runs the project's commands on the whole change.",
+    "module-gate": "The commands of one module, before the next one starts.",
+    "plan": "Writes the plan from the specification and the research.",
+    "plan-approval": "You approve the plan or send it back with comments.",
+    "plan-review": "An independent verdict on the plan.",
+    "prepare": "A separate working copy of the repository and the command that prepares the project.",
+    "publish": "One commit, a push of the branch and a pull request.",
+    "qa": "Checks the running app in a browser.",
+    "questions": "At most 10 open questions at once. The answers go into the specification.",
+    "report": "Gathers the findings and saves the result.",
+    "research": "Researchers look into the code, the history, the documentation and the risks.",
+    "review": "Judges the change against the criteria and the project's rules.",
+    "spec-approval": "You approve the criteria or send them back with comments.",
+    "specification": "Asks questions and writes the specification with its criteria.",
+    "split": "The engine turns the plan into slices, each with its own run and pull request.",
+    "tests": "Writes independent tests. A bug it finds stays as a failing test.",
+    "verify": "Checks the change against the specification and every criterion."
+  },
   "down": "Move down: {{step}}",
   "edit": "Edit",
+  "ends": {
+    "coverage": "Proposals in Ideas",
+    "dead-code": "A proposed removal in Ideas",
+    "dependencies": "Pull request",
+    "dev-tools": "Pull request",
+    "discovery": "Proposals in Ideas",
+    "feature": "A plan split into slices",
+    "modules": "Pull request",
+    "repository": "A report, no changes",
+    "task": "Pull request",
+    "triage": "Issues and check results as Ideas"
+  },
   "engine": "Engine",
   "fixedHint": "Steps without buttons cannot be removed or moved: they protect your code.",
+  "frames": {
+    "modules": "In each module, one after another",
+    "parallel": "At the same time, before anything goes back",
+    "verdicts": "All verdicts before anything goes back"
+  },
   "gateOf": "Gate: {{step}}",
+  "gateShort": {
+    "advice": "advice for you",
+    "checks": "the project's commands",
+    "document": "document check",
+    "review": "can send it back"
+  },
   "gates": {
     "checks": "The project's commands",
     "document": "The document holds together",
     "review": "A team member's verdict",
     "user": "Your decision"
   },
+  "graph": "Flow graph: {{flow}}",
+  "graphHint": "Enter shows the details of the step, Escape closes them.",
   "groups": {
     "tasks": "Work on tasks",
     "upkeep": "Recurring work"
   },
   "hint": "The engine takes every run through exactly these steps. A change applies to runs that start after it.",
+  "lines": {
+    "fails": "does not pass",
+    "sentBack": "sent back"
+  },
   "names": {
     "feature": "Preparing a feature",
     "modules": "A change across modules",
@@ -46,6 +99,7 @@
   "notSaved": "The flow was not saved",
   "proposed": "Try it on the regression set before you rely on it.",
   "remove": "Remove step: {{step}}",
+  "repeats": "Repeats this step",
   "restore": "Restore this version",
   "restored": "Version restored",
   "roleOf": "Who: {{step}}",
@@ -55,9 +109,17 @@
   "roundsIs_factory": "Rounds of fixes: as in the factory limits",
   "save": "Save flow",
   "saved": "Flow saved",
+  "starts": {
+    "feature": "You start it on the board",
+    "modules": "A slice or a task",
+    "routine": "Schedule",
+    "task": "A ready task from the board"
+  },
   "stops": "The run stops",
   "title": "Flows",
   "toEvaluations": "Evaluations",
+  "together": "all at the same time",
+  "unchanged": "No changes: the end",
   "up": "Move up: {{step}}",
   "user": "You",
   "version": "Version",
@@ -65,6 +127,7 @@
   "versionBuiltIn_current": "{{version}}, built in (current)",
   "versionOption": "{{version}}, {{date}}",
   "versionOption_current": "{{version}}, {{date}} (current)",
+  "waits": "The run waits for you",
   "when": {
     "always": "In every round",
     "member": "Each member, one after another",

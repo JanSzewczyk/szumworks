@@ -44,7 +44,7 @@ export default defineConfig({
       {
         /** Found only in the middle of a run on a clean computer, they reload the page under the tests. */
         optimizeDeps: {
-          include: ["@hookform/resolvers/zod", "@szum-tech/design-system/hooks", "react-hook-form"]
+          include: ["@hookform/resolvers/zod", "@szum-tech/design-system/hooks", "@xyflow/react", "react-hook-form"]
         },
         plugins: [...web.plugins, storybookTest({ configDir: storybookDir })],
         resolve: web.resolve,

@@ -329,6 +329,7 @@ export default interface Resources {
     "advice": "Opinia dla Ciebie",
     "backTo": "Wraca do: {{step}}",
     "blocking": "Może cofnąć zmianę",
+    "close": "Zamknij",
     "columns": {
       "back": "Gdy nie przejdzie",
       "gate": "Bramka",
@@ -336,22 +337,74 @@ export default interface Resources {
       "when": "Kiedy",
       "who": "Kto"
     },
+    "does": {
+      "baseline": "Polecenia projektu uruchomione przed zmianą. Ponowiony przebieg zaczyna znowu od przygotowania.",
+      "build": "Wprowadza zmianę w kodzie.",
+      "decision": "Zatwierdzasz zmianę, odsyłasz ją z uwagami albo odrzucasz.",
+      "fixes": "Naprawia to, co znalazły testy, bramka, oceny albo Ty. Gdy rundy się skończą, decydujesz Ty.",
+      "gate": "Silnik sam uruchamia polecenia projektu na całej zmianie.",
+      "module-gate": "Polecenia jednego modułu, zanim zacznie się następny.",
+      "plan": "Pisze plan na podstawie specyfikacji i badań.",
+      "plan-approval": "Zatwierdzasz plan albo odsyłasz go z uwagami.",
+      "plan-review": "Niezależna ocena planu.",
+      "prepare": "Osobna kopia robocza repozytorium i polecenie, które przygotowuje projekt.",
+      "publish": "Jeden commit, wypchnięcie gałęzi i otwarcie pull requesta.",
+      "qa": "Sprawdza działającą aplikację w przeglądarce.",
+      "questions": "Najwyżej 10 otwartych pytań naraz. Odpowiedzi trafiają do specyfikacji.",
+      "report": "Zbiera ustalenia i zapisuje wynik.",
+      "research": "Badacze sprawdzają kod, historię, dokumentację i ryzyka.",
+      "review": "Ocenia zmianę według kryteriów i zasad projektu.",
+      "spec-approval": "Zatwierdzasz kryteria albo odsyłasz je z uwagami.",
+      "specification": "Zadaje pytania i pisze specyfikację z kryteriami.",
+      "split": "Silnik zamienia plan na części, każdą z własnym przebiegiem i pull requestem.",
+      "tests": "Pisze niezależne testy. Znaleziony błąd zostaje jako test, który nie przechodzi.",
+      "verify": "Sprawdza zmianę ze specyfikacją i każdym kryterium."
+    },
     "down": "Przesuń niżej: {{step}}",
     "edit": "Edytuj",
+    "ends": {
+      "coverage": "Propozycje w Pomysłach",
+      "dead-code": "Propozycja usunięcia w Pomysłach",
+      "dependencies": "Pull request",
+      "dev-tools": "Pull request",
+      "discovery": "Propozycje w Pomysłach",
+      "feature": "Plan podzielony na części",
+      "modules": "Pull request",
+      "repository": "Raport bez zmian",
+      "task": "Pull request",
+      "triage": "Issue i wyniki kontroli jako Pomysły"
+    },
     "engine": "Silnik",
     "fixedHint": "Kroków bez przycisków nie da się usunąć ani przenieść: chronią Twój kod.",
+    "frames": {
+      "modules": "W każdym module po kolei",
+      "parallel": "Jednocześnie, zanim coś wróci",
+      "verdicts": "Wszystkie oceny razem, zanim coś wróci"
+    },
     "gateOf": "Bramka: {{step}}",
+    "gateShort": {
+      "advice": "opinia dla Ciebie",
+      "checks": "polecenia projektu",
+      "document": "spójność dokumentu",
+      "review": "może cofnąć zmianę"
+    },
     "gates": {
       "checks": "Polecenia projektu",
       "document": "Spójność dokumentu",
       "review": "Ocena członka zespołu",
       "user": "Twoja decyzja"
     },
+    "graph": "Graf przepływu: {{flow}}",
+    "graphHint": "Enter pokazuje szczegóły kroku, Escape je zamyka.",
     "groups": {
       "tasks": "Praca nad zadaniami",
       "upkeep": "Prace cykliczne"
     },
     "hint": "Silnik prowadzi każdy przebieg dokładnie przez te kroki. Zmiana dotyczy przebiegów, które zaczną się po niej.",
+    "lines": {
+      "fails": "nie przechodzi",
+      "sentBack": "wraca do poprawy"
+    },
     "names": {
       "feature": "Przygotowanie funkcji",
       "modules": "Zmiana w kilku modułach",
@@ -360,6 +413,7 @@ export default interface Resources {
     "notSaved": "Przepływ nie został zapisany",
     "proposed": "Zanim zaczniesz na nim polegać, sprawdź go na zestawie regresji.",
     "remove": "Usuń krok: {{step}}",
+    "repeats": "Powtarza ten krok",
     "restore": "Przywróć tę wersję",
     "restored": "Wersja przywrócona",
     "roleOf": "Kto: {{step}}",
@@ -369,9 +423,17 @@ export default interface Resources {
     "roundsIs_factory": "Rundy poprawek: jak w limitach fabryki",
     "save": "Zapisz przepływ",
     "saved": "Przepływ zapisany",
+    "starts": {
+      "feature": "Zaczynasz na tablicy",
+      "modules": "Część funkcji lub zadanie",
+      "routine": "Harmonogram",
+      "task": "Gotowe zadanie z tablicy"
+    },
     "stops": "Przebieg staje",
     "title": "Przepływy",
     "toEvaluations": "Ewaluacje",
+    "together": "wszyscy naraz",
+    "unchanged": "Bez zmian: koniec",
     "up": "Przesuń wyżej: {{step}}",
     "user": "Ty",
     "version": "Wersja",
@@ -379,6 +441,7 @@ export default interface Resources {
     "versionBuiltIn_current": "{{version}}, wbudowana (obecna)",
     "versionOption": "{{version}}, {{date}}",
     "versionOption_current": "{{version}}, {{date}} (obecna)",
+    "waits": "Przebieg czeka na Ciebie",
     "when": {
       "always": "W każdej rundzie",
       "member": "Każdy członek po kolei",
