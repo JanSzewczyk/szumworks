@@ -58,6 +58,10 @@ function run(id: string, patch: Partial<RunSummary>): RunSummary {
   return { ci: null, id, projectId: "p", status: "running", task: { title: id }, taskId: id, ...patch } as RunSummary;
 }
 
+function step(kind: NonNullable<RunSummary["currentStep"]>["kind"]): RunSummary["currentStep"] {
+  return { kind, memberId: null, memberName: null };
+}
+
 test("shows the runs that wait on you, a question first, and not their tasks again", () => {
   const runs = [
     run("trwa", {}),
@@ -92,4 +96,21 @@ test("a project that is off still shows what waits in its run", () => {
   });
 
   expect(result[0]?.reasons.map((reason) => reason.runId)).toEqual(["decyzja"]);
+});
+
+test("a specification and a plan are named as what they are", () => {
+  const [only] = attention({
+    checks: [],
+    projects: [project("p")],
+    runs: [
+      run("filtry", { currentStep: step("spec-approval"), status: "waiting-decision" }),
+      run("eksport", { currentStep: step("plan-approval"), status: "waiting-decision" })
+    ],
+    tasks: []
+  });
+
+  expect(only?.reasons.map(({ text }) => text)).toEqual([
+    "Specyfikacja do zatwierdzenia: filtry",
+    "Plan do zatwierdzenia: eksport"
+  ]);
 });

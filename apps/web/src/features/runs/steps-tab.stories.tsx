@@ -2,12 +2,12 @@ import { expect } from "storybook/test";
 import preview from "#.storybook/preview";
 
 import { StepsTab } from "./steps-tab";
-import { runEvent, runStep, STEPS } from "./story-data";
+import { run, runEvent, runStep, STEPS } from "./story-data";
 
 const meta = preview.meta({
   args: {
-    flow: "task",
     log: [runEvent({ stepId: "review-0-1", text: "The tests pass." })],
+    run: run(),
     steps: STEPS
   },
   component: StepsTab
@@ -43,4 +43,45 @@ export const Blocked = meta.story({
 
 Blocked.test("Says why the step failed", async ({ canvas }) => {
   await expect(canvas.getByRole("alert")).toHaveTextContent("Cannot find module 'left-pad'");
+});
+
+const MODULES = ["packages/client", "apps/web"];
+
+export const AcrossModules = meta.story({
+  args: {
+    log: [],
+    run: run({ flow: "modules", modulePaths: MODULES }),
+    steps: [
+      runStep({ kind: "prepare" }),
+      runStep({ kind: "baseline" }),
+      runStep({ kind: "build", modulePath: "packages/client" }),
+      runStep({ kind: "module-gate", modulePath: "packages/client", status: "failed" })
+    ]
+  }
+});
+
+AcrossModules.test("Keeps the later module waiting while the first one fails", async ({ canvas }) => {
+  await expect(canvas.getByRole("heading", { level: 2, name: "Module gate" })).toBeVisible();
+  await expect(canvas.getByRole("tab", { name: /^Build packages\/client Done/ })).toBeEnabled();
+  await expect(canvas.getByRole("tab", { name: /^Build apps\/web Not yet/ })).toBeDisabled();
+});
+
+export const Research = meta.story({
+  args: {
+    log: [],
+    run: run({ flow: "feature" }),
+    steps: [
+      runStep({ kind: "prepare" }),
+      runStep({ kind: "specification" }),
+      runStep({ kind: "spec-approval" }),
+      runStep({ kind: "research", memberId: "a", memberName: "Code surveyor", part: "a" }),
+      runStep({ kind: "research", memberId: "b", memberName: "Risk analyst", part: "b", status: "running" })
+    ]
+  }
+});
+
+Research.test("Shows every researcher under one step", async ({ canvas }) => {
+  await expect(canvas.getByRole("tab", { name: /Research Running/ })).toBeVisible();
+  await expect(canvas.getByRole("heading", { level: 3, name: "Code surveyor" })).toBeVisible();
+  await expect(canvas.getByRole("heading", { level: 3, name: "Risk analyst" })).toBeVisible();
 });

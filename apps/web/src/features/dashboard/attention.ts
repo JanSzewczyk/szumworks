@@ -1,5 +1,6 @@
 import { type Check, CheckOutcome } from "@szumworks/shared/check";
 import { CheckKind } from "@szumworks/shared/check-kind";
+import { RunStepKind } from "@szumworks/shared/flow";
 import { FolderState, type Project, ProjectStatus } from "@szumworks/shared/project";
 import { CiState, isRunOpen, RunStatus, type RunSummary } from "@szumworks/shared/run";
 import { type Task, TaskPriority, TaskState } from "@szumworks/shared/task";
@@ -18,11 +19,13 @@ function waitingLabel(state: TaskState): string | undefined {
 }
 
 /** What a run wants from the user, or `null` while it goes on by itself. */
-function runText({ ci, status, task: { title } }: RunSummary): string | null {
+function runText({ ci, currentStep, status, task: { title } }: RunSummary): string | null {
   switch (status) {
     case RunStatus.WAITING_ANSWER:
       return i18next.t("dashboard:runs.question", { title });
     case RunStatus.WAITING_DECISION:
+      if (currentStep?.kind === RunStepKind.SPEC_APPROVAL) return i18next.t("dashboard:runs.spec", { title });
+      if (currentStep?.kind === RunStepKind.PLAN_APPROVAL) return i18next.t("dashboard:runs.plan", { title });
       return i18next.t("dashboard:runs.decision", { title });
     case RunStatus.BLOCKED:
       return i18next.t("dashboard:runs.blocked", { title });

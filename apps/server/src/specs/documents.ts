@@ -35,7 +35,7 @@ export type PlanContent = {
   risks: ReadonlyArray<string>;
 };
 
-export type SliceTask = {
+type SliceTask = {
   title: string;
   /** Path of the module, or whatever the document says when there is none like it. */
   module: string;

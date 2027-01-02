@@ -17,18 +17,20 @@ import {
   StatusIndicator,
   StatusLabel
 } from "@szum-tech/design-system";
-import { formatDateTime } from "@szumworks/shared/i18n/language";
+import { makesChange, RunFlow, RunStepKind } from "@szumworks/shared/flow";
+import { formatDateTime, getLanguage } from "@szumworks/shared/i18n/language";
 import {
   CiState,
   DecisionKind,
-  makesChange,
   type Run,
   type RunDetails,
   type RunQuestion,
   RunStatus,
-  type RunStep
+  type RunStep,
+  RunStepStatus
 } from "@szumworks/shared/run";
 import type { Result } from "@szumworks/shared/service-error";
+import { Link } from "@tanstack/react-router";
 import { CircleAlertIcon, ExternalLinkIcon } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
@@ -71,14 +73,19 @@ type ActionProps = {
 
 type QuestionPanelProps = ActionProps & {
   question: RunQuestion;
+  /** Questions without an answer, this one included. */
+  left: number;
 };
 
-function QuestionPanel({ run, question, act, pending }: QuestionPanelProps) {
+function QuestionPanel({ run, question, left, act, pending }: QuestionPanelProps) {
   const { t } = useTranslation("runs");
   const [answer, setAnswer] = React.useState("");
 
   return (
-    <Panel description={t("question.hint")} title={t("question.title")}>
+    <Panel
+      description={left > 1 ? t("question.left", { count: left }) : t("question.hint")}
+      title={t("question.title")}
+    >
       <p className="text-body-default wrap-anywhere whitespace-pre-wrap">{question.question}</p>
       <TextAreaField label={t("question.answer")} onValueChange={setAnswer} value={answer} />
       <Button
@@ -93,15 +100,22 @@ function QuestionPanel({ run, question, act, pending }: QuestionPanelProps) {
   );
 }
 
-type SendBackProps = ActionProps & {
+type DecideProps = ActionProps & {
   openedAt: string;
+  /** The step on the screen, so a decision never lands on a newer one. */
+  stepId: string | undefined;
+};
+
+type SendBackProps = DecideProps & {
+  /** Who gets the note. */
+  noteHint?: string;
 };
 
 type NoteFormProps = SendBackProps & {
   onCancel(): void;
 };
 
-function NoteForm({ run, openedAt, act, pending, onCancel }: NoteFormProps) {
+function NoteForm({ run, openedAt, stepId, noteHint, act, pending, onCancel }: NoteFormProps) {
   const { t } = useTranslation(["runs", "common"]);
   const [note, setNote] = React.useState("");
   const field = React.useRef<HTMLInputElement & HTMLTextAreaElement>(null);
@@ -112,7 +126,7 @@ function NoteForm({ run, openedAt, act, pending, onCancel }: NoteFormProps) {
   return (
     <>
       <TextAreaField
-        description={t("decision.noteHint")}
+        description={noteHint ?? t("decision.noteHint")}
         label={t("decision.note")}
         onValueChange={setNote}
         ref={field}
@@ -122,7 +136,7 @@ function NoteForm({ run, openedAt, act, pending, onCancel }: NoteFormProps) {
         <Button
           disabled={note.trim() === ""}
           loading={pending}
-          onClick={() => act(() => decideRun(run.id, { kind: DecisionKind.SEND_BACK, openedAt, reason: note }))}
+          onClick={() => act(() => decideRun(run.id, { kind: DecisionKind.SEND_BACK, openedAt, reason: note, stepId }))}
         >
           {t("decision.sendBackNow")}
         </Button>
@@ -159,26 +173,37 @@ function Actions({ accept, children, ...props }: ActionsProps) {
   );
 }
 
-function Discard({ run, openedAt, act, pending }: SendBackProps) {
+/** What discarding takes away, by what the run was making. */
+function useDiscardTexts(flow: RunFlow): { title: string; description: string } {
   const { t } = useTranslation("runs");
+  if (flow === RunFlow.FEATURE) return { description: t("discard.featureHint"), title: t("discard.featureTitle") };
+  return makesChange(flow)
+    ? { description: t("discard.hint"), title: t("discard.title") }
+    : { description: t("discard.reportHint"), title: t("discard.reportTitle") };
+}
+
+function Discard({ run, openedAt, stepId, act, pending }: DecideProps) {
+  const { t } = useTranslation("runs");
+  const { title, description } = useDiscardTexts(run.flow);
 
   return (
     <ConfirmButton
-      description={makesChange(run.flow) ? t("discard.hint") : t("discard.reportHint")}
+      description={description}
       disabled={pending}
       label={t("discard.label")}
-      onConfirm={() => act(() => decideRun(run.id, { kind: DecisionKind.DISCARD, openedAt, reason: "" }))}
-      title={makesChange(run.flow) ? t("discard.title") : t("discard.reportTitle")}
+      onConfirm={() => act(() => decideRun(run.id, { kind: DecisionKind.DISCARD, openedAt, reason: "", stepId }))}
+      title={title}
     />
   );
 }
 
-type DecisionPanelProps = SendBackProps & {
+type DecisionPanelProps = DecideProps & {
   details: RunDetails;
 };
 
-function DecisionPanel({ details, run, openedAt, act, pending }: DecisionPanelProps) {
+function DecisionPanel({ details, ...props }: DecisionPanelProps) {
   const { t } = useTranslation("runs");
+  const { act, openedAt, pending, run, stepId } = props;
   const { canApprove, repository } = details;
   const obstacle = canApprove ? t("decision.noRepository") : t("decision.gateRed");
   const isReady = canApprove && repository !== null;
@@ -206,24 +231,62 @@ function DecisionPanel({ details, run, openedAt, act, pending }: DecisionPanelPr
           <Button
             disabled={!isReady}
             loading={pending}
-            onClick={() => act(() => decideRun(run.id, { kind: DecisionKind.APPROVE, openedAt, reason: "" }))}
+            onClick={() => act(() => decideRun(run.id, { kind: DecisionKind.APPROVE, openedAt, reason: "", stepId }))}
           >
             {t("decision.approve")}
           </Button>
         }
-        act={act}
-        openedAt={openedAt}
-        pending={pending}
-        run={run}
+        {...props}
       >
-        <Discard act={act} openedAt={openedAt} pending={pending} run={run} />
+        <Discard {...props} />
       </Actions>
     </Panel>
   );
 }
 
-function PublishedPanel({ run, openedAt, act, pending }: SendBackProps) {
+type DocumentPanelProps = DecideProps & {
+  canApprove: boolean;
+  document: "plan" | "spec";
+};
+
+/** The document itself is right below, so the panel only says what the approval starts. */
+function DocumentPanel({ canApprove, document, ...props }: DocumentPanelProps) {
   const { t } = useTranslation("runs");
+  const { act, openedAt, pending, run, stepId } = props;
+
+  return (
+    <Panel
+      description={canApprove ? t(`decision.${document}.hint`) : undefined}
+      title={t(`decision.${document}.title`)}
+    >
+      {canApprove ? null : (
+        <Alert variant="destructive">
+          <CircleAlertIcon />
+          <AlertTitle>{t("decision.documentBroken")}</AlertTitle>
+        </Alert>
+      )}
+      <Actions
+        accept={
+          <Button
+            disabled={!canApprove}
+            loading={pending}
+            onClick={() => act(() => decideRun(run.id, { kind: DecisionKind.APPROVE, openedAt, reason: "", stepId }))}
+          >
+            {t(`decision.${document}.approve`)}
+          </Button>
+        }
+        noteHint={t(`decision.${document}.noteHint`)}
+        {...props}
+      >
+        <Discard {...props} />
+      </Actions>
+    </Panel>
+  );
+}
+
+function PublishedPanel(props: DecideProps) {
+  const { t } = useTranslation("runs");
+  const { act, pending, run } = props;
   const ci = run.ci ?? CiState.PENDING;
   const isGreen = ci === CiState.PASSED || ci === CiState.NONE;
 
@@ -247,10 +310,7 @@ function PublishedPanel({ run, openedAt, act, pending }: SendBackProps) {
             title={t("publish.mergeTitle")}
           />
         }
-        act={act}
-        openedAt={openedAt}
-        pending={pending}
-        run={run}
+        {...props}
       />
     </Panel>
   );
@@ -273,8 +333,9 @@ export function PullRequestLink({ url }: PullRequestLinkProps) {
   );
 }
 
-function HaltedPanel({ run, openedAt, act, pending }: SendBackProps) {
+function HaltedPanel(props: DecideProps) {
   const { t } = useTranslation("runs");
+  const { act, pending, run } = props;
 
   return (
     <Panel
@@ -286,7 +347,7 @@ function HaltedPanel({ run, openedAt, act, pending }: SendBackProps) {
         <Button loading={pending} onClick={() => act(() => retryRun(run.id))}>
           {t("halted.retry")}
         </Button>
-        <Discard act={act} openedAt={openedAt} pending={pending} run={run} />
+        <Discard {...props} />
       </div>
     </Panel>
   );
@@ -316,11 +377,29 @@ function PausedPanel({ run, act, pending }: ActionProps) {
 }
 
 type WorkingNowProps = {
-  step: RunStep | undefined;
+  steps: Array<RunStep>;
 };
 
-function WorkingNow({ step }: WorkingNowProps) {
+/** Research has several members at work at once. */
+function useWorkingText(steps: Array<RunStep>): string {
   const { t } = useTranslation("runs");
+  const running = steps.filter((item) => item.status === RunStepStatus.RUNNING);
+  const step = running[0] ?? steps.at(-1);
+  if (!step) return t("starting");
+  const name = t(`steps.${step.kind}`);
+  const members = running.flatMap((item) => item.memberName ?? []);
+  if (members.length > 1) {
+    const list = new Intl.ListFormat(getLanguage(), { type: "conjunction" });
+    return t("nowSeveral", { members: list.format(members), step: name });
+  }
+  if (!step.memberName) return name;
+  return step.modulePath
+    ? t("now", { context: "module", member: step.memberName, module: step.modulePath, step: name })
+    : t("now", { member: step.memberName, step: name });
+}
+
+function WorkingNow({ steps }: WorkingNowProps) {
+  const text = useWorkingText(steps);
 
   return (
     <Item role="status" variant="muted">
@@ -328,13 +407,7 @@ function WorkingNow({ step }: WorkingNowProps) {
         <Spinner />
       </ItemMedia>
       <ItemContent>
-        <ItemTitle>
-          {step
-            ? step.memberName
-              ? t("now", { member: step.memberName, step: t(`steps.${step.kind}`) })
-              : t(`steps.${step.kind}`)
-            : t("starting")}
-        </ItemTitle>
+        <ItemTitle>{text}</ItemTitle>
       </ItemContent>
     </Item>
   );
@@ -343,15 +416,30 @@ function WorkingNow({ step }: WorkingNowProps) {
 type FinishedProps = {
   run: Run;
   /** One of those after which nothing more happens. */
-  status: "closed" | "discarded" | "merged" | "reported";
+  status: "closed" | "discarded" | "merged" | "planned" | "reported";
 };
 
 function Finished({ run, status }: FinishedProps) {
   const { t } = useTranslation("runs");
-  const isDroppedReport = status === RunStatus.DISCARDED && !makesChange(run.flow);
 
+  if (status === RunStatus.DISCARDED && !makesChange(run.flow)) {
+    return (
+      <p className="text-body-default">
+        {run.flow === RunFlow.FEATURE ? t("finished.featureDiscarded") : t("finished.reportDiscarded")}
+      </p>
+    );
+  }
   return (
-    <p className="text-body-default">{isDroppedReport ? t("finished.reportDiscarded") : t(`finished.${status}`)}</p>
+    <div className="flex flex-col items-start gap-4">
+      <p className="text-body-default">{t(`finished.${status}`)}</p>
+      {status === RunStatus.PLANNED ? (
+        <Button asChild>
+          <Link search={{ task: run.taskId }} to="/tasks">
+            {t("finished.toFeature")}
+          </Link>
+        </Button>
+      ) : null}
+    </div>
   );
 }
 
@@ -362,20 +450,28 @@ type NextStepProps = {
 /** What the run is doing or what it needs from the user, with the actions for it. */
 export function NextStep({ details }: NextStepProps) {
   const { t } = useTranslation("runs");
-  const { hold, run, steps, questions } = details;
+  const { canApprove, hold, run, steps, questions } = details;
   const { mutate: act, isPending: pending } = useRunAction();
   /** When the user first saw the run in this state, for the time a review takes. */
   const [openedAt] = React.useState(() => new Date().toISOString());
-  const props = { act, openedAt, pending, run };
+  const last = steps.at(-1);
+  const props = { act, openedAt, pending, run, stepId: last?.id };
 
   switch (run.status) {
     case RunStatus.RUNNING:
-      return <WorkingNow step={steps.at(-1)} />;
+      return <WorkingNow steps={steps} />;
     case RunStatus.WAITING_ANSWER: {
-      const question = questions.findLast((item) => item.answer === null);
-      return question ? <QuestionPanel key={question.id} question={question} {...props} /> : null;
+      const open = questions.filter((item) => item.answer === null);
+      const [question] = open;
+      return question ? <QuestionPanel key={question.id} left={open.length} question={question} {...props} /> : null;
     }
     case RunStatus.WAITING_DECISION:
+      if (last?.kind === RunStepKind.SPEC_APPROVAL) {
+        return <DocumentPanel canApprove={canApprove} document="spec" {...props} />;
+      }
+      if (last?.kind === RunStepKind.PLAN_APPROVAL) {
+        return <DocumentPanel canApprove={canApprove} document="plan" {...props} />;
+      }
       return <DecisionPanel details={details} {...props} />;
     case RunStatus.PUBLISHED:
       return <PublishedPanel {...props} />;

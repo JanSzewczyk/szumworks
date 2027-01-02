@@ -10,7 +10,11 @@
     "mainBranch": "Gałąź główna",
     "mainBranchHint": "Bramka działa na tej gałęzi: w wersji z origin, a bez niej lokalnej.",
     "prepare": "Polecenie przygotowania",
-    "prepareHint": "Uruchamiane raz w korzeniu świeżej kopii, np. instalacja zależności."
+    "prepareHint": "Uruchamiane raz w korzeniu świeżej kopii, np. instalacja zależności.",
+    "start": "Polecenie uruchomienia aplikacji",
+    "startHint": "Dla QA, np. npm run dev. Bez niego nie będzie zrzutów ekranu. {port} zastąpi wolny port.",
+    "startUrl": "Adres uruchomionej aplikacji",
+    "startUrlHint": "Tylko ten komputer, np. http://localhost:{port}."
   },
   "gate": {
     "exitCode": "kod {{code}}",

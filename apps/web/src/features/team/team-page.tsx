@@ -19,6 +19,8 @@ import {
 import type { Check } from "@szumworks/shared/check";
 import type { FactoryState, Service } from "@szumworks/shared/factory";
 import type { Project } from "@szumworks/shared/project";
+import type { RunSummary } from "@szumworks/shared/run";
+import type { Result } from "@szumworks/shared/service-error";
 import { type Member, MemberRole, type Template } from "@szumworks/shared/team";
 import { useMutation } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -27,13 +29,14 @@ import { CircleAlertIcon, PlusIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { setService } from "~/api/factory";
 import { queries, queryClient, unwrap } from "~/api/queries";
-import { addTriage, proposeTeam } from "~/api/team";
+import { addCrew, addTriage, proposeTeam } from "~/api/team";
 import { SelectField } from "~/components/select-field";
 
 import { coverageProblems } from "./coverage";
 import { ForemanCard } from "./foreman-card";
 import { GuardCard } from "./guard-card";
 import { MemberCard } from "./member-card";
+import { memberStatus } from "./member-state";
 
 function scopeLabel(project: Project, member: Member): string {
   if (member.scope.kind === "project") return i18next.t("team:wholeProject");
@@ -97,9 +100,13 @@ type TeamPageProps = {
   /** Checks of this project. */
   checks: Array<Check>;
   factory: FactoryState;
+  runs: Array<RunSummary>;
 };
 
-export function TeamPage({ projects, project, members, templates, checks, factory }: TeamPageProps) {
+/** Without them a feature cannot be specified and planned. */
+const CREW_ROLES = [MemberRole.ARCHITECT, MemberRole.RESEARCHER] as const;
+
+export function TeamPage({ projects, project, members, templates, checks, factory, runs }: TeamPageProps) {
   const { t } = useTranslation(["team", "common"]);
   const navigate = useNavigate();
   const problems = members.length > 0 ? coverageProblems(project.modules, members) : [];
@@ -117,8 +124,11 @@ export function TeamPage({ projects, project, members, templates, checks, factor
     }
   });
 
-  const triage = useMutation({
-    mutationFn: () => unwrap(addTriage(project.id)),
+  const hasCrew = CREW_ROLES.every((role) => members.some((member) => member.settings.role === role));
+
+  /** Adds members from their templates. */
+  const add = useMutation({
+    mutationFn: (request: () => Promise<Result<unknown>>) => unwrap(request()),
     onError: (error) => toast.error(error.message),
     onSettled: () =>
       Promise.all([
@@ -194,14 +204,28 @@ export function TeamPage({ projects, project, members, templates, checks, factor
         <>
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {members.map((member) => (
-              <MemberCard key={member.id} member={member} scope={scopeLabel(project, member)} />
+              <MemberCard
+                key={member.id}
+                member={member}
+                scope={scopeLabel(project, member)}
+                status={memberStatus(member, runs)}
+              />
             ))}
           </div>
           <div className="flex flex-wrap gap-2">
             {addMember}
             {members.some((member) => member.settings.role === MemberRole.SPECIALIST) ? null : (
-              <Button loading={triage.isPending} onClick={() => triage.mutate()} variant="outline">
+              <Button
+                disabled={add.isPending}
+                onClick={() => add.mutate(() => addTriage(project.id))}
+                variant="outline"
+              >
                 {t("addTriage")}
+              </Button>
+            )}
+            {hasCrew ? null : (
+              <Button disabled={add.isPending} onClick={() => add.mutate(() => addCrew(project.id))} variant="outline">
+                {t("addCrew")}
               </Button>
             )}
           </div>

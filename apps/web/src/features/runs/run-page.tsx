@@ -1,6 +1,7 @@
 import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from "@szum-tech/design-system";
+import { makesChange, RunFlow } from "@szumworks/shared/flow";
 import { formatDateTime } from "@szumworks/shared/i18n/language";
-import { makesChange, type RunDetails, RunStatus } from "@szumworks/shared/run";
+import { type RunDetails, RunStatus } from "@szumworks/shared/run";
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
@@ -9,6 +10,7 @@ import { stopRun } from "~/api/runs";
 import { formatDuration, formatUsd } from "~/components/format";
 
 import { ChangesTab } from "./changes-tab";
+import { DocumentsTab } from "./documents-tab";
 import { STOPPABLE } from "./labels";
 import { NextStep, PullRequestLink } from "./next-step";
 import { ResultTab } from "./result-tab";
@@ -31,7 +33,8 @@ function Fact({ label, children }: FactProps) {
 }
 
 /** Where there is something to look at: the result once it is ready, the work until then. */
-function startTab(status: RunStatus): string {
+function startTab({ documents, run: { flow, status } }: RunDetails): string {
+  if (flow === RunFlow.FEATURE) return documents.length > 0 ? "result" : "steps";
   const ready: Array<RunStatus> = [
     RunStatus.WAITING_DECISION,
     RunStatus.PUBLISHED,
@@ -49,10 +52,13 @@ type RunPageProps = {
 
 export function RunPage({ details }: RunPageProps) {
   const { t } = useTranslation("runs");
-  const { run, steps } = details;
+  const { documents, run, steps } = details;
+  const isFeature = run.flow === RunFlow.FEATURE;
   const log = useRunLog(run.id);
   const stop = useRunAction();
   const hasChange = makesChange(run.flow) && run.status !== RunStatus.REPORTED;
+  /** A slice shows what it was approved with. */
+  const hasDocuments = !isFeature && documents.length > 0;
   const [tab, setTab] = React.useState<string | null>(null);
 
   return (
@@ -76,6 +82,22 @@ export function RunPage({ details }: RunPageProps) {
             </Link>
             {run.modulePath === null ? null : `, ${run.modulePath}`}
           </Fact>
+          {run.task.parentId ? (
+            <Fact label={t("feature")}>
+              <Link className="text-primary-text" search={{ task: run.task.parentId }} to="/tasks">
+                {t("openFeature")}
+              </Link>
+            </Fact>
+          ) : null}
+          {run.modulePaths.length > 1 ? (
+            <Fact label={t("moduleOrder")}>
+              <ol className="list-inside list-decimal">
+                {run.modulePaths.map((path) => (
+                  <li key={path}>{path}</li>
+                ))}
+              </ol>
+            </Fact>
+          ) : null}
           <Fact label={t("startedAt")}>{formatDateTime(run.createdAt, "short")}</Fact>
           <Fact label={t("workTime")}>{formatDuration(run.durationMs)}</Fact>
           <Fact label={t("cost")}>{formatUsd(run.costUsd)}</Fact>
@@ -92,12 +114,13 @@ export function RunPage({ details }: RunPageProps) {
         </dl>
       </header>
 
-      <NextStep details={details} key={run.status} />
+      <NextStep details={details} key={`${run.status}:${steps.at(-1)?.id ?? ""}`} />
 
-      <Tabs className="gap-6" onValueChange={setTab} value={tab ?? startTab(run.status)}>
+      <Tabs className="gap-6" onValueChange={setTab} value={tab ?? startTab(details)}>
         <TabsList variant="line">
-          <TabsTrigger value="result">{t("tabs.result")}</TabsTrigger>
+          <TabsTrigger value="result">{isFeature ? t("documents.title") : t("tabs.result")}</TabsTrigger>
           {hasChange ? <TabsTrigger value="changes">{t("tabs.changes")}</TabsTrigger> : null}
+          {hasDocuments ? <TabsTrigger value="documents">{t("documents.title")}</TabsTrigger> : null}
           <TabsTrigger value="steps">{t("tabs.steps")}</TabsTrigger>
         </TabsList>
         <TabsContent value="result">
@@ -108,8 +131,13 @@ export function RunPage({ details }: RunPageProps) {
             <ChangesTab run={run} />
           </TabsContent>
         ) : null}
+        {hasDocuments ? (
+          <TabsContent value="documents">
+            <DocumentsTab details={details} />
+          </TabsContent>
+        ) : null}
         <TabsContent value="steps">
-          <StepsTab flow={run.flow} log={log} steps={steps} />
+          <StepsTab log={log} run={run} steps={steps} />
         </TabsContent>
       </Tabs>
     </>

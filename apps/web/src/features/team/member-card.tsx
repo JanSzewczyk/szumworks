@@ -4,17 +4,27 @@ import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
 import { initials } from "./labels";
+import { MemberStatus } from "./member-state";
+
+const STATUS_VARIANTS = {
+  [MemberStatus.FREE]: "success",
+  [MemberStatus.OFF]: "secondary",
+  [MemberStatus.WAITING_MEMBER]: "outline",
+  [MemberStatus.WAITING_USER]: "warning",
+  [MemberStatus.WORKING]: "primary"
+} as const;
 
 type MemberStateProps = {
   member: Member;
+  status: MemberStatus;
 };
 
-export function MemberState({ member }: MemberStateProps) {
+export function MemberState({ member, status }: MemberStateProps) {
   const { t } = useTranslation("team");
 
   return (
     <span className="flex flex-wrap gap-2">
-      <Badge variant={member.enabled ? "success" : "secondary"}>{member.enabled ? t("idle") : t("off")}</Badge>
+      <Badge variant={STATUS_VARIANTS[status]}>{t(status)}</Badge>
       {member.baseMissing ? <Badge variant="error">{t("noBase")}</Badge> : null}
       {member.missingModules.length > 0 ? <Badge variant="warning">{t("noModule")}</Badge> : null}
       {member.isDefault ? <Badge variant="outline">{t("default")}</Badge> : null}
@@ -26,9 +36,10 @@ type MemberCardProps = {
   member: Member;
   /** Module names the scope covers, or that it is the whole project. */
   scope: string;
+  status: MemberStatus;
 };
 
-export function MemberCard({ member, scope }: MemberCardProps) {
+export function MemberCard({ member, scope, status }: MemberCardProps) {
   const { t } = useTranslation("team");
   const { name, role, base } = member.settings;
 
@@ -53,7 +64,7 @@ export function MemberCard({ member, scope }: MemberCardProps) {
             {base.kind === BaseKind.NONE ? t(`baseKinds.${base.kind}`) : base.ref}
           </span>
           <span className="text-mute">{scope}</span>
-          <MemberState member={member} />
+          <MemberState member={member} status={status} />
         </CardContent>
       </Card>
     </Link>

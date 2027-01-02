@@ -1,0 +1,45 @@
+{
+  "about": {
+    "coverage": "On a schedule. It ends with proposals in Ideas.",
+    "dead-code": "On a schedule. It ends with a proposed removal in Ideas.",
+    "dependencies": "On a schedule. It ends with a pull request, or with a report when there is nothing new.",
+    "feature": "You start it on the board. It ends with an approved plan, split into slices.",
+    "modules": "A slice of an approved feature, or a task with several modules. It ends with a pull request that has evidence for every criterion.",
+    "repository": "On a schedule, without a model. It ends with a report.",
+    "task": "A ready task from the board, in one module or in the whole project. It ends with a pull request.",
+    "triage": "On a schedule. Issues and check results go to Ideas."
+  },
+  "backTo": "Back to: {{step}}",
+  "columns": {
+    "back": "When it does not pass",
+    "gate": "Gate",
+    "step": "Step",
+    "when": "When",
+    "who": "Who"
+  },
+  "engine": "Engine",
+  "gates": {
+    "checks": "The project's commands",
+    "document": "The document holds together",
+    "review": "A team member's verdict",
+    "user": "Your decision"
+  },
+  "hint": "The engine takes every run through exactly these steps. No model changes their order.",
+  "names": {
+    "feature": "Preparing a feature",
+    "modules": "A change across modules",
+    "task": "Task"
+  },
+  "stops": "The run stops",
+  "title": "Flows",
+  "user": "You",
+  "when": {
+    "always": "In every round",
+    "member": "Each member, one after another",
+    "module": "In each module, one after another",
+    "once": "Once",
+    "repair": "After objections",
+    "repairModule": "After objections, in the modules they are about",
+    "together": "All at the same time"
+  }
+}

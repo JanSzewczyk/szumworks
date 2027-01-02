@@ -12,7 +12,6 @@
   "decisionStale": "There is a newer version now. Look at it before you decide.",
   "documentNotReady": "The document has problems, so it cannot be approved. Send it back.",
   "factoryOff": "The factory is off",
-  "featureByUser": "You start the preparation of a feature yourself",
   "featureHasSlices": "This feature is already split into slices. Remove them to plan it again.",
   "fullPathRequired": "Enter a full path, e.g. ~/Projects/name",
   "gateNotGreen": "The gate is not green on the last commit, so the change cannot be approved",

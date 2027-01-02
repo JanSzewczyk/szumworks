@@ -30,3 +30,10 @@ test("asks for criteria once work can start, and for a title", async () => {
   expect(Object.keys((await check("ready", "")).errors)).toEqual(["title", "criteria"]);
   expect((await check("idea", "Zadanie")).errors).toEqual({});
 });
+
+test("a feature starts without criteria, because its specification brings them", async () => {
+  const fields = { ...toFields(newTask("p1")), kind: "feature" as const, state: "ready" as const, title: "Filtry" };
+  const { errors } = await taskResolver([])(fields, undefined, { fields: {}, shouldUseNativeValidation: false });
+
+  expect(errors).toEqual({});
+});

@@ -16,7 +16,7 @@ import {
 import type { BoardStatus } from "@szumworks/shared/board";
 import type { Project } from "@szumworks/shared/project";
 import { isRunOpen, type RunSummary } from "@szumworks/shared/run";
-import { TASK_STATES, type Task } from "@szumworks/shared/task";
+import { TASK_STATES, type Task, TaskKind } from "@szumworks/shared/task";
 import { taskPrompt } from "@szumworks/shared/task-prompt";
 import type { Member } from "@szumworks/shared/team";
 import { Link } from "@tanstack/react-router";
@@ -30,6 +30,7 @@ import { SelectField } from "~/components/select-field";
 import { BoardBar } from "./board-bar";
 import { copyPrompt } from "./copy-prompt";
 import { LINE_ORDER, PRIORITY_ORDER, PRIORITY_VARIANTS } from "./labels";
+import { doneCount, slicesOf } from "./slices";
 import { TaskSheet } from "./task-sheet";
 import { ALL, matches, NO_FILTERS, type TaskFilters } from "./task-values";
 
@@ -38,10 +39,12 @@ type TaskCardProps = {
   project: Project;
   members: Array<Member>;
   run: RunSummary | undefined;
+  /** What the task is of a feature, or what it was split into. */
+  family: string | null;
   onOpen(): void;
 };
 
-function TaskCard({ task, project, members, run, onOpen }: TaskCardProps) {
+function TaskCard({ task, family, project, members, run, onOpen }: TaskCardProps) {
   const { t } = useTranslation(["tasks", "runs"]);
 
   return (
@@ -58,9 +61,11 @@ function TaskCard({ task, project, members, run, onOpen }: TaskCardProps) {
       </CardHeader>
       <CardContent className="flex flex-col gap-2">
         <span className="text-mute">{project.name}</span>
+        {family ? <span className="text-body-sm wrap-anywhere">{family}</span> : null}
         <span className="flex flex-wrap gap-2">
           <Badge variant={PRIORITY_VARIANTS[task.priority]}>{t(`priorities.${task.priority}`)}</Badge>
           <Badge variant="outline">{t(`lines.${task.line}`)}</Badge>
+          {task.kind === TaskKind.TASK ? null : <Badge variant="secondary">{t(`kinds.${task.kind}`)}</Badge>}
           {task.checkKind ? <Badge variant="secondary">{t("guard")}</Badge> : null}
           {task.localOnly ? <Badge variant="secondary">{t("local")}</Badge> : null}
         </span>
@@ -122,6 +127,16 @@ export function TasksPage({ board, tasks, projects, members, runs, openId, onOpe
       return document.querySelector<HTMLElement>(`[data-task="${CSS.escape(id)}"]`);
     }
     (find(opener.current) ?? find("new"))?.focus();
+  }
+
+  /** One line on a card: which slice of what, or how many slices are merged. */
+  function familyOf(task: Task): string | null {
+    if (task.kind === TaskKind.SLICE) {
+      const feature = tasks.find((item) => item.id === task.parentId);
+      return feature ? t("sliceOf", { position: task.position, title: feature.title }) : null;
+    }
+    const slices = slicesOf(task.id, tasks);
+    return slices.length > 0 ? t("slices.done", { count: slices.length, done: doneCount(slices) }) : null;
   }
 
   function filter(patch: Partial<TaskFilters>): void {
@@ -230,6 +245,7 @@ export function TasksPage({ board, tasks, projects, members, runs, openId, onOpe
                   const owner = projects.find((item) => item.id === task.projectId);
                   return owner ? (
                     <TaskCard
+                      family={familyOf(task)}
                       key={task.id}
                       members={members.filter((member) => member.projectId === owner.id)}
                       onOpen={() => onOpenChange(task.id)}
@@ -253,6 +269,7 @@ export function TasksPage({ board, tasks, projects, members, runs, openId, onOpe
         projects={projects}
         run={runs.find((run) => run.taskId === open?.id && isRunOpen(run.status))}
         task={open}
+        tasks={tasks}
       />
     </>
   );

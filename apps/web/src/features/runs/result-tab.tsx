@@ -1,5 +1,4 @@
 import {
-  Badge,
   Card,
   CardContent,
   CardHeader,
@@ -21,88 +20,19 @@ import {
   TimelineTime,
   TimelineTitle
 } from "@szum-tech/design-system";
+import { makesChange, RunFlow } from "@szumworks/shared/flow";
 import { formatDateTime, getLanguage } from "@szumworks/shared/i18n/language";
-import {
-  FindingSeverity,
-  makesChange,
-  type ReviewNote,
-  type RunDetails,
-  RunStatus,
-  type RunStep
-} from "@szumworks/shared/run";
+import { type RunDetails, RunStatus, type RunStep } from "@szumworks/shared/run";
 import { useTranslation } from "react-i18next";
 
 import { formatDuration, formatUsd } from "~/components/format";
 import { GateSteps } from "~/components/gate-steps";
 
+import { CriterionRow } from "./criterion-row";
+import { DocumentsTab } from "./documents-tab";
+import { Notes } from "./notes";
 import { ReportSection } from "./report-section";
-import { type CriterionView, criterionViews, splitNotes } from "./run-view";
-
-type CriterionRowProps = {
-  criterion: CriterionView;
-};
-
-function CriterionRow({ criterion }: CriterionRowProps) {
-  const { t } = useTranslation(["runs", "team"]);
-
-  return (
-    <li className="border-border flex flex-col gap-3 rounded border p-4">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <span className="text-body-default min-w-0 flex-1 wrap-anywhere">{criterion.text}</span>
-        {criterion.met === null ? (
-          <Badge variant="outline">{t("criteria.unjudged")}</Badge>
-        ) : (
-          <Badge variant={criterion.met ? "success" : "error"}>
-            {criterion.met ? t("criteria.met") : t("criteria.notMet")}
-          </Badge>
-        )}
-      </div>
-      {criterion.evidence.length > 0 ? (
-        <dl className="flex flex-col gap-2">
-          {criterion.evidence.map(({ step, role, met, text }) => (
-            <div className="grid gap-x-4 gap-y-1 sm:grid-cols-[10rem_1fr]" key={role}>
-              <dt className="text-mute">
-                {step.memberName ?? t(`team:roles.${role}`)}
-                {met ? null : ` (${t("criteria.notMet")})`}
-              </dt>
-              <dd className="text-body-sm wrap-anywhere whitespace-pre-wrap">{text}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
-    </li>
-  );
-}
-
-type NotesProps = {
-  notes: Array<ReviewNote>;
-};
-
-function Notes({ notes }: NotesProps) {
-  const { t } = useTranslation(["runs", "team"]);
-  const sorted = notes.toSorted(
-    (a, b) => Number(b.severity === FindingSeverity.BLOCKING) - Number(a.severity === FindingSeverity.BLOCKING)
-  );
-
-  return (
-    <ul className="flex flex-col gap-3">
-      {sorted.map((note) => (
-        <li className="border-border flex flex-col gap-2 rounded border p-4" key={note.id}>
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant={note.severity === FindingSeverity.BLOCKING ? "error" : "secondary"}>
-              {t(`notes.severity.${note.severity}`)}
-            </Badge>
-            <span className="text-mute wrap-anywhere">
-              {t(`team:roles.${note.role}`)}
-              {note.file ? `, ${note.file}${note.line === null ? "" : `:${note.line}`}` : ""}
-            </span>
-          </div>
-          <p className="text-body-sm wrap-anywhere whitespace-pre-wrap">{note.text}</p>
-        </li>
-      ))}
-    </ul>
-  );
-}
+import { criterionViews, splitNotes } from "./run-view";
 
 type Talk = { id: string; at: string; title: string; text: string };
 
@@ -160,7 +90,10 @@ function WorkTable({ steps, total }: WorkTableProps) {
       <TableBody>
         {steps.map((step) => (
           <TableRow key={step.id}>
-            <TableCell>{t(`steps.${step.kind}`)}</TableCell>
+            <TableCell>
+              {t(`steps.${step.kind}`)}
+              {step.modulePath ? <div className="text-mute">{step.modulePath}</div> : null}
+            </TableCell>
             <TableCell>
               {step.memberName}
               {step.model ? <div className="text-mute">{step.model}</div> : null}
@@ -208,11 +141,49 @@ type ResultTabProps = {
   details: RunDetails;
 };
 
+function NotesSection({ details }: ResultTabProps) {
+  const { t } = useTranslation("runs");
+  const notes = splitNotes(details);
+
+  return (
+    <Section title={t("notes.title")}>
+      {notes.current.length > 0 ? <Notes notes={notes.current} /> : <p className="text-mute">{t("notes.none")}</p>}
+      {notes.earlier.length > 0 ? (
+        <details>
+          <summary className="text-small cursor-pointer">{t("notes.earlier")}</summary>
+          <div className="mt-3">
+            <Notes notes={notes.earlier} />
+          </div>
+        </details>
+      ) : null}
+    </Section>
+  );
+}
+
+/** The documents to approve, with what was found wrong in them. */
+function FeatureSections({ details }: ResultTabProps) {
+  return (
+    <>
+      {details.notes.length > 0 ? <NotesSection details={details} /> : null}
+      <DocumentsTab details={details} />
+    </>
+  );
+}
+
+function Outcome({ details }: ResultTabProps) {
+  const { flow, status } = details.run;
+  if (flow === RunFlow.FEATURE) return <FeatureSections details={details} />;
+  return makesChange(flow) && status !== RunStatus.REPORTED ? (
+    <ChangeSections details={details} />
+  ) : (
+    <ReportSection details={details} />
+  );
+}
+
 /** What the user decides on: evidence for every criterion and the notes on the change. */
 function ChangeSections({ details }: ResultTabProps) {
   const { t } = useTranslation("runs");
   const { run } = details;
-  const notes = splitNotes(details);
 
   return (
     <>
@@ -222,21 +193,11 @@ function ChangeSections({ details }: ResultTabProps) {
         ) : null}
         <ul className="flex flex-col gap-3">
           {criterionViews(details).map((criterion) => (
-            <CriterionRow criterion={criterion} key={criterion.text} />
+            <CriterionRow criterion={criterion} key={criterion.text} runId={run.id} />
           ))}
         </ul>
       </Section>
-      <Section title={t("notes.title")}>
-        {notes.current.length > 0 ? <Notes notes={notes.current} /> : <p className="text-mute">{t("notes.none")}</p>}
-        {notes.earlier.length > 0 ? (
-          <details>
-            <summary className="text-small cursor-pointer">{t("notes.earlier")}</summary>
-            <div className="mt-3">
-              <Notes notes={notes.earlier} />
-            </div>
-          </details>
-        ) : null}
-      </Section>
+      <NotesSection details={details} />
     </>
   );
 }
@@ -251,11 +212,7 @@ export function ResultTab({ details }: ResultTabProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      {makesChange(run.flow) && run.status !== RunStatus.REPORTED ? (
-        <ChangeSections details={details} />
-      ) : (
-        <ReportSection details={details} />
-      )}
+      <Outcome details={details} />
       {gate?.gate ? (
         <Section title={t(`steps.${gate.kind}`)}>
           <GateSteps steps={gate.gate} />

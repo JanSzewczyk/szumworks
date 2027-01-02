@@ -15,10 +15,12 @@ function step(kind: RunStep["kind"], patch: Partial<RunStep> = {}): RunStep {
   } as RunStep;
 }
 
+const TASK: Parameters<typeof stepViews>[1] = { flow: "task", modulePaths: [] };
+
 function judged(...criteria: Array<[criterion: number, met: boolean]>): RunStep["result"] {
   return {
     changedFiles: [],
-    criteria: criteria.map(([criterion, met]) => ({ criterion, evidence: "test", met })),
+    criteria: criteria.map(([criterion, met]) => ({ criterion, evidence: "test", met, proofs: [] })),
     findings: [],
     notes: "",
     question: null,
@@ -26,12 +28,16 @@ function judged(...criteria: Array<[criterion: number, met: boolean]>): RunStep[
   };
 }
 
+function proof(criterion: number, isValid = true): RunDetails["evidence"][number] {
+  return { criterion, id: criterion, isValid, kind: "test", name: "test", ref: "a.test.ts", stepId: "", text: "" };
+}
+
 function statuses(steps: Array<RunStep>): Record<string, string> {
-  return Object.fromEntries(stepViews(steps, "task").map(({ kind, status }) => [kind, status]));
+  return Object.fromEntries(stepViews(steps, TASK).map(({ kind, status }) => [kind, status]));
 }
 
 test("a run that has not started has all nine steps ahead", () => {
-  const views = stepViews([], "task");
+  const views = stepViews([], TASK);
 
   expect(views).toHaveLength(9);
   expect(new Set(views.map(({ status }) => status))).toEqual(new Set(["pending"]));
@@ -61,7 +67,7 @@ test("after a round of fixes the gate runs again and the review is ahead again",
   ];
 
   expect(statuses(steps)).toMatchObject({ fixes: "passed", gate: "running", review: "pending" });
-  expect(stepViews(steps, "task").find(({ kind }) => kind === "gate")?.attempts).toHaveLength(2);
+  expect(stepViews(steps, TASK).find(({ kind }) => kind === "gate")?.attempts).toHaveLength(2);
 });
 
 test("one member who finds a criterion not met outweighs the others", () => {
@@ -71,10 +77,10 @@ test("one member who finds a criterion not met outweighs the others", () => {
   ];
   const run = { task: { criteria: ["pierwsze", "drugie", "trzecie"] } } as RunDetails["run"];
 
-  const views = criterionViews({ run, steps });
+  const views = criterionViews({ evidence: [proof(1), proof(2)], run, steps });
 
-  expect(views.map(({ met }) => met)).toEqual([false, true, null]);
-  expect(views[0]?.evidence.map(({ role }) => role)).toEqual(["reviewer", "developer"]);
+  expect(views.map(({ state }) => state)).toEqual(["notMet", "met", "unproven"]);
+  expect(views[0]?.judgements.map(({ role }) => role)).toEqual(["reviewer", "developer"]);
 });
 
 test("only what a member said last counts", () => {
@@ -84,7 +90,7 @@ test("only what a member said last counts", () => {
   ];
   const run = { task: { criteria: ["pierwsze"] } } as RunDetails["run"];
 
-  expect(criterionViews({ run, steps })[0]?.met).toBe(true);
+  expect(criterionViews({ evidence: [proof(1)], run, steps })[0]?.state).toBe("met");
 });
 
 test("notes of an earlier review are set apart also when the last one has none", () => {
@@ -95,8 +101,63 @@ test("notes of an earlier review are set apart also when the last one has none",
 });
 
 test("a run that only reports shows the steps of its own flow", () => {
-  expect(stepViews([step("report")], "repository").map(({ kind, status }) => [kind, status])).toEqual([
-    ["report", "passed"]
+  expect(
+    stepViews([step("report")], { flow: "repository", modulePaths: [] }).map(({ kind, status }) => [kind, status])
+  ).toEqual([["report", "passed"]]);
+  expect(stepViews([], { flow: "dependencies", modulePaths: [] }).map(({ kind }) => kind)).not.toContain("tests");
+});
+
+test("a claim without a valid proof leaves the criterion unproven", () => {
+  const steps = [step("verify", { result: judged([1, true]), role: "reviewer" })];
+  const run = { task: { criteria: ["pierwsze"] } } as RunDetails["run"];
+
+  expect(criterionViews({ evidence: [], run, steps })[0]?.state).toBe("unproven");
+  expect(criterionViews({ evidence: [proof(1, false)], run, steps })[0]?.state).toBe("unproven");
+});
+
+test("who checked the whole change outweighs a developer who saw one module", () => {
+  const steps = [
+    step("build", { modulePath: "api", result: judged([1, false]), role: "developer" }),
+    step("verify", { result: judged([1, true]), role: "reviewer" })
+  ];
+  const run = { task: { criteria: ["pierwsze"] } } as RunDetails["run"];
+
+  expect(criterionViews({ evidence: [proof(1)], run, steps })[0]?.state).toBe("met");
+});
+
+test("modules are shown one after another, and fixes in one leave the other as it was", () => {
+  const done = ["api", "web"].flatMap((modulePath) =>
+    (["build", "module-gate"] as const).map((kind) => step(kind, { id: `${kind}-${modulePath}`, modulePath }))
+  );
+  const fixing = [
+    step("prepare"),
+    step("baseline"),
+    ...done,
+    step("gate", { status: "failed" }),
+    step("fixes", { modulePath: "api", round: 1, status: "running" })
+  ];
+  const views = stepViews(fixing, { flow: "modules", modulePaths: ["api", "web"] });
+
+  expect(views.slice(2, 10).map(({ key }) => key)).toEqual([
+    "build:api",
+    "tests:api",
+    "fixes:api",
+    "module-gate:api",
+    "build:web",
+    "tests:web",
+    "fixes:web",
+    "module-gate:web"
   ]);
-  expect(stepViews([], "dependencies").map(({ kind }) => kind)).not.toContain("tests");
+  expect(views.find(({ key }) => key === "fixes:api")?.status).toBe("running");
+  expect(views.find(({ key }) => key === "module-gate:web")?.status).toBe("passed");
+  expect(views.find(({ key }) => key === "gate")?.status).toBe("pending");
+});
+
+test("research runs until the last member is done", () => {
+  const steps = [
+    step("research", { part: "a", status: "running" }),
+    step("research", { id: "b", part: "b", status: "passed" })
+  ];
+  const views = stepViews(steps, { flow: "feature", modulePaths: [] });
+  expect(views.find(({ kind }) => kind === "research")?.status).toBe("running");
 });

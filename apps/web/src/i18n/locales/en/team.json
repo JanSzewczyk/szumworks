@@ -1,4 +1,5 @@
 {
+  "addCrew": "Add the feature crew",
   "addMember": "Add member",
   "addTemplate": "Add template",
   "addTriage": "Add issue triage",
@@ -109,7 +110,10 @@
   "usedIn": ", in projects: {{projects}}",
   "version": "Version {{number}}",
   "versions": "Versions",
+  "waitingMember": "Waiting for another member",
+  "waitingUser": "Waiting for you",
   "wholeProject": "Whole project",
+  "working": "Working",
   "worksWhen_schedule": "Works: on a schedule",
   "worksWhen_task": "Works: during a task run"
 }

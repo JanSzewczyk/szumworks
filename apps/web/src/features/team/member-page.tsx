@@ -2,6 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle, toast } from "@szum-tech/desi
 import type { AgentCatalog } from "@szumworks/shared/agent-catalog";
 import { formatDateTime } from "@szumworks/shared/i18n/language";
 import type { Project } from "@szumworks/shared/project";
+import type { RunSummary } from "@szumworks/shared/run";
 import {
   type Limits,
   type Member,
@@ -20,6 +21,7 @@ import { ConfirmButton } from "~/components/confirm-button";
 
 import { MemberState } from "./member-card";
 import { MemberForm } from "./member-form";
+import { memberStatus } from "./member-state";
 
 type PageData = {
   project: Project;
@@ -57,7 +59,12 @@ function toInput({ templateId, overrides, scope, enabled, isDefault }: Member): 
   return { enabled, isDefault, overrides, scope, templateId };
 }
 
-export function MemberPage({ member, ...data }: PageData & { member: Member }) {
+type MemberPageProps = PageData & {
+  member: Member;
+  runs: Array<RunSummary>;
+};
+
+export function MemberPage({ member, runs, ...data }: MemberPageProps) {
   const { t } = useTranslation(["team", "common"]);
   const navigate = useNavigate();
   /** A new revision remounts the form with what was saved. */
@@ -110,7 +117,7 @@ export function MemberPage({ member, ...data }: PageData & { member: Member }) {
     <>
       <div className="flex flex-col gap-2">
         <h1 className="text-heading-h1">{member.settings.name}</h1>
-        <MemberState member={member} />
+        <MemberState member={member} status={memberStatus(member, runs)} />
         <p className="text-mute">
           {t("worksWhen", { context: member.settings.role === MemberRole.SPECIALIST ? "schedule" : "task" })}
         </p>

@@ -22,7 +22,9 @@ const INPUT: ProjectInput = {
   ],
   name: "demo",
   path: "/repos/demo",
-  prepareCommand: "npm ci"
+  prepareCommand: "npm ci",
+  startCommand: "npm run dev",
+  startUrl: "http://localhost:{port}"
 };
 
 test("the form gives back the project it was filled with", () => {

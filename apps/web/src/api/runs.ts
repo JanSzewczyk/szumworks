@@ -43,6 +43,11 @@ export function getRunDiff(id: string): Promise<Result<Array<FileChange>>> {
   return request("Changes", `${runPath(id)}/diff`, (body) => FileChangeListSchema.parse(body));
 }
 
+/** Address of a screenshot the run keeps as evidence. */
+export function screenUrl(runId: string, evidenceId: number): string {
+  return `${runPath(runId)}/evidence/${evidenceId}`;
+}
+
 export function startRun(taskId: string): Promise<Result<Run>> {
   return act(ApiPath.RUNS, { taskId });
 }
