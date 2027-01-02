@@ -92,7 +92,10 @@ export function SettingsPage({
         orientation={isMobile ? "horizontal" : "vertical"}
         value={group}
       >
-        <TabsList className="md:sticky md:top-18 md:w-48 md:shrink-0 md:self-start" variant="line">
+        <TabsList
+          className="max-md:max-w-full max-md:justify-start max-md:overflow-x-auto max-md:overflow-y-hidden md:sticky md:top-18 md:w-48 md:shrink-0 md:self-start"
+          variant="line"
+        >
           {groups.map((item) => (
             <TabsTrigger key={item.value} value={item.value}>
               <item.icon className="max-sm:hidden" />
