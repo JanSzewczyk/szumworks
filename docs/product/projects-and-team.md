@@ -121,7 +121,7 @@ Links from the overview to tasks and runs ("All runs" next to the activity chart
 
 An agent is defined once for the whole app; a member is that agent in one project, with what differs there. `/team` lists the foreman, the guard and every agent, also with no project. A row opens the page of its own.
 
-- The line of the foreman counts runs under way, those that wait for the user, and work in the queue and on hold. The line of the guard counts checks under way and in the queue, or names the next one.
+- The line of the foreman counts the runs that take a place (working, waiting for an answer or for the limit of Claude) and the work in the queue and on hold. A run that gave its place back, such as a feature that waits for an answer, shows only on its agent. The line of the guard counts checks under way and in the queue, or names the next one.
 - An agent shows its base, or its description when it has none, and the model it gets, also when that is the default.
 - Its state comes from the members made from it. Shown is the first that holds: the base is missing, it waits for the user, it works. A member with a base of its own does not count for the first; an agent no member takes its base from is compared with the catalog.
 - The search looks in the name, the role, and the base or the description. "From Claude" are the agents built on a subagent or a skill, "Own" the others.

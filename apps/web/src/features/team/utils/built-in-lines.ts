@@ -10,7 +10,7 @@ import type { AgentMark } from "./agent-list";
 /** What a built-in agent does now, in one line, with the mark of its row. */
 export type BuiltInLine = { line: string; mark: AgentMark | null };
 
-type Fact = "checking" | "onHold" | "queued" | "waitingForUser" | "working";
+type Fact = "checking" | "onHold" | "queued" | "waitingForLimit" | "waitingForUser" | "working";
 
 /** Counts next to each other, without those that are zero. */
 function facts(counts: Array<[Fact, number]>): string {
@@ -20,9 +20,8 @@ function facts(counts: Array<[Fact, number]>): string {
     .join(", ");
 }
 
-/** A run that asks the user something keeps its place, but nobody works on it. */
-function asks({ status }: RunSummary): boolean {
-  return status === RunStatus.WAITING_ANSWER;
+function countOf(runs: Array<RunSummary>, status: RunStatus): number {
+  return runs.filter((run) => run.status === status).length;
 }
 
 function foremanMark(isOn: boolean, working: number, waiting: number): AgentMark | null {
@@ -32,14 +31,16 @@ function foremanMark(isOn: boolean, working: number, waiting: number): AgentMark
 }
 
 export function foremanLine({ active, held, queued }: ForemanWork, isOn: boolean): BuiltInLine {
-  const waiting = active.filter(asks).length;
-  const working = active.length - waiting;
+  /** A run that waits for an answer or for the limit of Claude keeps its place, but nobody works on it. */
+  const waiting = countOf(active, RunStatus.WAITING_ANSWER);
+  const working = countOf(active, RunStatus.RUNNING);
   const mark = foremanMark(isOn, working, waiting);
   /** Runs under way finish after the factory is switched off too. */
   if (!isOn && active.length === 0 && queued > 0) return { line: i18next.t("team:facts.off", { count: queued }), mark };
   const line = facts([
     ["working", working],
     ["waitingForUser", waiting],
+    ["waitingForLimit", countOf(active, RunStatus.WAITING_LIMIT)],
     ["queued", queued],
     ["onHold", held.length]
   ]);

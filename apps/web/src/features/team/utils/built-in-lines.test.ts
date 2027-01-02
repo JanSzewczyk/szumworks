@@ -8,6 +8,7 @@ import { foremanLine, guardLine } from "./built-in-lines";
 const NOW = new Date("2027-01-02T10:00:00.000Z");
 const running = { status: "running" } as RunSummary;
 const asking = { status: "waiting-answer" } as RunSummary;
+const limited = { status: "waiting-limit" } as RunSummary;
 const held = {} as ForemanWork["held"][number];
 
 function work(values: Partial<ForemanWork> = {}): ForemanWork {
@@ -24,6 +25,7 @@ test.each([
   ],
   [work({ active: [running, asking] }), true, "1 pracuje, 1 czeka na Ciebie", "working"],
   [work({ active: [asking] }), true, "1 czeka na Ciebie", "user"],
+  [work({ active: [limited], queued: 1 }), true, "1 czeka na limit, 1 w kolejce", null],
   [work({ held: [held, held] }), true, "2 wstrzymane", null],
   [work(), false, "Nic nie czeka", "off"],
   [work({ queued: 6 }), false, "Nic nie ruszy samo, czeka 6 prac", "off"],
@@ -45,7 +47,7 @@ test.each([
   [guard({ idle: "checks-off" }), "Nic nie sprawdza", null],
   [guard({ idle: "projects-off" }), "Nic nie sprawdza", null],
   [guard(), "Nic nie czeka", null],
-  [guard({ nextRunAt: "2027-01-01T10:00:00.000Z" }), "Następna kontrola: wczoraj", null],
+  [guard({ nextRunAt: "2027-01-05T10:00:00.000Z" }), "Następna kontrola: 5 sty", null],
   [guard({ queued: 3, running: 2 }), "2 kontrole trwają, 3 w kolejce", { kind: "working" }],
   [guard({ problems: [problem, problem], running: 1 }), "1 kontrola trwa", { kind: "problem", text: "2 problemy" }]
 ])("the line of the guard %#", (overview, line, mark) => {

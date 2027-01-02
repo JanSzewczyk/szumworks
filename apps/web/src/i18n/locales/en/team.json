@@ -38,6 +38,8 @@
     "off_other": "Nothing starts by itself, {{count}} waiting",
     "onHold": "{{count}} on hold",
     "queued": "{{count}} in the queue",
+    "waitingForLimit_one": "{{count}} waits for the limit",
+    "waitingForLimit_other": "{{count}} wait for the limit",
     "waitingForUser_one": "{{count}} waits for you",
     "waitingForUser_other": "{{count}} wait for you",
     "working": "{{count}} working"
