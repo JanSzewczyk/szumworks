@@ -1,5 +1,5 @@
 import { DEFAULT_FACTORY_LIMITS } from "@szumworks/shared/constants/factory";
-import { expect, fn } from "storybook/test";
+import { expect } from "storybook/test";
 import preview from "#.storybook/preview";
 import { withRouter } from "#.storybook/with-router";
 
@@ -7,30 +7,24 @@ import { factoryState } from "~/test/factory-story-data";
 import { FactoryBar } from "./factory-bar";
 
 const meta = preview.meta({
-  args: {
-    factory: factoryState(),
-    onSwitch: fn(),
-    pending: false
-  },
+  args: { factory: factoryState() },
   component: FactoryBar,
   decorators: [withRouter]
 });
 
 export const On = meta.story({});
 
-On.test("Switches the factory off", async ({ args, canvas, userEvent }) => {
-  await userEvent.click(canvas.getByRole("switch", { name: "Factory" }));
-  await expect(args.onSwitch).toHaveBeenCalledWith(false);
-});
-
-On.test("Offers to set a budget while there is none", async ({ canvas }) => {
+On.test("Shows the state and leads to the page that switches it", async ({ canvas }) => {
+  await expect(canvas.getByText("Factory on")).toBeVisible();
   await expect(canvas.getByText("$0.420 today")).toBeVisible();
-  await expect(canvas.getByRole("link", { name: "Set a budget" })).toBeVisible();
+  await expect(canvas.queryByRole("switch")).not.toBeInTheDocument();
+  await expect(canvas.getByRole("link", { name: "Go to the Foreman" })).toHaveAttribute("href", "/team/foreman");
 });
 
 export const Off = meta.story({ args: { factory: factoryState({ enabled: false }) } });
 
 Off.test("Says what happens to runs under way", async ({ canvas }) => {
+  await expect(canvas.getByText("Factory off")).toBeVisible();
   await expect(canvas.getByText(/Runs under way finish and wait for your decision/)).toBeVisible();
 });
 

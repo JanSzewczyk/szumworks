@@ -5,11 +5,11 @@
   "factory": {
     "cost": "{{cost}} today",
     "costOfBudget": "{{cost}} of {{budget}} today",
-    "limits": "Limits",
-    "off": "Nothing new starts by itself. Runs under way finish and wait for your decision.",
-    "on": "Takes tasks from Ready by itself and keeps up the recurring work.",
-    "setBudget": "Set a budget",
-    "title": "Factory"
+    "link": "Go to the Foreman",
+    "off": "Factory off",
+    "offHint": "Nothing new starts by itself. Runs under way finish and wait for your decision.",
+    "on": "Factory on",
+    "onHint": "Takes tasks from Ready by itself and keeps up the recurring work."
   },
   "gateFails": "The gate fails",
   "guardOff": "The Guard is off in every project",

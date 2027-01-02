@@ -1,0 +1,51 @@
+{
+  "foreman": {
+    "changeLimits": "Zmień limity",
+    "cost": "Koszt dziś",
+    "costOfBudget": "{{cost}} z {{budget}}",
+    "factory": "Fabryka",
+    "finished": "Koniec",
+    "free_few": "{{count}} wolne miejsca",
+    "free_many": "{{count}} wolnych miejsc",
+    "free_one": "{{count}} wolne miejsce",
+    "free_other": "{{count}} wolnego miejsca",
+    "hint": "Uruchamia gotowe zadania i prace cykliczne. Nie używa modelu.",
+    "lastRuns": "Ostatnie przebiegi",
+    "nothingOnHold": "Nic nie jest wstrzymane",
+    "now": "Teraz",
+    "off": "Fabryka wyłączona",
+    "offHint": "Gotowe zadania i prace cykliczne nie ruszą same.",
+    "offTitle": "Fabryka jest wyłączona",
+    "on": "Fabryka włączona",
+    "onHold": "Wstrzymane",
+    "places": "Zajęte miejsca",
+    "placesOf": "{{taken}} z {{total}}",
+    "queued": "W kolejce",
+    "result": "Wynik",
+    "setBudget": "Ustaw budżet",
+    "title": "Brygadzista"
+  },
+  "holds": {
+    "actionFor": "{{action}}: {{title}}",
+    "actions": {
+      "budget": "Zmień limity",
+      "gate-not-green": "Zobacz bramkę",
+      "line-off": "Zmień linie",
+      "project-off": "Otwórz projekt",
+      "reviews": "Przejrzyj"
+    },
+    "budget": "Budżet na dziś wyczerpany",
+    "container": "Docker nie działa",
+    "gate-not-green": "Bramka nie jest zielona",
+    "line-off": "Linia wyłączona",
+    "line-off-named": "Linia „{{line}}” wyłączona",
+    "line-reports": "Linia „{{line}}” tylko raportuje",
+    "project-off": "Projekt wyłączony",
+    "refused": "Nie udało się uruchomić",
+    "reviews_few": "{{count}} zmiany do decyzji",
+    "reviews_many": "{{count}} zmian do decyzji",
+    "reviews_one": "{{count}} zmiana do decyzji",
+    "reviews_other": "{{count}} zmiany do decyzji",
+    "reviews_zero": "Limit zmian wypełniony"
+  }
+}

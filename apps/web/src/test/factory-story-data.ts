@@ -3,7 +3,7 @@ import type { FactoryState } from "@szumworks/shared/schemas/factory";
 
 export function factoryState(values: Partial<FactoryState> = {}): FactoryState {
   return {
-    activeRuns: 0,
+    activeRunIds: [],
     enabled: true,
     limits: DEFAULT_FACTORY_LIMITS,
     spentTodayUsd: 0.42,

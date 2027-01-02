@@ -31,7 +31,7 @@
   "foreman": {
     "changeLimits": "Limity fabryki",
     "enabled": "Projekt włączony",
-    "factoryOff": "Fabryka jest wyłączona na pulpicie, więc nic nie ruszy samo.",
+    "factoryOff": "Fabryka jest wyłączona, więc nic nie ruszy samo. Włączysz ją na stronie <foremanLink>Brygadzisty</foremanLink>.",
     "hint": "Wbudowany, nie używa modelu. Uruchamia gotowe zadania i prace cykliczne.",
     "initials": "BR",
     "limits": "W tym projekcie: przebiegi naraz {{runs}}, zmiany do Twojej decyzji {{reviews}}.",

@@ -1,11 +1,10 @@
-import { formatClockTime, formatDay } from "@szumworks/shared/i18n/language";
 import type { ProjectEvent } from "@szumworks/shared/schemas/activity";
 import { ProjectEventKind } from "@szumworks/shared/types/activity";
 import { CheckOutcome } from "@szumworks/shared/types/check";
 import { GateStatus } from "@szumworks/shared/types/project";
 import { useTranslation } from "react-i18next";
 
-import { EventDay, eventDay } from "../utils/activity";
+import { formatWhen } from "~/utils/format-when";
 
 type GateEvent = Extract<ProjectEvent, { kind: "gate" }>;
 
@@ -51,17 +50,6 @@ export function useEventWords(now: Date) {
       }
     },
 
-    /** "today at 15:03" where there is room, and the shortest that still says when elsewhere. */
-    when(at: string, { short = false }: { short?: boolean } = {}): string {
-      const time = formatClockTime(at);
-      switch (eventDay(at, now)) {
-        case EventDay.TODAY:
-          return short ? time : t("when.today", { time });
-        case EventDay.YESTERDAY:
-          return short ? t("when.yesterdayShort") : t("when.yesterday", { time });
-        default:
-          return formatDay(at, now);
-      }
-    }
+    when: (at: string, options?: { short?: boolean }): string => formatWhen(at, now, options)
   };
 }

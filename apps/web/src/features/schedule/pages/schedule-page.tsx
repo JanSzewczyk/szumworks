@@ -2,7 +2,8 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle, Table, TableBody } fr
 import type { Project } from "@szumworks/shared/schemas/project";
 import type { Routine } from "@szumworks/shared/schemas/routine";
 import type { Member } from "@szumworks/shared/schemas/team";
-import { useTranslation } from "react-i18next";
+import { Link } from "@tanstack/react-router";
+import { Trans, useTranslation } from "react-i18next";
 import { useFactory, useRoutines } from "~/features/factory";
 import { useProjects } from "~/features/projects";
 import { useTeams } from "~/features/team";
@@ -76,7 +77,17 @@ export function SchedulePage() {
                   ))}
               </TableBody>
             </Table>
-            {project.enabled && !factoryEnabled ? <p className="text-mute">{t("factoryOff")}</p> : null}
+            {project.enabled && !factoryEnabled ? (
+              <p className="text-mute">
+                <Trans
+                  components={{
+                    foremanLink: <Link className="text-primary-text hover:underline" to="/team/foreman" />
+                  }}
+                  i18nKey="factoryOff"
+                  t={t}
+                />
+              </p>
+            ) : null}
             <Routines
               members={members.filter((member) => member.projectId === project.id)}
               project={project}

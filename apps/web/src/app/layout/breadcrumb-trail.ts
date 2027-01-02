@@ -104,6 +104,8 @@ export function breadcrumbTrail(path: string, params: TrailParams, names: TrailN
       return [...project, projectTeam, ...named(names.member)];
     case "/team":
       return [{ label: i18next.t("nav:team") }];
+    case "/team/foreman":
+      return [team, { label: i18next.t("factory:foreman.title") }];
     case "/team/catalog":
       return [team, { label: i18next.t("catalog:title") }];
     case "/team/templates/$templateId":

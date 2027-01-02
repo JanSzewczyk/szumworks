@@ -22,7 +22,7 @@ import i18next from "i18next";
 import type { TaskRepository } from "#board/repository";
 import type { CatalogRepository } from "#catalog/repository";
 import type { Containers } from "#container/containers";
-import { countActive, HoldError, startOfDay } from "#engine/admission";
+import { activeRuns, HoldError, startOfDay } from "#engine/admission";
 import type { Engine, StartOptions } from "#engine/engine";
 import type { RunRepository } from "#engine/repository";
 import type { RoutineRepository } from "#foreman/repository";
@@ -204,7 +204,7 @@ export function createForeman(options: {
       return [
         null,
         {
-          activeRuns: countActive(runs.open()),
+          activeRunIds: activeRuns(runs.open()).map((run) => run.id),
           enabled: factory.isEnabled(),
           limits: factory.limits(),
           spentTodayUsd: runs.spentSince(startOfDay(now())),

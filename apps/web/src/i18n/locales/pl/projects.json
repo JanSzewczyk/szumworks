@@ -480,10 +480,5 @@
     "remove": "Usuń zmienną {{number}}",
     "value": "Wartość zmiennej {{number}}",
     "valuePlaceholder": "wartość"
-  },
-  "when": {
-    "today": "dziś o {{time}}",
-    "yesterday": "wczoraj o {{time}}",
-    "yesterdayShort": "wczoraj"
   }
 }

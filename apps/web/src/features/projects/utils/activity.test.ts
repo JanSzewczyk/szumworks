@@ -1,7 +1,7 @@
 import type { ProjectActivity } from "@szumworks/shared/schemas/activity";
 import { describe, expect, test } from "vitest";
 
-import { busiestWeek, eventDay, latestFirst, totals, weekRows } from "./activity";
+import { busiestWeek, latestFirst, totals, weekRows } from "./activity";
 
 const WEEKS = ["2026-12-21T00:00:00.000Z", "2026-12-28T00:00:00.000Z"];
 
@@ -45,13 +45,5 @@ describe("activity", () => {
     ]);
 
     expect(sorted.map(({ id }) => id)).toEqual(["new", "gate", "old", "fresh", "unread"]);
-  });
-
-  test("tells today, yesterday and earlier apart by the calendar", () => {
-    const now = new Date(2027, 0, 1, 0, 30);
-
-    expect(eventDay(new Date(2027, 0, 1, 0, 1).toISOString(), now)).toBe("today");
-    expect(eventDay(new Date(2026, 11, 31, 23, 59).toISOString(), now)).toBe("yesterday");
-    expect(eventDay(new Date(2026, 11, 30, 12).toISOString(), now)).toBe("earlier");
   });
 });

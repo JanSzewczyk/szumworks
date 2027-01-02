@@ -31,5 +31,10 @@
   "save": "Zapisz",
   "saveChanges": "Zapisz zmiany",
   "savedChanges": "Zapisano zmiany",
-  "since": "od {{duration}}"
+  "since": "od {{duration}}",
+  "when": {
+    "today": "dziś o {{time}}",
+    "yesterday": "wczoraj o {{time}}",
+    "yesterdayShort": "wczoraj"
+  }
 }

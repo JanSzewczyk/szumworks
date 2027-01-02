@@ -17,3 +17,10 @@ export const HoldReason = {
 } as const;
 
 export type HoldReason = (typeof HoldReason)[keyof typeof HoldReason];
+
+/** Reasons that go away by themselves: a place, an earlier slice, or the factory switched on. */
+export type QueuedReason =
+  typeof HoldReason.FACTORY_OFF | typeof HoldReason.PROJECT_RUNS | typeof HoldReason.RUNS | typeof HoldReason.SLICE;
+
+/** Reasons that stay until something changes. */
+export type HeldReason = Exclude<HoldReason, QueuedReason>;

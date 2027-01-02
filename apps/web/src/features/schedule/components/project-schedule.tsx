@@ -9,7 +9,7 @@ import { CheckKind, CheckOutcome } from "@szumworks/shared/types/check";
 import { Link } from "@tanstack/react-router";
 import { InfoIcon, PlayIcon, PowerOffIcon } from "lucide-react";
 import * as React from "react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 
 import { Elapsed } from "~/components/ui/elapsed";
 import { formatTime } from "../utils/labels";
@@ -180,7 +180,9 @@ export function ProjectSchedule({ factoryEnabled, onRunCheck, onRunRoutine, ...s
         {project.enabled && !factoryEnabled ? (
           <Alert>
             <InfoIcon />
-            <AlertDescription>{t("factoryOff")}</AlertDescription>
+            <AlertDescription>
+              <Trans components={{ foremanLink: <Link to="/team/foreman" /> }} i18nKey="factoryOff" t={t} />
+            </AlertDescription>
           </Alert>
         ) : null}
         <Table aria-label={t("routinesTitle")}>

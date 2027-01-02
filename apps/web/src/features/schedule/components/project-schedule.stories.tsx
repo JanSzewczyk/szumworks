@@ -118,7 +118,7 @@ export const NothingOn = meta.story({
 
 NothingOn.test("Says that everything is off", async ({ canvas }) => {
   await expect(canvas.getByRole("heading", { name: "All checks are off" })).toBeVisible();
-  await expect(canvas.getByText(/The factory is off on the dashboard/)).toBeVisible();
+  await expect(canvas.getByText(/The factory is off, so recurring work/)).toBeVisible();
 });
 
 export const ProjectOff = meta.story({

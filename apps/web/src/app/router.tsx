@@ -26,7 +26,7 @@ import {
   NewEvaluationPage,
   TrialRunPage
 } from "~/features/evaluations";
-import { factoryQueryOptions, routinesQueryOptions } from "~/features/factory";
+import { ForemanPage, factoryQueryOptions, routinesQueryOptions } from "~/features/factory";
 import {
   FlowEditPage,
   FlowPage,
@@ -523,6 +523,20 @@ const oldMemberRoute = createRoute({
   path: "/team/$projectId/$memberId"
 });
 
+const foremanRoute = createRoute({
+  component: ForemanPage,
+  getParentRoute: () => rootRoute,
+  loader: () =>
+    Promise.all([
+      load(factoryQueryOptions()),
+      load(runsQueryOptions()),
+      load(routinesQueryOptions()),
+      load(projectsQueryOptions()),
+      load(tasksQueryOptions())
+    ]),
+  path: "/team/foreman"
+});
+
 const catalogRoute = createRoute({
   component: CatalogPage,
   getParentRoute: () => rootRoute,
@@ -609,6 +623,7 @@ export const router = createRouter({
     oldNewMemberRoute,
     oldMemberRoute,
     templateRoute,
+    foremanRoute,
     catalogRoute,
     settingsRoute
   ])

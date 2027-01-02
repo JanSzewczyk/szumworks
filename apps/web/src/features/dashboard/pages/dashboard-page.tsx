@@ -22,7 +22,7 @@ import {
 import { Link } from "@tanstack/react-router";
 import { InfoIcon } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
-import { useFactory, useSwitchFactory } from "~/features/factory";
+import { useFactory } from "~/features/factory";
 import { useProjects } from "~/features/projects";
 import { RunStatus, useRuns } from "~/features/runs";
 import { useChecks } from "~/features/schedule";
@@ -72,14 +72,10 @@ export function DashboardPage() {
   const inProgress = working(runs);
   const guarded = checks.some((check) => check.enabled);
 
-  const toggle = useSwitchFactory();
-
   return (
     <>
       <h1 className="text-heading-h1">{t("title")}</h1>
-      {projects.length > 0 ? (
-        <FactoryBar factory={factory} onSwitch={(enabled) => toggle.mutate(enabled)} pending={toggle.isPending} />
-      ) : null}
+      {projects.length > 0 ? <FactoryBar factory={factory} /> : null}
       {projects.length > 0 && !guarded ? (
         <Alert>
           <InfoIcon />

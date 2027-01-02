@@ -31,5 +31,10 @@
   "save": "Save",
   "saveChanges": "Save changes",
   "savedChanges": "Changes saved",
-  "since": "for {{duration}}"
+  "since": "for {{duration}}",
+  "when": {
+    "today": "today at {{time}}",
+    "yesterday": "yesterday at {{time}}",
+    "yesterdayShort": "yesterday"
+  }
 }
