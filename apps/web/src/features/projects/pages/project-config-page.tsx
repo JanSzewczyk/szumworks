@@ -1,7 +1,8 @@
 import { toast } from "@szum-tech/design-system";
 import { useTranslation } from "react-i18next";
-import { AutonomyCard } from "../components/autonomy-card";
 import { ConfigTab } from "../components/config-tab";
+import { ImprovementsCard } from "../components/improvements-card";
+import { MergingCard } from "../components/merging-card";
 import { RescanDialog } from "../components/rescan-dialog";
 import { useUpdateProject } from "../mutations/use-update-project";
 import { useWatchedProject } from "../queries/use-project";
@@ -18,7 +19,12 @@ export function ProjectConfigPage({ projectId }: { projectId: string }) {
   return (
     <>
       <ConfigTab
-        autonomy={<AutonomyCard projectId={project.id} />}
+        autonomy={
+          <>
+            <MergingCard projectId={project.id} />
+            <ImprovementsCard projectId={project.id} />
+          </>
+        }
         describedOnGitHub={Boolean(details.data?.description)}
         onRescan={rescan}
         onSave={save.mutateAsync}

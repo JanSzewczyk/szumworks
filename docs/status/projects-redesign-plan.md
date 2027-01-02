@@ -94,7 +94,8 @@ Three PRs.
 
 - Read-only cards, one edit dialog per card, split from `ProjectForm`.
   - `PUT /projects/:id` replaces the whole project: every dialog merges into the current one.
-  - Auto-merge (`GET /api/autonomy`) and notes folder (`GET /api/discovery`): shown here, edited in Settings.
+  - Auto-merge (`GET /api/autonomy`) and notes folder (`GET /api/discovery`): first shown here and edited in
+    Settings, since then edited here.
   - Custom description: new `projects.description` column.
   - The folder is a text field until the folder browser from stage 6 exists ("Wybierz", "Wskaż folder").
 - Rescan dialog (`Skan-ponowny`): list the differences, apply the chosen ones. Builds on stage 0: fields the scan cannot
@@ -136,6 +137,6 @@ Needs stage 3.
 | Decision | Recommendation |
 | --- | --- |
 | "Tasks" in the chart means tasks created (there is no state history) | Yes |
-| Auto-merge and notes folder stay edited in Settings | Yes |
+| Auto-merge and notes folder stay edited in Settings | No: both moved to the Configuration tab, Settings keeps the switch over all projects |
 | Global schedule page stays next to the project tab | Yes |
 | Folder browser limited to the home folder | Yes |

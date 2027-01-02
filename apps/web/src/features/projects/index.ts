@@ -15,6 +15,5 @@ export { ProjectOverviewPage } from "./pages/project-overview-page";
 export { ProjectSchedulePage } from "./pages/project-schedule-page";
 export { ProjectsPage } from "./pages/projects-page";
 export { useProject } from "./queries/use-project";
-export { useProjectList } from "./queries/use-project-list";
 export { useProjects } from "./queries/use-projects";
 export { TAB_PATHS, tabOfPath } from "./utils/project-tab";
