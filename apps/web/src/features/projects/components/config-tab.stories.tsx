@@ -1,5 +1,5 @@
 import type { Profile } from "@szumworks/shared/schemas/profile";
-import { type ProjectInput, ProjectInputSchema } from "@szumworks/shared/schemas/project";
+import { type Project, type ProjectInput, ProjectInputSchema } from "@szumworks/shared/schemas/project";
 import { expect, fn, mocked, screen, waitFor } from "storybook/test";
 import preview from "#.storybook/preview";
 
@@ -27,6 +27,7 @@ function saved(change: unknown): ProjectInput {
 const meta = preview.meta({
   args: {
     autonomy: null,
+    describedOnGitHub: false,
     onRescan: fn(),
     onSave: fn(() => Promise.resolve()),
     profiles: PROFILES,
@@ -122,4 +123,28 @@ export const FolderMissing = meta.story({ args: { project: project({ folderState
 FolderMissing.test("Cannot be scanned again, and the folder can still be changed", async ({ canvas }) => {
   await expect(canvas.getByRole("button", { name: "Scan again" })).toBeDisabled();
   await expect(canvas.getByRole("button", { name: "Change repository" })).toBeEnabled();
+});
+
+export const DescribedOnGitHub = meta.story({ args: { describedOnGitHub: true } });
+
+DescribedOnGitHub.test("Says where the description comes from", async ({ canvas }) => {
+  await expect(canvas.getByText("From GitHub")).toBeVisible();
+});
+
+const MODULES = [
+  { ...project().modules[0], name: "web", path: "apps/web" },
+  { ...project().modules[0], name: "ui", path: "packages/ui" }
+] as Project["modules"];
+
+export const SeveralModules = meta.story({ args: { project: project({ modules: MODULES }) } });
+
+SeveralModules.test("Chooses what a module depends on", async ({ args, canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Change modules" }));
+  await userEvent.click(await screen.findByRole("checkbox", { name: "ui" }));
+  await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  const change = mocked(args.onSave).mock.lastCall?.[0] as ProjectChange;
+  const input = change(ProjectInputSchema.parse(project({ modules: MODULES })));
+  await expect(input.modules.map((module) => module.dependsOn)).toEqual([["packages/ui"], []]);
 });

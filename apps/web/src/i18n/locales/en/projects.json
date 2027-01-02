@@ -69,6 +69,7 @@
   },
   "attention": {
     "checkTaskHint": "A check opened this task.",
+    "commandExited": "<command>{{command}}</command> ended with code {{code}}, {{time}}",
     "commandFailed": "<command>{{command}}</command> failed, {{time}}",
     "gateFailsHint": "The last gate run on the main branch did not pass.",
     "kinds": {
@@ -128,7 +129,8 @@
       }
     },
     "noFolderHint": "Point to where it is now. The settings, team and tasks stay as they are.",
-    "title": "Needs attention"
+    "title": "Needs attention",
+    "viewTeam": "View team"
   },
   "checking": "Checking",
   "commands": {
@@ -140,6 +142,7 @@
     "autonomy": "Autonomy",
     "change": "Change",
     "dependsOn": "Depends on: {{modules}}",
+    "fromGitHub": "From GitHub",
     "fromOrigin": "as on origin",
     "merging": {
       "held": "Held for all projects",
@@ -202,6 +205,7 @@
     "addModule": "Add module",
     "description": "Description",
     "descriptionHint": "Shown at the top of the project overview.",
+    "descriptionPlaceholder": "Empty: the description from GitHub",
     "env": "Variables for commands",
     "envHint": "Do not put secrets here: the values are stored in the database.",
     "gate": "Gate of the whole repository",
@@ -244,6 +248,17 @@
     },
     "never": "The gate has not run yet",
     "output": "Output of {{command}}",
+    "panel": {
+      "copied": "Output copied",
+      "copy": "Copy",
+      "copyRefused": "The browser did not allow copying",
+      "exitCode": "Exit code {{code}}, whole output",
+      "exitCode_end": "Exit code {{code}}, end of the output",
+      "output": "Whole output",
+      "output_end": "End of the output",
+      "showEnd": "Show the end",
+      "showWhole": "Show whole output"
+    },
     "preparation": "Preparation",
     "preparationHint": "once, in a fresh copy of the repository",
     "running": "The gate is running",
@@ -268,7 +283,6 @@
     "commit": "Commit on {{branch}}",
     "nothing": "Nothing yet",
     "running": "Gate running",
-    "since": "for {{duration}}",
     "task": "New task"
   },
   "lines": {

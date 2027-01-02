@@ -51,12 +51,15 @@ type FormProps = EditProps & {
 function EditForm({ project, keys, onSave, onSaving, onSaved, children }: FormProps) {
   const { t } = useTranslation("common");
   const { control, handleSubmit, setError, trigger } = useForm<ProjectValues, unknown, ProjectInput>({
-    defaultValues: toValues(ProjectInputSchema.parse(project)),
+    /** The folder is typed and shown from the home folder. */
+    defaultValues: { ...toValues(ProjectInputSchema.parse(project)), path: project.pathLabel },
     resolver: projectResolver
   });
   const { errors, isSubmitting } = useFormState({ control });
 
-  async function submit(input: ProjectInput): Promise<void> {
+  async function submit(typed: ProjectInput): Promise<void> {
+    /** A folder left as it was keeps its real path, which may be gone by now. */
+    const input = typed.path === project.pathLabel ? { ...typed, path: project.path } : typed;
     const edited = Object.fromEntries(keys.map((key) => [key, input[key]]));
     onSaving(true);
     try {
@@ -115,7 +118,7 @@ function EditDialog({ triggerLabel, title, description, width, ...form }: EditDi
       </DialogTrigger>
       {/* A click beside the dialog would drop what was typed. */}
       <DialogContent onInteractOutside={(event) => event.preventDefault()} width={width}>
-        <DialogHeader>
+        <DialogHeader className="border-border -mx-4 border-b px-4 pb-4">
           <DialogTitle className="text-heading-h3">{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
@@ -137,7 +140,7 @@ export function RepositoryDialog(props: EditProps) {
       triggerLabel={t("edit.repository")}
       width="2xl"
     >
-      {(control) => <RepositoryFields control={control} />}
+      {(control) => <RepositoryFields control={control} ownPath={props.project.path} />}
     </EditDialog>
   );
 }

@@ -80,6 +80,7 @@ test("the prompt for a task is written in the current language", async () => {
       modules: [],
       name: "Demo",
       path: "/demo",
+      pathLabel: "/demo",
       prepareCommand: "",
       remoteUrl: null,
       startCommand: "",

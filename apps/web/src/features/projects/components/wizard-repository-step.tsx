@@ -49,6 +49,7 @@ type RepositoryStepProps = {
   /** The repository being read, while it is. */
   scanning: string | null;
   onChooseFolder(path: string): Promise<unknown>;
+  searchRef: React.Ref<HTMLInputElement>;
 };
 
 const CHECK = <CheckIcon aria-hidden="true" className="text-primary-text size-4" />;
@@ -75,7 +76,8 @@ export function RepositoryStep({
   target,
   onTargetChange,
   scanning,
-  onChooseFolder
+  onChooseFolder,
+  searchRef
 }: RepositoryStepProps) {
   const { t } = useTranslation("projects");
   const [browsing, setBrowsing] = React.useState(false);
@@ -213,6 +215,7 @@ export function RepositoryStep({
           autoComplete="off"
           onChange={(event) => onQueryChange(event.target.value)}
           placeholder={main ? t("add.searchPlaceholder") : t("add.searchPlaceholderNoFolder")}
+          ref={searchRef}
           spellCheck={false}
           value={query}
         />

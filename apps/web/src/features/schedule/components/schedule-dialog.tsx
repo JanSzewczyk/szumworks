@@ -132,7 +132,7 @@ export function ScheduleDialog({
         <Button variant="outline">{t("dialog.open")}</Button>
       </DialogTrigger>
       <DialogContent aria-describedby={undefined} width="3xl">
-        <DialogHeader>
+        <DialogHeader className="border-border -mx-4 border-b px-4 pb-4">
           <DialogTitle className="text-heading-h3">{t("dialog.title", { name: project.name })}</DialogTitle>
         </DialogHeader>
         <div className="-mx-4 flex max-h-[60vh] flex-col gap-6 overflow-y-auto px-4">

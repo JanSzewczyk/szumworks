@@ -260,6 +260,36 @@ test("starts nothing for a switched off check, and nothing after stop", async ()
   expect(runs).toEqual([]);
 });
 
+test("says since when a check runs, and nothing while it waits in the queue", async () => {
+  const finish = Promise.withResolvers<Probe>();
+  const started = Promise.withResolvers<void>();
+  const scheduler = createScheduler({
+    catalogFingerprint: () => fingerprint,
+    database: storage.database,
+    now: () => clock,
+    probes: () => {
+      started.resolve();
+      return finish.promise;
+    },
+    repository,
+    tasks
+  });
+  function shown(kind: CheckKind) {
+    return ok(scheduler.list()).find((check) => check.kind === kind);
+  }
+
+  ok(scheduler.runNow(project.id, CheckKind.CI));
+  ok(scheduler.runNow(project.id, CheckKind.SECURITY));
+  await started.promise;
+
+  expect(shown(CheckKind.CI)).toMatchObject({ running: true, runningSince: clock.toISOString() });
+  expect(shown(CheckKind.SECURITY)).toMatchObject({ running: true, runningSince: null });
+
+  finish.resolve({ outcome: "ok" });
+  await scheduler.idle();
+  expect(shown(CheckKind.CI)).toMatchObject({ running: false, runningSince: null });
+});
+
 test("records every run with its outcome and time", async () => {
   const scheduler = makeScheduler();
   const start = clock;

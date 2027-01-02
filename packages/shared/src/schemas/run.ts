@@ -258,7 +258,12 @@ export const RunSummarySchema = RunSchema.extend({
   /** Members who have worked on it. */
   crew: z.array(z.string()),
   currentStep: z
-    .object({ kind: z.enum(RunStepKind), memberId: z.string().nullable(), memberName: z.string().nullable() })
+    .object({
+      kind: z.enum(RunStepKind),
+      memberId: z.string().nullable(),
+      memberName: z.string().nullable(),
+      startedAt: z.iso.datetime()
+    })
     .nullable(),
   question: z.string().nullable(),
   /** Members who work at this moment; the research has several. */

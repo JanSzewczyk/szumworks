@@ -13,7 +13,7 @@ function run(patch: Partial<RunSummary>): RunSummary {
 }
 
 function at(kind: NonNullable<RunSummary["currentStep"]>["kind"]): RunSummary["currentStep"] {
-  return { kind, memberId: null, memberName: null };
+  return { kind, memberId: null, memberName: null, startedAt: "2026-03-02T10:00:00.000Z" };
 }
 
 test("a member without an open run is free, or off", () => {

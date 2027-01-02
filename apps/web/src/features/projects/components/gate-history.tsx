@@ -80,7 +80,7 @@ export function GateHistory({ runs }: GateHistoryProps) {
         <TableBody>
           {runs.map((run) => (
             <TableRow key={run.id}>
-              <TableCell className="ps-0 whitespace-normal">{formatDateTime(run.startedAt, "medium")}</TableCell>
+              <TableCell className="ps-0 max-md:whitespace-normal">{formatDateTime(run.startedAt, "medium")}</TableCell>
               <TableCell className="whitespace-normal">
                 <Result failedCommand={run.failedCommand} status={run.status} />
               </TableCell>

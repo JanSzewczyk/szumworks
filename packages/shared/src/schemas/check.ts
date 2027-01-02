@@ -22,7 +22,10 @@ export const CheckSchema = CheckSettingsSchema.extend({
   nextRunAt: z.iso.datetime().nullable(),
   outcome: z.enum(CheckOutcome).nullable(),
   projectId: z.string(),
+  /** Queued or running. */
   running: z.boolean(),
+  /** When the run under way started; `null` while it only waits in the queue. */
+  runningSince: z.iso.datetime().nullable(),
   /** The open task this check keeps up to date. */
   taskId: z.string().nullable()
 });

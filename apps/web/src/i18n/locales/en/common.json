@@ -30,5 +30,6 @@
   "running": "Running",
   "save": "Save",
   "saveChanges": "Save changes",
-  "savedChanges": "Changes saved"
+  "savedChanges": "Changes saved",
+  "since": "for {{duration}}"
 }

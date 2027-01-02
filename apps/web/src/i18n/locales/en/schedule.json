@@ -97,5 +97,6 @@
   "runNow": "Run now",
   "runNowLabel": "Run now: {{label}}",
   "title": "Schedule",
-  "viewProject": "View project"
+  "viewProject": "View project",
+  "viewTeam": "View team"
 }

@@ -7,8 +7,14 @@ import { useTranslation } from "react-i18next";
 import type { ProjectValues } from "../schemas/project-form-values";
 import { FolderPickerDialog } from "./folder-picker-dialog";
 
+type FolderFieldProps = {
+  control: Control<ProjectValues, unknown, ProjectInput>;
+  /** The folder the project has: it counts as added, and is still a valid choice. */
+  ownPath: string;
+};
+
 /** The project's folder: typed, or picked in the folder browser. */
-export function FolderField({ control }: { control: Control<ProjectValues, unknown, ProjectInput> }) {
+export function FolderField({ control, ownPath }: FolderFieldProps) {
   const { t } = useTranslation(["projects", "common"]);
   const {
     field: { name, onBlur, onChange, ref, value },
@@ -16,8 +22,6 @@ export function FolderField({ control }: { control: Control<ProjectValues, unkno
   } = useController({ control, name: "path" });
   const [choosing, setChoosing] = React.useState(false);
   const button = React.useRef<HTMLButtonElement>(null);
-  /** What the project had when the form opened: it counts as added, and is still a valid choice. */
-  const [own] = React.useState(value);
   const id = React.useId();
   const errorId = `${id}-error`;
 
@@ -50,10 +54,10 @@ export function FolderField({ control }: { control: Control<ProjectValues, unkno
       <FolderPickerDialog
         description={t("folders.repositoryHint")}
         mode="repository"
-        onChoose={({ path }) => onChange(path)}
+        onChoose={({ label }) => onChange(label)}
         onOpenChange={setChoosing}
         open={choosing}
-        ownPath={own}
+        ownPath={ownPath}
         returnFocusRef={button}
         title={t("folders.repositoryTitle")}
       />

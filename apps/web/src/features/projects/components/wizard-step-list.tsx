@@ -54,10 +54,10 @@ export function WizardStepList({ step, repository, scanned, modules, lines }: Wi
   };
 
   return (
-    <StepperList className="md:w-52 md:shrink-0 md:self-start">
+    <StepperList className="max-md:border-border md:border-border max-md:border-b max-md:p-4 md:h-auto md:w-60 md:shrink-0 md:justify-start md:border-e md:p-6">
       {STEPS.map((value) => (
-        <StepperItem key={value} value={value}>
-          <StepperTrigger className="md:not-last:pb-6">
+        <StepperItem className="md:h-auto! md:flex-none!" key={value} value={value}>
+          <StepperTrigger className="md:not-last:pb-8">
             <StepperIndicator />
             <div className="flex min-w-0 flex-col items-start gap-0.5 text-left max-md:sr-only">
               <StepperTitle>{titles[value]}</StepperTitle>

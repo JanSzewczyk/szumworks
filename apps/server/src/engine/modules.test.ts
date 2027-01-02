@@ -279,8 +279,9 @@ createServer((_, answer) => {
   const {
     folderState: _,
     id: projectId,
+    pathLabel: __,
     remoteUrl,
-    status: __,
+    status: ___,
     ...input
   } = ok(world.projects.find(world.task.projectId));
   ok(

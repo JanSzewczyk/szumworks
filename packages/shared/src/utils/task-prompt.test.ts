@@ -36,6 +36,7 @@ const PROJECT: Project = {
   ],
   name: "formlens",
   path: "/code/formlens",
+  pathLabel: "/code/formlens",
   prepareCommand: "npm ci",
   remoteUrl: null,
   startCommand: "",

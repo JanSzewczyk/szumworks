@@ -58,6 +58,7 @@ export async function runSteps(steps: Array<GateStep>, options: StepsOptions): P
       continue;
     }
     current.status = StepStatus.RUNNING;
+    current.startedAt = new Date().toISOString();
     options.onChange();
 
     const cwd = path.join(folder, current.cwd);

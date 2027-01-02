@@ -17,6 +17,7 @@ export function check(kind: CheckKind, values: Partial<Check> = {}): Check {
     outcome: null,
     projectId: "store",
     running: false,
+    runningSince: null,
     taskId: null,
     ...values
   };

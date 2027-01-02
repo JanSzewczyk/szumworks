@@ -13,6 +13,8 @@ import * as React from "react";
 import { useTranslation } from "react-i18next";
 
 import { formatDuration } from "~/utils/format";
+import { Elapsed } from "./elapsed";
+import { StepOutput } from "./step-output";
 
 const STEP_ICONS: Record<Exclude<GateStep["status"], "running">, { icon: LucideIcon; className: string }> = {
   [StepStatus.PENDING]: { className: "text-muted-foreground", icon: CircleDashedIcon },
@@ -38,22 +40,27 @@ type StepRowProps = {
   step: GateStep;
   /** Whether anything has run: before that no step is waiting for another. */
   started: boolean;
+  openFailed: boolean;
 };
 
-function StepRow({ step, started }: StepRowProps) {
+function StepRow({ step, started, openFailed }: StepRowProps) {
   const { t } = useTranslation("projects");
-  const { command, durationMs, exitCode, output, status } = step;
+  const { command, durationMs, exitCode, output, startedAt, status } = step;
+  /** `null` until the user opens or closes it, so a step that fails on screen opens by itself. */
+  const [toggled, setToggled] = React.useState<boolean | null>(null);
 
-  function note(): string {
+  function note(): React.ReactNode {
     if (status === StepStatus.SKIPPED) return t("gate.skipped");
     if (status === StepStatus.PENDING) return started ? t("gate.waiting") : "";
+    if (status === StepStatus.RUNNING) return startedAt ? <Elapsed since={startedAt}>{(time) => time}</Elapsed> : "";
     const time = durationMs === null ? "" : formatDuration(durationMs);
-    const code = exitCode === null || exitCode === 0 ? "" : t("gate.exitCode", { code: exitCode });
+    /** With an output the code stands above it. */
+    const code = output || exitCode === null || exitCode === 0 ? "" : t("gate.exitCode", { code: exitCode });
     return [time, code].filter(Boolean).join(", ");
   }
 
   return (
-    <Collapsible asChild>
+    <Collapsible asChild onOpenChange={setToggled} open={toggled ?? (openFailed && status === StepStatus.FAILED)}>
       <li className="group flex flex-col">
         <div className="grid grid-cols-[1rem_minmax(0,1fr)_auto_1.5rem] items-center gap-3 px-4 py-1">
           <StepIcon status={status} />
@@ -72,9 +79,7 @@ function StepRow({ step, started }: StepRowProps) {
           ) : null}
         </div>
         <CollapsibleContent>
-          <pre className="border-border bg-background text-code mx-4 my-2 max-h-96 overflow-auto rounded border p-4 whitespace-pre-wrap">
-            {output}
-          </pre>
+          <StepOutput exitCode={exitCode} output={output} />
         </CollapsibleContent>
       </li>
     </Collapsible>
@@ -103,10 +108,11 @@ function lanes(steps: Array<GateStep>, prepareCommand: string): Array<Lane> {
 type StepLaneProps = {
   lane: Lane;
   started: boolean;
+  openFailed: boolean;
   moduleName?(path: string): string | undefined;
 };
 
-function StepLane({ lane: { module, isPreparation, steps }, started, moduleName }: StepLaneProps) {
+function StepLane({ lane: { module, isPreparation, steps }, started, openFailed, moduleName }: StepLaneProps) {
   const { t } = useTranslation("projects");
   const id = React.useId();
   const place = module === null ? t("gate.wholeRepository") : (moduleName?.(module) ?? module);
@@ -122,7 +128,7 @@ function StepLane({ lane: { module, isPreparation, steps }, started, moduleName 
       </p>
       <ol aria-labelledby={id}>
         {steps.map((step) => (
-          <StepRow key={`${step.cwd}:${step.command}`} started={started} step={step} />
+          <StepRow key={`${step.cwd}:${step.command}`} openFailed={openFailed} started={started} step={step} />
         ))}
       </ol>
     </div>
@@ -135,10 +141,12 @@ type GateStepsProps = {
   moduleName?(path: string): string | undefined;
   /** Sets the preparation apart from the gate of the whole repository, which runs in the same place. */
   prepareCommand?: string;
+  /** Shows the output of a failed command at once. */
+  openFailed?: boolean;
 };
 
 /** The commands of a gate with their results, grouped by where they run. */
-export function GateSteps({ steps, moduleName, prepareCommand = "" }: GateStepsProps) {
+export function GateSteps({ steps, moduleName, prepareCommand = "", openFailed = false }: GateStepsProps) {
   const started = steps.some((step) => step.status !== StepStatus.PENDING);
 
   return (
@@ -148,6 +156,7 @@ export function GateSteps({ steps, moduleName, prepareCommand = "" }: GateStepsP
           key={`${lane.isPreparation}:${lane.steps[0]?.cwd}:${lane.steps[0]?.command}`}
           lane={lane}
           moduleName={moduleName}
+          openFailed={openFailed}
           started={started}
         />
       ))}

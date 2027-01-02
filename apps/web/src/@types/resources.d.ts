@@ -123,7 +123,8 @@ export default interface Resources {
     "running": "Trwa",
     "save": "Zapisz",
     "saveChanges": "Zapisz zmiany",
-    "savedChanges": "Zapisano zmiany"
+    "savedChanges": "Zapisano zmiany",
+    "since": "od {{duration}}"
   },
   "dashboard": {
     "addFirst": "Dodaj pierwszy projekt",
@@ -575,6 +576,7 @@ export default interface Resources {
     },
     "attention": {
       "checkTaskHint": "Zadanie otworzyła kontrola.",
+      "commandExited": "<command>{{command}}</command> zakończył się kodem {{code}}, {{time}}",
       "commandFailed": "<command>{{command}}</command> nie przeszło, {{time}}",
       "gateFailsHint": "Ostatnia bramka na głównej gałęzi nie przeszła.",
       "kinds": {
@@ -634,7 +636,8 @@ export default interface Resources {
         }
       },
       "noFolderHint": "Wskaż, gdzie teraz leży. Ustawienia, zespół i zadania zostaną bez zmian.",
-      "title": "Wymaga uwagi"
+      "title": "Wymaga uwagi",
+      "viewTeam": "Zobacz zespół"
     },
     "checking": "Sprawdzany",
     "commands": {
@@ -646,6 +649,7 @@ export default interface Resources {
       "autonomy": "Samodzielność",
       "change": "Zmień",
       "dependsOn": "Zależy od: {{modules}}",
+      "fromGitHub": "Z GitHuba",
       "fromOrigin": "w wersji z origin",
       "merging": {
         "held": "Wstrzymane dla wszystkich projektów",
@@ -710,6 +714,7 @@ export default interface Resources {
       "addModule": "Dodaj moduł",
       "description": "Opis",
       "descriptionHint": "Widać go na początku przeglądu projektu.",
+      "descriptionPlaceholder": "Puste pole: opis z GitHuba",
       "env": "Zmienne dla poleceń",
       "envHint": "Nie wpisuj tu sekretów: wartości trafiają do bazy.",
       "gate": "Bramka całego repozytorium",
@@ -754,6 +759,17 @@ export default interface Resources {
       },
       "never": "Bramka jeszcze nie działała",
       "output": "Wynik polecenia {{command}}",
+      "panel": {
+        "copied": "Skopiowano wynik",
+        "copy": "Kopiuj",
+        "copyRefused": "Przeglądarka nie pozwoliła skopiować",
+        "exitCode": "Kod wyjścia {{code}}, cały wynik",
+        "exitCode_end": "Kod wyjścia {{code}}, koniec wyniku",
+        "output": "Cały wynik",
+        "output_end": "Koniec wyniku",
+        "showEnd": "Pokaż koniec",
+        "showWhole": "Pokaż cały wynik"
+      },
       "preparation": "Przygotowanie",
       "preparationHint": "raz, w świeżej kopii repozytorium",
       "running": "Bramka trwa",
@@ -778,7 +794,6 @@ export default interface Resources {
       "commit": "Commit na {{branch}}",
       "nothing": "Jeszcze nic",
       "running": "Bramka trwa",
-      "since": "od {{duration}}",
       "task": "Nowe zadanie"
     },
     "lines": {
@@ -856,7 +871,7 @@ export default interface Resources {
       "removeHint": "Znikną ustawienia projektu, jego zespół, zadania, ustawienia Strażnika i historia bramki. Repozytorium na dysku zostanie bez zmian.",
       "removeTitle": "Usunąć {{name}} z Szumworks?",
       "rescan": "Skanuj ponownie",
-      "runGate": "Uruchom bramkę na próbę"
+      "runGate": "Uruchom bramkę"
     },
     "remove": {
       "blocked": "Projekt ma otwarty przebieg. Najpierw go zakończ albo odrzuć.",
@@ -1359,7 +1374,8 @@ export default interface Resources {
     "runNow": "Uruchom teraz",
     "runNowLabel": "Uruchom teraz: {{label}}",
     "title": "Harmonogram",
-    "viewProject": "Zobacz projekt"
+    "viewProject": "Zobacz projekt",
+    "viewTeam": "Zobacz zespół"
   },
   "settings": {
     "autonomy": {

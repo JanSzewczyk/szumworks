@@ -117,7 +117,7 @@ export function FolderPickerDialog({
         }}
         width="lg"
       >
-        <DialogHeader>
+        <DialogHeader className="border-border -mx-4 border-b px-4 pb-4">
           <DialogTitle className="text-heading-h3">{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>

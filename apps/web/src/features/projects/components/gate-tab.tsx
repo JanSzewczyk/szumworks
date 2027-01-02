@@ -100,6 +100,7 @@ export function GateTab({ project, run, history, onRun }: GateTabProps) {
         </div>
         <GateSteps
           moduleName={(path) => project.modules.find((module) => module.path === path)?.name}
+          openFailed
           prepareCommand={project.prepareCommand}
           steps={run ? run.steps : [...prepareSteps(project), ...gateSteps(project)]}
         />

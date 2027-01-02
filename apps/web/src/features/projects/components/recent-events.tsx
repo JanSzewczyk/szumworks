@@ -5,7 +5,7 @@ import { GateStatus } from "@szumworks/shared/types/project";
 import { CircleCheckIcon, CircleXIcon, GitCommitHorizontalIcon, ListTodoIcon, TriangleAlertIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { useNow } from "../utils/use-now";
+import { useNow } from "~/utils/use-now";
 import { useEventWords } from "./event-words";
 
 function EventIcon({ event }: { event: ProjectEvent }) {

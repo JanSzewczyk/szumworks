@@ -11,7 +11,7 @@ Base: `http://127.0.0.1:4310`. No authentication; host and origin are checked ([
 | GET, POST | `/api/projects` | List, add |
 | GET | `/api/projects-overview` | Per project: 13 weeks of commits on the main branch, tasks created and check days, the newest 5 events, the start of a running gate |
 | GET | `/api/projects/:id/github` | Description, homepage and latest release through `gh`, kept 10 min (1 min after a failure); all `null` for a remote outside GitHub, 503 when `gh` fails |
-| GET, PUT, DELETE | `/api/projects/:id` | One project; removal is refused while a run is open and answers after a running gate |
+| GET, PUT, DELETE | `/api/projects/:id` | One project with `pathLabel`, its folder from `~`; removal is refused while a run is open and answers after a running gate |
 | POST | `/api/projects/scan` | Propose from a folder |
 | POST | `/api/projects/clone` | Clone, then scan |
 | GET | `/api/folders?path=` | Subfolders of a folder inside the home folder (`~` without `path`), without hidden ones; 403 outside it |
@@ -55,7 +55,7 @@ Base: `http://127.0.0.1:4310`. No authentication; host and origin are checked ([
 | GET | `/api/routines` | Recurring work |
 | PUT | `/api/projects/:id/routines/:kind` | Configure |
 | POST | `/api/projects/:id/routines/:kind/run` | Run now |
-| GET | `/api/checks` | Guard checks |
+| GET | `/api/checks` | Guard checks; `runningSince` is `null` for one that waits in the queue |
 | PUT | `/api/projects/:id/guard` | All checks on or off |
 | PUT | `/api/projects/:id/checks/:kind` | Configure |
 | POST | `/api/projects/:id/checks/:kind/run` | Run now |

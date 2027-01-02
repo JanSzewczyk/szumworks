@@ -26,6 +26,28 @@ export function busiestWeek(rows: ReadonlyArray<ReadonlyArray<WeekRow>>): number
   return Math.max(1, ...heights);
 }
 
+const NEVER = Number.NEGATIVE_INFINITY;
+
+/** When the project last moved: a gate that runs counts from its start. */
+function latestAt(activity: ProjectActivity | undefined): number {
+  const at = activity?.gateStartedAt ?? activity?.events[0]?.at;
+  return at ? Date.parse(at) : NEVER;
+}
+
+/** The project something happened in last comes first; those without any activity keep their order at the end. */
+export function latestFirst<T extends { id: string }>(
+  projects: ReadonlyArray<T>,
+  activities: ReadonlyArray<ProjectActivity>
+): Array<T> {
+  const latest = new Map(activities.map((activity) => [activity.projectId, latestAt(activity)]));
+  function compare(a: T, b: T): number {
+    const [first, second] = [latest.get(a.id) ?? NEVER, latest.get(b.id) ?? NEVER];
+    return first === second ? 0 : second - first;
+  }
+
+  return projects.toSorted(compare);
+}
+
 export const EventDay = { EARLIER: "earlier", TODAY: "today", YESTERDAY: "yesterday" } as const;
 
 export type EventDay = (typeof EventDay)[keyof typeof EventDay];
