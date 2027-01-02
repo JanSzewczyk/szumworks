@@ -31,6 +31,7 @@ All checks of a project are switched on the Team page; single checks and their f
 
 - One open task per problem; it is closed when the problem is gone.
 - A task the user has taken on keeps the user's text.
+- The [triage](factory.md#triage) adds the cause to an open `ci` or `gate` task. The text then stays until something else breaks: another workflow, job or step of the CI, or another gate command. A new run or commit with the same failure is left to the triage.
 - A check that cannot run changes nothing and is tried again after an hour.
 - Runs missed during sleep are caught up once.
 - Every run is recorded with its outcome (`ok`, `problem`, `unknown`) and kept for 91 days; older rows are removed when a check next runs.

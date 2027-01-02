@@ -49,7 +49,7 @@
     "tester_plain": "Tester"
   },
   "triage": {
-    "description": "Reads GitHub issues and check results, looks for the cause in the code and proposes tasks with criteria. Changes nothing.",
+    "description": "Reads GitHub issues and check results, looks for the cause in the code, proposes tasks with criteria and adds the cause to the Guard’s tasks. Changes no code.",
     "name": "Issue triage"
   }
 }

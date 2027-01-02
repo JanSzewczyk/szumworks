@@ -9,7 +9,7 @@
     "modules": "Część zatwierdzonej funkcji albo zadanie z kilkoma modułami. Kończy się pull requestem z dowodem dla każdego kryterium.",
     "repository": "Według harmonogramu, bez modelu. Kończy się raportem.",
     "task": "Gotowe zadanie z tablicy, w jednym module albo w całym projekcie. Kończy się pull requestem.",
-    "triage": "Według harmonogramu. Zgłoszenia i wyniki kontroli trafiają do Pomysłów."
+    "triage": "Według harmonogramu. Zgłoszenia trafiają do Pomysłów, a zadania Strażnika dostają przyczynę."
   },
   "addAfter": "Dodaj krok po: {{step}}",
   "added": "Dodano krok: {{step}}, po kroku: {{before}}.",
@@ -67,7 +67,7 @@
     "modules": "Pull request",
     "repository": "Raport bez zmian",
     "task": "Pull request",
-    "triage": "Issue i wyniki kontroli jako Pomysły"
+    "triage": "Issue jako Pomysły, przyczyny w zadaniach Strażnika"
   },
   "engine": "Silnik",
   "fixedHint": "Kroków bez przycisków nie da się usunąć ani przenieść: chronią Twój kod.",

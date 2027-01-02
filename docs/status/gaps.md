@@ -27,6 +27,7 @@
 
 ## Known limits
 
+- No run can repair a red gate: the Foreman waits for a green one and `baseline` blocks a run started by hand.
 - No QA browser in contained runs.
 - Evaluations and the scheduled gate check are not contained.
 - Evaluation cases come only from task and module runs.
