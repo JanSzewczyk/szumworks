@@ -502,8 +502,11 @@ export default interface Resources {
         "running": "{{ref}} {{commit}}, w osobnej kopii"
       },
       "never": "Bramka jeszcze nie działała",
-      "output": "Wynik polecenia",
+      "output": "Wynik polecenia {{command}}",
+      "preparation": "Przygotowanie",
+      "preparationHint": "raz, w świeżej kopii repozytorium",
       "running": "Bramka trwa",
+      "skipped": "pominięte",
       "step": {
         "failed": "Błąd",
         "passed": "OK",
@@ -511,6 +514,7 @@ export default interface Resources {
         "running": "Trwa",
         "skipped": "Pominięte"
       },
+      "waiting": "czeka",
       "wholeRepository": "całe repozytorium"
     },
     "gateProgress": {

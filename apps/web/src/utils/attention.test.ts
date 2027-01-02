@@ -38,7 +38,18 @@ test("does not report a failing gate twice", () => {
     tasks: [task("Bramka nie przechodzi na main", { checkKind: "gate", projectId: "p" })]
   });
 
-  expect(only?.reasons).toHaveLength(1);
+  expect(only?.reasons.map(({ kind }) => kind)).toEqual(["check-task"]);
+});
+
+test("names what is wrong with the project itself and with its tasks", () => {
+  const [only] = attention({
+    checks: [],
+    projects: [project("p", { folderState: "missing", status: "needs-fix" })],
+    runs: [],
+    tasks: [task("PR", { projectId: "p", state: "review" }), task("stoi", { projectId: "p", state: "blocked" })]
+  });
+
+  expect(only?.reasons.map(({ kind }) => kind)).toEqual(["no-folder", "gate-fails", "task-review", "task-blocked"]);
 });
 
 test("says which enabled check could not run", () => {
@@ -52,6 +63,7 @@ test("says which enabled check could not run", () => {
   expect(only?.reasons.map((reason) => reason.text)).toEqual([
     "Nie udało się sprawdzić (Czerwone CI na głównej gałęzi): brak sieci"
   ]);
+  expect(only?.reasons[0]).toMatchObject({ checkKind: "ci", kind: "unchecked", subject: "brak sieci" });
 });
 
 function run(id: string, patch: Partial<RunSummary>): RunSummary {
@@ -84,7 +96,23 @@ test("shows the runs that wait on you, a question first, and not their tasks aga
     "Zmiana do decyzji: decyzja",
     "PR gotowy do scalenia: zielone"
   ]);
+  expect(only?.reasons.map(({ kind }) => kind)).toEqual(["question", "decision", "merge"]);
   expect(working(runs).map(({ id }) => id)).toEqual(["trwa", "czeka na CI"]);
+});
+
+test("names a run that will not go on by itself", () => {
+  const [only] = attention({
+    checks: [],
+    projects: [project("p")],
+    runs: [
+      run("stoi", { status: "blocked" }),
+      run("zatrzymany", { status: "stopped" }),
+      run("czerwone", { ci: "failed", status: "published" })
+    ],
+    tasks: []
+  });
+
+  expect(only?.reasons.map(({ kind }) => kind)).toEqual(["blocked", "stopped", "ci-failed"]);
 });
 
 test("a project that is off still shows what waits in its run", () => {
@@ -113,4 +141,5 @@ test("a specification and a plan are named as what they are", () => {
     "Specyfikacja do zatwierdzenia: filtry",
     "Plan do zatwierdzenia: eksport"
   ]);
+  expect(only?.reasons.map(({ kind }) => kind)).toEqual(["spec", "plan"]);
 });

@@ -96,8 +96,11 @@
       "running": "{{ref}} {{commit}}, in a separate copy"
     },
     "never": "The gate has not run yet",
-    "output": "Command output",
+    "output": "Output of {{command}}",
+    "preparation": "Preparation",
+    "preparationHint": "once, in a fresh copy of the repository",
     "running": "The gate is running",
+    "skipped": "skipped",
     "step": {
       "failed": "Failed",
       "passed": "OK",
@@ -105,6 +108,7 @@
       "running": "Running",
       "skipped": "Skipped"
     },
+    "waiting": "waiting",
     "wholeRepository": "whole repository"
   },
   "gateProgress": {
