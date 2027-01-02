@@ -1,7 +1,7 @@
 # Team redesign — plan
 
 Mockups: https://claude.ai/artifact/NqbEcUBjjuMH2NUkRMwBVr
-Code baseline: `3041cee` ([#36](https://github.com/JanSzewczyk/szumworks/pull/36)).
+Code baseline: `001f5b8` ([#36](https://github.com/JanSzewczyk/szumworks/pull/36)).
 Related: [projects redesign](projects-redesign-plan.md), called "projects plan" below. All its stages are built.
 
 Each step is its own PR with tests or stories, `pl` + `en` texts, `npm run i18n:types`, the docs it changes and a passing
@@ -63,12 +63,12 @@ Redirects:
 
 ## Delivery
 
-Stacked PRs, one per row; each branch starts from the previous one, the first from the branch of #36. The stages are the
+Stacked PRs, one per row; each branch starts from the previous one, the first from `main`. The stages are the
 numbered sections below.
 
 | Step | Scope | Stage | Built in |
 | --- | --- | --- | --- |
-| 1 | This plan. `usedIn` of an agent lists members with their project | 1 | |
+| 1 | This plan. `usedIn` of an agent lists members with their project | 1 | [38](https://github.com/JanSzewczyk/szumworks/pull/38) |
 | 2 | Crew, triage and hunter are created as agents at server start | 1 | |
 | 3 | Project team under `/projects/$projectId/team`, without a visual change | 2 | |
 | 4 | `PriorityIcon` on the task list and the dashboard; priority in `WaitingTaskSchema`; priorities of checks in `shared` | 5 | |
