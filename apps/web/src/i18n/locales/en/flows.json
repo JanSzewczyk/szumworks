@@ -9,7 +9,7 @@
     "modules": "A slice of an approved feature, or a task with several modules. It ends with a pull request that has evidence for every criterion.",
     "repository": "On a schedule, without a model. It ends with a report.",
     "task": "A ready task from the board, in one module or in the whole project. It ends with a pull request.",
-    "triage": "On a schedule. Issues and check results go to Ideas."
+    "triage": "On a schedule. Issues go to Ideas, and the Guard’s tasks get their cause."
   },
   "addAfter": "Add a step after: {{step}}",
   "added": "Step added: {{step}}, after: {{before}}.",
@@ -67,7 +67,7 @@
     "modules": "Pull request",
     "repository": "A report, no changes",
     "task": "Pull request",
-    "triage": "Issues and check results as Ideas"
+    "triage": "Issues as Ideas, causes in the Guard’s tasks"
   },
   "engine": "Engine",
   "fixedHint": "Steps without buttons cannot be removed or moved: they protect your code.",

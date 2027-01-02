@@ -7,7 +7,7 @@ import preview from "#.storybook/preview";
 import { withQuery } from "#.storybook/with-query";
 import { storyRouter, withRouter } from "#.storybook/with-router";
 
-import { BUILT_IN, loadFlows, SHORTER, withTask } from "../test/story-data";
+import { BUILT_IN, loadFlowGraph, loadFlows, SHORTER, withTask } from "../test/story-data";
 import { FlowEditPage } from "./flow-edit-page";
 
 const meta = preview.meta({
@@ -21,6 +21,7 @@ const meta = preview.meta({
   },
   async beforeEach() {
     loadFlows(BUILT_IN);
+    await loadFlowGraph();
     await storyRouter.navigate({ params: { flowId: RunFlow.TASK }, to: "/flows/$flowId/edit" });
   },
   component: FlowEditPage,

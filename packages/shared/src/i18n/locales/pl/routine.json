@@ -1,4 +1,6 @@
 {
+  "checkResult": "Wynik kontroli:",
+  "checkTaskChanged": "Zadanie „{{title}}” zmieniło się w trakcie analizy, więc zostało bez zmian.",
   "dependencies": {
     "criteria": {
       "behaviour": "Zmieniły się tylko wersje, plik blokady i kod, którego wymagały nowe wersje",
@@ -15,6 +17,7 @@
   "fromCheck": "Źródło: kontrola „{{title}}”.",
   "fromIssue": "Źródło: {{url}}",
   "issuesGone": "Nie można odczytać zgłoszeń z GitHuba, więc je pominięto: {{reason}}",
+  "logGone": "Nie udało się pobrać logu „{{workflow}}”: {{reason}}",
   "notesGone": "Nie można odczytać folderu notatek, więc pominięto notatki.",
   "nothingNew": "Nie ma nowych zgłoszeń ani wyników kontroli.",
   "proposal": {

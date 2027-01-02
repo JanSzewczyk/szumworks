@@ -11,11 +11,14 @@ import { EvidenceSource, ImprovementSize } from "@szumworks/shared/types/improve
 import { LineKind } from "@szumworks/shared/types/project";
 import { RoutineKind } from "@szumworks/shared/types/routine";
 import { TaskKind, TaskPriority, TaskState } from "@szumworks/shared/types/task";
+import { inputOf } from "@szumworks/shared/utils/task";
 import i18next from "i18next";
 import { z } from "zod";
 import type { TaskRepository } from "#board/repository";
+import type { CatalogRepository } from "#catalog/repository";
 import { brokenPlaces, type Material, readNotes } from "#discovery/evidence";
 import type { DiscoveryRepository, Proposal } from "#discovery/repository";
+import { type CheckProblem, createCheckProblems } from "#engine/check-problems";
 import type { Worker } from "#engine/members";
 import {
   coveragePrompt,
@@ -155,14 +158,18 @@ export type ReportScope = {
 export function createReports({
   discovery,
   gh,
+  projects,
   routines,
   tasks
 }: {
   discovery: DiscoveryRepository;
   gh: Gh;
+  projects: CatalogRepository;
   routines: RoutineRepository;
   tasks: TaskRepository;
 }) {
+  const checkProblems = createCheckProblems({ gh, projects, routines, tasks });
+
   function openTasks(projectId: string): Array<Task> {
     const [error, all] = tasks.list();
     if (error) throw error;
@@ -251,10 +258,10 @@ export function createReports({
     }
   }
 
-  /** What the guard found and nobody has taken on yet. */
-  function checkResults(projectId: string): Array<Source> {
+  /** The alerts the guard found and nobody has taken on yet. */
+  function alerts(projectId: string): Array<Source> {
     return openTasks(projectId)
-      .filter((task) => task.checkKind !== null && task.state === TaskState.IDEA)
+      .filter((task) => task.checkKind === CheckKind.SECURITY && task.state === TaskState.IDEA)
       .map((task) => {
         const text = `${task.title}\n${task.description}`;
         const digest = createHash("sha256").update(text).digest("hex").slice(0, 16);
@@ -264,7 +271,7 @@ export function createReports({
           key,
           labels: [],
           /** An open security problem is not for a public page. */
-          localOnly: task.localOnly || task.checkKind === CheckKind.SECURITY,
+          localOnly: true,
           seen: key,
           source: `check:${task.checkKind}`,
           text: task.description.slice(0, MAX_SOURCE_TEXT),
@@ -274,12 +281,36 @@ export function createReports({
       });
   }
 
+  /** The guard's task as its check writes it. */
+  function plain({ finding, task }: CheckProblem): TaskInput {
+    const { criteria, description, title } = finding;
+    return { ...inputOf(task), criteria, description, modulePaths: [], title };
+  }
+
+  /** The guard's task with the cause added. Its title, links and own criterion stay as the check wrote them. */
+  function explained(project: Project, problem: CheckProblem, draft: Draft | undefined): TaskInput | null {
+    const { finding } = problem;
+    const input = draft ? toInput(project, { ...draft, title: finding.title }, {}) : null;
+    if (!(draft && input?.description)) return null;
+    const { module } = draft;
+    return {
+      ...plain(problem),
+      criteria: [...new Set([...finding.criteria, ...input.criteria])],
+      description: [input.description, i18next.t("routine:checkResult"), finding.description].join("\n\n"),
+      modulePaths: project.modules.some(({ path: known }) => known === module) && module !== null ? [module] : []
+    };
+  }
+
   /** `null` when nothing new has come in, and then no model is asked. */
-  async function triage(project: Project, worker: Worker): Promise<Result<ReportWork | null>> {
+  async function triage(scope: ReportScope): Promise<Result<ReportWork | null> | [Error, null]> {
+    const { project, worker } = scope;
     const slug = repositorySlug(project.remoteUrl);
     const [error, reported] = slug ? await issues(slug) : [null, []];
     if (error) return [error, null];
-    const fresh = [...checkResults(project.id), ...reported]
+    const notices: Array<string> = [];
+    const [checksError, problems] = await checkProblems(scope, (text) => notices.push(text));
+    if (checksError) return [checksError, null];
+    const fresh = [...alerts(project.id), ...reported]
       .filter(
         ({ key, seen, url }) =>
           !(
@@ -289,20 +320,30 @@ export function createReports({
           )
       )
       .slice(0, MAX_SOURCES);
-    if (fresh.length === 0) return [null, null];
+    if (fresh.length === 0 && problems.length === 0) return [null, null];
     const modulePaths = project.modules.map((module) => module.path);
+    /** Otherwise the tasks to explain would look like work that is already proposed. */
+    const isExplained = new Set(problems.map(({ task }) => task.id));
     return [
       null,
       workOf(
         DraftSchema,
         triagePrompt({
-          existing: openTasks(project.id).map((task) => task.title),
+          existing: openTasks(project.id).flatMap((task) => (isExplained.has(task.id) ? [] : [task.title])),
           modules: modulePaths,
+          problems: problems.map(({ finding, logs, source }) => ({
+            criteria: finding.criteria,
+            logs,
+            source,
+            text: finding.description,
+            title: finding.title
+          })),
           sources: fresh.map(({ labels, source, text, title }) => ({ labels, source, text, title }))
         }),
         (run, drafts) => {
           const mayAdd = worker.permissions.includes("add-cards");
-          const cards = (mayAdd ? drafts : []).flatMap((draft): Array<KeyedCard> => {
+          const allowed = mayAdd ? drafts : [];
+          const cards = allowed.flatMap((draft): Array<KeyedCard> => {
             const source = fresh.find((item) => item.source === draft.source.trim());
             if (!source) return [];
             const from = source.url
@@ -321,7 +362,18 @@ export function createReports({
             repeat: Repeat.NEVER,
             seen: fresh.map((source) => source.seen)
           });
-          return undefined;
+          const changed = problems.filter((problem) => {
+            const draft = allowed.find((item) => item.source.trim() === problem.source);
+            return !routines.enrich(run, {
+              ...problem,
+              input: explained(project, problem, draft),
+              plain: plain(problem)
+            });
+          });
+          return [
+            ...notices,
+            ...changed.map(({ finding }) => i18next.t("routine:checkTaskChanged", { title: finding.title }))
+          ];
         }
       )
     ];
@@ -398,10 +450,10 @@ export function createReports({
     /** Whether the search has anything to do: with every place taken a model would be asked in vain. */
     hasRoom: (projectId: string): boolean => discovery.room(projectId) > 0,
 
-    async work(kind: RoutineKind, { project, worker }: ReportScope): Promise<Result<ReportWork | null>> {
-      if (kind === RoutineKind.COVERAGE) return [null, coverage(project)];
-      if (kind === RoutineKind.DEAD_CODE) return [null, deadCode(project)];
-      return triage(project, worker);
+    async work(kind: RoutineKind, scope: ReportScope): Promise<Result<ReportWork | null> | [Error, null]> {
+      if (kind === RoutineKind.COVERAGE) return [null, coverage(scope.project)];
+      if (kind === RoutineKind.DEAD_CODE) return [null, deadCode(scope.project)];
+      return triage(scope);
     }
   };
 }
