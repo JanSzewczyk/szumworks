@@ -41,9 +41,12 @@ export function formatDateTime(value: string, dateStyle: "short" | "medium"): st
   return new Intl.DateTimeFormat(LOCALES[getLanguage()], { dateStyle, timeStyle: "short" }).format(new Date(value));
 }
 
-/** A day without the time; the year only when it is not this one. */
+/** A day without the time: "today", or the date, with the year only when it is not this one. */
 export function formatDay(value: string, now = new Date()): string {
   const date = new Date(value);
+  if (date.toDateString() === now.toDateString()) {
+    return new Intl.RelativeTimeFormat(LOCALES[getLanguage()], { numeric: "auto" }).format(0, "day");
+  }
   const year = date.getFullYear() === now.getFullYear() ? undefined : "numeric";
   return new Intl.DateTimeFormat(LOCALES[getLanguage()], { day: "numeric", month: "short", year }).format(date);
 }

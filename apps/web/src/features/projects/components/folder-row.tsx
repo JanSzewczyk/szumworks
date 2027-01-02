@@ -20,8 +20,11 @@ export function FolderRow({ icon, name, detail, mark, className, ...props }: Fol
       {...props}
     >
       {icon}
-      <span className="min-w-0 flex-1 break-all whitespace-normal">{name}</span>
-      {detail ? <span className="text-mute shrink-0 font-normal">{detail}</span> : null}
+      {/* Beside each other they leave a long name no room on a phone. */}
+      <span className="flex min-w-0 flex-1 flex-col whitespace-normal sm:flex-row sm:items-center sm:gap-3">
+        <span className="min-w-0 flex-1 break-all">{name}</span>
+        {detail ? <span className="text-mute shrink-0 font-normal">{detail}</span> : null}
+      </span>
       <span className="flex size-4 shrink-0 items-center justify-center">{mark}</span>
     </Button>
   );

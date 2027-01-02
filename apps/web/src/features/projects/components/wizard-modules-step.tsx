@@ -162,12 +162,17 @@ export function ModulesStep({ control, profiles, scan, onBranchChange, branchPen
           return (
             <ProposalRow
               {...row(item.id, errors.modules?.[index])}
-              details={[module?.path, module?.technology].map((detail, at) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: the path and the technology, always in this order
-                <span className={at === 0 ? "text-code text-muted-foreground break-all" : "text-mute"} key={at}>
-                  {detail}
-                </span>
-              ))}
+              details={[module?.path === "." ? t("gate.wholeRepository") : module?.path, module?.technology].map(
+                (detail, at) => (
+                  <span
+                    className={at === 0 ? "font-code text-body-sm text-muted-foreground break-all" : "text-mute"}
+                    // biome-ignore lint/suspicious/noArrayIndexKey: the path and the technology, always in this order
+                    key={at}
+                  >
+                    {detail}
+                  </span>
+                )
+              )}
               key={item.id}
               summary={<Commands text={module?.gateCommands ?? ""} />}
               title={module?.name || t("module.new")}
