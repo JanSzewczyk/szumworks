@@ -57,7 +57,8 @@ Base: `http://127.0.0.1:4310`. No authentication; host and origin are checked ([
 | PUT | `/api/projects/:id/guard` | All checks on or off |
 | PUT | `/api/projects/:id/checks/:kind` | Configure |
 | POST | `/api/projects/:id/checks/:kind/run` | Run now |
-| GET | `/api/work` | Work of the foreman and the guard in one list: working, queued, on hold, and the five earliest planned checks; each group in the order the work is taken |
+| GET | `/api/work` | Work of the foreman and the guard in one list: working, queued, on hold, and the five earliest planned checks; each group in the order the work is taken. `isPinned` marks queued work and work on hold whose place is fixed |
+| PUT | `/api/work/order` | [Fix the order](#order-of-work) of the work that waits, `{ keys }`; answers with the new list of `GET /api/work` |
 | GET | `/api/flows` | Flows |
 | PUT | `/api/flows/:flow` | Save a version |
 | POST | `/api/flows/:flow/restore` | Restore a version |
@@ -84,3 +85,28 @@ Base: `http://127.0.0.1:4310`. No authentication; host and origin are checked ([
 | PUT | `/api/evaluations/trials/:id/verdict` | User's verdict |
 
 Runs of trials are read under `/api/evaluations/runs/:id`, with the same `diff`, `events` and `evidence/:evidenceId` as `/api/runs/:id`.
+
+## Order of work
+
+`PUT /api/work/order` replaces the whole fixed part of the queue, the foreman's and the guard's together. `keys` are the `key` values of `GET /api/work`, from the top. All other work follows in the automatic order, and so does new work, whatever its priority. An empty list restores the automatic order.
+
+The order only says what is tried first. Limits, switches, a red gate and the order of slices hold as before, and work that cannot start does not hold up the work below it.
+
+Keys the server does not take are left out without an error, because work may start between the user's move and the request. The answer shows what was saved.
+
+| Key | What the server does |
+| --- | --- |
+| `task:`, `routine:` or `check:` of queued work | Fixed at its place |
+| The same of work on hold | Left out, unless it is fixed already: then it keeps its place while it is on hold, and has to be sent again with the others |
+| A planned check | Left out, unless it is fixed already, as between a restart and the first look of the guard |
+| `run:`, work under way | Left out |
+| Unknown or malformed | Left out |
+| Repeated | Counts once, at its first place |
+| A body without `keys`, with other fields, or with a key that is not a string | 422, and the saved order stays |
+
+A key goes away for good when:
+
+- its work starts, also by hand,
+- its task leaves the Ready column or is removed,
+- its recurring work is switched off or moved to a later time,
+- its check does not wait after a look of the guard. After a restart the queue of the guard is empty until the first look, and the key stays until then.

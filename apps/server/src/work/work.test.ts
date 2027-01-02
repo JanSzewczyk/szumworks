@@ -41,6 +41,7 @@ function newScheduler(): void {
     catalogFingerprint: () => "a",
     database: world.storage.database,
     now: () => new Date(world.time),
+    order: world.order,
     probes: () => {
       const { promise, resolve } = Promise.withResolvers<Probe>();
       ends.push(resolve);
@@ -59,10 +60,14 @@ async function turn(): Promise<void> {
   await new Promise((resolve) => setImmediate(resolve));
 }
 
+function service() {
+  const { engine, foreman, order, projects, routines, tasks } = world;
+  return createWork({ engine, foreman, order, projects, routines, scheduler, tasks });
+}
+
 /** Everything the endpoint answers, as the page reads it. */
 function items(): Array<WorkItem> {
-  const { engine, foreman, projects, routines, tasks } = world;
-  return WorkListSchema.parse(ok(createWork({ engine, foreman, projects, routines, scheduler, tasks }).list()));
+  return WorkListSchema.parse(ok(service().list()));
 }
 
 function rows(): Array<[string, string]> {

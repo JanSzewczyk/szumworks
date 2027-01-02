@@ -81,7 +81,7 @@ numbered sections below.
 | 11 | Agent page `/team/$agentId` with its projects and "Add to project" | 3 | [56](https://github.com/JanSzewczyk/szumworks/pull/56) |
 | 12 | Server: the guard's queue as one array, `GET /api/work` | 8 | [57](https://github.com/JanSzewczyk/szumworks/pull/57) |
 | 13 | Tab "Work" with the table, "See the queue" on both overviews | 8 | [58](https://github.com/JanSzewczyk/szumworks/pull/58) |
-| 14 | Server: saved order, `PUT /api/work/order`, used by the foreman and the guard | 8 | |
+| 14 | Server: saved order, `PUT /api/work/order`, used by the foreman and the guard | 8 | [59](https://github.com/JanSzewczyk/szumworks/pull/59) |
 | 15 | Reordering by dragging, pins, "Restore order" | 8 | |
 | 16 | Editing and deleting an agent | 4 | |
 | 17 | Dialog "Add agent" | 4 | |
@@ -243,12 +243,18 @@ Server:
 - The fixed part is saved once, as a list of keys in the settings store, key `work-order`; no migration. Keys:
   `task:<id>`, `routine:<projectId>:<kind>`, `check:<projectId>:<kind>`. Work that has a run has the key `run:<id>` and is
   never in the saved list: a routine can be due again while its earlier run is still open.
-- `PUT /api/work/order` with the list; an empty one restores the automatic order. The foreman and the scheduler read the same
-  list.
+- `PUT /api/work/order` with `{ keys }`; an empty list restores the automatic order. The foreman and the scheduler read the same
+  list. It answers with the new list of `GET /api/work`. Keys that cannot be fixed are left out, not refused: the rules are in
+  [the API docs](../architecture/api.md#order-of-work).
 - A key is removed when its work starts. Otherwise a check that runs every hour would be pinned for ever.
-- Task keys that left Ready and keys of removed projects are dropped too. Check keys are kept when the check is not waiting:
-  after a restart the guard's queue is empty until its first tick, and the order has to survive that.
-- Foreman: `startRoutines` and `startTasks` become one pass over one ordered list, so that a task can go before a routine.
+- Keys of tasks that left Ready, of routines that are no longer due and of removed projects are dropped too. Keys of checks that
+  do not wait are dropped at the end of each look of the guard, not before: after a restart its queue is empty until its first
+  look, and the order has to survive that.
+- Work on hold keeps the place it has, and `isPinned` stays true: a reached budget puts every task on hold until the next day. So
+  the page sends the keys of pinned rows on hold together with the queued ones, or they are lost. In the list they are below the
+  queue, so their place among the sent keys is the page's choice.
+- Foreman: `startRoutines` and `startTasks` are one pass over one ordered list, so that a task can go before a routine. It reads
+  the order before every start, so a change counts also in the middle of a pass.
 - Guard: the queue is one array with two workers: one takes the first quick check, the other the first gate. So a gate can
   start before the quick checks above it. The workers look when whoever fills the queue has finished, so the order can be
   settled before the first check starts.
@@ -405,7 +411,7 @@ Data:
 ## 8. Work tab
 
 - Tab "Work" on `/team`, for both agents: `GET /api/work`, the table, then the order (`PUT /api/work/order`) with handles
-  and pins. The order comes in steps 14 and 15: until then the table has no handles.
+  and pins. The server part of the order came in step 14; until step 15 the table has no handles.
 - "See the queue" on both overviews.
 
 ## Updates elsewhere

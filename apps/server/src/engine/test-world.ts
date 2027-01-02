@@ -40,6 +40,7 @@ import { createSpecRepository, type SpecRepository } from "#specs/repository";
 import { createOutcomes } from "#statistics/outcomes";
 import { openStorage, type Storage } from "#system/storage";
 import { createTeamRepository, type TeamRepository } from "#team/repository";
+import { createWorkOrder, type WorkOrder } from "#work/order";
 
 export type Work = (request: AgentRequest) => AgentEnd | Promise<AgentEnd>;
 
@@ -70,6 +71,7 @@ type World = {
   routines: RoutineRepository;
   specs: SpecRepository;
   foreman: Foreman;
+  order: WorkOrder;
   /**
    * Answers of `gh` by the path that was asked for, or by the beginning of the whole command when the name has a
    * space; anything else is not found. Text is answered as it is.
@@ -251,6 +253,7 @@ export function newEngine(): Engine {
     factory,
     memberFits: team.fits,
     now,
+    order: world.order,
     projects,
     routines,
     runs,
@@ -393,7 +396,11 @@ export function startWorld(): void {
     world.storage = ok(await openStorage(path.join(world.tmp, "data")));
     world.projects = createCatalogRepository(world.storage.database);
     world.time = Date.parse("2027-01-01T10:00:00Z");
-    world.tasks = createTaskRepository(world.storage.database, () => new Date(world.time));
+    world.tasks = createTaskRepository(
+      world.storage.database,
+      () => new Date(world.time),
+      () => world.order.forgetGone()
+    );
     world.team = createTeamRepository(world.storage.database);
     world.runs = createRunRepository(world.storage.database, () => new Date(world.time));
     world.factory = createFactorySettings(world.storage.database);
@@ -402,6 +409,7 @@ export function startWorld(): void {
       now: () => new Date(world.time),
       tasks: world.tasks
     });
+    world.order = createWorkOrder(world.storage.database, { routines: world.routines, tasks: world.tasks });
     world.discovery = createDiscoveryRepository(world.storage.database, {
       closed: () => [path.join(world.tmp, "data")],
       now: () => new Date(world.time),

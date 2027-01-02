@@ -13,7 +13,7 @@ export const WorkItemSchema = z.object({
   checkKind: z.enum(CheckKind).nullable(),
   /** What the last refusal said, or nothing. */
   detail: z.string(),
-  /** Put in its place by the user. */
+  /** Put in its place by the user. Work on hold keeps its place, planned work has none. */
   isPinned: z.boolean(),
   /** `run:<id>` once a run exists, otherwise `task:<id>`, `routine:<projectId>:<kind>` or `check:<projectId>:<kind>`. */
   key: z.string(),
@@ -41,3 +41,6 @@ export type WorkItem = z.infer<typeof WorkItemSchema>;
 
 /** In the order of the table: working, queued, on hold, planned. */
 export const WorkListSchema = z.array(WorkItemSchema);
+
+/** The keys of the work that goes first, from the top. An empty list restores the automatic order. */
+export const WorkOrderSchema = z.strictObject({ keys: z.array(z.string()) });

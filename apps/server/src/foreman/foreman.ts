@@ -15,7 +15,7 @@ import { HoldReason } from "@szumworks/shared/types/factory";
 import { RunFlow } from "@szumworks/shared/types/flow";
 import { type LineKind, ProjectStatus } from "@szumworks/shared/types/project";
 import type { RoutineKind } from "@szumworks/shared/types/routine";
-import { TaskKind, TaskPriority, TaskState } from "@szumworks/shared/types/task";
+import { TaskPriority } from "@szumworks/shared/types/task";
 import { makesChange } from "@szumworks/shared/utils/flow";
 import { lineOfRoutine } from "@szumworks/shared/utils/routine";
 import i18next from "i18next";
@@ -27,6 +27,7 @@ import type { Engine, StartOptions } from "#engine/engine";
 import type { RunRepository } from "#engine/repository";
 import type { RoutineRepository } from "#foreman/repository";
 import type { FactorySettings } from "#foreman/settings";
+import { isHandedOut, routineKey, taskKey, type WorkOrder } from "#work/order";
 
 const log = getLogger(["app", "foreman"]);
 
@@ -44,6 +45,15 @@ const PRIORITY_ORDER: Record<TaskPriority, number> = {
   [TaskPriority.LOW]: 2
 };
 
+/** Work the foreman may try to start. */
+type Candidate = {
+  key: string;
+  /** What a refusal is about: when this changes, the work is tried again. */
+  version: string;
+  refused?(message: string): void;
+  start(): Promise<Result<Run>>;
+};
+
 type Refused = { detail: string; until: number; version: string };
 
 export type Foreman = ReturnType<typeof createForeman>;
@@ -56,6 +66,8 @@ export function createForeman(options: {
   containers: Pick<Containers, "check" | "isNeeded" | "isReady">;
   engine: Engine;
   factory: FactorySettings;
+  /** What the user wants to go first. */
+  order: Pick<WorkOrder, "arrange" | "forgetGone" | "release">;
   projects: CatalogRepository;
   routines: RoutineRepository;
   runs: RunRepository;
@@ -65,7 +77,7 @@ export function createForeman(options: {
   now?(): Date;
   tickMs?: number;
 }) {
-  const { containers, engine, factory, memberFits, projects, routines, runs, tasks } = options;
+  const { containers, engine, factory, memberFits, order, projects, routines, runs, tasks } = options;
   const { now = () => new Date(), tickMs = TICK_MS } = options;
   const refusals = new Map<string, Refused>();
   let timer: NodeJS.Timeout | undefined;
@@ -98,15 +110,12 @@ export function createForeman(options: {
     };
   }
 
-  /**
-   * The Ready column in the order it is taken: the highest priority, then the oldest. A feature is not in it, because
-   * its preparation is a conversation the user begins; its slices are, once the user has approved the plan.
-   */
-  function queue(): Array<Task> {
+  /** The Ready column in the automatic order: the highest priority, then the oldest. */
+  function readyTasks(): Array<Task> {
     const [error, all] = tasks.list();
     if (error) throw error;
     return all
-      .filter((task) => task.state === TaskState.READY && task.kind !== TaskKind.FEATURE)
+      .filter(isHandedOut)
       .sort(
         (a, b) =>
           PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority] || Date.parse(a.createdAt) - Date.parse(b.createdAt)
@@ -132,40 +141,67 @@ export function createForeman(options: {
     isManual: boolean
   ): Promise<Result<Run>> {
     return engine.startRoutine(
-      { kind, memberId, onCreated: (run) => routines.started(projectId, kind, run.id), projectId },
+      {
+        kind,
+        memberId,
+        onCreated(run) {
+          routines.started(projectId, kind, run.id);
+          order.release(routineKey(projectId, kind));
+        },
+        projectId
+      },
       isManual ? {} : unattended(lineOfRoutine(kind), kind)
     );
   }
 
-  /** Routines go first: they are rare, and the Ready column could keep them waiting for ever. */
-  async function startRoutines(): Promise<void> {
-    for (const routine of routines.due()) {
-      if (stopped || !factory.isEnabled()) return;
-      const { kind, projectId } = routine;
-      const key = `${projectId}:${kind}`;
-      const version = `${routine.memberId}:${routine.nextRunAt}`;
-      if (refusedRecently(key, version)) continue;
-      const [error] = await startRoutine(routine, false);
-      if (!error) continue;
-      remember(key, version, error);
-      routines.postpone(projectId, kind, error.message);
-    }
+  /**
+   * What the user put in order first, then the automatic order. In that one routines go before tasks: they are rare,
+   * and the Ready column could keep them waiting for ever.
+   */
+  function candidates(): Array<Candidate> {
+    const recurring = routines.due().map((routine): Candidate => {
+      const { kind, memberId, nextRunAt, projectId } = routine;
+      return {
+        key: routineKey(projectId, kind),
+        refused: (message) => routines.postpone(projectId, kind, message),
+        start: () => startRoutine(routine, false),
+        version: `${memberId}:${nextRunAt}`
+      };
+    });
+    const ready = readyTasks().map(
+      ({ id, line, updatedAt }): Candidate => ({
+        key: taskKey(id),
+        start: () => engine.start(id, unattended(line, RunFlow.TASK)),
+        version: updatedAt
+      })
+    );
+    return [...recurring, ...ready];
   }
 
-  async function startTasks(): Promise<void> {
-    for (const task of queue()) {
-      if (stopped || !factory.isEnabled()) return;
-      if (refusedRecently(task.id, task.updatedAt)) continue;
-      const [error] = await engine.start(task.id, unattended(task.line, RunFlow.TASK));
-      if (error) remember(task.id, task.updatedAt, error);
+  /** Tries everything once. What cannot start does not hold up the work below it. */
+  async function startWork(): Promise<void> {
+    const tried = new Set<string>();
+    let known = candidates();
+    while (!stopped && factory.isEnabled()) {
+      const next = order.arrange(known, ({ key }) => key).find(({ key }) => !tried.has(key));
+      if (!next) return;
+      const { key, version } = next;
+      tried.add(key);
+      if (refusedRecently(key, version)) continue;
+      const [error] = await next.start();
+      if (error) {
+        remember(key, version, error);
+        next.refused?.(error.message);
+      }
+      /** A limit answers at once. Anything else may have taken a minute, and the work may have changed in it. */
+      if (!(error instanceof HoldError)) known = candidates();
     }
   }
 
   async function work(): Promise<void> {
     if (stopped || !factory.isEnabled()) return;
     if (containers.isNeeded()) await containers.check();
-    await startRoutines();
-    await startTasks();
+    await startWork();
   }
 
   function look(): Promise<void> {
@@ -178,19 +214,21 @@ export function createForeman(options: {
   }
 
   function waiting(): Array<WaitingTask> {
-    return queue().flatMap((task): Array<WaitingTask> => {
-      const [error, project] = projects.find(task.projectId);
-      if (error) return [];
-      const { id, priority, projectId, title } = task;
-      const refused = refusedRecently(id, task.updatedAt);
-      const reason =
-        switchHold(project, task.line, RunFlow.TASK) ??
-        containerHold() ??
-        engine.holdOfTask(task) ??
-        (refused ? HoldReason.REFUSED : null);
-      const detail = reason === HoldReason.REFUSED ? (refused?.detail ?? "") : "";
-      return [{ detail, priority, projectId, reason, taskId: id, title }];
-    });
+    return order
+      .arrange(readyTasks(), ({ id }) => taskKey(id))
+      .flatMap((task): Array<WaitingTask> => {
+        const [error, project] = projects.find(task.projectId);
+        if (error) return [];
+        const { id, priority, projectId, title } = task;
+        const refused = refusedRecently(taskKey(id), task.updatedAt);
+        const reason =
+          switchHold(project, task.line, RunFlow.TASK) ??
+          containerHold() ??
+          engine.holdOfTask(task) ??
+          (refused ? HoldReason.REFUSED : null);
+        const detail = reason === HoldReason.REFUSED ? (refused?.detail ?? "") : "";
+        return [{ detail, priority, projectId, reason, taskId: id, title }];
+      });
   }
 
   /** The dearest day so far, rounded up: what the factory has already needed once. */
@@ -240,6 +278,7 @@ export function createForeman(options: {
           return [new ServiceError(ServiceErrorCode.VALIDATION, i18next.t("errors:noRoutineMember")), null];
         }
         const saved = routines.configure(projectId, kind, settings);
+        order.forgetGone();
         changed();
         return [null, saved];
       }),

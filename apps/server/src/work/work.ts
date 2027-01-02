@@ -19,6 +19,7 @@ import type { Engine } from "#engine/engine";
 import type { Foreman } from "#foreman/foreman";
 import type { RoutineRepository } from "#foreman/repository";
 import type { Scheduler } from "#scheduler/scheduler";
+import { checkKey, routineKey, taskKey, type WorkOrder } from "#work/order";
 
 /** More would push the work of today off the page. */
 const PLANNED_SHOWN = 5;
@@ -40,12 +41,13 @@ const NOTHING_YET = {
 export type WorkService = ReturnType<typeof createWork>;
 
 /**
- * The work of both built-in agents in one list, so that its order is settled in one place. It only reads them:
- * neither may depend on it.
+ * The work of both built-in agents in one list. It only reads them, and neither may depend on it: the order set by
+ * hand, which they follow, is in `order.ts`.
  */
 export function createWork({
   engine,
   foreman,
+  order,
   projects,
   routines,
   scheduler,
@@ -53,6 +55,7 @@ export function createWork({
 }: {
   engine: Pick<Engine, "holdOf" | "list">;
   foreman: Pick<Foreman, "state">;
+  order: Pick<WorkOrder, "arrange" | "keys" | "save">;
   projects: Pick<CatalogRepository, "list">;
   routines: Pick<RoutineRepository, "due">;
   scheduler: Pick<Scheduler, "list" | "queue">;
@@ -64,7 +67,7 @@ export function createWork({
       ...NOTHING_YET,
       agent: WorkAgent.GUARD,
       checkKind: kind,
-      key: `check:${projectId}:${kind}`,
+      key: checkKey(projectId, kind),
       kind: WorkKind.CHECK,
       plannedAt: state === WorkState.PLANNED ? nextRunAt : null,
       priority: CHECK_PRIORITIES[kind],
@@ -105,7 +108,7 @@ export function createWork({
       agent: WorkAgent.FOREMAN,
       /** With the factory off it says nothing about now. */
       detail: isFactoryOn ? message : "",
-      key: `routine:${projectId}:${kind}`,
+      key: routineKey(projectId, kind),
       kind: WorkKind.ROUTINE,
       projectId,
       reason: isFactoryOn ? null : HoldReason.FACTORY_OFF,
@@ -119,7 +122,7 @@ export function createWork({
       ...NOTHING_YET,
       agent: WorkAgent.FOREMAN,
       detail,
-      key: `task:${taskId}`,
+      key: taskKey(taskId),
       kind: WorkKind.TASK,
       priority,
       projectId,
@@ -152,12 +155,17 @@ export function createWork({
       const [runsError, runs] = engine.list();
       if (runsError) return [runsError, null];
 
-      /** In the order of the queue: what has begun, then the guard, the recurring work and the tasks. */
-      const items = [
-        ...begun(runs, factory),
+      const fixed = new Set(order.keys());
+      /** The automatic order of the queue: the guard, the recurring work, the tasks. */
+      const waiting = [
         ...queue.map((check) => ofCheck(check, isCheckWorking(check) ? WorkState.WORKING : WorkState.QUEUED)),
         ...routines.due().map((routine) => ofRoutine(routine, factory.enabled)),
-        ...factory.waiting.map(ofTask),
+        ...factory.waiting.map(ofTask)
+      ];
+      const items = [
+        /** A run that waits for room has its place already, above everything the user can move. */
+        ...begun(runs, factory),
+        ...order.arrange(waiting, ({ key }) => key).map((item) => ({ ...item, isPinned: fixed.has(item.key) })),
         ...plannedChecks(allProjects, allChecks)
           .slice(0, PLANNED_SHOWN)
           .map((check) => ofCheck(check, WorkState.PLANNED))
@@ -169,5 +177,23 @@ export function createWork({
     }
   }
 
-  return { list };
+  /**
+   * Fixes the order of the work that waits, from the top. Keys that cannot be fixed are left out instead of refused,
+   * because work may start between the user's move and the request. One that is fixed already stays when it is sent
+   * again: a limit can put every task on hold for a day.
+   */
+  function reorder(keys: ReadonlyArray<string>): Result<Array<WorkItem>> {
+    const [error, items] = list();
+    if (error) return [error, null];
+    try {
+      const movable = items.filter(({ runId, state }) => state === WorkState.QUEUED && runId === null);
+      const allowed = new Set([...movable.map(({ key }) => key), ...order.keys()]);
+      order.save([...new Set(keys)].filter((key) => allowed.has(key)));
+      return list();
+    } catch (saveError) {
+      return [categorizeServiceError(saveError, "Save order of work"), null];
+    }
+  }
+
+  return { list, reorder };
 }
