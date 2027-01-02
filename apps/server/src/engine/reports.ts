@@ -94,8 +94,6 @@ export type ReportWork = {
   save(run: { id: string; projectId: string }, drafts: ReadonlyArray<Draft>, folder: string): number;
 };
 
-type Reports = ReturnType<typeof createReports>;
-
 /** What each routine that reports looks at, and what becomes of its proposals. */
 export function createReports({ gh, routines, tasks }: { gh: Gh; routines: RoutineRepository; tasks: TaskRepository }) {
   function openTasks(projectId: string): Array<Task> {
