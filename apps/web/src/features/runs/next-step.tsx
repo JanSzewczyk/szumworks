@@ -18,7 +18,15 @@ import {
   StatusLabel
 } from "@szum-tech/design-system";
 import { formatDateTime } from "@szumworks/shared/i18n/language";
-import { CiState, DecisionKind, type Run, type RunDetails, type RunQuestion, RunStatus } from "@szumworks/shared/run";
+import {
+  CiState,
+  DecisionKind,
+  makesChange,
+  type Run,
+  type RunDetails,
+  type RunQuestion,
+  RunStatus
+} from "@szumworks/shared/run";
 import type { Result } from "@szumworks/shared/service-error";
 import { CircleAlertIcon, ExternalLinkIcon } from "lucide-react";
 import * as React from "react";
@@ -155,11 +163,11 @@ function Discard({ run, openedAt, act, pending }: SendBackProps) {
 
   return (
     <ConfirmButton
-      description={t("discard.hint")}
+      description={makesChange(run.flow) ? t("discard.hint") : t("discard.reportHint")}
       disabled={pending}
       label={t("discard.label")}
       onConfirm={() => act(() => decideRun(run.id, { kind: DecisionKind.DISCARD, openedAt, reason: "" }))}
-      title={t("discard.title")}
+      title={makesChange(run.flow) ? t("discard.title") : t("discard.reportTitle")}
     />
   );
 }
@@ -313,7 +321,7 @@ type NextStepProps = {
 /** What the run is doing or what it needs from the user, with the actions for it. */
 export function NextStep({ details }: NextStepProps) {
   const { t } = useTranslation("runs");
-  const { run, steps, questions } = details;
+  const { hold, run, steps, questions } = details;
   const { mutate: act, isPending: pending } = useRunAction();
   /** When the user first saw the run in this state, for the time a review takes. */
   const [openedAt] = React.useState(() => new Date().toISOString());
@@ -353,6 +361,14 @@ export function NextStep({ details }: NextStepProps) {
     case RunStatus.WAITING_GITHUB:
     case RunStatus.WAITING_LIMIT:
       return <PausedPanel {...props} />;
+    case RunStatus.WAITING_SLOT:
+      return <Panel description={hold ? t(`holds.${hold}`) : undefined} title={t("paused.slot")} />;
+    case RunStatus.DISCARDED:
+      return (
+        <p className="text-body-default">
+          {makesChange(run.flow) ? t("finished.discarded") : t("finished.reportDiscarded")}
+        </p>
+      );
     default:
       return <p className="text-body-default">{t(`finished.${run.status}`)}</p>;
   }

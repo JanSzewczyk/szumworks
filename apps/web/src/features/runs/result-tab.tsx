@@ -22,12 +22,20 @@ import {
   TimelineTitle
 } from "@szum-tech/design-system";
 import { formatDateTime, getLanguage } from "@szumworks/shared/i18n/language";
-import { FindingSeverity, type ReviewNote, type RunDetails, type RunStep } from "@szumworks/shared/run";
+import {
+  FindingSeverity,
+  makesChange,
+  type ReviewNote,
+  type RunDetails,
+  RunStatus,
+  type RunStep
+} from "@szumworks/shared/run";
 import { useTranslation } from "react-i18next";
 
 import { formatDuration, formatUsd } from "~/components/format";
 import { GateSteps } from "~/components/gate-steps";
 
+import { ReportSection } from "./report-section";
 import { type CriterionView, criterionViews, splitNotes } from "./run-view";
 
 type CriterionRowProps = {
@@ -200,17 +208,14 @@ type ResultTabProps = {
   details: RunDetails;
 };
 
-/** What the user decides on: evidence for every criterion, notes, the gate and the cost. */
-export function ResultTab({ details }: ResultTabProps) {
+/** What the user decides on: evidence for every criterion and the notes on the change. */
+function ChangeSections({ details }: ResultTabProps) {
   const { t } = useTranslation("runs");
-  const { run, steps } = details;
-  const talks = useTalks(details);
+  const { run } = details;
   const notes = splitNotes(details);
-  const gate = steps.findLast((step) => step.gate && step.gate.length > 0);
-  const work = steps.filter((step) => step.memberId !== null);
 
   return (
-    <div className="flex flex-col gap-6">
+    <>
       <Section title={t("criteria.title")}>
         {run.task.description ? (
           <p className="text-body-default wrap-anywhere whitespace-pre-wrap">{run.task.description}</p>
@@ -232,6 +237,25 @@ export function ResultTab({ details }: ResultTabProps) {
           </details>
         ) : null}
       </Section>
+    </>
+  );
+}
+
+/** What came of the run, then the gate, the talks and the cost. */
+export function ResultTab({ details }: ResultTabProps) {
+  const { t } = useTranslation("runs");
+  const { run, steps } = details;
+  const talks = useTalks(details);
+  const gate = steps.findLast((step) => step.gate && step.gate.length > 0);
+  const work = steps.filter((step) => step.memberId !== null);
+
+  return (
+    <div className="flex flex-col gap-6">
+      {makesChange(run.flow) && run.status !== RunStatus.REPORTED ? (
+        <ChangeSections details={details} />
+      ) : (
+        <ReportSection details={details} />
+      )}
       {gate?.gate ? (
         <Section title={t(`steps.${gate.kind}`)}>
           <GateSteps steps={gate.gate} />

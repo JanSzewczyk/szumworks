@@ -19,6 +19,7 @@ export function newTask(projectId: string): TaskInput {
     description: "",
     line: LineKind.MAINTENANCE,
     localOnly: false,
+    memberId: null,
     modulePaths: [],
     priority: TaskPriority.MEDIUM,
     projectId,

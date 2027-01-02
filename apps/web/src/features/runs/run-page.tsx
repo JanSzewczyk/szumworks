@@ -1,6 +1,6 @@
 import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from "@szum-tech/design-system";
 import { formatDateTime } from "@szumworks/shared/i18n/language";
-import { type RunDetails, RunStatus } from "@szumworks/shared/run";
+import { makesChange, type RunDetails, RunStatus } from "@szumworks/shared/run";
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
@@ -37,7 +37,8 @@ function startTab(status: RunStatus): string {
     RunStatus.PUBLISHED,
     RunStatus.MERGED,
     RunStatus.CLOSED,
-    RunStatus.DISCARDED
+    RunStatus.DISCARDED,
+    RunStatus.REPORTED
   ];
   return ready.includes(status) ? "result" : "steps";
 }
@@ -51,6 +52,7 @@ export function RunPage({ details }: RunPageProps) {
   const { run, steps } = details;
   const log = useRunLog(run.id);
   const stop = useRunAction();
+  const hasChange = makesChange(run.flow) && run.status !== RunStatus.REPORTED;
   const [tab, setTab] = React.useState<string | null>(null);
 
   return (
@@ -77,9 +79,11 @@ export function RunPage({ details }: RunPageProps) {
           <Fact label={t("startedAt")}>{formatDateTime(run.createdAt, "short")}</Fact>
           <Fact label={t("workTime")}>{formatDuration(run.durationMs)}</Fact>
           <Fact label={t("cost")}>{formatUsd(run.costUsd)}</Fact>
-          <Fact label={t("branch")}>
-            <code className="text-code">{run.branch}</code>
-          </Fact>
+          {hasChange ? (
+            <Fact label={t("branch")}>
+              <code className="text-code">{run.branch}</code>
+            </Fact>
+          ) : null}
           {run.prUrl && run.status !== RunStatus.PUBLISHED ? (
             <Fact label={t("pullRequestLabel")}>
               <PullRequestLink url={run.prUrl} />
@@ -93,17 +97,19 @@ export function RunPage({ details }: RunPageProps) {
       <Tabs className="gap-6" onValueChange={setTab} value={tab ?? startTab(run.status)}>
         <TabsList variant="line">
           <TabsTrigger value="result">{t("tabs.result")}</TabsTrigger>
-          <TabsTrigger value="changes">{t("tabs.changes")}</TabsTrigger>
+          {hasChange ? <TabsTrigger value="changes">{t("tabs.changes")}</TabsTrigger> : null}
           <TabsTrigger value="steps">{t("tabs.steps")}</TabsTrigger>
         </TabsList>
         <TabsContent value="result">
           <ResultTab details={details} />
         </TabsContent>
-        <TabsContent value="changes">
-          <ChangesTab run={run} />
-        </TabsContent>
+        {hasChange ? (
+          <TabsContent value="changes">
+            <ChangesTab run={run} />
+          </TabsContent>
+        ) : null}
         <TabsContent value="steps">
-          <StepsTab log={log} steps={steps} />
+          <StepsTab flow={run.flow} log={log} steps={steps} />
         </TabsContent>
       </Tabs>
     </>

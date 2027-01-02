@@ -157,7 +157,7 @@ function toWorker(member: Member, { catalog, claudeDir, project }: TeamSources):
 }
 
 /** Gives a member one more skill for the time of a routine. */
-export function withSkill(worker: Worker, skill: string, claudeDir: string): Result<Worker> {
+function withSkill(worker: Worker, skill: string, claudeDir: string): Result<Worker> {
   const [pluginName = "", name = ""] = skill.split(":");
   const { missing, plugins } = resolvePlugins(claudeDir, [pluginName]);
   if (missing.length > 0) {

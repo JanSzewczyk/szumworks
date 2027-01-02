@@ -16,7 +16,7 @@ import type { Project } from "@szumworks/shared/project";
 import type { RunSummary } from "@szumworks/shared/run";
 import { TASK_STATES, type Task, type TaskInput, TaskState } from "@szumworks/shared/task";
 import { taskPrompt } from "@szumworks/shared/task-prompt";
-import type { Member } from "@szumworks/shared/team";
+import { type Member, MemberRole } from "@szumworks/shared/team";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { PlayIcon } from "lucide-react";
@@ -35,6 +35,9 @@ import { CardSection } from "./card-section";
 import { copyPrompt } from "./copy-prompt";
 import { LINE_ORDER, PRIORITY_ORDER } from "./labels";
 import { asInput, newTask, type TaskFields, taskResolver, toFields, toTaskInput } from "./task-values";
+
+/** A select cannot hold an empty value. */
+const BY_MODULE = "module";
 
 type CheckboxRowProps = {
   label: string;
@@ -80,6 +83,9 @@ function TaskForm({ task, projects, members, run, projectId, onClose }: TaskForm
   const { data: card } = useQuery({ ...queries.taskCard(task?.id ?? ""), enabled: Boolean(task) });
 
   const project = projects.find((item) => item.id === values.projectId);
+  const developers = members.filter(
+    (member) => member.projectId === values.projectId && member.settings.role === MemberRole.DEVELOPER
+  );
   const security = task?.checkKind === CheckKind.SECURITY;
   /** A public issue cannot be taken back. */
   const published = card?.kind === "issue";
@@ -149,6 +155,7 @@ function TaskForm({ task, projects, members, run, projectId, onClose }: TaskForm
               onValueChange={(value) => {
                 field.onChange(value);
                 setValue("modulePaths", []);
+                setValue("memberId", null);
               }}
               options={projects.map((item) => ({ label: item.name, value: item.id }))}
               value={field.value}
@@ -221,6 +228,26 @@ function TaskForm({ task, projects, members, run, projectId, onClose }: TaskForm
             />
           )}
         />
+        {developers.length > 0 ? (
+          <Controller
+            control={control}
+            name="memberId"
+            render={({ field }) => (
+              <SelectField
+                label={t("member")}
+                onValueChange={(value) => field.onChange(value === BY_MODULE ? null : value)}
+                options={[
+                  { label: t("memberByModule"), value: BY_MODULE },
+                  ...developers.map(({ enabled, id, settings: { name } }) => ({
+                    label: enabled ? name : t("memberOff", { name }),
+                    value: id
+                  }))
+                ]}
+                value={field.value ?? BY_MODULE}
+              />
+            )}
+          />
+        ) : null}
         <Controller
           control={control}
           name="localOnly"

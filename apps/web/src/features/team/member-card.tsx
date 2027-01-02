@@ -9,7 +9,6 @@ type MemberStateProps = {
   member: Member;
 };
 
-/** Working and waiting arrive with the runs of stage 3. */
 export function MemberState({ member }: MemberStateProps) {
   const { t } = useTranslation("team");
 

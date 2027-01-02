@@ -9,6 +9,8 @@ type FormFieldProps<T extends FieldValues, Output> = {
   label: string;
   description?: string;
   placeholder?: string;
+  /** Lays the field out as a `FieldRow`. */
+  row?: boolean;
 };
 
 function useTextControl<T extends FieldValues, Output>(control: Control<T, unknown, Output>, name: FieldPath<T>) {
@@ -33,7 +35,7 @@ export function FormTextAreaField<T extends FieldValues, Output>({
   control,
   name,
   ...props
-}: FormFieldProps<T, Output>) {
+}: Omit<FormFieldProps<T, Output>, "row">) {
   const { value, ...bound } = useTextControl(control, name);
   return <TextAreaField {...props} {...bound} value={value as string} />;
 }
@@ -42,7 +44,7 @@ export function FormNumberField<T extends FieldValues, Output>({
   control,
   name,
   ...props
-}: Pick<FormFieldProps<T, Output>, "control" | "name" | "label"> & { row?: boolean }) {
+}: Omit<FormFieldProps<T, Output>, "placeholder">) {
   const { value, ...bound } = useTextControl(control, name);
   return <NumberField {...props} {...bound} value={value as number} />;
 }

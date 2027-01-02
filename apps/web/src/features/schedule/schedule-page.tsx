@@ -21,16 +21,20 @@ import {
 } from "@szum-tech/design-system";
 import { CHECK_INTERVALS, type Check, CheckOutcome, type CheckSettings } from "@szumworks/shared/check";
 import type { Project } from "@szumworks/shared/project";
+import type { Routine, RoutineSettings } from "@szumworks/shared/routine";
 import type { Result } from "@szumworks/shared/service-error";
+import type { Member } from "@szumworks/shared/team";
 import { useMutation } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { PlayIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { configureCheck, runCheck } from "~/api/checks";
+import { configureRoutine, runRoutine } from "~/api/factory";
 import { queries, queryClient, unwrap } from "~/api/queries";
 
 import { checkState, formatTime } from "./labels";
+import { RoutinesTable } from "./routines-table";
 
 type CheckRowProps = {
   check: Check;
@@ -117,12 +121,47 @@ function CheckRow({ check, projectName }: CheckRowProps) {
   );
 }
 
+type RoutinesProps = {
+  project: Project;
+  routines: Array<Routine>;
+  members: Array<Member>;
+};
+
+function Routines({ project, routines, members }: RoutinesProps) {
+  const navigate = useNavigate();
+
+  const configure = useMutation({
+    mutationFn: ({ kind, settings }: { kind: Routine["kind"]; settings: RoutineSettings }) =>
+      unwrap(configureRoutine(project.id, kind, settings)),
+    onError: (error) => toast.error(error.message),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: queries.routines().queryKey })
+  });
+  const start = useMutation({
+    mutationFn: ({ kind }: Routine) => unwrap(runRoutine(project.id, kind)),
+    onError: (error) => toast.error(error.message),
+    onSuccess: ({ id }) => navigate({ params: { runId: id }, to: "/runs/$runId" })
+  });
+
+  return (
+    <RoutinesTable
+      members={members}
+      onConfigure={({ kind }, settings) => configure.mutate({ kind, settings })}
+      onRun={(routine) => start.mutate(routine)}
+      pending={configure.isPending || start.isPending}
+      project={project}
+      routines={routines}
+    />
+  );
+}
+
 type SchedulePageProps = {
   projects: Array<Project>;
   checks: Array<Check>;
+  routines: Array<Routine>;
+  members: Array<Member>;
 };
 
-export function SchedulePage({ projects, checks }: SchedulePageProps) {
+export function SchedulePage({ projects, checks, routines, members }: SchedulePageProps) {
   const { t } = useTranslation(["schedule", "common"]);
 
   return (
@@ -161,6 +200,11 @@ export function SchedulePage({ projects, checks }: SchedulePageProps) {
                   ))}
               </TableBody>
             </Table>
+            <Routines
+              members={members.filter((member) => member.projectId === project.id)}
+              project={project}
+              routines={routines.filter((routine) => routine.projectId === project.id)}
+            />
           </section>
         ))
       )}

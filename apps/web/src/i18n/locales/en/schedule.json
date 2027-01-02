@@ -1,4 +1,6 @@
 {
+  "addMember": "Add a team member",
+  "byRole": "By role",
   "check": "Check",
   "checks": {
     "ci": "Red CI on the main branch",
@@ -6,6 +8,13 @@
     "gate": "Gate on a fresh main branch",
     "names": "Outdated agent names",
     "security": "Security alerts"
+  },
+  "days": {
+    "1": "Daily",
+    "7": "Weekly",
+    "14": "Every 2 weeks",
+    "30": "Monthly",
+    "91": "Quarterly"
   },
   "emptyHint": "Checks appear once you add a project.",
   "enabled": "Enabled",
@@ -19,8 +28,11 @@
     "10080": "Weekly"
   },
   "lastRun": "Last run",
+  "member": "Who",
+  "memberLabel": "Who: {{label}}",
   "never": "Not run yet",
   "next": "next {{time}}",
+  "noModel": "Szumworks, without a model",
   "off": "off",
   "openTask": "Open task",
   "outcomes": {
@@ -30,6 +42,29 @@
   },
   "projectOff": "The project is off, so its checks do not start on their own.",
   "result": "Result",
+  "routine": "Recurring work",
+  "routines": {
+    "coverage": {
+      "result": "Up to 5 proposals in Ideas",
+      "title": "Test gaps"
+    },
+    "dead-code": {
+      "result": "A proposed removal in Ideas",
+      "title": "Dead code"
+    },
+    "dependencies": {
+      "result": "A change to approve",
+      "title": "Dependency updates"
+    },
+    "repository": {
+      "result": "A report, no changes",
+      "title": "Repository settings"
+    },
+    "triage": {
+      "result": "Issues and check results as Ideas",
+      "title": "Issue triage"
+    }
+  },
   "runNow": "Run now",
   "runNowLabel": "Run now: {{label}}",
   "title": "Schedule"

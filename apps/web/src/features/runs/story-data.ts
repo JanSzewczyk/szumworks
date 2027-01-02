@@ -70,6 +70,7 @@ export function run(values: Partial<Run> = {}): Run {
       description: "The cart ignores quantities today.",
       line: "features",
       localOnly: false,
+      memberId: null,
       title: "Count quantities in the cart"
     },
     taskId: "task",
@@ -130,7 +131,9 @@ export const STEPS: Array<RunStep> = [
 export function runDetails(values: Partial<RunDetails> = {}): RunDetails {
   return {
     canApprove: true,
+    cards: [],
     decisions: [],
+    hold: null,
     notes: [],
     questions: [],
     repository: "acme/store",

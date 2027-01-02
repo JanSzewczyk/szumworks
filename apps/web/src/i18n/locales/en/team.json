@@ -1,6 +1,7 @@
 {
   "addMember": "Add member",
   "addTemplate": "Add template",
+  "addTriage": "Add issue triage",
   "base": "Base",
   "baseKind": "Base kind",
   "baseKinds": {
@@ -26,6 +27,17 @@
   "enabled": "Enabled",
   "firstProject": "Add a project first",
   "firstProjectHint": "A team is put together for a project, based on its modules.",
+  "foreman": {
+    "changeLimits": "Factory limits",
+    "enabled": "Project enabled",
+    "factoryOff": "The factory is off on the dashboard, so nothing starts by itself.",
+    "hint": "Built in, uses no model. Starts ready tasks and recurring work.",
+    "initials": "FO",
+    "limits": "In this project: runs at once {{runs}}, changes for your decision {{reviews}}.",
+    "projectOff": "The project is off: nothing new starts and the Guard's checks rest too. Runs under way finish and wait for your decision.",
+    "reportsOnly": "{{line}} (reports only)",
+    "title": "Foreman"
+  },
   "goneModule": "{{path}} (no longer in the project)",
   "guard": {
     "enabled": "Guard enabled",
@@ -43,7 +55,7 @@
   "none": "The project has no team",
   "noneHint": "Accept a proposal based on the modules' technologies, or add members one by one.",
   "noProposal": "The module profiles have no default team",
-  "noRuns": "None. Members start working in stage 3.",
+  "noRuns": "Runs and their cost are on the Runs page.",
   "noTemplate": "No template",
   "off": "Off",
   "origins": {

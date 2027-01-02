@@ -6,6 +6,7 @@ import { runEvent, runStep, STEPS } from "./story-data";
 
 const meta = preview.meta({
   args: {
+    flow: "task",
     log: [runEvent({ stepId: "review-0-1", text: "The tests pass." })],
     steps: STEPS
   },

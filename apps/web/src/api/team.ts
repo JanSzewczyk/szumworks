@@ -50,6 +50,11 @@ export function proposeTeam(projectId: string): Promise<Result<Array<Member>>> {
   });
 }
 
+/** Adds the specialist who turns issues into ideas, from its template. */
+export function addTriage(projectId: string): Promise<Result<Member>> {
+  return request("Member", `${teamPath(projectId)}/triage`, (body) => MemberSchema.parse(body), { method: "POST" });
+}
+
 export function createMember(projectId: string, input: MemberInput): Promise<Result<Member>> {
   return request("Member", teamPath(projectId), (body) => MemberSchema.parse(body), { body: input, method: "POST" });
 }

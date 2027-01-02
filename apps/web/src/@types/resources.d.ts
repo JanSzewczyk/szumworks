@@ -115,11 +115,24 @@ export default interface Resources {
     "addFirst": "Dodaj pierwszy projekt",
     "blocked": "Zablokowane",
     "emptyHint": "Tu pojawią się projekty, które wymagają uwagi.",
+    "factory": {
+      "cost": "Dziś {{cost}}",
+      "costOfBudget": "Dziś {{cost}} z {{budget}}",
+      "limits": "Limity",
+      "off": "Nic nowego nie ruszy samo. Trwające przebiegi kończą pracę i czekają na Twoją decyzję.",
+      "on": "Sama bierze zadania z kolumny Gotowe i pilnuje prac cyklicznych.",
+      "setBudget": "Ustaw budżet",
+      "title": "Fabryka"
+    },
     "gateFails": "Bramka nie przechodzi",
     "guardOff": "Strażnik jest wyłączony we wszystkich projektach",
     "guardOffHint": "<teamLink>Włącz go w zakładce Zespół</teamLink>, żeby problemy zgłaszały się same.",
     "noFolder": "Nie ma folderu projektu",
     "nothingWaits": "Nic na Ciebie nie czeka",
+    "ready": {
+      "next": "ruszy przy najbliższej okazji",
+      "title": "Czeka na start"
+    },
     "review": "Do przeglądu",
     "runs": {
       "blocked": "Przebieg zablokowany: {{title}}",
@@ -277,6 +290,8 @@ export default interface Resources {
     "discard": {
       "hint": "Gałąź i kopia robocza znikną, a zadanie wróci do Pomysłów. Zapis przebiegu zostanie.",
       "label": "Odrzuć",
+      "reportHint": "Zapis przebiegu zostanie.",
+      "reportTitle": "Zamknąć ten przebieg?",
       "title": "Odrzucić tę zmianę?"
     },
     "failures": {
@@ -284,6 +299,7 @@ export default interface Resources {
       "agent-failed": "Agent zakończył pracę błędem",
       "baseline-red": "Bramka nie przechodzi jeszcze przed zmianą",
       "cost-limit": "Przekroczono limit kosztu",
+      "github-failed": "Nie udało się odczytać danych z GitHuba",
       "internal": "Błąd Szumworks",
       "invalid-result": "Agent nie zwrócił poprawnego wyniku",
       "no-changes": "Agent niczego nie zmienił",
@@ -299,7 +315,9 @@ export default interface Resources {
     "finished": {
       "closed": "Pull request zamknięto na GitHubie bez scalenia. Zadanie wróciło do Pomysłów.",
       "discarded": "Zmiana została odrzucona. Zadanie wróciło do Pomysłów.",
-      "merged": "Zmiana jest w gałęzi głównej."
+      "merged": "Zmiana jest w gałęzi głównej.",
+      "reportDiscarded": "Przebieg został zamknięty bez raportu.",
+      "reported": "Przebieg skończył się raportem i niczego nie zmienił w kodzie."
     },
     "halted": {
       "blocked": "Przebieg nie może iść dalej",
@@ -307,6 +325,17 @@ export default interface Resources {
       "retry": "Ponów",
       "stopped": "Przebieg zatrzymany",
       "stoppedHint": "Ponowienie zacznie od przerwanego kroku."
+    },
+    "holds": {
+      "budget": "Dzienny budżet jest wyczerpany.",
+      "factory-off": "Fabryka jest wyłączona.",
+      "gate-not-green": "Bramka projektu nie jest zielona.",
+      "line-off": "Linia pracy jest wyłączona albo tylko raportuje.",
+      "project-off": "Projekt jest wyłączony.",
+      "project-runs": "W tym projekcie trwa już tyle przebiegów, na ile pozwala limit.",
+      "refused": "Zadanie nie mogło wystartować.",
+      "reviews": "Na Twoją decyzję czeka już tyle zmian z tego projektu, na ile pozwala limit.",
+      "runs": "Trwa już tyle przebiegów, na ile pozwala limit fabryki."
     },
     "log": {
       "earlier": "Wcześniejsze wpisy",
@@ -337,6 +366,7 @@ export default interface Resources {
       "limit": "Limit subskrypcji Claude się wyczerpał",
       "limitHint": "Przebieg ruszy dalej, gdy limit się odnowi.",
       "now": "Spróbuj teraz",
+      "slot": "Przebieg czeka na wolne miejsce i ruszy sam",
       "until": "Przebieg ruszy sam {{time}}."
     },
     "project": "Projekt",
@@ -366,6 +396,16 @@ export default interface Resources {
       "send": "Wyślij odpowiedź",
       "title": "Zespół ma pytanie"
     },
+    "report": {
+      "cards": "Propozycje w Pomysłach",
+      "none": "Nie ma jeszcze raportu.",
+      "removed": "{{title}} (usunięte)",
+      "severity": {
+        "blocking": "Ważne",
+        "minor": "Drobne"
+      },
+      "title": "Raport"
+    },
     "reverted": "Cofnięto zmiany w plikach, których ten członek zespołu nie może zmieniać",
     "startedAt": "Start",
     "starting": "Przebieg się zaczyna",
@@ -376,12 +416,14 @@ export default interface Resources {
       "discarded": "Odrzucony",
       "merged": "Scalony",
       "published": "PR otwarty",
+      "reported": "Raport",
       "running": "Trwa",
       "stopped": "Zatrzymany",
       "waiting-answer": "Czeka na odpowiedź",
       "waiting-decision": "Czeka na decyzję",
       "waiting-github": "Czeka na GitHuba",
-      "waiting-limit": "Czeka na limit"
+      "waiting-limit": "Czeka na limit",
+      "waiting-slot": "Czeka na miejsce"
     },
     "step": "Krok",
     "stepStatus": {
@@ -401,6 +443,7 @@ export default interface Resources {
       "gate": "Bramka",
       "prepare": "Przygotowanie",
       "publish": "Publikacja",
+      "report": "Raport",
       "review": "Recenzja",
       "tests": "Testy"
     },
@@ -440,6 +483,8 @@ export default interface Resources {
     "workTime": "Czas pracy"
   },
   "schedule": {
+    "addMember": "Dodaj członka zespołu",
+    "byRole": "Według roli",
     "check": "Kontrola",
     "checks": {
       "ci": "Czerwone CI na głównej gałęzi",
@@ -447,6 +492,13 @@ export default interface Resources {
       "gate": "Bramka na świeżej głównej gałęzi",
       "names": "Nieaktualne nazwy agentów",
       "security": "Alerty bezpieczeństwa"
+    },
+    "days": {
+      "1": "Codziennie",
+      "14": "Co 2 tygodnie",
+      "30": "Co miesiąc",
+      "7": "Co tydzień",
+      "91": "Co kwartał"
     },
     "emptyHint": "Kontrole pojawią się po dodaniu projektu.",
     "enabled": "Włączona",
@@ -460,8 +512,11 @@ export default interface Resources {
       "60": "Co godzinę"
     },
     "lastRun": "Ostatni start",
+    "member": "Kto",
+    "memberLabel": "Kto: {{label}}",
     "never": "Jeszcze nie było",
     "next": "następny {{time}}",
+    "noModel": "Szumworks, bez modelu",
     "off": "wyłączona",
     "openTask": "Otwórz zadanie",
     "outcomes": {
@@ -471,6 +526,29 @@ export default interface Resources {
     },
     "projectOff": "Projekt jest wyłączony, więc kontrole nie ruszają same.",
     "result": "Wynik",
+    "routine": "Praca cykliczna",
+    "routines": {
+      "coverage": {
+        "result": "Do 5 propozycji w Pomysłach",
+        "title": "Luki w testach"
+      },
+      "dead-code": {
+        "result": "Propozycja usunięcia w Pomysłach",
+        "title": "Martwy kod"
+      },
+      "dependencies": {
+        "result": "Zmiana do zatwierdzenia",
+        "title": "Aktualizacja zależności"
+      },
+      "repository": {
+        "result": "Raport bez zmian",
+        "title": "Ustawienia repozytorium"
+      },
+      "triage": {
+        "result": "Issue i wyniki kontroli jako Pomysły",
+        "title": "Selekcja zgłoszeń"
+      }
+    },
     "runNow": "Uruchom teraz",
     "runNowLabel": "Uruchom teraz: {{label}}",
     "title": "Harmonogram"
@@ -485,8 +563,24 @@ export default interface Resources {
       "none": "brak",
       "title": "Dane i kopie"
     },
+    "factory": {
+      "budget": "Dzienny budżet (USD)",
+      "budgetHint": "Puste pole to brak budżetu. Po 10 przebiegach pojawi się tu propozycja kwoty. Budżet wstrzymuje nowe przebiegi, a trwające kończą pracę, więc dzień może kosztować trochę więcej.",
+      "budgetSuggested": "Propozycja z dotychczasowych kosztów: {{amount}}. Budżet wstrzymuje nowe przebiegi, a trwające kończą pracę, więc dzień może kosztować trochę więcej.",
+      "hint": "Obowiązują też przebiegi uruchomione ręcznie.",
+      "projectRuns": "Przebiegi naraz w projekcie",
+      "reviews": "Zmiany czekające na Ciebie w projekcie",
+      "reviewsHint": "Liczą się też zmiany w toku. Przy tym limicie projekt nie zaczyna nowych.",
+      "rounds": "Rundy poprawek",
+      "roundsHint": "Ile razy zespół poprawia zmianę, zanim zapyta Ciebie.",
+      "runs": "Przebiegi naraz w całej fabryce",
+      "save": "Zapisz limity",
+      "saved": "Limity zapisane",
+      "title": "Limity fabryki"
+    },
     "groups": {
       "data": "Dane",
+      "factory": "Fabryka",
       "general": "Ogólne",
       "team": "Zespół i agenci"
     },
@@ -557,6 +651,9 @@ export default interface Resources {
     },
     "local": "Lokalne",
     "localOnly": "Tylko lokalne (nie trafi na GitHub)",
+    "member": "Wykonawca",
+    "memberByModule": "Odpowiedzialny za moduł",
+    "memberOff": "{{name}} (wyłączony)",
     "missing": "Nie ma takiego zadania. Mogło zostać usunięte.",
     "modulesLegend": "Moduły (bez wyboru: cały projekt)",
     "needsProject": "Zadanie należy do projektu, więc najpierw dodaj projekt.",
@@ -596,6 +693,7 @@ export default interface Resources {
   "team": {
     "addMember": "Dodaj członka",
     "addTemplate": "Dodaj wzorzec",
+    "addTriage": "Dodaj selekcjonera zgłoszeń",
     "base": "Podstawa",
     "baseKind": "Rodzaj podstawy",
     "baseKinds": {
@@ -621,6 +719,17 @@ export default interface Resources {
     "enabled": "Włączony",
     "firstProject": "Najpierw dodaj projekt",
     "firstProjectHint": "Zespół składa się dla projektu, na podstawie jego modułów.",
+    "foreman": {
+      "changeLimits": "Limity fabryki",
+      "enabled": "Projekt włączony",
+      "factoryOff": "Fabryka jest wyłączona na pulpicie, więc nic nie ruszy samo.",
+      "hint": "Wbudowany, nie używa modelu. Uruchamia gotowe zadania i prace cykliczne.",
+      "initials": "BR",
+      "limits": "W tym projekcie: przebiegi naraz {{runs}}, zmiany do Twojej decyzji {{reviews}}.",
+      "projectOff": "Projekt jest wyłączony: nic nowego nie ruszy, kontrole Strażnika też stoją. Trwające przebiegi kończą pracę i czekają na Twoją decyzję.",
+      "reportsOnly": "{{line}} (tylko raporty)",
+      "title": "Brygadzista"
+    },
     "goneModule": "{{path}} (nie ma go już w projekcie)",
     "guard": {
       "enabled": "Strażnik włączony",
@@ -636,7 +745,7 @@ export default interface Resources {
     "noBase": "Brak podstawy",
     "noModule": "Brak modułu",
     "noProposal": "Profile modułów nie mają domyślnego zespołu",
-    "noRuns": "Brak. Członkowie zaczną pracować w etapie 3.",
+    "noRuns": "Przebiegi i ich koszt są na stronie Przebiegi.",
     "noTemplate": "Bez wzorca",
     "none": "Projekt nie ma zespołu",
     "noneHint": "Przyjmij propozycję z technologii modułów albo dodawaj po jednym.",

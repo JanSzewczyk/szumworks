@@ -152,3 +152,24 @@ export const LocalOnlyDecision = meta.story({
 LocalOnlyDecision.test("Warns that the change itself goes to GitHub", async ({ canvas }) => {
   await expect(canvas.getByRole("alert")).toHaveTextContent("the change itself goes to GitHub");
 });
+
+export const WaitingForPlace = meta.story({
+  args: {
+    details: runDetails({ hold: "project-runs", run: run({ status: "waiting-slot" }) })
+  }
+});
+
+WaitingForPlace.test("Says what the run waits for", async ({ canvas }) => {
+  await expect(canvas.getByRole("heading", { name: /waits for a free place/ })).toBeVisible();
+  await expect(canvas.getByText(/as many runs under way as its limit allows/)).toBeVisible();
+});
+
+export const Reported = meta.story({
+  args: {
+    details: runDetails({ run: run({ flow: "repository", status: "reported" }) })
+  }
+});
+
+Reported.test("Says that nothing was changed", async ({ canvas }) => {
+  await expect(canvas.getByText(/changed nothing in the code/)).toBeVisible();
+});

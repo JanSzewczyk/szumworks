@@ -17,19 +17,26 @@ import {
   ItemContent,
   ItemDescription,
   ItemGroup,
-  ItemTitle
+  ItemTitle,
+  toast
 } from "@szum-tech/design-system";
 import type { Check } from "@szumworks/shared/check";
+import type { FactoryState } from "@szumworks/shared/factory";
 import type { Project } from "@szumworks/shared/project";
 import type { RunSummary } from "@szumworks/shared/run";
 import type { Task } from "@szumworks/shared/task";
+import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { InfoIcon } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
 
+import { switchFactory } from "~/api/factory";
+import { queries, queryClient, unwrap } from "~/api/queries";
 import { RunStatus } from "~/features/runs/run-status";
 
 import { type Attention, attention, working } from "./attention";
+import { FactoryBar } from "./factory-bar";
+import { ReadyList } from "./ready-list";
 
 type ReasonTextProps = {
   reason: Attention["reasons"][number];
@@ -62,17 +69,31 @@ type DashboardPageProps = {
   tasks: Array<Task>;
   checks: Array<Check>;
   runs: Array<RunSummary>;
+  factory: FactoryState;
 };
 
-export function DashboardPage({ projects, tasks, checks, runs }: DashboardPageProps) {
+export function DashboardPage({ projects, tasks, checks, runs, factory }: DashboardPageProps) {
   const { t } = useTranslation(["dashboard", "common", "runs"]);
   const waiting = attention({ checks, projects, runs, tasks });
   const inProgress = working(runs);
   const guarded = checks.some((check) => check.enabled);
 
+  const toggle = useMutation({
+    mutationFn: (enabled: boolean) => unwrap(switchFactory(enabled)),
+    onError: (error) => toast.error(error.message),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: queries.factory().queryKey }),
+        queryClient.invalidateQueries({ queryKey: queries.runs().queryKey })
+      ])
+  });
+
   return (
     <>
       <h1 className="text-heading-h1">{t("title")}</h1>
+      {projects.length > 0 ? (
+        <FactoryBar factory={factory} onSwitch={(enabled) => toggle.mutate(enabled)} pending={toggle.isPending} />
+      ) : null}
       {projects.length > 0 && !guarded ? (
         <Alert>
           <InfoIcon />
@@ -130,9 +151,9 @@ export function DashboardPage({ projects, tasks, checks, runs }: DashboardPagePr
                   </ItemTitle>
                   <ItemDescription>
                     {[
-                      run.projectName,
+                      run.currentStep?.memberName,
                       run.currentStep ? t(`runs:steps.${run.currentStep.kind}`) : null,
-                      run.currentStep?.memberName
+                      run.projectName
                     ]
                       .filter(Boolean)
                       .join(", ")}
@@ -145,6 +166,12 @@ export function DashboardPage({ projects, tasks, checks, runs }: DashboardPagePr
             ))}
           </ItemGroup>
         </section>
+      ) : null}
+      {factory.enabled && factory.waiting.length > 0 ? (
+        <ReadyList
+          projectNames={new Map(projects.map((project) => [project.id, project.name]))}
+          waiting={factory.waiting}
+        />
       ) : null}
     </>
   );
