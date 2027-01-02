@@ -172,7 +172,12 @@ export function createTeamRepository({ orm }: AppDatabase) {
 
   function listTemplates(): Array<Template> {
     const uses = orm
-      .select({ project: projects.name, templateId: members.templateId })
+      .select({
+        memberId: members.id,
+        projectId: projects.id,
+        projectName: projects.name,
+        templateId: members.templateId
+      })
       .from(members)
       .innerJoin(projects, eq(members.projectId, projects.id))
       .all();
@@ -183,7 +188,9 @@ export function createTeamRepository({ orm }: AppDatabase) {
       .map((row) => ({
         id: row.id,
         settings: row.settings,
-        usedIn: uses.filter((use) => use.templateId === row.id).map((use) => use.project)
+        usedIn: uses
+          .filter((use) => use.templateId === row.id)
+          .map(({ memberId, projectId, projectName }) => ({ memberId, projectId, projectName }))
       }))
       .sort((a, b) => a.settings.name.localeCompare(b.settings.name));
   }

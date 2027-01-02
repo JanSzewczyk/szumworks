@@ -117,7 +117,13 @@ test("proposes one member per role and agent and shares templates between projec
   ]);
   expect(find(second, "Programista Next.js").templateId).toBe(find(first, "Programista Next.js").templateId);
   expect(find(second, "Programista Next.js").isDefault).toBe(true);
-  expect(ok(team.templates()).map((template) => template.usedIn.toSorted())).toContainEqual(["mono", "plain"]);
+
+  const developer = find(first, "Programista Next.js");
+  const shared = ok(team.templates()).find((template) => template.id === developer.templateId);
+  expect(shared?.usedIn.toSorted((a, b) => a.projectName.localeCompare(b.projectName))).toEqual([
+    { memberId: find(second, "Programista Next.js").id, projectId: mono.id, projectName: "mono" },
+    { memberId: developer.id, projectId: plain.id, projectName: "plain" }
+  ]);
 });
 
 test("names a member after the technologies of its modules", () => {

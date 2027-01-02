@@ -96,8 +96,8 @@ export type TemplateInput = z.infer<typeof TemplateInputSchema>;
 export const TemplateSchema = z.object({
   id: z.string(),
   settings: TemplateInputSchema,
-  /** Names of the projects whose members use it, one entry per member. */
-  usedIn: z.array(z.string())
+  /** The members that use it, each with its project. */
+  usedIn: z.array(z.object({ memberId: z.string(), projectId: z.string(), projectName: z.string() }))
 });
 
 export type Template = z.infer<typeof TemplateSchema>;
