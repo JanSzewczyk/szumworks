@@ -65,7 +65,9 @@ async function answers(url: string): Promise<boolean> {
 async function openBrowser(proxy: AppProxy): Promise<Browser | null> {
   const options = {
     args: [
+      /** The first is the name Playwright's browser knows it by, the second the one of Chrome. */
       "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+      "--webrtc-ip-handling-policy=disable_non_proxied_udp",
       "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"
     ],
     proxy: { bypass: "<-loopback>", server: proxy.url }
