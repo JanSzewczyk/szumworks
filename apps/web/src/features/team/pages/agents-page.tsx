@@ -9,7 +9,7 @@ import { useProjects } from "~/features/projects";
 import { useRuns } from "~/features/runs";
 import { useRunCheck, useWatchedChecks } from "~/features/schedule";
 import { useTasks } from "~/features/tasks";
-import { useWork, WorkTab } from "~/features/work";
+import { useWork, useWorkOrder, WorkTab } from "~/features/work";
 import { live, REFRESH_MS } from "~/lib/query-client";
 import { useNow } from "~/utils/use-now";
 import { AgentList } from "../components/agent-list";
@@ -45,6 +45,7 @@ export function AgentsPage({ tab, onTabChange }: AgentsPageProps) {
   /** An hour that has passed is not shown for long. */
   const now = useNow(tab === "work");
   const runCheck = useRunCheck();
+  const order = useWorkOrder(work);
 
   return (
     <>
@@ -86,11 +87,11 @@ export function AgentsPage({ tab, onTabChange }: AgentsPageProps) {
             isFactoryOn={factory.enabled}
             now={now}
             onQueue={(check) => runCheck.mutate(check)}
+            order={order}
             projects={projects}
             queueing={runCheck.isPending ? runCheck.variables : null}
             runs={runs}
             tasks={tasks}
-            work={work}
           />
         </TabsContent>
       </Tabs>

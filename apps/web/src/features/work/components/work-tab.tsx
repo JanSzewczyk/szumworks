@@ -8,13 +8,15 @@ import { HoldReason } from "@szumworks/shared/types/factory";
 import { RunStatus } from "@szumworks/shared/types/run";
 import { WorkKind, WorkState } from "@szumworks/shared/types/work";
 import { Link } from "@tanstack/react-router";
-import { PlusIcon, PowerOffIcon } from "lucide-react";
+import { PinIcon, PlusIcon, PowerOffIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { Elapsed } from "~/components/ui/elapsed";
 import { Section } from "~/components/ui/section";
 import { isHeld, useHeldRow } from "~/features/factory";
 import { formatPlanned } from "~/utils/format-when";
+import type { WorkOrder } from "../mutations/use-work-order";
+import { isMovable } from "../utils/work-order";
 import type { WorkEntry } from "./work-row";
 import { WorkTable } from "./work-table";
 
@@ -24,8 +26,8 @@ type Row = Pick<WorkEntry, "end" | "state">;
 type CheckRef = { kind: CheckKind; projectId: string };
 
 type WorkTabProps = {
-  /** In the order the server settled. */
-  work: Array<WorkItem>;
+  /** The work in its order, and what changes the order. */
+  order: WorkOrder;
   isFactoryOn: boolean;
   projects: Array<Project>;
   runs: Array<RunSummary>;
@@ -38,9 +40,10 @@ type WorkTabProps = {
 };
 
 /** What the foreman and the guard do and what is before them, in one table. */
-export function WorkTab({ work, isFactoryOn, projects, runs, tasks, now, onQueue, queueing }: WorkTabProps) {
+export function WorkTab({ order, isFactoryOn, projects, runs, tasks, now, onQueue, queueing }: WorkTabProps) {
   const { t } = useTranslation(["work", "factory", "runs"]);
   const heldRow = useHeldRow({ projects, runs, tasks });
+  const { work, onRestore, onUnpin, ...sorting } = order;
 
   /** A run that waits for an answer or for the limit of Claude keeps its place, but nobody works on it. */
   function workingRow({ checkKind, runStatus, startedAt, step }: WorkItem): Row {
@@ -62,10 +65,20 @@ export function WorkTab({ work, isFactoryOn, projects, runs, tasks, now, onQueue
     };
   }
 
-  function queuedRow({ detail, reason }: WorkItem): Row {
-    if (reason === HoldReason.FACTORY_OFF) return { state: { isOff: true, phase: "queued" } };
+  function queuedRow({ detail, isPinned, key, reason, title }: WorkItem, projectName: string): Row {
+    const end = isPinned ? (
+      <Button
+        aria-label={t("unpin", { project: projectName, work: title })}
+        onClick={() => onUnpin(key)}
+        size="icon-sm"
+        variant="ghost"
+      >
+        <PinIcon className="text-primary-text" />
+      </Button>
+    ) : null;
+    if (reason === HoldReason.FACTORY_OFF) return { end, state: { isOff: true, phase: "queued" } };
     const why = detail || (reason ? t(`runs:holds.${reason}`) : "");
-    return { state: { phase: "queued", why } };
+    return { end, state: { phase: "queued", why } };
   }
 
   function plannedRow({ checkKind: kind, plannedAt, projectId, title }: WorkItem, projectName: string): Row {
@@ -89,7 +102,7 @@ export function WorkTab({ work, isFactoryOn, projects, runs, tasks, now, onQueue
   function rowOf(item: WorkItem, projectName: string): Row {
     if (isHeld(item)) return heldRow(item);
     if (item.state === WorkState.WORKING) return workingRow(item);
-    return item.state === WorkState.PLANNED ? plannedRow(item, projectName) : queuedRow(item);
+    return item.state === WorkState.PLANNED ? plannedRow(item, projectName) : queuedRow(item, projectName);
   }
 
   function entryOf(item: WorkItem): WorkEntry {
@@ -98,6 +111,7 @@ export function WorkTab({ work, isFactoryOn, projects, runs, tasks, now, onQueue
     return {
       ...rowOf(item, projectName),
       agent,
+      isMovable: isMovable(item),
       key,
       /** Only recurring work has none; that of a removed task is not known. */
       priority: priority ?? (kind === WorkKind.ROUTINE ? null : undefined),
@@ -124,8 +138,23 @@ export function WorkTab({ work, isFactoryOn, projects, runs, tasks, now, onQueue
           </AlertDescription>
         </Alert>
       )}
-      <Section title={t("queue")}>
-        <WorkTable entries={work.map(entryOf)} heading={t("work")} label={t("label")} nothing={t("nothing")} />
+      <Section
+        action={
+          work.some((item) => item.isPinned) ? (
+            <Button onClick={onRestore} size="sm" variant="ghost">
+              {t("restoreOrder")}
+            </Button>
+          ) : null
+        }
+        title={t("queue")}
+      >
+        <WorkTable
+          entries={work.map(entryOf)}
+          heading={t("work")}
+          label={t("label")}
+          nothing={t("nothing")}
+          sorting={sorting}
+        />
       </Section>
     </>
   );

@@ -16,6 +16,8 @@ Slices: `autonomy`, `board`, `claude-usage`, `dashboard`, `evaluations`, `factor
 
 `work` has the table of what the foreman and the guard do. The table knows only the states of a row, and each state has a `tbody`; who shows it says what a row is about and what its button does: `factory` for work on hold, `guard` for problems, `WorkTab` for the list of `GET /api/work`. The same list gives the foreman's numbers on its overview and on `/team`, so they match the tab.
 
+Only the `tbody` of the queue is a `SortableContent`, so nothing can be dropped outside it. `useWorkOrder` holds the list while a row is dragged and until the order is saved: the page shows the held list instead of the query's, which goes on refreshing. Saves go one after another, each with the whole fixed part, so the last one stays. The lines between the rows belong to the cells, because those of a collapsed table do not move with a row.
+
 ## Routes
 
 [router.tsx](../../apps/web/src/app/router.tsx): `/`, `/dashboard`, `/tasks`, `/runs`, `/runs/$runId`, `/schedule`, `/statistics`, `/evaluations`, `/evaluations/new`, `/evaluations/$evaluationId`, `/evaluations/runs/$runId`, `/flows`, `/flows/$flowId`, `/flows/$flowId/edit`, `/projects`, `/projects/new` (the project list with the add-project dialog open), `/projects/$projectId` with `/gate`, `/schedule` and `/config`, `/projects/$projectId/team`, `/projects/$projectId/team/new`, `/projects/$projectId/team/$memberId`, `/team`, `/team/foreman`, `/team/guard`, `/team/catalog`, `/team/$agentId`, `/team/templates/$templateId`, `/settings`.

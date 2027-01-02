@@ -50,59 +50,44 @@ export function stateText(state: WorkStateValue, t: TFunction<"work">): string {
   return state.isOff ? t("factoryOff") : t("queued");
 }
 
-type WhyProps = {
-  state: WorkStateValue;
-  /** Takes the focus, so the keyboard shows the reason too. */
-  children: React.ReactElement;
-};
-
-/** Why the work waits, on hover and focus. Nothing to say: only what is inside. */
-function Why({ state, children }: WhyProps) {
-  if (state.phase !== "queued" || !state.why) return children;
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>{children}</TooltipTrigger>
-      <TooltipContent>{state.why}</TooltipContent>
-    </Tooltip>
-  );
-}
-
-/** Above the link of the row, and on the way of the Tab key only when it has something to show. */
-function reach(state: WorkStateValue) {
-  return state.phase === "queued" && state.why ? { className: "relative z-10", tabIndex: 0 } : { className: "" };
-}
-
 type WorkStateProps = {
   state: WorkStateValue;
 };
 
+/** Why the work waits shows on hover and focus. */
 export function WorkState({ state }: WorkStateProps) {
   const { t } = useTranslation("work");
   const { Icon, variant } = lookOf(state);
-  const { className, ...focus } = reach(state);
+  const why = state.phase === "queued" ? state.why : undefined;
+  const badge = (
+    /* Long reasons wrap instead of pushing the table wider. One with a tooltip lies above the link of the row. */
+    <Badge
+      className={cn("h-auto max-w-full text-left whitespace-normal", why ? "relative z-10" : "")}
+      variant={variant}
+      {...(why ? { tabIndex: 0 } : {})}
+    >
+      <Icon aria-hidden="true" className="shrink-0" data-icon="inline-start" />
+      {stateText(state, t)}
+    </Badge>
+  );
 
+  if (!why) return badge;
   return (
-    <Why state={state}>
-      {/* Long reasons wrap instead of pushing the table wider. */}
-      <Badge className={cn("h-auto max-w-full text-left whitespace-normal", className)} variant={variant} {...focus}>
-        <Icon aria-hidden="true" className="shrink-0" data-icon="inline-start" />
-        {stateText(state, t)}
-      </Badge>
-    </Why>
+    <Tooltip>
+      <TooltipTrigger asChild>{badge}</TooltipTrigger>
+      <TooltipContent>{why}</TooltipContent>
+    </Tooltip>
   );
 }
 
-/** The state where there is no room for its words, which then stand under the name. */
+/** The state where there is no room for its words, which then stand under the name, with the reason. */
 export function WorkStateIcon({ state }: WorkStateProps) {
   const { t } = useTranslation("work");
   const { Icon, color } = lookOf(state);
-  const { className, ...focus } = reach(state);
 
   return (
-    <Why state={state}>
-      <span aria-label={stateText(state, t)} className={cn("inline-flex", color, className)} role="img" {...focus}>
-        <Icon aria-hidden="true" className="size-4" />
-      </span>
-    </Why>
+    <span aria-label={stateText(state, t)} className={cn("inline-flex", color)} role="img">
+      <Icon aria-hidden="true" className="size-4" />
+    </span>
   );
 }

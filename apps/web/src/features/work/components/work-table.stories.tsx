@@ -84,7 +84,8 @@ EveryState.test("The link of the row does not cover its button", async ({ canvas
 });
 
 EveryState.test("The reason in the queue shows on hover only", async ({ canvas, userEvent }) => {
-  await expect(screen.queryByText("This project already has a run under way.")).not.toBeInTheDocument();
+  /* Under the name it is for a narrow screen. */
+  await expect(canvas.getByText("This project already has a run under way.")).not.toBeVisible();
   await userEvent.hover(canvas.getByText("In the queue"));
   await expect(await screen.findByRole("tooltip")).toHaveTextContent("This project already has a run under way.");
 });

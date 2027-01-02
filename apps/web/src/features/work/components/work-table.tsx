@@ -2,6 +2,8 @@ import {
   Empty,
   EmptyHeader,
   EmptyTitle,
+  SortableContent,
+  SortableItem,
   Table,
   TableBody,
   TableHead,
@@ -12,6 +14,7 @@ import { cn } from "@szum-tech/design-system/utils";
 import { useTranslation } from "react-i18next";
 
 import { type WorkEntry, WorkRow } from "./work-row";
+import { type Sorting, WorkSorting } from "./work-sorting";
 
 /** The widths of the columns, which are fixed where there is room for all of them. */
 const WIDTHS = {
@@ -19,12 +22,25 @@ const WIDTHS = {
   many: { end: "lg:w-[17%]", project: "lg:w-[14%]", state: "lg:w-[21%]" }
 };
 
-/** Work in the same state stands together and has a body of its own. */
+const MOVABLE = "movable";
+
+/** Work in the same state stands together and has a body of its own, and so does the work that can be moved. */
 function groupsOf(entries: Array<WorkEntry>): Array<[string, Array<WorkEntry>]> {
   const groups = new Map<string, Array<WorkEntry>>();
-  for (const entry of entries) groups.set(entry.state.phase, [...(groups.get(entry.state.phase) ?? []), entry]);
+  for (const entry of entries) {
+    const name = entry.isMovable ? MOVABLE : entry.state.phase;
+    groups.set(name, [...(groups.get(name) ?? []), entry]);
+  }
   return [...groups];
 }
+
+/** The lines belong to the cells, because those of a collapsed table stay behind when a row is dragged. */
+const LINES =
+  "border-separate border-spacing-0 [&_td]:border-b [&_th]:border-b [&_tbody:last-child_tr:last-child_td]:border-b-0";
+
+/** The row under the hand lies above the others, which have buttons of their own. */
+const DRAGGED =
+  "data-dragging:z-20 data-dragging:bg-muted data-dragging:opacity-100 data-dragging:outline data-dragging:outline-primary data-dragging:-outline-offset-1";
 
 type WorkTableProps = {
   label: string;
@@ -33,9 +49,11 @@ type WorkTableProps = {
   heading?: string;
   /** What to say when there are no rows. */
   nothing: string;
+  /** Lets the user move the rows that can be moved. */
+  sorting?: Sorting;
 };
 
-export function WorkTable({ label, entries, heading, nothing }: WorkTableProps) {
+export function WorkTable({ label, entries, heading, nothing, sorting }: WorkTableProps) {
   const { t } = useTranslation(["work", "common"]);
   const hasAgents = entries.some((entry) => entry.agent !== undefined);
   const widths = hasAgents ? WIDTHS.many : WIDTHS.few;
@@ -50,13 +68,14 @@ export function WorkTable({ label, entries, heading, nothing }: WorkTableProps) 
     );
   }
 
-  return (
-    <Table aria-label={label} className="lg:table-fixed">
+  const table = (
+    /* What lies above the links of the rows stays below the header of the page. */
+    <Table aria-label={label} className={cn("isolate lg:table-fixed", LINES)}>
       <TableHeader>
         <TableRow>
           {hasAgents ? (
-            <TableHead className="w-8 pr-0 lg:hidden" scope="col">
-              <span className="sr-only">{t("state")}</span>
+            <TableHead className="w-10 pr-0 lg:w-12" scope="col">
+              <span className="sr-only">{t("order")}</span>
             </TableHead>
           ) : null}
           <TableHead className="w-10 pr-0" scope="col">
@@ -79,14 +98,32 @@ export function WorkTable({ label, entries, heading, nothing }: WorkTableProps) 
           </TableHead>
         </TableRow>
       </TableHeader>
-      {groupsOf(entries).map(([phase, group]) => (
-        /* A body drops the line under its last row, which here divides it from the next one. */
-        <TableBody className="[&:not(:last-child)_tr:last-child]:border-b" key={phase}>
-          {group.map((entry) => (
-            <WorkRow entry={entry} key={entry.key} />
-          ))}
-        </TableBody>
-      ))}
+      {groupsOf(entries).map(([name, group]) =>
+        name === MOVABLE ? (
+          <SortableContent asChild key={name}>
+            <TableBody>
+              {group.map((entry) => (
+                <SortableItem asChild className={DRAGGED} key={entry.key} value={entry.key}>
+                  <WorkRow entry={entry} />
+                </SortableItem>
+              ))}
+            </TableBody>
+          </SortableContent>
+        ) : (
+          <TableBody key={name}>
+            {group.map((entry) => (
+              <WorkRow entry={entry} key={entry.key} />
+            ))}
+          </TableBody>
+        )
+      )}
     </Table>
+  );
+
+  if (!sorting) return table;
+  return (
+    <WorkSorting {...sorting} entries={entries.filter((entry) => entry.isMovable)}>
+      {table}
+    </WorkSorting>
   );
 }
