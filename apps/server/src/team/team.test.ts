@@ -38,6 +38,7 @@ const CATALOG: AgentCatalog = {
 
 function moduleAt(modulePath: string, profileId: string): ProjectInput["modules"][number] {
   return {
+    agents: {},
     dependsOn: [],
     gateCommands: [],
     implementer: null,

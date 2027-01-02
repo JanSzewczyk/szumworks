@@ -14,9 +14,12 @@ const INPUT = ProjectInputSchema.parse(project({ name: "form-lens", path: "/home
 const SCAN: ScanResult = {
   branches: ["develop", "main"],
   commit: "755a899c1",
+  conflicts: [],
   input: INPUT,
+  problem: null,
   ref: "origin/main",
-  remoteUrl: "git@github.com:acme/form-lens.git"
+  remoteUrl: "git@github.com:acme/form-lens.git",
+  sources: []
 };
 
 const meta = preview.meta({

@@ -15,3 +15,6 @@ export const ROLE_PERMISSIONS: Record<MemberRole, ReadonlyArray<Permission>> = {
 };
 
 export const DEFAULT_LIMITS: Limits = { maxCostUsd: 5, maxTurns: 60, model: "sonnet", timeoutMinutes: 30 };
+
+/** Roles the scan chooses an agent for in each module. */
+export const MODULE_ROLES = [MemberRole.DEVELOPER, MemberRole.TESTER, MemberRole.REVIEWER, MemberRole.QA] as const;

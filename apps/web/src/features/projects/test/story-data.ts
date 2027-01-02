@@ -18,6 +18,7 @@ export function project(values: Partial<Project> = {}): Project {
     mainBranch: "main",
     modules: [
       {
+        agents: {},
         dependsOn: [],
         gateCommands: ["npm run type-check", "npm run test"],
         implementer: null,

@@ -5,6 +5,7 @@ import { expect, test } from "vitest";
 import { applyDifferences, rescanDifferences } from "./rescan";
 
 const WEB: ModuleInput = {
+  agents: {},
   dependsOn: [],
   gateCommands: ["npm run type-check", "npm run test", "npm run e2e"],
   implementer: null,

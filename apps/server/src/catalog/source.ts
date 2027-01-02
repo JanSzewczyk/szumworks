@@ -60,7 +60,18 @@ export async function scanRepository(
   );
   if (scanError) return [scanError, null];
 
-  return [null, { input: proposal, remoteUrl: await originUrl(root), ...revision, branches }];
+  return [
+    null,
+    {
+      ...revision,
+      branches,
+      conflicts: [],
+      input: proposal,
+      problem: null,
+      remoteUrl: await originUrl(root),
+      sources: []
+    }
+  ];
 }
 
 /** Clones into a folder that does not exist yet; nothing is ever overwritten. */

@@ -110,6 +110,7 @@ test("a repository without a manifest is one module without a gate", async () =>
 
   expect(proposal.modules).toEqual([
     {
+      agents: {},
       dependsOn: [],
       gateCommands: [],
       implementer: null,
