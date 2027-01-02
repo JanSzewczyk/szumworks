@@ -34,8 +34,11 @@ export function CommandsField({
     <FieldSet className="gap-2" data-invalid={Boolean(fieldState.error)}>
       <FieldLegend variant="label">{legend}</FieldLegend>
       {rows.map((command, index) => (
-        /* biome-ignore lint/suspicious/noArrayIndexKey: a line has no identity of its own, and the input keeps no state */
-        <div className="flex items-center gap-2" key={index}>
+        <div
+          className="flex items-center gap-2"
+          /* biome-ignore lint/suspicious/noArrayIndexKey: a line has no identity of its own, and the input keeps no state */
+          key={index} // react-doctor-disable-line react-doctor/no-array-index-as-key
+        >
           <Input
             aria-label={inputLabel(index + 1)}
             className="font-code"
@@ -96,8 +99,11 @@ export function VariablesField({ control }: ListFieldProps) {
     <FieldSet className="gap-2" data-invalid={Boolean(fieldState.error)}>
       <FieldLegend variant="label">{t("form.env")}</FieldLegend>
       {rows.map((variable, index) => (
-        /* biome-ignore lint/suspicious/noArrayIndexKey: a line has no identity of its own, and the inputs keep no state */
-        <div className="flex items-center gap-2" key={index}>
+        <div
+          className="flex items-center gap-2"
+          /* biome-ignore lint/suspicious/noArrayIndexKey: a line has no identity of its own, and the inputs keep no state */
+          key={index} // react-doctor-disable-line react-doctor/no-array-index-as-key
+        >
           <Input
             aria-label={t("variables.name", { number: index + 1 })}
             className="font-code"
