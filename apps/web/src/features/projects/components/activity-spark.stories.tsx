@@ -7,6 +7,10 @@ import { ActivitySpark } from "./activity-spark";
 
 const meta = preview.meta({
   args: { max: 70, rows: weekRows(WEEKS, activity()) },
+  /** The chart comes in its own file. On a slow computer that takes longer than a test waits for it. */
+  async beforeEach() {
+    await import("./activity-spark-chart");
+  },
   component: ActivitySpark
 });
 
