@@ -135,6 +135,8 @@ export type StepOptions = {
   dataDir: string;
   /** Reads GitHub for the routines, because their members cannot. */
   gh: Gh;
+  /** Folders no session and no command of a run may read, besides the usual ones. */
+  hidden?(): ReadonlyArray<string>;
   /** Port of the app, closed to the commands of a run. */
   port: number;
   processes?: ProcessRegistry;
@@ -143,7 +145,7 @@ export type StepOptions = {
   runs: RunRepository;
   specs: SpecRepository;
   tasks: TaskRepository;
-  team: TeamRepository;
+  team: Pick<TeamRepository, "team">;
   transcriptsDir: string;
   worktreesDir: string;
   now?(): Date;
@@ -236,7 +238,7 @@ function isAccepted(result: AgentResult): boolean {
 /** Carries out one step of a run at a time. What comes next is not decided here. */
 export function createStepRunner(options: StepOptions) {
   const { agents, codeHost, dataDir, projects, runs, specs, tasks, transcriptsDir, worktreesDir } = options;
-  const { now = () => new Date(), processes, retryDelayMs = 10_000 } = options;
+  const { hidden = () => [], now = () => new Date(), processes, retryDelayMs = 10_000 } = options;
   const emptyDir = emptyConfigDir(dataDir);
   const reports = createReports(options);
   const documents = createSliceDocuments({ runs, specs, tasks });
@@ -286,7 +288,10 @@ export function createStepRunner(options: StepOptions) {
   }
 
   function wrapperFor(project: Project, folder: string): Array<string> {
-    return sandboxWrapper({ dataDir, project: project.path, worktree: folder }, { port: options.port });
+    return sandboxWrapper(
+      { dataDir, hidden: hidden(), project: project.path, worktree: folder },
+      { port: options.port }
+    );
   }
 
   /** Runs commands of the project, saving and reporting each as it ends. */
@@ -714,7 +719,7 @@ export function createStepRunner(options: StepOptions) {
         sandbox: {
           allowRead: [tree.folder, path.join(project.path, ".git"), ...worker.readable],
           allowWrite: [npmCache],
-          denyRead: [dataDir, project.path, ...secretFolders()],
+          denyRead: [dataDir, project.path, ...hidden(), ...secretFolders()],
           denyWrite: [".claude", ".env", ".env.local", ".git", ".github/workflows", ".mcp.json"].map((name) =>
             path.join(tree.folder, name)
           )

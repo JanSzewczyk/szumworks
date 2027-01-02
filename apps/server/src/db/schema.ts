@@ -592,7 +592,7 @@ export const evaluations = sqliteTable(
 export const evalTrials = sqliteTable(
   "eval_trials",
   {
-    /** As it was at the start; the case itself may be removed later. */
+    /** The case may be removed later; the title beside it stays. */
     caseId: text("case_id").notNull(),
     costUsd: real("cost_usd").notNull().default(0),
     durationMs: integer("duration_ms").notNull().default(0),
@@ -601,7 +601,7 @@ export const evalTrials = sqliteTable(
       .references(() => evaluations.id, { onDelete: "cascade" }),
     gate: integer({ mode: "boolean" }),
     id: text().primaryKey(),
-    /** Part of the cost, kept apart because the run knows nothing of it. */
+    /** Not part of the cost: a variant must not look dearer because its work was harder to judge. */
     judgeCostUsd: real("judge_cost_usd").notNull().default(0),
     judgement: text({ mode: "json" }).$type<Judgement>(),
     /** Which of the tries of the same variant at the same case, from 1. */

@@ -14,6 +14,8 @@ export type VariantRecord = {
   input: VariantInput;
   memberName: string | null;
   changes: Array<ConfigChange>;
+  /** Of the whole team of the variant. */
+  configVersionId: string;
   /** The whole team as the trials of the variant get it. */
   members: Array<Member>;
 };

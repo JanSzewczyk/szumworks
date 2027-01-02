@@ -100,6 +100,15 @@ export function teamRoutes({ repository, team, catalog }: TeamRoutesOptions): Ho
     return bodyError ? fail(c, bodyError) : reply(c, team.updateMember(c.req.param("id"), project, input, catalog()));
   });
 
+  app.post(`${ApiPath.MEMBERS}/:id/versions/:version/restore`, (c) => {
+    const id = c.req.param("id");
+    const [memberError, projectId] = team.projectOf(id);
+    if (memberError) return fail(c, memberError);
+    const [projectError, project] = repository.find(projectId);
+    if (projectError) return fail(c, projectError);
+    return reply(c, team.restoreVersion(id, Number(c.req.param("version")), project, catalog()));
+  });
+
   app.delete(`${ApiPath.MEMBERS}/:id`, (c) => {
     const [error] = team.removeMember(c.req.param("id"));
     return error ? fail(c, error) : c.json({ removed: true });

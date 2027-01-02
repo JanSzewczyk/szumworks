@@ -113,7 +113,7 @@ export function writes(file: string, content: string, values?: Partial<AgentResu
 export const approves: Work = () =>
   result({ criteria: [{ criterion: 1, evidence: "app/a.txt", met: true, proofs: [] }] });
 
-function fakeAgents(): AgentRunner {
+export function fakeAgents(): AgentRunner {
   return {
     missingPlugins: () => Promise.resolve(world.missing),
     async run(request): Promise<AgentOutcome> {

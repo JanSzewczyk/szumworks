@@ -24,6 +24,8 @@ import { createEngine } from "#engine/engine";
 import { createRunRepository } from "#engine/repository";
 import { runRoutes } from "#engine/routes";
 import { env } from "#env";
+import { openEvaluations } from "#evals/evaluations";
+import { evaluationRoutes } from "#evals/routes";
 import { createForeman } from "#foreman/foreman";
 import { createRoutineRepository } from "#foreman/repository";
 import { factoryRoutes } from "#foreman/routes";
@@ -102,8 +104,9 @@ const factory = createFactorySettings(storage.database);
 const routines = createRoutineRepository(storage.database, { tasks });
 const specs = createSpecRepository(storage.database);
 const codeHost = createCodeHost({ gh });
+const agents = createClaudeAgent({ processes });
 const engine = createEngine({
-  agents: createClaudeAgent({ processes }),
+  agents,
   catalog: agentCatalog,
   claudeDir: env.SZUMWORKS_CLAUDE_DIR,
   codeHost,
@@ -122,6 +125,27 @@ const engine = createEngine({
   worktreesDir: storage.worktreesDir
 });
 const outcomes = createOutcomes({ codeHost, database: storage.database, projects: repository, runs });
+const [evaluationsError, evaluations] = await openEvaluations({
+  agents,
+  catalog: agentCatalog,
+  claudeDir: env.SZUMWORKS_CLAUDE_DIR,
+  database: storage.database,
+  dataDir: env.SZUMWORKS_HOME,
+  engine,
+  factory,
+  port: env.SZUMWORKS_PORT,
+  processes,
+  projects: repository,
+  runs,
+  specs,
+  tasks,
+  team,
+  transcriptsDir: storage.transcriptsDir
+});
+if (evaluationsError) {
+  log.fatal("Open evaluations failed", { error: evaluationsError });
+  process.exit(1);
+}
 const foreman = createForeman({
   engine,
   factory,
@@ -161,6 +185,7 @@ const routes = new Hono()
   .route("/", taskRoutes({ board, tasks }))
   .route("/", runRoutes({ engine, runs }))
   .route("/", statisticsRoutes({ database: storage.database, outcomes }))
+  .route("/", evaluationRoutes({ evaluations }))
   .route("/", factoryRoutes({ foreman }))
   .route("/", checkRoutes({ scheduler }))
   .route("/", languageRoutes({ language }))
@@ -197,6 +222,7 @@ const server = serve({ fetch: app.fetch, hostname: HOSTNAME, port: env.SZUMWORKS
     .then(() => {
       foreman.start();
       outcomes.start();
+      return evaluations.recover();
     })
     .catch((recoverError: unknown) => log.error("Recover runs failed", { error: recoverError }));
 });
@@ -208,13 +234,14 @@ server.on("error", (serverError) => {
 });
 
 const closeStorage = storage.close;
+const closeEvaluations = evaluations.close;
 
 async function shutdown(): Promise<void> {
   scheduler.stop();
   board?.stop();
   foreman.stop();
   outcomes.stop();
-  await Promise.all([gate.stop(), engine.close()]);
+  await Promise.all([gate.stop(), engine.close(), closeEvaluations()]);
   await foreman.idle();
   await outcomes.idle();
   await scheduler.idle();
