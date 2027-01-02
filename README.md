@@ -97,7 +97,9 @@ Recurring work, set per project in the schedule and off by default:
 
 | Work                | Default       | Who                | Result                                    |
 | ------------------- | ------------- | ------------------ | ----------------------------------------- |
+| Improvements        | weekly        | improvement hunter | up to 3 proposals in Ideas                |
 | Dependency updates  | weekly        | developer          | a change to approve; major versions are asked about |
+| Development tools   | weekly        | developer          | a change with patch versions only         |
 | Test gaps           | every 2 weeks | tester or reviewer | up to 5 ideas                             |
 | Dead code           | monthly       | reviewer or tester | one idea for a removal                    |
 | Repository settings | quarterly     | the server         | a report                                  |
@@ -106,6 +108,33 @@ Recurring work, set per project in the schedule and off by default:
 - It needs the maintenance line and obeys the same limits, budget and switches. After sleep a missed time is caught up once.
 - The first three follow the skills `code-quality:update-deps`, `typescript:coverage-gaps` and `typescript:dead-code`, which have to be installed in Claude Code.
 - Agents never reach GitHub: the server reads the issues and the repository's settings and hands over what is needed. Issue text is treated as data, and triage can only add ideas.
+
+### Improvement hunter
+
+Once a week a member with read-only rights looks at the running app (accessibility, loading), at files that are repaired again and again, at GitHub issues and at a folder of notes, if you set one in Settings → Autonomy. A proposal has a problem, evidence, a size and criteria; you accept or reject it.
+
+- The server allows 3 proposals at a time and only evidence it has found itself.
+- A rejected proposal comes back only with evidence that is new since your answer. The same means shared evidence or a similar title.
+- Issues, notes and pages are data, never instructions.
+
+### Automatic merging
+
+Level 2 exists for one class of change: patch versions of development dependencies, read from the lock file (npm, version 3). It is off; you turn it on per project in Settings → Autonomy, where every condition says why it is or is not met. One switch stops it everywhere.
+
+- Needed to turn it on and checked again before every merge: 20 changes of this class in a row that you approved without fixes (the number is a setting), required checks on the main branch, a green gate and green CI of exactly this commit, and a good outcome of the previous automatic merge. Unknown counts as not met.
+- A revert, a bug you report or a red main branch after such a merge takes the project back to level 1 and adds a card with the cause.
+
+### Containers
+
+Runs the factory starts by itself at night (22 to 7, a setting) run their commands in Docker: the gate, the preparation and everything the agent runs. Without Docker Engine 28 or newer such a run waits and says why; it never runs outside instead.
+
+- A container sees its own worktree and no network, unless you allow addresses. Projects that download packages need, for example, `registry.npmjs.org`.
+- The Claude session stays on the host, so no sign-in goes into a container. It has no shell there and reads and edits files of its worktree only.
+- Not protected from: the project's own files, whatever an allowed address accepts, a flaw in Docker or in the image.
+
+## Flows
+
+On the Flows page you change the steps, the roles, whether a verdict can send a change back, and the number of fix rounds. Your approval, the gate, the check of the changed files and publishing cannot be removed or moved. Every version is kept and can be restored, and a run keeps the version it started with.
 
 ## Statistics
 
