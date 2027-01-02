@@ -6,10 +6,12 @@ import { fileURLToPath } from "node:url";
 import { serve } from "@hono/node-server";
 import { getLogger } from "@logtape/logtape";
 import { DEV_WEB_PORT } from "@szumworks/shared/api";
+import { RoutineKind } from "@szumworks/shared/routine";
 import { Hono } from "hono";
 
 import { createClaudeAgent } from "#adapters/claude-agent";
 import { createCodeHost } from "#adapters/code-host";
+import { secretFolders } from "#adapters/command-sandbox";
 import { createProcessRegistry } from "#adapters/processes";
 import { createAutonomy } from "#autonomy/autonomy";
 import { autonomyRoutes } from "#autonomy/routes";
@@ -22,6 +24,8 @@ import { readAgentCatalog } from "#catalog/agents";
 import { createGateRunner } from "#catalog/gate";
 import { createCatalogRepository } from "#catalog/repository";
 import { catalogRoutes } from "#catalog/routes";
+import { createDiscoveryRepository } from "#discovery/repository";
+import { discoveryRoutes } from "#discovery/routes";
 import { createEngine } from "#engine/engine";
 import { createRunRepository } from "#engine/repository";
 import { runRoutes } from "#engine/routes";
@@ -106,6 +110,12 @@ board = createBoardSync({
 const runs = createRunRepository(storage.database);
 const factory = createFactorySettings(storage.database);
 const routines = createRoutineRepository(storage.database, { tasks });
+const discovery = createDiscoveryRepository(storage.database, {
+  closed: () => [env.SZUMWORKS_HOME, ...secretFolders()],
+  projects: repository,
+  routines,
+  tasks
+});
 const specs = createSpecRepository(storage.database);
 const codeHost = createCodeHost({ gh });
 const agents = createClaudeAgent({ processes });
@@ -134,6 +144,7 @@ const engine = createEngine({
   claudeDir: env.SZUMWORKS_CLAUDE_DIR,
   codeHost,
   dataDir: env.SZUMWORKS_HOME,
+  discovery,
   factory,
   flows,
   gh,
@@ -205,7 +216,18 @@ const routes = new Hono()
       repository
     })
   )
-  .route("/", teamRoutes({ catalog: agentCatalog, repository, team }))
+  .route(
+    "/",
+    teamRoutes({
+      catalog: agentCatalog,
+      onHunterAdded({ id, projectId }) {
+        const { enabled, intervalDays } = routines.find(projectId, RoutineKind.DISCOVERY);
+        routines.configure(projectId, RoutineKind.DISCOVERY, { enabled, intervalDays, memberId: id });
+      },
+      repository,
+      team
+    })
+  )
   .route("/", taskRoutes({ board, tasks }))
   .route("/", runRoutes({ engine, runs }))
   .route("/", statisticsRoutes({ database: storage.database, outcomes }))
@@ -213,6 +235,7 @@ const routes = new Hono()
   .route("/", factoryRoutes({ foreman }))
   .route("/", flowRoutes({ flows }))
   .route("/", autonomyRoutes({ autonomy }))
+  .route("/", discoveryRoutes({ discovery }))
   .route("/", checkRoutes({ scheduler }))
   .route("/", languageRoutes({ language }))
   .route(

@@ -63,7 +63,12 @@ export const DiscoverySettingsSchema = z.strictObject({
 
 export type DiscoverySettings = z.infer<typeof DiscoverySettingsSchema>;
 
-export const ProjectDiscoverySchema = DiscoverySettingsSchema.extend({ projectId: z.string() });
+export const ProjectDiscoverySchema = DiscoverySettingsSchema.extend({
+  /** Of the proposals of the last thirty days, how many are done. */
+  done: z.number().int(),
+  projectId: z.string(),
+  proposals: z.number().int()
+});
 
 export type ProjectDiscovery = z.infer<typeof ProjectDiscoverySchema>;
 

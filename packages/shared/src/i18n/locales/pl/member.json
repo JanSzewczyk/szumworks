@@ -30,6 +30,10 @@
     }
   },
   "describe": "Członek bez podstawy potrzebuje opisu",
+  "hunter": {
+    "description": "Raz na jakiś czas przegląda działającą aplikację, historię kodu, zgłoszenia i notatki i proponuje najwyżej trzy ulepszenia. Niczego nie zmienia.",
+    "name": "Łowca ulepszeń"
+  },
   "limits": "Limity muszą być dodatnimi liczbami, a tury i minuty całkowitymi",
   "name": "Podaj nazwę",
   "permissions": "Można odebrać tylko uprawnienia, które daje rola",

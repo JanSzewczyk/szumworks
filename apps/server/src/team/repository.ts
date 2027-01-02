@@ -59,6 +59,25 @@ function triageTemplate(): TemplateInput {
   };
 }
 
+/** Judging what is worth doing takes a good model; looking at the app takes more turns than reading reports. */
+function hunterTemplate(): TemplateInput {
+  return {
+    base: { kind: BaseKind.NONE, ref: "" },
+    description: i18next.t("member:hunter.description"),
+    maxCostUsd: 2,
+    maxTurns: 60,
+    model: MemberModel.SONNET,
+    name: i18next.t("member:hunter.name"),
+    role: MemberRole.SPECIALIST,
+    timeoutMinutes: 30
+  };
+}
+
+/** Both are specialists, and only their names tell them apart. */
+function namesOf(who: "hunter" | "triage"): Array<string> {
+  return ["pl", "en"].map((lng) => i18next.t(`member:${who}.name`, { lng }));
+}
+
 export type TeamRepository = ReturnType<typeof createTeamRepository>;
 
 export function createTeamRepository({ orm }: AppDatabase) {
@@ -207,6 +226,23 @@ export function createTeamRepository({ orm }: AppDatabase) {
     return new Set(entries.filter((entry) => entry.kind === BaseKind.AGENT).map((entry) => entry.name));
   }
 
+  /** Its template is made once and is then the user's, like any other. */
+  function addSpecialist(project: Project, catalog: AgentCatalog, who: "hunter" | "triage"): Member {
+    const names = namesOf(who);
+    const known = listTemplates().find(
+      ({ settings: { name, role } }) => role === MemberRole.SPECIALIST && names.includes(name)
+    );
+    const templateId = known?.id ?? insertTemplate(who === "hunter" ? hunterTemplate() : triageTemplate());
+    const scope = { kind: "project" as const };
+    const input = { enabled: true, isDefault: false, overrides: {}, scope, templateId };
+    return toMember(write(randomUUID(), project, input, new Date()), project, catalog);
+  }
+
+  function specialistNames(projectId: string): Array<string> {
+    const all = rowsOf(projectId).map((row) => resolved(row).settings);
+    return all.filter(({ role }) => role === MemberRole.SPECIALIST).map(({ name }) => name);
+  }
+
   return {
     /** Adds whoever is missing to prepare features. Their templates are shared by projects, like any other. */
     addCrew(project: Project, catalog: AgentCatalog): Result<Array<Member>> {
@@ -232,27 +268,25 @@ export function createTeamRepository({ orm }: AppDatabase) {
       });
     },
 
-    /**
-     * Adds the member who turns issues and check results into draft tasks. Its template is made once and is then
-     * the user's, like any other.
-     */
+    /** Adds the member who looks for improvements. */
+    addHunter(project: Project, catalog: AgentCatalog): Result<Member> {
+      return attempt("Add improvement hunter", () => {
+        const names = namesOf("hunter");
+        if (specialistNames(project.id).some((name) => names.includes(name))) {
+          refuse(ServiceErrorCode.ALREADY_EXISTS, i18next.t("errors:hasHunter"));
+        }
+        return addSpecialist(project, catalog, "hunter");
+      });
+    },
+
+    /** Adds the member who turns issues and check results into draft tasks. */
     addTriage(project: Project, catalog: AgentCatalog): Result<Member> {
       return attempt("Add triage member", () => {
-        const hasSpecialist = rowsOf(project.id).some((row) => resolved(row).settings.role === MemberRole.SPECIALIST);
-        if (hasSpecialist) refuse(ServiceErrorCode.ALREADY_EXISTS, i18next.t("errors:hasSpecialist"));
-        const names = ["pl", "en"].map((lng) => i18next.t("member:triage.name", { lng }));
-        const known = listTemplates().find(
-          ({ settings: { name, role } }) => role === MemberRole.SPECIALIST && names.includes(name)
-        );
-        const templateId = known?.id ?? insertTemplate(triageTemplate());
-        const input = {
-          enabled: true,
-          isDefault: false,
-          overrides: {},
-          scope: { kind: "project" as const },
-          templateId
-        };
-        return toMember(write(randomUUID(), project, input, new Date()), project, catalog);
+        const names = namesOf("hunter");
+        if (specialistNames(project.id).some((name) => !names.includes(name))) {
+          refuse(ServiceErrorCode.ALREADY_EXISTS, i18next.t("errors:hasSpecialist"));
+        }
+        return addSpecialist(project, catalog, "triage");
       });
     },
 

@@ -28,7 +28,7 @@ export const Repeat = {
 export type Repeat = (typeof Repeat)[keyof typeof Repeat];
 
 /** What the card is about, in the server's words. A model never chooses it. */
-export type KeyedCard = { key: string; input: TaskInput };
+export type KeyedCard = { key: string; input: TaskInput; id?: string };
 
 /** The card of the change a routine prepares, which it goes on using while it is open. */
 const CHANGE_KEY = "change";
@@ -123,9 +123,9 @@ export function createRoutineRepository(
         const taken = new Set(cards.map((card) => card.key).filter((key) => isTaken(run.projectId, kind, key, repeat)));
         for (const key of seen) record(run, kind, key, null);
         let made = 0;
-        for (const { input, key } of cards) {
+        for (const { id, input, key } of cards) {
           if (taken.has(key)) continue;
-          const [error, task] = tasks.create(input);
+          const [error, task] = tasks.create(input, id);
           if (error) throw error;
           record(run, kind, key, task);
           made += 1;

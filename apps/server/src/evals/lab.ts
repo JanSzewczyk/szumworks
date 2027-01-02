@@ -24,6 +24,7 @@ import {
   runs,
   tasks
 } from "#db/schema";
+import { createDiscoveryRepository } from "#discovery/repository";
 import { createEngine } from "#engine/engine";
 import { createRunRepository, type RunRow } from "#engine/repository";
 import type { VariantFlow } from "#evals/records";
@@ -88,6 +89,8 @@ function createLab(storage: Storage, options: LabOptions) {
   const { orm } = database;
   const runRepository = createRunRepository(database, now);
   const taskRepository = createTaskRepository(database, now);
+  const projectRepository = createCatalogRepository(database);
+  const routines = createRoutineRepository(database, { now, tasks: taskRepository });
   let team: ReadonlyArray<Member> = [];
   let flows: ReadonlyArray<VariantFlow> = [];
 
@@ -108,9 +111,16 @@ function createLab(storage: Storage, options: LabOptions) {
     gh: refused,
     now,
     ...(processes ? { processes } : {}),
-    projects: createCatalogRepository(database),
+    projects: projectRepository,
     ...(retryDelayMs === undefined ? {} : { retryDelayMs }),
-    routines: createRoutineRepository(database, { now, tasks: taskRepository }),
+    discovery: createDiscoveryRepository(database, {
+      closed: () => [],
+      now,
+      projects: projectRepository,
+      routines,
+      tasks: taskRepository
+    }),
+    routines,
     runs: runRepository,
     specs: createSpecRepository(database, now),
     tasks: taskRepository,

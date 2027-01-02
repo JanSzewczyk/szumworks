@@ -19,6 +19,7 @@
     "@logtape/redaction": "^2.4.3",
     "@szumworks/shared": "^0.1.0",
     "@t3-oss/env-core": "^0.13.11",
+    "axe-core": "^4.14.1",
     "better-sqlite3": "^13.2.0",
     "drizzle-orm": "^0.45.4",
     "hono": "^5.0.8",
