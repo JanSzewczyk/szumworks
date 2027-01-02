@@ -21,6 +21,8 @@ import { createTaskRepository } from "#board/repository";
 import { taskRoutes } from "#board/routes";
 import { type BoardSync, createBoardSync } from "#board/sync";
 import { readAgentCatalog } from "#catalog/agents";
+import { folderRoutes } from "#catalog/folder-routes";
+import { createFolders } from "#catalog/folders";
 import { createGateRunner } from "#catalog/gate";
 import { createCatalogRepository } from "#catalog/repository";
 import { catalogRoutes } from "#catalog/routes";
@@ -238,6 +240,7 @@ const routes = new Hono()
       team
     })
   )
+  .route("/", folderRoutes({ folders: createFolders({ database: storage.database, projects: repository }) }))
   .route("/", taskRoutes({ board, tasks }))
   .route("/", runRoutes({ engine, runs }))
   .route("/", statisticsRoutes({ database: storage.database, outcomes }))
