@@ -9,11 +9,11 @@ Base: `http://127.0.0.1:4310`. No authentication; host and origin are checked ([
 | GET | `/api/claude-usage` | Claude plan limits |
 | GET, PUT | `/api/language` | Language choice |
 | GET, POST | `/api/projects` | List, add |
-| GET, PUT, DELETE | `/api/projects/:id` | One project |
+| GET, PUT, DELETE | `/api/projects/:id` | One project; removal is refused while a run is open and answers after a running gate |
 | POST | `/api/projects/scan` | Propose from a folder |
 | POST | `/api/projects/clone` | Clone, then scan |
 | POST | `/api/projects/:id/gate-runs` | Run the gate |
-| PUT | `/api/projects/:id/service` | Lines and levels |
+| PUT | `/api/projects/:id/service` | Switches of the project and its lines |
 | GET | `/api/profiles` | Technology profiles |
 | PUT | `/api/profiles/:id` | Edit a profile |
 | GET | `/api/agent-catalog` | Agents and skills |

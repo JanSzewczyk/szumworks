@@ -43,7 +43,7 @@ A project sets each line on or off with a level: 0 read and report, 1 prepare a 
 | Statistics | `/statistics` | Compares results |
 | Evaluations | `/evaluations` | Compares team variants on saved cases |
 | Flows | `/flows` | Reads and edits the steps of each flow |
-| Projects | `/projects` | Adds repositories, modules, gate commands, lines |
+| Projects | `/projects`, `/projects/$projectId` | Adds repositories; sees a project's state and gate; sets modules, gate commands and lines; switches a project off or removes it |
 | Team | `/team` | Manages members, templates, the agent catalog |
 | Settings | `/settings` | Language, theme, limits, autonomy, containers, profiles, data |
 
