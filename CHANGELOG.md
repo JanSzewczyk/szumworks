@@ -3,6 +3,21 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.9.0](https://github.com/JanSzewczyk/szumworks/compare/v0.8.0...v0.9.0) (2027-01-02)
+
+### Features
+
+* **work:** show the work of the foreman and the guard in a tab on /team ([ca015e0](https://github.com/JanSzewczyk/szumworks/commit/ca015e093a916c5ecfae099b1e7793c4c8f63aaf))
+
+### Documentation
+
+* link the pull request of step 13 in the plan ([0d8688f](https://github.com/JanSzewczyk/szumworks/commit/0d8688f5228b7c5a0cc9b75cc23512fbdc79f288))
+* say what the button of a planned check does ([049b030](https://github.com/JanSzewczyk/szumworks/commit/049b030eebd2f748d0290e8fac6e2386fdc31b5c))
+
+### Code Refactoring
+
+* **work:** move the text of a state out of the component file ([9f8df76](https://github.com/JanSzewczyk/szumworks/commit/9f8df763bec2bc39082ef5e25e8d1ed8b28b9b46))
+
 ## [0.8.0](https://github.com/JanSzewczyk/szumworks/compare/v0.7.0...v0.8.0) (2027-01-02)
 
 ### Features
