@@ -275,6 +275,19 @@ Contradictions.test("Shows them, and leaves out a variable without a value", asy
   await waitFor(() => expect(added(args.onAdd).env).toEqual({ SKIP_ENV_VALIDATION: "true" }));
 });
 
+Contradictions.test("Takes the summary of a row away while its fields are open", async ({ userEvent }) => {
+  await userEvent.click(await screen.findByRole("button", { name: /^blog/ }));
+  await userEvent.click(screen.getByRole("button", { name: "Scan" }));
+  await expect(await screen.findByText("npm run knip")).toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole("button", { name: "Change: Whole repository" }));
+  await expect(screen.queryByText("npm run knip")).not.toBeInTheDocument();
+  await expect(screen.getByRole("textbox", { name: "Command 1, Whole repository" })).toHaveValue("npm run knip");
+
+  await userEvent.click(screen.getByRole("button", { name: "Done: Whole repository" }));
+  await expect(screen.getByText("npm run knip")).toBeInTheDocument();
+});
+
 /** Three modules, so that removing one moves the others. */
 export const ManyModules = meta.story({
   args: {

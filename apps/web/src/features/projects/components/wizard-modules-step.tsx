@@ -1,5 +1,4 @@
 import { Alert, AlertDescription, AlertTitle, Button, FieldError, FieldGroup } from "@szum-tech/design-system";
-import { cn } from "@szum-tech/design-system/utils";
 import type { ProjectInput, ScanResult } from "@szumworks/shared/schemas/project";
 import { ScanField } from "@szumworks/shared/types/project";
 import { CircleAlertIcon, PlusIcon, Trash2Icon } from "lucide-react";
@@ -57,9 +56,12 @@ function ProposalRow({ title, details, summary, open, onToggle, children }: RowP
           <span className="text-body-default font-medium wrap-anywhere">{title}</span>
           {details}
         </div>
-        <div className={cn("min-w-0 max-lg:order-last max-lg:col-span-2", open && "invisible max-lg:hidden")}>
-          {summary}
-        </div>
+        {open ? (
+          /* An empty cell keeps the button in the last column. */
+          <div className="max-lg:hidden" />
+        ) : (
+          <div className="min-w-0 max-lg:order-last max-lg:col-span-2">{summary}</div>
+        )}
         <Button
           aria-expanded={open}
           aria-label={open ? t("add.doneRow", { name: title }) : t("add.changeRow", { name: title })}
