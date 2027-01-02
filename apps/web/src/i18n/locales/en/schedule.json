@@ -6,13 +6,6 @@
   "changeChecks": "Change checks of {{name}}",
   "changeRoutines": "Change recurring work of {{name}}",
   "check": "Check",
-  "checks": {
-    "ci": "Red CI on the main branch",
-    "dependabot": "Waiting Dependabot PRs",
-    "gate": "Gate on a fresh main branch",
-    "names": "Outdated agent names",
-    "security": "Security alerts"
-  },
   "checksTitle": "Checks",
   "days": {
     "1": "Daily",

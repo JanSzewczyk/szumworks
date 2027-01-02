@@ -57,6 +57,7 @@ Base: `http://127.0.0.1:4310`. No authentication; host and origin are checked ([
 | PUT | `/api/projects/:id/guard` | All checks on or off |
 | PUT | `/api/projects/:id/checks/:kind` | Configure |
 | POST | `/api/projects/:id/checks/:kind/run` | Run now |
+| GET | `/api/work` | Work of the foreman and the guard in one list: working, queued, on hold, and the five earliest planned checks; each group in the order the work is taken |
 | GET | `/api/flows` | Flows |
 | PUT | `/api/flows/:flow` | Save a version |
 | POST | `/api/flows/:flow/restore` | Restore a version |

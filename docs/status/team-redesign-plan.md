@@ -79,7 +79,7 @@ numbered sections below.
 | 9 | Guard, tab "Configuration": table of projects and the project dialog; checks read-only elsewhere | 6 | [53](https://github.com/JanSzewczyk/szumworks/pull/53) |
 | 10 | `/team` is the global list of agents and built-ins | 3 | [54](https://github.com/JanSzewczyk/szumworks/pull/54) |
 | 11 | Agent page `/team/$agentId` with its projects and "Add to project" | 3 | [56](https://github.com/JanSzewczyk/szumworks/pull/56) |
-| 12 | Server: the guard's queue as one array, `GET /api/work` | 8 | |
+| 12 | Server: the guard's queue as one array, `GET /api/work` | 8 | [57](https://github.com/JanSzewczyk/szumworks/pull/57) |
 | 13 | Tab "Work" with the table, "See the queue" on both overviews | 8 | |
 | 14 | Server: saved order, `PUT /api/work/order`, used by the foreman and the guard | 8 | |
 | 15 | Reordering by dragging, pins, "Restore order" | 8 | |
@@ -217,8 +217,9 @@ a routine or a check), agent, project, state, time or action. A click on a row o
   start. Work that cannot start is skipped.
 - The agents do not compete for places. Moving a check above a task changes nothing for the task; only the order among the
   work of one agent matters.
-- Without a change by the user the order is automatic: checks in the order they became due, then due routines, then ready
-  tasks (priority, then age). For each agent this is the same order as today.
+- Without a change by the user the order is automatic: checks in the order they joined the queue, then due routines, then ready
+  tasks (priority, then age). For each agent this is the same order as today. Checks found due by the same look join in the
+  order they were first set up, not by their hour.
 - Dropping a row fixes the order from the top down to that row, for both agents: these rows get a pin. Everything below stays
   automatic, and new work joins there, also when its priority is high.
 - The pin button of a row removes only its own pin. "Restore order" removes all pins and is shown only when there is one.
@@ -232,17 +233,22 @@ Server:
 
 - New module `work`. `GET /api/work` returns the ready list, `WorkItemSchema`: `key`, `agent`, `kind` (task, routine, check),
   `title`, `projectId`, `priority`, `state` (working, queued, on hold, planned), `reason`, `detail`, `startedAt`, `plannedAt`,
-  `isPinned`, `taskId`, `runId`. The server joins the work of both agents, so the order is defined in one place.
+  `isPinned`, `taskId`, `runId`, `runStatus`, `step`, `checkKind`. The server joins the work of both agents, so the order is
+  defined in one place. `runStatus` and `step` are codes for the state of a working row, `checkKind` is for its button.
+  `detail` is what the last refusal said. `startedAt` of a run is the start of its current step, as on the overview.
+- The names of the checks are in `shared` (`checks:titles.*`), because the server needs them for `title`.
 - The fixed part is saved once, as a list of keys in the settings store, key `work-order`; no migration. Keys:
-  `task:<id>`, `routine:<projectId>:<kind>`, `check:<projectId>:<kind>`.
+  `task:<id>`, `routine:<projectId>:<kind>`, `check:<projectId>:<kind>`. Work that has a run has the key `run:<id>` and is
+  never in the saved list: a routine can be due again while its earlier run is still open.
 - `PUT /api/work/order` with the list; an empty one restores the automatic order. The foreman and the scheduler read the same
   list.
 - A key is removed when its work starts. Otherwise a check that runs every hour would be pinned for ever.
 - Task keys that left Ready and keys of removed projects are dropped too. Check keys are kept when the check is not waiting:
   after a restart the guard's queue is empty until its first tick, and the order has to survive that.
 - Foreman: `startRoutines` and `startTasks` become one pass over one ordered list, so that a task can go before a routine.
-- Guard: the queue is two promise chains today, so its order cannot be changed. Replace them with one array and two workers:
-  one takes the first quick check, the other the first gate. So a gate can start before the quick checks above it.
+- Guard: the queue is one array with two workers: one takes the first quick check, the other the first gate. So a gate can
+  start before the quick checks above it. The workers look when whoever fills the queue has finished, so the order can be
+  settled before the first check starts.
 - Tests: the automatic order of each agent does not change; a pinned task goes first; a pinned task on hold does not block the
   next one; a pinned check does not hold up the foreman; the pin is gone after the start and stays after a restart.
 
@@ -281,6 +287,8 @@ Data:
 - Guard: `CheckSchema` already tells them apart. `running` without `runningSince` is a waiting check, with it a running one.
   `checkState` gets the state "waiting", so the schedule stops showing "checking" for a waiting check.
 - The overviews and the rows on `/team` use these two. The work tab uses only `GET /api/work`, built from the same functions.
+  A run in `waiting-slot` is in the queue whatever its reason, also with the factory off: it goes on by itself. Its reason is
+  what it waits for.
 - Row on `/team`: one line, such as "2 working, 1 in the queue".
 
 ## 1. Server

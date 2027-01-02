@@ -25,6 +25,7 @@ SQLite (WAL, foreign keys on). Schema: [db/schema.ts](../../apps/server/src/db/s
 - `modules.agents` holds the agents the scan chose, by role; a proposed team is built from them. Where the scan read a value is not stored.
 - `cards` has no foreign key: a removed task must still be removed from the board.
 - `checks` holds the last run of a check, `check_runs` every run; the rows go with their project.
+- The queue of the guard is only in memory. A restart empties it, and the first look fills it from `next_run_at`. A planned check that was cut short is still due; one started by hand is lost.
 - `run_costs` is what the daily budget reads.
 - Trials live in a separate database inside `evals/`.
 

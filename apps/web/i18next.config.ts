@@ -55,7 +55,6 @@ export default defineConfig({
       "runs:stepStatus.*",
       "runs:steps.*",
       "runs:talks.decisions.*",
-      "schedule:checks.*",
       "schedule:days.*",
       "schedule:intervals.*",
       "schedule:outcomes.*",

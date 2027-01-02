@@ -70,7 +70,7 @@ const KIND_ICONS: Record<ReasonKind, keyof typeof ICONS> = {
 type Wording = { title: string; detail: React.ReactNode };
 
 function useWording(project: Project, latestRun: GateRun | null): (reason: Reason) => Wording {
-  const { t } = useTranslation(["projects", "schedule"]);
+  const { t } = useTranslation(["projects", "checks"]);
 
   return ({ kind, subject, checkKind }) => {
     switch (kind) {
@@ -103,7 +103,7 @@ function useWording(project: Project, latestRun: GateRun | null): (reason: Reaso
         return {
           detail: subject,
           title: t("attention.kinds.unchecked.title", {
-            check: checkKind ? t(`schedule:checks.${checkKind}`) : ""
+            check: checkKind ? t(`checks:titles.${checkKind}`) : ""
           })
         };
       default:

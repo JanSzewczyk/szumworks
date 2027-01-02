@@ -1445,13 +1445,6 @@ export default interface Resources {
     "changeChecks": "Zmień kontrole projektu {{name}}",
     "changeRoutines": "Zmień prace cykliczne projektu {{name}}",
     "check": "Kontrola",
-    "checks": {
-      "ci": "Czerwone CI na głównej gałęzi",
-      "dependabot": "Czekające PR-y Dependabota",
-      "gate": "Bramka na świeżej głównej gałęzi",
-      "names": "Nieaktualne nazwy agentów",
-      "security": "Alerty bezpieczeństwa"
-    },
     "checksTitle": "Kontrole",
     "days": {
       "1": "Codziennie",

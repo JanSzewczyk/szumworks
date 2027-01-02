@@ -37,7 +37,7 @@ All checks are off in a new project. They are switched on the [page of the Guard
 - A check that cannot run changes nothing and is tried again after an hour.
 - Runs missed during sleep are caught up once.
 - Every run is recorded with its outcome (`ok`, `problem`, `unknown`) and kept for 91 days; older rows are removed when a check next runs.
-- At most two checks run at once in the whole app: one gate and one of the others. The rest wait and are shown as "In the queue".
+- At most two checks run at once in the whole app: one gate and one of the others. The rest wait and are shown as "In the queue". Each of the two takes the first of its kind, so a gate can start before the other checks that came earlier.
 
 ### Guard page
 

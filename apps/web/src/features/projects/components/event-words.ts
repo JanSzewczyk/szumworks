@@ -10,7 +10,7 @@ type GateEvent = Extract<ProjectEvent, { kind: "gate" }>;
 
 /** The words for what happened and when, shared by the list and the project's page. */
 export function useEventWords(now: Date) {
-  const { t } = useTranslation(["projects", "schedule"]);
+  const { t } = useTranslation(["projects", "checks"]);
 
   function gate({ status }: GateEvent): string {
     if (status === GateStatus.PASSED) return t("events.gatePassed");
@@ -26,7 +26,7 @@ export function useEventWords(now: Date) {
         case ProjectEventKind.GATE:
           return gate(event);
         case ProjectEventKind.CHECK:
-          return t("latest.check", { check: t(`schedule:checks.${event.checkKind}`) });
+          return t("latest.check", { check: t(`checks:titles.${event.checkKind}`) });
         default:
           return t("latest.task");
       }
@@ -43,7 +43,7 @@ export function useEventWords(now: Date) {
         }
         case ProjectEventKind.CHECK: {
           const fallback = event.outcome === CheckOutcome.UNKNOWN ? t("events.checkUnknown") : t("events.checkProblem");
-          return { more: event.message || fallback, what: t(`schedule:checks.${event.checkKind}`) };
+          return { more: event.message || fallback, what: t(`checks:titles.${event.checkKind}`) };
         }
         default:
           return { more: event.title, what: t("latest.task") };
