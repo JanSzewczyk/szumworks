@@ -3,6 +3,18 @@
   "addProject": "Add project",
   "all": "All",
   "cancel": "Cancel",
+  "configChanges": {
+    "base": "{{name}}: different base",
+    "description": "{{name}}: different description",
+    "joined": "{{name}} joined",
+    "left": "{{name}} left",
+    "limits": "{{name}}: different limits",
+    "model": "{{name}}: model {{from}} → {{to}}",
+    "permissions": "{{name}}: different permissions",
+    "plugin": "Plugin {{name}}: {{from}} → {{to}}",
+    "prompts": "Different engine instructions",
+    "sdk": "Claude Code {{from}} → {{to}}"
+  },
   "failed": "That did not work",
   "folder": "Folder",
   "model": "Model",

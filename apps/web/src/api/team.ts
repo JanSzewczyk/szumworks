@@ -104,3 +104,9 @@ export function saveMemberDefaults(limits: Limits): Promise<Result<Limits>> {
     method: "PUT"
   });
 }
+
+/** Saves the settings of an earlier version as the newest one. */
+export function restoreVersion(id: string, version: number): Promise<Result<Member>> {
+  const path = `${memberPath(id)}/versions/${version}/restore`;
+  return request("Member", path, (body) => MemberSchema.parse(body), { body: {}, method: "POST" });
+}

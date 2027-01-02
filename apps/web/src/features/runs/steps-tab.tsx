@@ -90,9 +90,10 @@ type AttemptProps = {
   events: Array<RunEvent>;
   /** Tells repeated passes of the step apart. */
   numbered: boolean;
+  transcriptHref: string | null;
 };
 
-function Attempt({ step, events, numbered }: AttemptProps) {
+function Attempt({ step, events, numbered, transcriptHref }: AttemptProps) {
   const { t } = useTranslation("runs");
   const round = t("attempt", { attempt: step.attempt, round: step.round + 1 });
   /** Members who share the step are told apart by their names. */
@@ -113,6 +114,11 @@ function Attempt({ step, events, numbered }: AttemptProps) {
       {step.failure ? <FailureAlert failure={step.failure} /> : null}
       <AttemptResult step={step} />
       {step.memberId === null ? null : <RunLog events={events} running={step.status === RunStepStatus.RUNNING} />}
+      {transcriptHref ? (
+        <a className="text-primary-text self-start" href={transcriptHref} rel="noreferrer" target="_blank">
+          {t("transcript")}
+        </a>
+      ) : null}
     </section>
   );
 }
@@ -121,10 +127,12 @@ type StepsTabProps = {
   run: Pick<Run, "flow" | "modulePaths">;
   steps: Array<RunStep>;
   log: Array<RunEvent>;
+  /** The whole session of a step, where it can be read. */
+  transcriptUrl?(step: RunStep): string | null;
 };
 
 /** What happened step by step. It shows the step that runs now until the user picks another one. */
-export function StepsTab({ run, steps, log }: StepsTabProps) {
+export function StepsTab({ run, steps, log, transcriptUrl }: StepsTabProps) {
   const { t } = useTranslation("runs");
   const [picked, setPicked] = React.useState<string | null>(null);
   const views = stepViews(steps, run);
@@ -174,6 +182,7 @@ export function StepsTab({ run, steps, log }: StepsTabProps) {
                 events={log.filter((event) => event.stepId === step.id)}
                 numbered={attempts.length > 1}
                 step={step}
+                transcriptHref={transcriptUrl?.(step) ?? null}
               />
             </React.Fragment>
           ))}

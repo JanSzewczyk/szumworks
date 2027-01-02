@@ -1,11 +1,12 @@
 import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from "@szum-tech/design-system";
 import { RunFlow } from "@szumworks/shared/flow";
-import { type RunDetails, RunStatus } from "@szumworks/shared/run";
+import { EMPTY_OUTCOME, type RunDetails, RunStatus } from "@szumworks/shared/run";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 
 import { stopRun } from "~/api/runs";
 
+import { AfterMerge } from "./after-merge";
 import { ChangesTab } from "./changes-tab";
 import { DocumentsTab } from "./documents-tab";
 import { STOPPABLE } from "./labels";
@@ -14,6 +15,7 @@ import { ResultTab } from "./result-tab";
 import { RunFacts } from "./run-facts";
 import { RunStatus as RunStatusBadge } from "./run-status";
 import { isChange } from "./run-view";
+import { SaveCase } from "./save-case";
 import { StepsTab } from "./steps-tab";
 import { useRunAction, useRunLog } from "./use-run";
 
@@ -29,6 +31,18 @@ function startTab({ documents, run: { flow, status } }: RunDetails): string {
     RunStatus.REPORTED
   ];
   return ready.includes(status) ? "result" : "steps";
+}
+
+/** Only finished changes of the board can be repeated: successes and failures alike. */
+function canBeCase({ run: { flow, status } }: RunDetails): boolean {
+  const finished: Array<RunStatus> = [
+    RunStatus.MERGED,
+    RunStatus.DISCARDED,
+    RunStatus.CLOSED,
+    RunStatus.BLOCKED,
+    RunStatus.STOPPED
+  ];
+  return (flow === RunFlow.TASK || flow === RunFlow.MODULES) && finished.includes(status);
 }
 
 type RunPageProps = {
@@ -54,6 +68,7 @@ export function RunPage({ details }: RunPageProps) {
             <h1 className="text-heading-h1 wrap-anywhere">{run.task.title}</h1>
             <RunStatusBadge status={run.status} />
           </div>
+          {canBeCase(details) ? <SaveCase runId={run.id} /> : null}
           {STOPPABLE.has(run.status) ? (
             <Button loading={stop.isPending} onClick={() => stop.mutate(() => stopRun(run.id))} variant="outline">
               {t("stop")}
@@ -64,6 +79,9 @@ export function RunPage({ details }: RunPageProps) {
       </header>
 
       <NextStep details={details} key={`${run.status}:${steps.at(-1)?.id ?? ""}`} />
+      {run.status === RunStatus.MERGED ? (
+        <AfterMerge outcome={details.outcome ?? EMPTY_OUTCOME} runId={run.id} />
+      ) : null}
 
       <Tabs className="gap-6" onValueChange={setTab} value={tab ?? startTab(details)}>
         <TabsList variant="line">

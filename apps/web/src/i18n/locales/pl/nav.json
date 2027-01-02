@@ -1,11 +1,13 @@
 {
   "dashboard": "Pulpit",
+  "evaluations": "Ewaluacje",
   "flows": "Przepływy",
   "label": "Menu główne",
   "projects": "Projekty",
   "runs": "Przebiegi",
   "schedule": "Harmonogram",
   "settings": "Ustawienia",
+  "statistics": "Statystyki",
   "tasks": "Zadania",
   "team": "Zespół"
 }

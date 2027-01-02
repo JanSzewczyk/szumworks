@@ -1,15 +1,18 @@
 import type { Run } from "@szumworks/shared/run";
 import type { Result } from "@szumworks/shared/service-error";
+import type { StatisticsFilter } from "@szumworks/shared/statistics";
 import { focusManager, QueryClient, queryOptions } from "@tanstack/react-query";
 
 import { getBoard, getTaskCard } from "./board";
 import { listChecks } from "./checks";
 import { getClaudeUsage } from "./claude-usage";
+import { getCaseDraft, getEvaluation, getEvaluations, TRIAL_RUNS } from "./evaluations";
 import { getFactory, listRoutines } from "./factory";
 import { getIdentity } from "./identity";
 import { getLanguageSetting } from "./language";
 import { getProject, listProfiles, listProjects } from "./projects";
 import { getRun, getRunDiff, listRuns } from "./runs";
+import { getMemberStatistics, getStatistics } from "./statistics";
 import { getSystemStatus } from "./system";
 import { listTasks } from "./tasks";
 import { getAgentCatalog, getMemberDefaults, getNameCheck, getTeam, listTemplates } from "./team";
@@ -61,15 +64,29 @@ export function live(intervalMs: number | null) {
  */
 export const queries = {
   board: () => queryOptions({ queryFn: () => unwrap(getBoard()), queryKey: ["board"] }),
+  caseDraft: (runId: string) =>
+    queryOptions({
+      meta: { isExtra: true },
+      queryFn: () => unwrap(getCaseDraft(runId)),
+      queryKey: ["case-draft", runId]
+    }),
   catalog: () => queryOptions({ queryFn: () => unwrap(getAgentCatalog()), queryKey: ["catalog"] }),
   checks: () => queryOptions({ queryFn: () => unwrap(listChecks()), queryKey: ["checks"] }),
   /** `isExtra`: a failed refresh says nothing about the page, so `StaleNotice` skips it. */
   claudeUsage: () =>
     queryOptions({ meta: { isExtra: true }, queryFn: () => unwrap(getClaudeUsage()), queryKey: ["claude-usage"] }),
+  evaluation: (id: string) => queryOptions({ queryFn: () => unwrap(getEvaluation(id)), queryKey: ["evaluations", id] }),
+  evaluations: () => queryOptions({ queryFn: () => unwrap(getEvaluations()), queryKey: ["evaluations"] }),
   factory: () => queryOptions({ queryFn: () => unwrap(getFactory()), queryKey: ["factory"] }),
   identity: () => queryOptions({ queryFn: () => unwrap(getIdentity()), queryKey: ["identity"] }),
   language: () => queryOptions({ queryFn: () => unwrap(getLanguageSetting()), queryKey: ["language"] }),
   memberDefaults: () => queryOptions({ queryFn: () => unwrap(getMemberDefaults()), queryKey: ["member-defaults"] }),
+  memberStatistics: (id: string) =>
+    queryOptions({
+      meta: { isExtra: true },
+      queryFn: () => unwrap(getMemberStatistics(id)),
+      queryKey: ["member-statistics", id]
+    }),
   nameCheck: () => queryOptions({ queryFn: () => unwrap(getNameCheck()), queryKey: ["name-check"] }),
   profiles: () => queryOptions({ queryFn: () => unwrap(listProfiles()), queryKey: ["profiles"] }),
   project: (id: string) => queryOptions({ queryFn: () => unwrap(getProject(id)), queryKey: ["projects", id] }),
@@ -84,6 +101,8 @@ export const queries = {
       queryKey: ["run-diff", id, headCommit]
     }),
   runs: () => queryOptions({ queryFn: () => unwrap(listRuns()), queryKey: ["runs"] }),
+  statistics: (filter: StatisticsFilter) =>
+    queryOptions({ queryFn: () => unwrap(getStatistics(filter)), queryKey: ["statistics", filter] }),
   systemStatus: () => queryOptions({ queryFn: () => unwrap(getSystemStatus()), queryKey: ["system-status"] }),
   /** Not kept after the panel closes: the publish dialog has to show the card as it is. */
   taskCard: (taskId: string) =>
@@ -95,5 +114,13 @@ export const queries = {
   tasks: () => queryOptions({ queryFn: () => unwrap(listTasks()), queryKey: ["tasks"] }),
   team: (projectId: string) =>
     queryOptions({ queryFn: () => unwrap(getTeam(projectId)), queryKey: ["team", projectId] }),
-  templates: () => queryOptions({ queryFn: () => unwrap(listTemplates()), queryKey: ["templates"] })
+  templates: () => queryOptions({ queryFn: () => unwrap(listTemplates()), queryKey: ["templates"] }),
+  trialDiff: ({ id, headCommit }: Run) =>
+    queryOptions({
+      meta: { isExtra: true },
+      queryFn: () => unwrap(getRunDiff(id, TRIAL_RUNS)),
+      queryKey: ["run-diff", id, headCommit]
+    }),
+  trialRun: (id: string) =>
+    queryOptions({ queryFn: () => unwrap(getRun(id, TRIAL_RUNS)), queryKey: ["trial-runs", id] })
 };

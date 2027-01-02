@@ -23,8 +23,9 @@ const RECONNECT_MS = 3000;
 /** A new connection gets the whole log at once; the page draws it once. */
 const BATCH_MS = 100;
 
-function runPath(id: string): string {
-  return `${ApiPath.RUNS}/${encodeURIComponent(id)}`;
+/** `root` is where runs of another kind are read from: trials of evaluations have their own. */
+function runPath(id: string, root: string = ApiPath.RUNS): string {
+  return `${root}/${encodeURIComponent(id)}`;
 }
 
 function act(path: string, body: unknown = {}): Promise<Result<Run>> {
@@ -35,12 +36,12 @@ export function listRuns(): Promise<Result<Array<RunSummary>>> {
   return request("Runs", ApiPath.RUNS, (body) => RunListSchema.parse(body));
 }
 
-export function getRun(id: string): Promise<Result<RunDetails>> {
-  return request("Run", runPath(id), (body) => RunDetailsSchema.parse(body));
+export function getRun(id: string, root?: string): Promise<Result<RunDetails>> {
+  return request("Run", runPath(id, root), (body) => RunDetailsSchema.parse(body));
 }
 
-export function getRunDiff(id: string): Promise<Result<Array<FileChange>>> {
-  return request("Changes", `${runPath(id)}/diff`, (body) => FileChangeListSchema.parse(body));
+export function getRunDiff(id: string, root?: string): Promise<Result<Array<FileChange>>> {
+  return request("Changes", `${runPath(id, root)}/diff`, (body) => FileChangeListSchema.parse(body));
 }
 
 /** Address of a screenshot the run keeps as evidence. */
@@ -80,14 +81,14 @@ type RunWatcher = {
 };
 
 /** Follows a run until the returned function is called. */
-export function watchRun(id: string, { onLog, onChange }: RunWatcher): () => void {
+export function watchRun(id: string, { onLog, onChange }: RunWatcher, root?: string): () => void {
   let source: EventSource | null = null;
   let reconnect: ReturnType<typeof setTimeout> | undefined;
   let flush: ReturnType<typeof setTimeout> | undefined;
   let batch: Array<RunEvent> = [];
 
   function connect(): void {
-    source = new EventSource(`${runPath(id)}/events`);
+    source = new EventSource(`${runPath(id, root)}/events`);
     source.addEventListener("log", ({ data }: MessageEvent<string>) => {
       batch.push(RunEventSchema.parse(JSON.parse(data)));
       flush ??= setTimeout(() => {

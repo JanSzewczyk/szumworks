@@ -111,13 +111,15 @@ function FileDiff({ file }: FileDiffProps) {
 
 type ChangesTabProps = {
   run: Run;
+  /** Where the diff comes from; runs of trials have their own. */
+  query?: typeof queries.runDiff;
 };
 
 /** What the run changed against the commit it started from. */
-export function ChangesTab({ run }: ChangesTabProps) {
+export function ChangesTab({ run, query = queries.runDiff }: ChangesTabProps) {
   const { t } = useTranslation(["runs", "app"]);
   const [selected, setSelected] = React.useState<string>();
-  const { data: changes, error, refetch } = useQuery(queries.runDiff(run));
+  const { data: changes, error, refetch } = useQuery(query(run));
 
   if (error) {
     return (

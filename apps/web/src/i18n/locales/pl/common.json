@@ -3,6 +3,18 @@
   "addProject": "Dodaj projekt",
   "all": "Wszystkie",
   "cancel": "Anuluj",
+  "configChanges": {
+    "base": "{{name}}: inna baza",
+    "description": "{{name}}: inny opis",
+    "joined": "{{name}}: w zespole",
+    "left": "{{name}}: poza zespołem",
+    "limits": "{{name}}: inne limity",
+    "model": "{{name}}: model {{from}} → {{to}}",
+    "permissions": "{{name}}: inne uprawnienia",
+    "plugin": "Plugin {{name}}: {{from}} → {{to}}",
+    "prompts": "Inne instrukcje silnika",
+    "sdk": "Claude Code {{from}} → {{to}}"
+  },
   "failed": "Nie udało się",
   "folder": "Folder",
   "model": "Model",

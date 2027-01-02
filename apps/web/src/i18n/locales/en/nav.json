@@ -1,11 +1,13 @@
 {
   "dashboard": "Dashboard",
+  "evaluations": "Evaluations",
   "flows": "Flows",
   "label": "Main menu",
   "projects": "Projects",
   "runs": "Runs",
   "schedule": "Schedule",
   "settings": "Settings",
+  "statistics": "Statistics",
   "tasks": "Tasks",
   "team": "Team"
 }

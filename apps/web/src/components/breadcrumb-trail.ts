@@ -38,6 +38,25 @@ export function breadcrumbTrail(path: string, params: TrailParams, names: TrailN
       return [{ label: i18next.t("nav:runs") }];
     case "/runs/$runId":
       return [{ label: i18next.t("nav:runs"), link: { to: "/runs" } }, ...named(names.run)];
+    case "/statistics":
+      return [{ label: i18next.t("nav:statistics") }];
+    case "/evaluations":
+      return [{ label: i18next.t("nav:evaluations") }];
+    case "/evaluations/new":
+      return [
+        { label: i18next.t("nav:evaluations"), link: { to: "/evaluations" } },
+        { label: i18next.t("evaluations:new") }
+      ];
+    case "/evaluations/$evaluationId":
+      return [
+        { label: i18next.t("nav:evaluations"), link: { to: "/evaluations" } },
+        { label: i18next.t("evaluations:variants") }
+      ];
+    case "/evaluations/runs/$runId":
+      return [
+        { label: i18next.t("nav:evaluations"), link: { to: "/evaluations" } },
+        { label: i18next.t("evaluations:run") }
+      ];
     case "/schedule":
       return [{ label: i18next.t("nav:schedule") }];
     case "/flows":

@@ -19,6 +19,8 @@ type ConfirmButtonProps = {
   description: string;
   /** The view's main action instead of one that takes something away. */
   primary?: boolean;
+  /** An action that takes nothing away and is not the view's main one. */
+  harmless?: boolean;
   disabled?: boolean;
   onConfirm(): void;
 };
@@ -28,6 +30,7 @@ export function ConfirmButton({
   title,
   description,
   primary = false,
+  harmless = false,
   disabled = false,
   onConfirm
 }: ConfirmButtonProps) {
@@ -46,7 +49,7 @@ export function ConfirmButton({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
-          <AlertDialogAction onClick={onConfirm} variant={primary ? "default" : "error"}>
+          <AlertDialogAction onClick={onConfirm} variant={primary || harmless ? "default" : "error"}>
             {label}
           </AlertDialogAction>
         </AlertDialogFooter>
