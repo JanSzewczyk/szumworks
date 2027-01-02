@@ -406,7 +406,7 @@ const teamRoute = createRoute({
   getParentRoute: () => rootRoute,
   loader: async () => {
     const [first] = await load(projectsQueryOptions());
-    if (first) throw redirect({ params: { projectId: first.id }, to: "/team/$projectId" });
+    if (first) throw redirect({ params: { projectId: first.id }, to: "/projects/$projectId/team" });
   },
   path: "/team"
 });
@@ -427,7 +427,7 @@ const projectTeamRoute = createRoute({
       load(factoryQueryOptions()),
       load(runsQueryOptions())
     ]),
-  path: "/team/$projectId"
+  path: "/projects/$projectId/team"
 });
 
 /** What a member form needs besides the member. */
@@ -446,7 +446,7 @@ const newMemberRoute = createRoute({
   },
   getParentRoute: () => rootRoute,
   loader: ({ params }) => loadMemberData(params.projectId),
-  path: "/team/$projectId/new"
+  path: "/projects/$projectId/team/new"
 });
 
 const memberRoute = createRoute({
@@ -458,6 +458,31 @@ const memberRoute = createRoute({
   getParentRoute: () => rootRoute,
   loader: ({ params }) =>
     Promise.all([loadMemberData(params.projectId), load(teamQueryOptions(params.projectId)), load(runsQueryOptions())]),
+  path: "/projects/$projectId/team/$memberId"
+});
+
+/** Where the team of a project used to be: a saved address still leads to it. */
+const oldProjectTeamRoute = createRoute({
+  beforeLoad: ({ params }) => {
+    throw redirect({ params, to: "/projects/$projectId/team" });
+  },
+  getParentRoute: () => rootRoute,
+  path: "/team/$projectId"
+});
+
+const oldNewMemberRoute = createRoute({
+  beforeLoad: ({ params }) => {
+    throw redirect({ params, to: "/projects/$projectId/team/new" });
+  },
+  getParentRoute: () => rootRoute,
+  path: "/team/$projectId/new"
+});
+
+const oldMemberRoute = createRoute({
+  beforeLoad: ({ params }) => {
+    throw redirect({ params, to: "/projects/$projectId/team/$memberId" });
+  },
+  getParentRoute: () => rootRoute,
   path: "/team/$projectId/$memberId"
 });
 
@@ -540,10 +565,13 @@ export const router = createRouter({
     projectsRoute,
     newProjectRoute,
     projectRoute,
-    teamRoute,
     projectTeamRoute,
     newMemberRoute,
     memberRoute,
+    teamRoute,
+    oldProjectTeamRoute,
+    oldNewMemberRoute,
+    oldMemberRoute,
     templateRoute,
     catalogRoute,
     settingsRoute

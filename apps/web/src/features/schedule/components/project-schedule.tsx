@@ -56,7 +56,7 @@ function ProblemLink({ check }: Pick<CheckItemProps, "check">) {
   if (check.kind === CheckKind.NAMES && check.outcome === CheckOutcome.PROBLEM) {
     return (
       <Button asChild size="sm" variant="ghost">
-        <Link params={{ projectId: check.projectId }} to="/team/$projectId">
+        <Link params={{ projectId: check.projectId }} to="/projects/$projectId/team">
           {t("viewTeam")}
         </Link>
       </Button>

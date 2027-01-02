@@ -284,7 +284,9 @@ Data:
 ## 2. Project team under the project
 
 - Move today's project team, new member and member pages to the new routes, without a visual change. Link them from the
-  project page.
+  project page: a button in its header.
+- The sidebar marks "Projects" on these pages, as their address and breadcrumbs say, also after a click on "Team", which
+  leads to the first project until step 10.
 - The foreman card stays here until step 7, the guard card until step 9: their switches move to the new pages.
 
 ## 3. Global list and agent page
@@ -349,7 +351,8 @@ Data:
   differences. Member pages stay at `/projects/$projectId/team/$memberId`.
 - "Add agent" offers the global agents first, then this repository's own subagents. Crew, triage, hunter and the team proposal
   keep their actions.
-- `/projects/$projectId/team` redirects to the tab. Remove `member-card.tsx`.
+- `/projects/$projectId/team` redirects to the tab. Remove `member-card.tsx` and the button "Team" in the
+  project header, which leads to the team until then.
 
 ## 8. Work tab
 

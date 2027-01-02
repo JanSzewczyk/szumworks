@@ -98,7 +98,7 @@ The repository, modules and lines cards each have an edit dialog. A save reads t
 
 The description is the one written in the configuration, or else GitHub's. The header links the repository and the homepage GitHub names. With the folder missing the overview has no commits, chart or events.
 
-"Add task" in the header opens a new task on the board with the project chosen. The header menu scans again, switches the project off or on, and removes it.
+"Team" in the header opens the project's team, `/projects/$projectId/team`. "Add task" opens a new task on the board with the project chosen. The header menu scans again, switches the project off or on, and removes it.
 
 Links from the overview to tasks and runs ("All runs" next to the activity chart, absent with the folder missing) open those pages narrowed to the project.
 

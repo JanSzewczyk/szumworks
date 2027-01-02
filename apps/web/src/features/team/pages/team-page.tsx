@@ -124,7 +124,7 @@ export function TeamPage({ projectId, fallback }: TeamPageProps) {
 
   const addMember = (
     <Button asChild variant={members.length === 0 ? "outline" : "default"}>
-      <Link params={{ projectId: project.id }} to="/team/$projectId/new">
+      <Link params={{ projectId: project.id }} to="/projects/$projectId/team/new">
         <PlusIcon />
         {t("addMember")}
       </Link>
@@ -141,7 +141,7 @@ export function TeamPage({ projectId, fallback }: TeamPageProps) {
         <div className="w-64">
           <SelectField
             label={t("common:project")}
-            onValueChange={(projectId) => void navigate({ params: { projectId }, to: "/team/$projectId" })}
+            onValueChange={(projectId) => void navigate({ params: { projectId }, to: "/projects/$projectId/team" })}
             options={projects.map((item) => ({ label: item.name, value: item.id }))}
             value={project.id}
           />

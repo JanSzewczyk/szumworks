@@ -31,7 +31,7 @@ export function NewMemberPage({ projectId }: { projectId: string }) {
   const navigate = useNavigate();
   const data = useMemberData(projectId);
   const add = useAddMember(projectId, {
-    onAdded: () => navigate({ params: { projectId }, to: "/team/$projectId" })
+    onAdded: () => navigate({ params: { projectId }, to: "/projects/$projectId/team" })
   });
 
   return (
@@ -83,7 +83,7 @@ function MemberEditor({ member, ...data }: PageData & { member: Member }) {
 
   const remove = useRemoveMember({
     memberId: member.id,
-    onRemoved: () => navigate({ params: { projectId: data.project.id }, to: "/team/$projectId" }),
+    onRemoved: () => navigate({ params: { projectId: data.project.id }, to: "/projects/$projectId/team" }),
     projectId: data.project.id
   });
 
