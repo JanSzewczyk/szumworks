@@ -1,0 +1,29 @@
+# Data model
+
+SQLite (WAL, foreign keys on). Schema: [db/schema.ts](../../apps/server/src/db/schema.ts); migrations in [drizzle/](../../apps/server/drizzle/).
+
+## Tables
+
+| Area | Tables |
+| --- | --- |
+| App | `settings`, `process_groups` |
+| Projects | `projects`, `modules`, `gate_runs` |
+| Team | `member_templates`, `members`, `member_versions`, `config_versions` |
+| Tasks and board | `tasks`, `task_history`, `cards` |
+| Features | `features`, `documents` |
+| Checks and routines | `checks`, `routines`, `routine_cards` |
+| Runs | `runs`, `run_steps`, `run_events`, `run_costs`, `run_evidence`, `run_questions`, `run_decisions`, `run_outcomes`, `review_notes` |
+| Factory | `flow_versions`, `autonomy`, `automatic_merges`, `discovery`, `improvements` |
+| Evaluations | `eval_cases`, `evaluations`, `eval_trials` |
+
+## Design choices
+
+- Runs outlive tasks, members and projects: they hold plain ids and snapshots, so statistics stay complete.
+- A member's scope and module paths are plain values.
+- `cards` has no foreign key: a removed task must still be removed from the board.
+- `run_costs` is what the daily budget reads.
+- Trials live in a separate database inside `evals/`.
+
+## Files
+
+See [data and troubleshooting](../operations/data-and-troubleshooting.md#data-folder).
