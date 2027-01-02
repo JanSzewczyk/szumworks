@@ -7,8 +7,6 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableHead,
-  TableHeader,
   TableRow
 } from "@szum-tech/design-system";
 import type { Project } from "@szumworks/shared/project";
@@ -19,6 +17,7 @@ import { PlayIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { formatTime } from "./labels";
+import { ScheduleHeader } from "./schedule-header";
 
 /** A select cannot hold an empty value. */
 const AUTOMATIC = "auto";
@@ -33,10 +32,10 @@ type MemberCellProps = {
 /** Who does it: a member whose role fits, or Szumworks itself. */
 function MemberCell({ routine, members, label, onChange }: MemberCellProps) {
   const { t } = useTranslation("schedule");
-  const roles = ROUTINE_ROLES[routine.kind];
-  if (roles.length === 0) return <span className="text-mute">{t("noModel")}</span>;
+  const roles = new Set(ROUTINE_ROLES[routine.kind]);
+  if (roles.size === 0) return <span className="text-mute">{t("noModel")}</span>;
 
-  const fitting = members.filter((member) => member.enabled && roles.includes(member.settings.role));
+  const fitting = members.filter((member) => member.enabled && roles.has(member.settings.role));
   if (fitting.length === 0) {
     return (
       <Button asChild className="text-primary-text px-0" size="sm" variant="link">
@@ -77,7 +76,7 @@ type RoutinesTableProps = {
 
 /** Work the factory does in a project at regular intervals. */
 export function RoutinesTable({ project, routines, members, pending, onConfigure, onRun }: RoutinesTableProps) {
-  const { t } = useTranslation(["schedule", "common"]);
+  const { t } = useTranslation("schedule");
 
   function configure(routine: Routine, patch: Partial<RoutineSettings>): void {
     const { enabled, intervalDays, memberId } = routine;
@@ -86,18 +85,7 @@ export function RoutinesTable({ project, routines, members, pending, onConfigure
 
   return (
     <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>{t("routine")}</TableHead>
-          <TableHead>{t("enabled")}</TableHead>
-          <TableHead>{t("frequency")}</TableHead>
-          <TableHead>{t("member")}</TableHead>
-          <TableHead>{t("lastRun")}</TableHead>
-          <TableHead>
-            <span className="sr-only">{t("common:actions")}</span>
-          </TableHead>
-        </TableRow>
-      </TableHeader>
+      <ScheduleHeader columns={[t("routine"), t("enabled"), t("frequency"), t("member"), t("lastRun")]} />
       <TableBody>
         {routines.map((routine) => {
           const label = `${t(`routines.${routine.kind}.title`)}, ${project.name}`;

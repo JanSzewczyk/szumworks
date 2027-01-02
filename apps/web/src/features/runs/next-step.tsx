@@ -25,7 +25,8 @@ import {
   type Run,
   type RunDetails,
   type RunQuestion,
-  RunStatus
+  RunStatus,
+  type RunStep
 } from "@szumworks/shared/run";
 import type { Result } from "@szumworks/shared/service-error";
 import { CircleAlertIcon, ExternalLinkIcon } from "lucide-react";
@@ -314,6 +315,46 @@ function PausedPanel({ run, act, pending }: ActionProps) {
   );
 }
 
+type WorkingNowProps = {
+  step: RunStep | undefined;
+};
+
+function WorkingNow({ step }: WorkingNowProps) {
+  const { t } = useTranslation("runs");
+
+  return (
+    <Item role="status" variant="muted">
+      <ItemMedia>
+        <Spinner />
+      </ItemMedia>
+      <ItemContent>
+        <ItemTitle>
+          {step
+            ? step.memberName
+              ? t("now", { member: step.memberName, step: t(`steps.${step.kind}`) })
+              : t(`steps.${step.kind}`)
+            : t("starting")}
+        </ItemTitle>
+      </ItemContent>
+    </Item>
+  );
+}
+
+type FinishedProps = {
+  run: Run;
+  /** One of those after which nothing more happens. */
+  status: "closed" | "discarded" | "merged" | "reported";
+};
+
+function Finished({ run, status }: FinishedProps) {
+  const { t } = useTranslation("runs");
+  const isDroppedReport = status === RunStatus.DISCARDED && !makesChange(run.flow);
+
+  return (
+    <p className="text-body-default">{isDroppedReport ? t("finished.reportDiscarded") : t(`finished.${status}`)}</p>
+  );
+}
+
 type NextStepProps = {
   details: RunDetails;
 };
@@ -328,25 +369,8 @@ export function NextStep({ details }: NextStepProps) {
   const props = { act, openedAt, pending, run };
 
   switch (run.status) {
-    case RunStatus.RUNNING: {
-      const step = steps.at(-1);
-      return (
-        <Item role="status" variant="muted">
-          <ItemMedia>
-            <Spinner />
-          </ItemMedia>
-          <ItemContent>
-            <ItemTitle>
-              {step
-                ? step.memberName
-                  ? t("now", { member: step.memberName, step: t(`steps.${step.kind}`) })
-                  : t(`steps.${step.kind}`)
-                : t("starting")}
-            </ItemTitle>
-          </ItemContent>
-        </Item>
-      );
-    }
+    case RunStatus.RUNNING:
+      return <WorkingNow step={steps.at(-1)} />;
     case RunStatus.WAITING_ANSWER: {
       const question = questions.findLast((item) => item.answer === null);
       return question ? <QuestionPanel key={question.id} question={question} {...props} /> : null;
@@ -363,13 +387,7 @@ export function NextStep({ details }: NextStepProps) {
       return <PausedPanel {...props} />;
     case RunStatus.WAITING_SLOT:
       return <Panel description={hold ? t(`holds.${hold}`) : undefined} title={t("paused.slot")} />;
-    case RunStatus.DISCARDED:
-      return (
-        <p className="text-body-default">
-          {makesChange(run.flow) ? t("finished.discarded") : t("finished.reportDiscarded")}
-        </p>
-      );
     default:
-      return <p className="text-body-default">{t(`finished.${run.status}`)}</p>;
+      return <Finished run={run} status={run.status} />;
   }
 }
