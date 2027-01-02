@@ -8,16 +8,28 @@
   "checking": "Checking",
   "factoryOff": "Factory off",
   "label": "Work of the Foreman and the Guard",
+  "move": "Move: {{work}}, {{project}}",
+  "moving": {
+    "cancelled": "Cancelled. {{work}} is back at position {{position}} of {{total}}.",
+    "dropped": "Dropped {{work}} at position {{position}} of {{total}}.",
+    "grabbed": "Grabbed {{work}}, position {{position}} of {{total}}.",
+    "instructions": "To pick up the work, press Space or Enter. Use the up and down arrow keys to move it, Space or Enter to drop it, or Escape to cancel.",
+    "moved": "{{work}}, position {{position}} of {{total}}.",
+    "role": "handle for moving"
+  },
   "nothing": "Nothing is waiting",
   "offHint": "The Foreman's work does not start by itself. The Guard's checks go on.",
+  "order": "Order",
   "priority": "Priority",
   "queue": "Queue",
   "queued": "In the queue",
+  "restoreOrder": "Restore order",
   "seeQueue": "See the queue",
   "state": "State",
   "task": "Task",
   "toForeman": "Go to the Foreman",
   "toQueue": "To the queue",
   "toQueueOf": "To the queue: {{check}}, {{project}}",
+  "unpin": "Unpin: {{work}}, {{project}}",
   "work": "Work"
 }

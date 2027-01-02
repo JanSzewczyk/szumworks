@@ -82,7 +82,7 @@ numbered sections below.
 | 12 | Server: the guard's queue as one array, `GET /api/work` | 8 | [57](https://github.com/JanSzewczyk/szumworks/pull/57) |
 | 13 | Tab "Work" with the table, "See the queue" on both overviews | 8 | [58](https://github.com/JanSzewczyk/szumworks/pull/58) |
 | 14 | Server: saved order, `PUT /api/work/order`, used by the foreman and the guard | 8 | [59](https://github.com/JanSzewczyk/szumworks/pull/59) |
-| 15 | Reordering by dragging, pins, "Restore order" | 8 | |
+| 15 | Reordering by dragging, pins, "Restore order" | 8 | [60](https://github.com/JanSzewczyk/szumworks/pull/60) |
 | 16 | Editing and deleting an agent | 4 | |
 | 17 | Dialog "Add agent" | 4 | |
 | 18 | Tab "Team" on the project page | 7 | |
@@ -183,8 +183,10 @@ a routine or a check), agent, project, state, time or action. A click on a row o
 
 - Built as one `Table` with a `TableBody` per group; only the one of the queue is a `SortableContent asChild`, so nothing can be
   dropped outside the queue and the columns stay aligned.
-- Why a queued row waits is in a tooltip on its state, below 1024 px on the icon. On hold the reason is always visible.
-- Below 1024 px the agent, the project and the state text go under the name, and the first column has the icon of the state.
+- Why a queued row waits is in a tooltip on its state. Below 1024 px it stands under the name, because a tooltip cannot be
+  opened by touch. On hold the reason is always visible.
+- Below 1024 px the agent, the project and the state text go under the name, and the first column has the icon of the state. A
+  row with a handle has the handle there instead, and no text "In the queue".
 - No filter by agent: dragging in a filtered list would be ambiguous.
 - Nothing to show: `Empty` with "Nothing is waiting".
 - A working run that waits for an answer has the hand, one that waits for the limit of Claude the pause; neither has a time.
@@ -225,12 +227,16 @@ a routine or a check), agent, project, state, time or action. A click on a row o
   order they were first set up, not by their hour.
 - Dropping a row fixes the order from the top down to that row, for both agents: these rows get a pin. Everything below stays
   automatic, and new work joins there, also when its priority is high.
-- The pin button of a row removes only its own pin. "Restore order" removes all pins and is shown only when there is one.
+- The pin button of a row removes only its own pin. "Restore order" removes all pins and is shown only when there is one. A
+  fixed row on hold has no pin, because its last column has a button, but it counts for "Restore order".
+- After a pin is removed only the server knows the automatic place, so the row moves when it answers.
 - The order does not go around limits, switches, a red gate or the order of slices.
 - Runs waiting for room (`waiting-slot`) come first and have no handle: they have already started and keep their place.
 - With the factory off the order can still be set; the foreman uses it after switching on.
-- Dragging uses `Sortable` from the design system: `SortableContent`, a handle with an `aria-label`, `getItemLabel`, translated
-  `accessibility` texts. It works with the keyboard and by touch.
+- Dragging uses `Sortable` from the design system: `SortableContent`, a handle with an `aria-label`, translated `accessibility`
+  texts, which replace `getItemLabel`. It works with the keyboard and by touch. Without a `SortableOverlay`: the row itself
+  moves.
+- The list does not change during a drag and while the order is saved. A refused save puts the row back.
 
 Server:
 
@@ -411,7 +417,7 @@ Data:
 ## 8. Work tab
 
 - Tab "Work" on `/team`, for both agents: `GET /api/work`, the table, then the order (`PUT /api/work/order`) with handles
-  and pins. The server part of the order came in step 14; until step 15 the table has no handles.
+  and pins. The server part of the order came in step 14, the handles and pins in step 15.
 - "See the queue" on both overviews.
 
 ## Updates elsewhere

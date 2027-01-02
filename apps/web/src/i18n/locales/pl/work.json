@@ -8,16 +8,28 @@
   "checking": "Sprawdza",
   "factoryOff": "Fabryka wyłączona",
   "label": "Praca Brygadzisty i Strażnika",
+  "move": "Przesuń: {{work}}, {{project}}",
+  "moving": {
+    "cancelled": "Anulowano. {{work}} wraca na miejsce {{position}} z {{total}}.",
+    "dropped": "Upuszczono: {{work}}, miejsce {{position}} z {{total}}.",
+    "grabbed": "Podniesiono: {{work}}, miejsce {{position}} z {{total}}.",
+    "instructions": "Aby podnieść pracę, naciśnij spację lub Enter. Przesuwaj ją strzałkami w górę i w dół, upuść spacją lub Enterem, a Escape anuluje.",
+    "moved": "{{work}}, miejsce {{position}} z {{total}}.",
+    "role": "uchwyt do przesuwania"
+  },
   "nothing": "Nic nie czeka",
   "offHint": "Prace Brygadzisty nie ruszą same. Kontrole Strażnika działają dalej.",
+  "order": "Kolejność",
   "priority": "Priorytet",
   "queue": "Kolejka",
   "queued": "W kolejce",
+  "restoreOrder": "Przywróć kolejność",
   "seeQueue": "Zobacz kolejkę",
   "state": "Stan",
   "task": "Zadanie",
   "toForeman": "Przejdź do Brygadzisty",
   "toQueue": "Do kolejki",
   "toQueueOf": "Do kolejki: {{check}}, {{project}}",
+  "unpin": "Odepnij: {{work}}, {{project}}",
   "work": "Praca"
 }

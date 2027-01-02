@@ -135,12 +135,22 @@ An agent is defined once for the whole app; a member is that agent in one projec
 | Rows, from the top | What they are | Last column |
 | --- | --- | --- |
 | Working | Runs that take a place, with their step, and checks under way | How long the step or the check takes. A run that waits for an answer or for the limit of Claude has none |
-| In the queue | What starts by itself: runs that wait for a place again, checks, recurring work whose time has come, ready tasks | |
+| In the queue | What starts by itself: runs that wait for a place again, checks, recurring work whose time has come, ready tasks | The pin of a row whose place is fixed |
 | On hold | Ready tasks that need a change, with the reason | A link to where it can be changed, where the app can help |
 | Planned | The five earliest checks, with their hour. One whose hour has passed starts soon | "To the queue" puts the check in the queue without waiting for its hour |
 
-- Why a row waits in the queue shows on hover and focus.
+- Why a row waits in the queue shows on hover and focus, and on a narrow screen under its name.
 - With the factory off the foreman's tasks and recurring work have the state "Factory off". The checks go on, and so does a run that has already begun.
+
+#### Order of the queue
+
+The user drags a row of the queue by its handle: with the mouse, by touch after a short hold, or with the keyboard (Space or Enter, the arrow keys, Escape to give up). A run that waits for a place again has no handle and stays first.
+
+- Dropping a row fixes the order from the top down to it, for both agents, and these rows get a pin. What is below stays in the automatic order, and new work joins there.
+- The pin lets go of its own row only. "Restore order" lets go of all of them, also of fixed work on hold, and shows only when something is fixed.
+- The list stands still during a drag. Work that starts meanwhile leaves the queue when the row is dropped.
+- The row stays where it was dropped while the order is saved. A refused save puts it back and says why.
+- The order can be set with the factory off. What it changes, and when a fixed place ends: [Order of work](../architecture/api.md#order-of-work).
 
 `/team/$agentId` shows what an agent is set to, with the defaults filled in, and the projects it works in. "Edit" opens `/team/templates/$templateId`.
 

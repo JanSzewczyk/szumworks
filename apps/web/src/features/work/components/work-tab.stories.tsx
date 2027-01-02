@@ -8,6 +8,7 @@ import preview from "#.storybook/preview";
 import { withRouter } from "#.storybook/with-router";
 
 import { workItem } from "~/test/work-story-data";
+import type { WorkOrder } from "../mutations/use-work-order";
 import { WorkTab } from "./work-tab";
 
 const NOW = new Date(2027, 0, 2, 21, 30);
@@ -104,17 +105,28 @@ const WORK = [
   ...PLANNED
 ];
 
+const PINNED = [
+  check("security", "Security alerts", { isPinned: true }),
+  workItem({ isPinned: true, taskId: "form", title: "Validate the contact form" }),
+  workItem({ taskId: "export", title: "Export to PDF" }),
+  workItem({ isPinned: true, reason: "line-off", state: "on-hold", taskId: "shortcuts", title: "Shortcuts" })
+];
+
+function orderOf(work: WorkOrder["work"]): WorkOrder {
+  return { onDragEnd: fn(), onDragStart: fn(), onMove: fn(), onRestore: fn(), onUnpin: fn(), work };
+}
+
 const meta = preview.meta({
   args: {
     isFactoryOn: true,
     now: NOW,
     onQueue: fn(),
+    order: orderOf(WORK),
     /** Only what the table reads. */
     projects: ["store", "shop"].map((name) => ({ id: name, lines: DEFAULT_LINES, name })) as Array<Project>,
     queueing: null,
     runs: [] as Array<RunSummary>,
-    tasks: [] as Array<Task>,
-    work: WORK
+    tasks: [] as Array<Task>
   },
   component: WorkTab,
   decorators: [
@@ -133,7 +145,7 @@ EveryState.test("Keeps the order of the server in one table, a body for each sta
   const [, ...groups] = canvas.getAllByRole("rowgroup");
 
   await expect(canvas.getAllByRole("table")).toHaveLength(1);
-  await expect(groups.map((group) => group.querySelectorAll("tr").length)).toEqual([4, 5, 1, 3]);
+  await expect(groups.map((group) => group.querySelectorAll("tr").length)).toEqual([4, 2, 3, 1, 3]);
   await expect(canvas.getAllByRole("row")[1]).toHaveTextContent(
     /Filter invoices by date.*Foreman.*store.*Build.*12 min/
   );
@@ -145,6 +157,15 @@ EveryState.test("A run that waits for an answer or a limit counts no time", asyn
     /Waiting for an answer$/
   );
   await expect(canvas.getByRole("row", { name: /Test the CSV export/ })).toHaveTextContent(/Waiting for the limit$/);
+});
+
+EveryState.test("Only work that waits and has not begun has a handle", async ({ canvas }) => {
+  await expect(canvas.getAllByRole("button", { name: /^Move: / }).map((handle) => handle.ariaLabel)).toEqual([
+    "Move: Security alerts, store",
+    "Move: Dead code, store",
+    "Move: Validate the contact form, store"
+  ]);
+  await expect(canvas.queryByRole("button", { name: "Restore order" })).not.toBeInTheDocument();
 });
 
 EveryState.test("Names a priority only where it is known", async ({ canvas }) => {
@@ -177,7 +198,7 @@ EveryState.test("A planned check says when, and never an hour that has passed", 
 });
 
 EveryState.test("Only planned checks go to the queue", async ({ args, canvas, userEvent }) => {
-  await expect(canvas.getAllByRole("button")).toHaveLength(3);
+  await expect(canvas.getAllByRole("button", { name: /^To the queue/ })).toHaveLength(3);
   await userEvent.click(canvas.getByRole("button", { name: "To the queue: Red CI on the main branch, shop" }));
   await expect(args.onQueue).toHaveBeenCalledWith({ kind: "ci", projectId: "shop" });
 });
@@ -198,15 +219,30 @@ EveryState.test(
 
 export const Phone = meta.story({ globals: { viewport: { value: "mobile1" } } });
 
-Phone.test("The state is an icon, its words are under the name", async ({ canvas, userEvent }) => {
-  const task = canvas.getAllByRole("img", { name: "In the queue" }).at(-1);
-
-  await expect(canvas.getByRole("row", { name: /contact form Foreman, store, In the queue/ })).toBeVisible();
-  await userEvent.hover(task as HTMLElement);
-  await expect(await screen.findByRole("tooltip")).toHaveTextContent("as many runs under way as its limit allows");
+Phone.test("What does not fit is under the name, with the reason in full", async ({ canvas }) => {
+  await expect(
+    canvas.getByRole("row", { name: /contact form Foreman, store This project already has as many runs under way/ })
+  ).toBeVisible();
+  await expect(
+    canvas.getByRole("row", { name: /Sent back Foreman, store, In the queue The daily budget/ })
+  ).toBeVisible();
+  await expect(canvas.getByText("No agent can do it.")).toBeVisible();
 });
 
-export const Queueing = meta.story({ args: { queueing: { kind: "ci", projectId: "shop" }, work: PLANNED } });
+Phone.test("The first column has the state, or the handle of what can be moved", async ({ canvas }) => {
+  await expect(canvas.getAllByRole("img", { name: "In the queue" })).toHaveLength(2);
+  await expect(canvas.getAllByRole("button", { name: /^Move: / })).toHaveLength(3);
+});
+
+Phone.test("The link of the row does not cover the handle", async ({ canvas }) => {
+  const handle = canvas.getByRole("button", { name: "Move: Dead code, store" });
+  handle.scrollIntoView({ block: "center" });
+  const { x, y, width, height } = handle.getBoundingClientRect();
+
+  await expect(handle).toContainElement(document.elementFromPoint(x + width / 2, y + height / 2) as HTMLElement);
+});
+
+export const Queueing = meta.story({ args: { order: orderOf(PLANNED), queueing: { kind: "ci", projectId: "shop" } } });
 
 Queueing.test("Only the button just used is off", async ({ canvas }) => {
   await expect(canvas.getByRole("button", { name: /Red CI/ })).toBeDisabled();
@@ -216,7 +252,7 @@ Queueing.test("Only the button just used is off", async ({ canvas }) => {
 export const FactoryOff = meta.story({
   args: {
     isFactoryOn: false,
-    work: [
+    order: orderOf([
       check("gate", "Gate on a fresh main branch", { startedAt: ago(200), state: "working" }),
       workItem({
         key: "run:sent-back",
@@ -228,7 +264,7 @@ export const FactoryOff = meta.story({
       check("security", "Security alerts"),
       workItem({ reason: "factory-off", taskId: "form", title: "Validate the contact form" }),
       ...PLANNED
-    ]
+    ])
   }
 });
 
@@ -243,7 +279,25 @@ FactoryOff.test("The Guard and a run that has begun go on", async ({ canvas }) =
   await expect(canvas.getByRole("row", { name: /Sent back/ })).toHaveTextContent(/In the queue/);
 });
 
-export const Nothing = meta.story({ args: { work: [] } });
+export const Pinned = meta.story({ args: { order: orderOf(PINNED) } });
+
+Pinned.test("A fixed row loses its own pin, all of them lose it together", async ({ args, canvas, userEvent }) => {
+  await expect(canvas.getAllByRole("button", { name: /^Unpin: / })).toHaveLength(2);
+  await userEvent.click(canvas.getByRole("button", { name: "Unpin: Validate the contact form, store" }));
+  await expect(args.order.onUnpin).toHaveBeenCalledWith("task:form");
+
+  await userEvent.click(canvas.getByRole("button", { name: "Restore order" }));
+  await expect(args.order.onRestore).toHaveBeenCalledOnce();
+});
+
+export const PinnedOnHold = meta.story({ args: { order: orderOf(PINNED.slice(-1)) } });
+
+PinnedOnHold.test("The order can be restored while the only fixed work is on hold", async ({ canvas }) => {
+  await expect(canvas.queryByRole("button", { name: /^Unpin: / })).not.toBeInTheDocument();
+  await expect(canvas.getByRole("button", { name: "Restore order" })).toBeVisible();
+});
+
+export const Nothing = meta.story({ args: { order: orderOf([]) } });
 
 Nothing.test("Says so", async ({ canvas }) => {
   await expect(canvas.getByText("Nothing is waiting")).toBeVisible();
