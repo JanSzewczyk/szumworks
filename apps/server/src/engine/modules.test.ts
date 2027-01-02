@@ -72,6 +72,8 @@ test("modules are changed in the order of their dependencies, each with its own 
     "decision:waiting"
   ]);
   expect(details(id).run).toMatchObject({ modulePaths: IN_ORDER, status: "waiting-decision" });
+  const review = world.requests.find((item) => item.role === "reviewer")?.request.prompt;
+  expect(review).toContain("no specification, plan or task list besides what is written here");
   expect(await files(id)).toEqual(["apps/api/a.txt", "apps/web/a.txt", "packages/client/generated.txt"]);
   const builders = details(id).steps.filter((step) => step.kind === "build");
   expect(builders.map((step) => step.memberName)).toEqual(["developer", "generator", "developer"]);

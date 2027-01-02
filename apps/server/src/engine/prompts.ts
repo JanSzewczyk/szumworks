@@ -183,7 +183,9 @@ export function placeText({
         )),
     ...part("What the plan says about your module", brief),
     ...(folder === null
-      ? []
+      ? [
+          "This task has no specification, plan or task list besides what is written here, and none in `specs/`. That is how it should be and nothing to report."
+        ]
       : [
           `The documents of the feature are in \`${folder}/\`. Szumworks writes them and adds them to the change itself: do not edit them, and when you judge the change, leave them out.`
         ])
