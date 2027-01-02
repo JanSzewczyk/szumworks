@@ -70,6 +70,8 @@ Set in Settings → General, or from the first step when none is set. It must be
 | Variables | Set for commands; only harmless ones reach an agent |
 | Start command and URL | Starts the app for QA; `{port}` becomes a free port |
 | Lines and levels | What the factory may do here |
+| Automatic merging | Whether the factory merges its [one class of change](discovery-and-autonomy.md#automatic-merging) here, and after how many approvals in a row |
+| Notes folder | Read by the [search for improvements](discovery-and-autonomy.md#discovery) |
 
 Project state: `unchecked` (gate not run), `ready` (gate passed), `needs-fix` (gate failed). A missing folder is reported.
 
@@ -89,14 +91,14 @@ A folder inside the home folder is shown from `~`, here and on the project page.
 
 ## Project page
 
-`/projects/$projectId`; the tab is in `?tab=`.
+The header and the tabs stay; each tab is a page of its own.
 
-| Tab | Content |
-| --- | --- |
-| Overview | Description, what needs attention, runs in progress with the time of their current step, a running gate, numbers (commits in 3 months, open tasks, enabled checks, latest release), activity chart, recent events, open tasks |
-| Gate | The last result, running the gate, its steps: preparation, whole repository, modules; previous runs |
-| Schedule | Guard checks and recurring work with their last and next run; "Run now" |
-| Configuration | Cards: repository, modules, lines, automatic merging and notes folder |
+| Tab | Address | Content |
+| --- | --- | --- |
+| Overview | `/projects/$projectId` | Description, what needs attention, runs in progress with the time of their current step, a running gate, numbers (commits in 3 months, open tasks, enabled checks, latest release), activity chart, recent events, open tasks |
+| Gate | `/projects/$projectId/gate` | The last result, running the gate, its steps: preparation, whole repository, modules; previous runs |
+| Schedule | `/projects/$projectId/schedule` | Guard checks and recurring work with their last and next run; "Run now" |
+| Configuration | `/projects/$projectId/config` | Cards: repository, modules, lines, automatic merging, looking for improvements (notes folder) |
 
 Each thing that needs attention has a link to where it is dealt with: the run, the task, the gate, the schedule or, for an outdated agent name, the team. Only a question from the team is marked as urgent.
 
@@ -106,7 +108,7 @@ A gate step under way shows its running time. A finished one opens its output: t
 
 Previous runs are taken from the newest 20, without the one shown above and those still running: when, result with the failed command, commit, duration (none for an interrupted run).
 
-The repository, modules and lines cards each have an edit dialog. A save reads the project again and changes only that dialog's fields. Automatic merging and the notes folder are read-only here and set in Settings → Autonomy.
+The repository, modules and lines cards each have an edit dialog. A save reads the project again and changes only that dialog's fields. Automatic merging and the notes folder are changed on their cards, each saved on its own. Settings holds only what applies to all projects: the switch over every project's automatic merging, containers, limits and defaults.
 
 The description is the one written in the configuration, or else GitHub's. The header links the repository and the homepage GitHub names. With the folder missing the overview has no commits, chart or events.
 
