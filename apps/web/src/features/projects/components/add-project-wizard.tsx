@@ -203,7 +203,7 @@ export function AddProjectWizard({
     /* Closing while the project is being added would leave its page to open over whatever came next. */
     <Dialog onOpenChange={(open) => (open || isSubmitting ? undefined : onClose())} open>
       {/* A click beside the dialog would drop what was chosen. */}
-      <DialogContent onInteractOutside={(event) => event.preventDefault()} width="4xl">
+      <DialogContent onInteractOutside={(event) => event.preventDefault()} width="5xl">
         <DialogHeader>
           <DialogTitle className="text-heading-h3">{t("common:addProject")}</DialogTitle>
           <DialogDescription className="sr-only">{t("add.description")}</DialogDescription>
