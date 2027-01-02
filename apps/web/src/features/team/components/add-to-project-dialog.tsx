@@ -40,8 +40,10 @@ type FormProps = AddToProjectProps & {
 };
 
 /** Mounted with the dialog, so each opening starts anew. */
-function AddToProjectForm({ agent, projects, usedIn, onAdd, onSaving, onAdded }: FormProps) {
+function AddToProjectForm({ agent, projects, onAdd, onSaving, onAdded, ...props }: FormProps) {
   const { t } = useTranslation(["team", "common"]);
+  /** The agent is in the chosen project a moment before the dialog closes, which is no news by then. */
+  const [usedIn] = React.useState(props.usedIn);
   const first = projects.find(({ id }) => !usedIn.includes(id)) ?? projects[0];
   const { control, handleSubmit, setError, setValue } = useForm<AddToProjectValues>({
     defaultValues: { isDefault: false, projectId: first?.id ?? "", scope: { kind: "project" } },

@@ -2,6 +2,7 @@ import { Field, FieldLabel, Switch } from "@szum-tech/design-system";
 import * as React from "react";
 import { type Control, type FieldPath, type FieldPathByValue, type FieldValues, useController } from "react-hook-form";
 
+import { SelectField } from "./select-field";
 import { NumberField, TextAreaField, TextField } from "./text-fields";
 
 /** The shared fields, bound to a React Hook Form value and showing its error. */
@@ -56,6 +57,32 @@ export function FormNumberField<T extends FieldValues, Output>({
 }: Omit<FormFieldProps<T, Output>, "placeholder">) {
   const { value, ...bound } = useTextControl(control, name);
   return <NumberField {...props} {...bound} value={value as number} />;
+}
+
+export function FormSelectField<T extends FieldValues, Output>({
+  control,
+  name,
+  onPicked,
+  ...props
+}: Omit<FormFieldProps<T, Output>, "placeholder" | "row"> & {
+  options: React.ComponentProps<typeof SelectField>["options"];
+  /** After the value has changed, for fields that depend on it. */
+  onPicked?(value: string): void;
+}) {
+  const { error, onValueChange, ref, value } = useTextControl(control, name);
+
+  return (
+    <SelectField
+      {...props}
+      error={error}
+      onValueChange={(next) => {
+        onValueChange(next);
+        onPicked?.(next);
+      }}
+      ref={ref}
+      value={value as string}
+    />
+  );
 }
 
 type FormSwitchFieldProps<T extends FieldValues, Output> = {

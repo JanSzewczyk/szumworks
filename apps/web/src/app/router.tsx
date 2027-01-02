@@ -633,15 +633,15 @@ const catalogRoute = createRoute({
   path: "/team/catalog"
 });
 
+/** A new agent. One that exists is edited on its own page, where its old address leads. */
 const templateRoute = createRoute({
-  component: function TemplateRoute() {
-    const { t } = useTranslation("app");
-    const { templateId } = templateRoute.useParams();
-    return <TemplatePage fallback={<PageNotFound data={t("noTemplate")} />} templateId={templateId} />;
+  beforeLoad: ({ params: { templateId } }) => {
+    if (templateId === "new") return;
+    throw redirect({ params: { agentId: templateId }, replace: true, to: "/team/$agentId" });
   },
+  component: TemplatePage,
   getParentRoute: () => rootRoute,
-  loader: () =>
-    Promise.all([load(templatesQueryOptions()), load(catalogQueryOptions()), load(memberDefaultsQueryOptions())]),
+  loader: () => Promise.all([load(catalogQueryOptions()), load(memberDefaultsQueryOptions())]),
   path: "/team/templates/$templateId"
 });
 

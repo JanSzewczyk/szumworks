@@ -1,4 +1,12 @@
-import { Field, FieldDescription, FieldLabel, Select, SelectContent, SelectItem } from "@szum-tech/design-system";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  Select,
+  SelectContent,
+  SelectItem
+} from "@szum-tech/design-system";
 import * as React from "react";
 
 import { FieldRow } from "./field-row";
@@ -10,8 +18,11 @@ type SelectFieldProps = {
   onValueChange(value: string): void;
   disabled?: boolean;
   description?: string;
+  error?: { message?: string | undefined } | undefined;
   /** Lays the field out as a `FieldRow`. */
   row?: boolean;
+  /** For a form library, which focuses the first invalid control. */
+  ref?: React.Ref<HTMLButtonElement>;
 };
 
 export function SelectField({
@@ -21,11 +32,22 @@ export function SelectField({
   onValueChange,
   disabled = false,
   description,
-  row = false
+  error,
+  row = false,
+  ref
 }: SelectFieldProps) {
   const id = React.useId();
+  const errorId = `${id}-error`;
   const select = (
-    <Select disabled={disabled} id={id} onValueChange={onValueChange} value={value}>
+    <Select
+      aria-describedby={error ? errorId : undefined}
+      disabled={disabled}
+      id={id}
+      invalid={Boolean(error)}
+      onValueChange={onValueChange}
+      ref={ref}
+      value={value}
+    >
       <SelectContent>
         {options.map((option) => (
           <SelectItem key={option.value} value={option.value}>
@@ -37,14 +59,15 @@ export function SelectField({
   );
 
   return row ? (
-    <FieldRow controlId={id} description={description} label={label}>
+    <FieldRow controlId={id} description={description} error={error} errorId={errorId} label={label}>
       {select}
     </FieldRow>
   ) : (
-    <Field>
+    <Field data-invalid={Boolean(error)}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       {select}
       {description ? <FieldDescription>{description}</FieldDescription> : null}
+      <FieldError errors={[error]} id={errorId} />
     </Field>
   );
 }

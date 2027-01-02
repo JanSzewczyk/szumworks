@@ -152,11 +152,17 @@ The user drags a row of the queue by its handle: with the mouse, by touch after 
 - The row stays where it was dropped while the order is saved. A refused save puts it back and says why.
 - The order can be set with the factory off. What it changes, and when a fixed place ends: [Order of work](../architecture/api.md#order-of-work).
 
-`/team/$agentId` shows what an agent is set to, with the defaults filled in, and the projects it works in. "Edit" opens `/team/templates/$templateId`.
+`/team/$agentId` shows what an agent is set to, with the defaults filled in, and the projects it works in.
 
 - A missing base is marked at the base, by the same rule as on the list, and at each member that has it.
 - The table has a row for each member made from the agent, so a project that has it twice has two. A row shows the scope, what the member has different from the agent, and one state: the base is missing, off, waiting for the user or working. A member set to a value the agent has anyway shows no difference. The row leads to the team of the project.
 - "Add to project" asks for the project, the scope and, for a developer, whether it is the default one. It creates a member with no settings of its own. First comes a project that does not have the agent; one that has it can be chosen again, for other modules. The scope is not asked for in a project with one module: the member gets the whole project. When the server refuses, the dialog stays open and says why.
+- "Edit" opens a dialog with everything the agent is set to, for a built-in agent too. It names the projects that get the change.
+  - What the agent leaves out is shown with its default and keeps following it after a save. A value set back to the default follows it again.
+  - Another role gives all its permissions back. "Change" at the base opens the kind and the name; a missing base opens by itself.
+  - Cancel and Escape ask first when something was changed; a click beside the dialog does nothing. Leaving the page does not ask.
+  - A refused save keeps the dialog open with what was typed. When the agent is gone, the page says so after the dialog is closed.
+- "Remove agent" is in the menu next to "Edit" and asks first. For an agent used by a project or a built-in one the same dialog says why it has to stay, and nothing can be removed.
 
 ## Members
 

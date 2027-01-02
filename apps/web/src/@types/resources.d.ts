@@ -118,6 +118,12 @@ export default interface Resources {
       "prompts": "Inne instrukcje silnika",
       "sdk": "Claude Code {{from}} → {{to}}"
     },
+    "discard": {
+      "confirm": "Odrzuć",
+      "hint": "To, co tu zmieniono, nie jest zapisane.",
+      "stay": "Edytuj dalej",
+      "title": "Odrzucić zmiany?"
+    },
     "failed": "Nie udało się",
     "folder": "Folder",
     "model": "Model",
@@ -1779,6 +1785,11 @@ export default interface Resources {
     "addTemplate": "Dodaj agenta",
     "addToProject": "Dodaj do projektu",
     "addTriage": "Dodaj selekcjonera zgłoszeń",
+    "agentDialog": {
+      "extra": "Dodatkowe wskazówki",
+      "noBase": "To jest cała instrukcja agenta, bo nie ma podstawy.",
+      "noBaseLabel": "Za co odpowiada"
+    },
     "base": "Podstawa",
     "baseKind": "Rodzaj podstawy",
     "baseKinds": {
@@ -1789,6 +1800,8 @@ export default interface Resources {
     },
     "builtIns": "Wbudowani",
     "catalogLink": "Katalog agentów i skilli",
+    "changeBase": "Zmień",
+    "changeBaseLabel": "Zmień podstawę",
     "chooseModule": "Wybierz moduł",
     "clearFilters": "Wyczyść filtry",
     "command": "Polecenie",
@@ -1891,6 +1904,7 @@ export default interface Resources {
       "turns_other": "{{count}} tury"
     },
     "maybe": " Może: {{names}}.",
+    "moreActions": "Więcej działań",
     "newMember": "Nowy członek zespołu",
     "newTemplate": "Nowy agent",
     "noBase": "Brak podstawy",
@@ -1929,11 +1943,18 @@ export default interface Resources {
     "places_one": "{{first}} i {{count}} inny",
     "places_other": "{{first}} i {{count}} innego",
     "propose": "Zaproponuj zespół",
+    "removeAgent": {
+      "builtin": "To agent wbudowany, więc można go tylko zmienić.",
+      "done": "Usunięto agenta",
+      "inUse": "Pracuje w projektach: {{projects}}. Najpierw usuń go z ich zespołów.",
+      "label": "Usuń agenta",
+      "pending": "Usuwanie…",
+      "title": "Usunąć agenta {{name}}?",
+      "unused": "Żaden projekt z niego nie korzysta. Tego nie da się cofnąć."
+    },
     "removeMember": "Usuń członka",
     "removeMemberHint": "Znikną jego ustawienia i historia wersji.",
     "removeMemberTitle": "Usunąć {{name}} z zespołu?",
-    "removeTemplate": "Usuń agenta",
-    "removeTemplateTitle": "Usunąć agenta {{name}}?",
     "reset": "Przywróć",
     "role": "Rola",
     "roles": {
@@ -1956,12 +1977,10 @@ export default interface Resources {
       "work": "Praca"
     },
     "template": "Agent",
-    "templateChange": "Zmiana trafi do zespołów: {{projects}}. Nie nadpisze tego, co ustawiono w projekcie.",
+    "templateChange": "Zmiana trafi do projektów: {{projects}}. Nie nadpisze tego, co ustawiono w projekcie.",
     "templateCreated": "Utworzono agenta",
     "templateNotCreated": "Nie utworzono agenta",
     "templateSaved": "Zapisano agenta",
-    "templateTitle": "Agent: {{name}}",
-    "templateUnused": "Żaden zespół z niego nie korzysta.",
     "templates": "Agenci",
     "title": "Zespół",
     "unknownName": "Tej nazwy nie ma w katalogu.",
