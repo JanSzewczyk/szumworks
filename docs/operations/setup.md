@@ -47,7 +47,7 @@ Set them in the shell; no `.env` file is loaded.
 | General | Theme, language |
 | Factory | Limits and daily budget |
 | Autonomy | Automatic merging, discovery, containers |
-| Team | Default member limits, technology profiles, agent sources |
+| Team | Default member limits, agent sources |
 | Data | Data folder status |
 
 ## First use

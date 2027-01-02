@@ -71,7 +71,7 @@
   "noModule": "Brak modułu",
   "none": "Projekt nie ma zespołu",
   "noneHint": "Przyjmij propozycję z technologii modułów albo dodawaj po jednym.",
-  "noProposal": "Profile modułów nie mają domyślnego zespołu",
+  "noProposal": "Skan nie wybrał agentów dla modułów. Użyj „Skanuj ponownie” na stronie projektu.",
   "noTemplate": "Bez wzorca",
   "off": "Wyłączony",
   "origins": {

@@ -11,6 +11,7 @@ import { afterEach, beforeEach, expect, test } from "vitest";
 import { z } from "zod";
 
 import { createTaskRepository } from "#board/repository";
+import { createCatalogRepository } from "#catalog/repository";
 import { BackupKind, ensureDailyBackup } from "#db/backup";
 import { openDatabase } from "#db/client";
 import { MIGRATIONS_DIR, migrateDatabase } from "#db/migrate";
@@ -217,5 +218,42 @@ test("the migration of stage 5 keeps tasks and runs as they were, and an open ru
     partsOf: () => []
   };
   expect(nextSteps(steps, rules)).toEqual([{ kind: "decision", modulePath: null, part: null, round: 0 }]);
+  sqlite.close();
+});
+
+test("the migration of the model-based scan drops the profiles and keeps projects, modules and teams", async () => {
+  const { backupsDir, database, sqlite } = await databaseBefore(12);
+  sqlite.exec(`
+    insert into projects (id, name, path, enabled, env, gate_commands, lines, main_branch, prepare_command, start_command, start_url, status, created_at, updated_at)
+      values ('p', 'Shop', '/shop', 1, '{"CI":"1"}', '["make check"]', '${JSON.stringify(DEFAULT_LINES)}', 'main', 'npm ci', 'npm run dev', '', 'ready', 1, 1);
+    insert into modules (project_id, path, position, name, technology, profile_id, gate_commands, depends_on, implementer)
+      values ('p', 'apps/web', 0, 'web', 'React', 'react', '["npm run test"]', '["packages/ui"]', 'react-dev'), ('p', 'packages/ui', 1, 'ui', 'TypeScript', 'typescript', '[]', '[]', null);
+    insert into member_templates (id, settings, created_at, updated_at)
+      values ('t', '{"base":{"kind":"agent","ref":"react-developer"},"name":"React","role":"developer"}', 1, 1);
+    insert into members (id, project_id, template_id, overrides, scope, enabled, is_default, created_at, updated_at)
+      values ('m', 'p', 't', '{"model":"opus"}', '{"kind":"modules","paths":["apps/web"]}', 1, 1, 1, 1);
+    insert into settings (key, value, updated_at) values ('technology-profiles', '[{"id":"react"}]', 1), ('language', '"en"', 1);
+  `);
+  const TABLES = ["projects", "member_templates", "members"];
+  const before = TABLES.map((table) => sqlite.prepare(`select * from ${table}`).all());
+
+  const [error] = await migrateDatabase(database, { backupsDir });
+
+  expect(error).toBeNull();
+  /** Later migrations may add columns. */
+  expect(TABLES.map((table) => sqlite.prepare(`select * from ${table}`).all())).toMatchObject(before);
+  const [, project] = createCatalogRepository(database).find("p");
+  expect(project?.modules).toEqual([
+    {
+      agents: {},
+      dependsOn: ["packages/ui"],
+      gateCommands: ["npm run test"],
+      name: "web",
+      path: "apps/web",
+      technology: "React"
+    },
+    { agents: {}, dependsOn: [], gateCommands: [], name: "ui", path: "packages/ui", technology: "TypeScript" }
+  ]);
+  expect(sqlite.prepare("select key from settings").pluck().all()).toEqual(["language"]);
   sqlite.close();
 });

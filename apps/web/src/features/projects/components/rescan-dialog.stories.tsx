@@ -1,4 +1,3 @@
-import type { Profile } from "@szumworks/shared/schemas/profile";
 import { type ProjectInput, ProjectInputSchema, type ScanResult } from "@szumworks/shared/schemas/project";
 import { expect, fn, mocked, screen, waitFor } from "storybook/test";
 import preview from "#.storybook/preview";
@@ -14,9 +13,22 @@ function scan(gateCommands: Array<string>): ScanResult {
   return {
     branches: ["main"],
     commit: "41f78d7aa",
-    input: { ...ProjectInputSchema.parse(PROJECT), modules: [{ ...WEB, gateCommands }], startCommand: "" },
+    conflicts: [],
+    input: { ...ProjectInputSchema.parse(PROJECT), modules: [{ ...WEB, gateCommands }] },
+    problem: null,
     ref: "origin/main",
-    remoteUrl: null
+    remoteUrl: null,
+    sources: [
+      {
+        field: "gate",
+        file: "package.json",
+        line: 14,
+        module: ".",
+        replaces: "npm run test",
+        value: "npm run test:unit"
+      },
+      { field: "gate", file: ".github/workflows/ci.yml", line: 31, module: ".", replaces: null, value: "npm run build" }
+    ]
   };
 }
 
@@ -29,7 +41,6 @@ const meta = preview.meta({
     error: null,
     onClose: fn(),
     onSave: fn(() => Promise.resolve()),
-    profiles: [] as Array<Profile>,
     project: PROJECT,
     scan: scan(["npm run type-check", "npm run test:unit", "npm run build"])
   },
@@ -48,6 +59,11 @@ Differences.test("Saves only what stays checked", async ({ args, userEvent }) =>
   const result = saved(mocked(args.onSave).mock.lastCall?.[0]);
   await expect(result.modules[0]?.gateCommands).toEqual(["npm run type-check", "npm run test:unit"]);
   await expect(result.startCommand).toBe("npm run dev");
+});
+
+Differences.test("Shows where each new value is from", async () => {
+  await expect(await screen.findByText("package.json:14")).toBeInTheDocument();
+  await expect(screen.getByText(".github/workflows/ci.yml:31")).toBeInTheDocument();
 });
 
 Differences.test("Cannot accept nothing", async ({ userEvent }) => {
@@ -76,6 +92,36 @@ export const ScanFailed = meta.story({ args: { error: "There is no branch main",
 
 ScanFailed.test("Shows why the repository could not be read", async () => {
   await expect(await screen.findByRole("alert")).toHaveTextContent("There is no branch main");
+});
+
+export const NoAnswer = meta.story({
+  args: {
+    scan: {
+      ...scan([]),
+      input: {
+        ...scan([]).input,
+        modules: [{ ...WEB, gateCommands: [], technology: "" }],
+        prepareCommand: "",
+        startCommand: ""
+      },
+      problem: "Claude is signed out"
+    }
+  }
+});
+
+NoAnswer.test("Proposes nothing when the model gave no answer", async () => {
+  await expect(await screen.findByRole("alert")).toHaveTextContent("Claude is signed out");
+  await expect(screen.getByRole("heading", { name: "The scan failed" })).toBeInTheDocument();
+  await expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+});
+
+export const Conflicts = meta.story({
+  args: {
+    scan: {
+      ...scan(WEB.gateCommands),
+      conflicts: ["README.md says to run `npm test`, but ci.yml runs `npm run test:ci`."]
+    }
+  }
 });
 
 export const Refused = meta.story({ args: { onSave: fn(() => Promise.reject(new Error("The database is locked"))) } });

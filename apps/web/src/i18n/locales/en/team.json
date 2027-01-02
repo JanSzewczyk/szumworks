@@ -71,7 +71,7 @@
   "noModule": "Module missing",
   "none": "The project has no team",
   "noneHint": "Accept a proposal based on the modules' technologies, or add members one by one.",
-  "noProposal": "The module profiles have no default team",
+  "noProposal": "The scan chose no agents for the modules. Use “Scan again” on the project page.",
   "noTemplate": "No template",
   "off": "Off",
   "origins": {

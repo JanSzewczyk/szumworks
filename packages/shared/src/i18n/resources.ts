@@ -4,7 +4,6 @@ import enBoardSync from "./locales/en/boardSync.json" with { type: "json" };
 import enChecks from "./locales/en/checks.json" with { type: "json" };
 import enErrors from "./locales/en/errors.json" with { type: "json" };
 import enMember from "./locales/en/member.json" with { type: "json" };
-import enProfiles from "./locales/en/profiles.json" with { type: "json" };
 import enPrompt from "./locales/en/prompt.json" with { type: "json" };
 import enPullRequest from "./locales/en/pullRequest.json" with { type: "json" };
 import enRoutine from "./locales/en/routine.json" with { type: "json" };
@@ -16,7 +15,6 @@ import plBoardSync from "./locales/pl/boardSync.json" with { type: "json" };
 import plChecks from "./locales/pl/checks.json" with { type: "json" };
 import plErrors from "./locales/pl/errors.json" with { type: "json" };
 import plMember from "./locales/pl/member.json" with { type: "json" };
-import plProfiles from "./locales/pl/profiles.json" with { type: "json" };
 import plPrompt from "./locales/pl/prompt.json" with { type: "json" };
 import plPullRequest from "./locales/pl/pullRequest.json" with { type: "json" };
 import plRoutine from "./locales/pl/routine.json" with { type: "json" };
@@ -32,7 +30,6 @@ export const sharedResources = {
     checks: enChecks,
     errors: enErrors,
     member: enMember,
-    profiles: enProfiles,
     prompt: enPrompt,
     pullRequest: enPullRequest,
     routine: enRoutine,
@@ -46,7 +43,6 @@ export const sharedResources = {
     checks: plChecks,
     errors: plErrors,
     member: plMember,
-    profiles: plProfiles,
     prompt: plPrompt,
     pullRequest: plPullRequest,
     routine: plRoutine,

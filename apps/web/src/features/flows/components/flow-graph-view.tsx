@@ -1,4 +1,4 @@
-import { Card, CardContent } from "@szum-tech/design-system";
+import { Card, CardContent, CardHeader, CardTitle } from "@szum-tech/design-system";
 import type { FlowContent } from "@szumworks/shared/schemas/flow";
 import type { RunFlow, RunStepKind } from "@szumworks/shared/types/flow";
 import * as React from "react";
@@ -120,6 +120,11 @@ export function FlowGraphView({ flow, content, step: asked, onStepChange, onChan
     }
     return settings ? (
       <Card className="@5xl:sticky @5xl:top-18 @5xl:w-75 @5xl:shrink-0">
+        <CardHeader>
+          <CardTitle>
+            <h2>{t("wholeFlow")}</h2>
+          </CardTitle>
+        </CardHeader>
         <CardContent>{settings}</CardContent>
       </Card>
     ) : null;
@@ -137,6 +142,7 @@ export function FlowGraphView({ flow, content, step: asked, onStepChange, onChan
           <LazyFlowGraph
             adding={place?.after}
             flow={flow}
+            isEdited={onChange !== undefined}
             onAdd={(after) => {
               if (after === place?.after) return closePlace(after);
               setAdding(after);

@@ -46,7 +46,7 @@ A project sets each line on or off with a level: 0 read and report, 1 prepare a 
 | Projects | `/projects`, `/projects/$projectId` | Adds repositories; sees a project's state, activity, gate and schedule; sets modules, gate commands and lines; switches a project off or removes it |
 | Team | `/team`, `/projects/$projectId/team` | Manages members, templates, the agent catalog |
 | Foreman | `/team/foreman` | Switches the factory; sees what runs, what is on hold and why |
-| Settings | `/settings` | Language, theme, projects folder, limits, autonomy, containers, profiles, data |
+| Settings | `/settings` | Language, theme, projects folder, limits, autonomy, containers, data |
 
 The interface is Polish or English; it follows the browser until a language is chosen.
 

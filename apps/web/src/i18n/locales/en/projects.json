@@ -25,6 +25,7 @@
     "done": "Done",
     "doneRow": "Done: {{name}}",
     "gateAbout": "Before the module gates",
+    "gateHint": "Run in the root, before the gates of the modules.",
     "gateTitle": "Whole repository",
     "goneTitle": "The folder {{folder}} is gone",
     "linesHint": "Decide what Szumworks may do in this project. You can change it at any time.",
@@ -332,14 +333,13 @@
     "switchOn": "Switch project on"
   },
   "module": {
+    "agents": "Agents: {{names}}",
     "command": "Command {{number}}, {{name}}",
     "dependsOn": "Depends on modules",
     "gate": "Gate commands",
     "gateHint": "Run one after another in the module's folder.",
-    "implementer": "According to capabilities.yml, {{name}} does the tasks.",
     "new": "New module",
     "pathHint": "Relative to the repository, e.g. apps/api. A dot is the whole repository.",
-    "profile": "Profile",
     "remove": "Remove module {{name}}",
     "technology": "Technology"
   },
@@ -379,18 +379,20 @@
     "scanning": "Reading the repository",
     "scanningHint": "Looking for modules and gate commands.",
     "titles": {
+      "agents": "Different agents",
       "commandAdded": "New command",
       "commandChanged": "Different command",
       "commandMissing": "Command the scan did not find",
       "dependsOn": "Different dependencies",
       "env": "New variable",
-      "implementer": "Different implementer",
       "moduleAdded": "New module",
       "moduleMissing": "Module the scan did not find",
       "prepareAdded": "New preparation command",
       "prepareChanged": "Different preparation command",
       "prepareMissing": "Preparation the scan did not find",
-      "profile": "Different profile",
+      "startAdded": "New start command",
+      "startChanged": "Different start command",
+      "startMissing": "App start the scan did not find",
       "technology": "Different technology"
     },
     "where": {
@@ -398,6 +400,10 @@
       "prepare": "Preparation",
       "repositoryGate": "Whole repository, gate"
     }
+  },
+  "scan": {
+    "conflicts": "The repository contradicts itself",
+    "noProposal": "The scan gave no proposal"
   },
   "state": "Status",
   "status": {

@@ -1,5 +1,4 @@
 import { Button, Card, CardAction, CardContent, CardHeader, CardTitle } from "@szum-tech/design-system";
-import type { Profile } from "@szumworks/shared/schemas/profile";
 import type { Project } from "@szumworks/shared/schemas/project";
 import { FolderState } from "@szumworks/shared/types/project";
 import { EyeIcon, GitPullRequestIcon, PowerOffIcon } from "lucide-react";
@@ -138,7 +137,6 @@ function WorkLines({ lines }: { lines: Project["lines"] }) {
 
 type ConfigTabProps = {
   project: Project;
-  profiles: Array<Profile>;
   /** GitHub has a description, which the overview shows while the project has none of its own. */
   describedOnGitHub: boolean;
   /** The card of what is set in the settings; it reads its own data, so only when this tab is shown. */
@@ -148,7 +146,7 @@ type ConfigTabProps = {
 };
 
 /** What the project is set to, read-only; each card has its own dialog to change it. */
-export function ConfigTab({ project, profiles, describedOnGitHub, autonomy, onSave, onRescan }: ConfigTabProps) {
+export function ConfigTab({ project, describedOnGitHub, autonomy, onSave, onRescan }: ConfigTabProps) {
   const { t } = useTranslation(["projects", "common"]);
 
   return (
@@ -180,7 +178,7 @@ export function ConfigTab({ project, profiles, describedOnGitHub, autonomy, onSa
               >
                 {t("page.rescan")}
               </Button>
-              <ModulesDialog onSave={onSave} profiles={profiles} project={project} />
+              <ModulesDialog onSave={onSave} project={project} />
             </CardAction>
           </CardHeader>
           <CardContent>
