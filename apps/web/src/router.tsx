@@ -111,6 +111,7 @@ const tasksRoute = createRoute({
     const refreshing = live(isOpen(tasks) ? null : REFRESH_MS);
     const { data: projects } = useSuspenseQuery({ ...queries.projects(), ...refreshing });
     const { data: board } = useSuspenseQuery({ ...queries.board(), ...refreshing });
+    const { data: improvements } = useSuspenseQuery({ ...queries.improvements(), ...refreshing });
     const members = useQueries({
       combine: (results) => results.flatMap((result) => result.data ?? []),
       queries: projects.map((project) => ({ ...queries.team(project.id), ...refreshing }))
@@ -118,6 +119,7 @@ const tasksRoute = createRoute({
     return (
       <TasksPage
         board={board}
+        improvements={improvements}
         members={members}
         onOpenChange={(task) => void navigate({ replace: true, search: task ? { task } : {} })}
         openId={openId}
@@ -133,7 +135,8 @@ const tasksRoute = createRoute({
       load(queries.projects()),
       load(queries.tasks()),
       load(queries.board()),
-      load(queries.runs())
+      load(queries.runs()),
+      load(queries.improvements())
     ]);
     await Promise.all(projects.map((project) => load(queries.team(project.id))));
   },
@@ -259,6 +262,7 @@ const newEvaluationRoute = createRoute({
     const search = newEvaluationRoute.useSearch();
     const { data: projects } = useSuspenseQuery(queries.projects());
     const { data: catalog } = useSuspenseQuery(queries.catalog());
+    const { data: flows } = useSuspenseQuery(queries.flows());
     const { data } = useSuspenseQuery(queries.evaluations());
     const members = useQueries({
       combine: (results) => results.flatMap((result) => result.data ?? []),
@@ -271,6 +275,7 @@ const newEvaluationRoute = createRoute({
       <NewEvaluationPage
         cases={data.cases}
         catalog={catalog}
+        flows={flows}
         key={`${projectId}:${set}`}
         members={members.filter((member) => member.projectId === projectId)}
         onScopeChange={(next) => void navigate({ replace: true, search: next })}
@@ -285,7 +290,8 @@ const newEvaluationRoute = createRoute({
     const [projects] = await Promise.all([
       load(queries.projects()),
       load(queries.catalog()),
-      load(queries.evaluations())
+      load(queries.evaluations()),
+      load(queries.flows())
     ]);
     await Promise.all(projects.map((project) => load(queries.team(project.id))));
   },
@@ -326,8 +332,11 @@ const trialRunRoute = createRoute({
 });
 
 const flowsRoute = createRoute({
-  component: FlowsPage,
+  component: function FlowsRoute() {
+    return <FlowsPage flows={useSuspenseQuery(queries.flows()).data} />;
+  },
   getParentRoute: () => rootRoute,
+  loader: () => load(queries.flows()),
   path: "/flows"
 });
 

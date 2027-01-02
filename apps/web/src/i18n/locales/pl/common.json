@@ -6,6 +6,7 @@
   "configChanges": {
     "base": "{{name}}: inna baza",
     "description": "{{name}}: inny opis",
+    "flow": "Przepływ „{{name}}”: inne kroki lub zasady",
     "joined": "{{name}}: w zespole",
     "left": "{{name}}: poza zespołem",
     "limits": "{{name}}: inne limity",

@@ -15,7 +15,7 @@ function step(kind: RunStep["kind"], patch: Partial<RunStep> = {}): RunStep {
   } as RunStep;
 }
 
-const TASK: Parameters<typeof stepViews>[1] = { flow: "task", modulePaths: [] };
+const TASK: Parameters<typeof stepViews>[1] = { flow: "task", flowPlan: null, modulePaths: [] };
 
 function judged(...criteria: Array<[criterion: number, met: boolean]>): RunStep["result"] {
   return {
@@ -102,9 +102,14 @@ test("notes of an earlier review are set apart also when the last one has none",
 
 test("a run that only reports shows the steps of its own flow", () => {
   expect(
-    stepViews([step("report")], { flow: "repository", modulePaths: [] }).map(({ kind, status }) => [kind, status])
+    stepViews([step("report")], { flow: "repository", flowPlan: null, modulePaths: [] }).map(({ kind, status }) => [
+      kind,
+      status
+    ])
   ).toEqual([["report", "passed"]]);
-  expect(stepViews([], { flow: "dependencies", modulePaths: [] }).map(({ kind }) => kind)).not.toContain("tests");
+  expect(
+    stepViews([], { flow: "dependencies", flowPlan: null, modulePaths: [] }).map(({ kind }) => kind)
+  ).not.toContain("tests");
 });
 
 test("a claim without a valid proof leaves the criterion unproven", () => {
@@ -136,7 +141,7 @@ test("modules are shown one after another, and fixes in one leave the other as i
     step("gate", { status: "failed" }),
     step("fixes", { modulePath: "api", round: 1, status: "running" })
   ];
-  const views = stepViews(fixing, { flow: "modules", modulePaths: ["api", "web"] });
+  const views = stepViews(fixing, { flow: "modules", flowPlan: null, modulePaths: ["api", "web"] });
 
   expect(views.slice(2, 10).map(({ key }) => key)).toEqual([
     "build:api",
@@ -158,7 +163,7 @@ test("research runs until the last member is done", () => {
     step("research", { part: "a", status: "running" }),
     step("research", { id: "b", part: "b", status: "passed" })
   ];
-  const views = stepViews(steps, { flow: "feature", modulePaths: [] });
+  const views = stepViews(steps, { flow: "feature", flowPlan: null, modulePaths: [] });
   expect(views.find(({ kind }) => kind === "research")?.status).toBe("running");
 });
 

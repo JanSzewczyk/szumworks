@@ -1,4 +1,41 @@
 {
+  "autonomy": {
+    "allowed": "Automatic merging is on",
+    "allowedHint": "Switching it off stops it in all projects at once.",
+    "cause": "See the run",
+    "facts": "{{packages}}. CI green on {{commit}}, {{approvals}} approvals in a row, {{required}} needed. Gate commands: {{commands}}. Branch protection: {{protection}}.",
+    "failed": "The conditions could not be checked",
+    "hint": "The factory can merge only patch versions of development tools by itself. Every other merge is yours.",
+    "lowered": {
+      "bug": "Switched off on {{date}}, because a bug was found in a merged change.",
+      "ci-red": "Switched off on {{date}}, because CI on the main branch failed after a merge.",
+      "reverted": "Switched off on {{date}}, because a merged change was reverted."
+    },
+    "merges": "Merged automatically",
+    "met": "Met",
+    "noMerges": "Nothing has been merged automatically yet.",
+    "noProjects": "Add a project first.",
+    "notMet": "Not met",
+    "project": "Merge automatically: {{project}}",
+    "requiredOf": "Approvals in a row without fixes: {{project}}",
+    "save": "Save number",
+    "title": "Automatic merging"
+  },
+  "container": {
+    "docker": "Docker",
+    "enabled": "Use a container",
+    "failed": "The container settings could not be read",
+    "from": "From hour",
+    "hint": "Runs the factory starts by itself in these hours run their commands in a Docker container. Without Docker they do not start.",
+    "hosts": "Allowed addresses",
+    "hostsHint": "One per line, such as registry.npmjs.org. Left empty, the network is closed, so projects that download packages cannot be prepared.",
+    "ready": "Running",
+    "save": "Save container",
+    "saved": "Container settings saved",
+    "title": "Unattended work",
+    "to": "To hour",
+    "toHint": "The same hour in both fields means the whole day."
+  },
   "data": {
     "database": "Database",
     "folder": "Data folder",
@@ -7,6 +44,15 @@
     "migrations": "Applied migrations",
     "none": "none",
     "title": "Data and backups"
+  },
+  "discovery": {
+    "done": "Proposals of the last 30 days: {{total}}, done: {{done}}.",
+    "hint": "Switch it on in the Schedule. The hunter only reads, and adds at most 3 proposals at a time.",
+    "notes": "Notes folder: {{project}}",
+    "notesHint": "Full path to the notes about this project. They are only read. Left empty, the hunter sees none.",
+    "save": "Save folder",
+    "saved": "Folder saved",
+    "title": "Looking for improvements"
   },
   "factory": {
     "budget": "Daily budget (USD)",
@@ -24,6 +70,7 @@
     "title": "Factory limits"
   },
   "groups": {
+    "autonomy": "Autonomy",
     "data": "Data",
     "factory": "Factory",
     "general": "General",

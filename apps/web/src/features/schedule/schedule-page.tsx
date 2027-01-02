@@ -30,6 +30,7 @@ import { useTranslation } from "react-i18next";
 import { configureCheck, runCheck } from "~/api/checks";
 import { configureRoutine, runRoutine } from "~/api/factory";
 import { queries, queryClient, unwrap } from "~/api/queries";
+import { addHunter } from "~/api/team";
 
 import { checkState, formatTime } from "./labels";
 import { RoutinesTable } from "./routines-table";
@@ -142,12 +143,23 @@ function Routines({ project, routines, members }: RoutinesProps) {
     onSuccess: ({ id }) => navigate({ params: { runId: id }, to: "/runs/$runId" })
   });
 
+  const hire = useMutation({
+    mutationFn: () => unwrap(addHunter(project.id)),
+    onError: (error) => toast.error(error.message),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: queries.team(project.id).queryKey }),
+        queryClient.invalidateQueries({ queryKey: queries.routines().queryKey })
+      ])
+  });
+
   return (
     <RoutinesTable
       members={members}
+      onAddHunter={() => hire.mutate()}
       onConfigure={({ kind }, settings) => configure.mutate({ kind, settings })}
       onRun={(routine) => start.mutate(routine)}
-      pending={configure.isPending || start.isPending}
+      pending={configure.isPending || hire.isPending || start.isPending}
       project={project}
       routines={routines}
     />

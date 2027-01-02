@@ -1,4 +1,5 @@
 export const SettingsGroup = {
+  AUTONOMY: "autonomy",
   DATA: "data",
   FACTORY: "factory",
   GENERAL: "general",

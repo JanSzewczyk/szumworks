@@ -1,98 +1,34 @@
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow
-} from "@szum-tech/design-system";
-import { FLOWS, type FlowStep, RunFlow, StepActor, StepEach } from "@szumworks/shared/flow";
-import i18next from "i18next";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@szum-tech/design-system";
+import { type EditedFlow, RunFlow } from "@szumworks/shared/flow";
 import { useTranslation } from "react-i18next";
+
+import { flowName } from "~/components/flow-name";
+
+import { FlowView } from "./flow-view";
 
 /** Object keys are kept sorted by Biome and say nothing about the order on screen. */
 const FLOW_GROUPS = {
   tasks: [RunFlow.FEATURE, RunFlow.MODULES, RunFlow.TASK],
-  upkeep: [RunFlow.DEPENDENCIES, RunFlow.DEAD_CODE, RunFlow.COVERAGE, RunFlow.REPOSITORY, RunFlow.TRIAGE]
+  upkeep: [
+    RunFlow.DISCOVERY,
+    RunFlow.DEPENDENCIES,
+    RunFlow.DEV_TOOLS,
+    RunFlow.DEAD_CODE,
+    RunFlow.COVERAGE,
+    RunFlow.REPOSITORY,
+    RunFlow.TRIAGE
+  ]
 } as const;
-
-function flowName(flow: RunFlow): string {
-  switch (flow) {
-    case RunFlow.FEATURE:
-    case RunFlow.MODULES:
-    case RunFlow.TASK:
-      return i18next.t(`flows:names.${flow}`);
-    default:
-      return i18next.t(`schedule:routines.${flow}.title`);
-  }
-}
-
-function whoText({ actor, role }: FlowStep): string {
-  if (actor === StepActor.USER) return i18next.t("flows:user");
-  return role === null ? i18next.t("flows:engine") : i18next.t(`team:roles.${role}`);
-}
-
-function whenText({ each, isOnce, isParallel, isRepair }: FlowStep): string {
-  if (isRepair) {
-    return each === StepEach.MODULE ? i18next.t("flows:when.repairModule") : i18next.t("flows:when.repair");
-  }
-  if (isParallel) return i18next.t("flows:when.together");
-  if (each !== StepEach.RUN) return i18next.t(`flows:when.${each}`);
-  return isOnce ? i18next.t("flows:when.once") : i18next.t("flows:when.always");
-}
-
-function backText({ gate, returnsTo }: FlowStep): string {
-  if (gate === null) return "–";
-  return returnsTo === null
-    ? i18next.t("flows:stops")
-    : i18next.t("flows:backTo", { step: i18next.t(`runs:steps.${returnsTo}`) });
-}
-
-type FlowTableProps = {
-  flow: RunFlow;
-};
-
-function FlowTable({ flow }: FlowTableProps) {
-  const { t } = useTranslation(["flows", "runs"]);
-
-  return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>{t("columns.step")}</TableHead>
-          <TableHead>{t("columns.who")}</TableHead>
-          <TableHead>{t("columns.when")}</TableHead>
-          <TableHead>{t("columns.gate")}</TableHead>
-          <TableHead>{t("columns.back")}</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {FLOWS[flow].map((step) => (
-          <TableRow key={step.kind}>
-            <TableCell className="whitespace-normal">{t(`runs:steps.${step.kind}`)}</TableCell>
-            <TableCell>{whoText(step)}</TableCell>
-            <TableCell className="whitespace-normal">{whenText(step)}</TableCell>
-            <TableCell className="whitespace-normal">{step.gate === null ? "–" : t(`gates.${step.gate}`)}</TableCell>
-            <TableCell className="whitespace-normal">{backText(step)}</TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
-  );
-}
 
 type FlowGroupProps = {
   title: string;
   flows: ReadonlyArray<RunFlow>;
+  edited: ReadonlyArray<EditedFlow>;
   /** Opened from the start. */
   open?: RunFlow;
 };
 
-function FlowGroup({ title, flows, open }: FlowGroupProps) {
+function FlowGroup({ title, flows, edited, open }: FlowGroupProps) {
   const { t } = useTranslation("flows");
 
   return (
@@ -104,7 +40,7 @@ function FlowGroup({ title, flows, open }: FlowGroupProps) {
             <AccordionTrigger>{flowName(flow)}</AccordionTrigger>
             <AccordionContent className="flex flex-col gap-4">
               <p className="text-body-default">{t(`about.${flow}`)}</p>
-              <FlowTable flow={flow} />
+              <FlowView flow={flow} versions={edited.find((item) => item.flow === flow)?.versions ?? []} />
             </AccordionContent>
           </AccordionItem>
         ))}
@@ -113,8 +49,12 @@ function FlowGroup({ title, flows, open }: FlowGroupProps) {
   );
 }
 
-/** The steps and gates of every flow, read from the definition the engine executes. */
-export function FlowsPage() {
+type FlowsPageProps = {
+  flows: ReadonlyArray<EditedFlow>;
+};
+
+/** The steps and gates of every flow, from the definition the engine executes, and what the user has made of it. */
+export function FlowsPage({ flows }: FlowsPageProps) {
   const { t } = useTranslation("flows");
 
   return (
@@ -123,8 +63,8 @@ export function FlowsPage() {
         <h1 className="text-heading-h1">{t("title")}</h1>
         <p className="text-mute">{t("hint")}</p>
       </div>
-      <FlowGroup flows={FLOW_GROUPS.tasks} open={RunFlow.FEATURE} title={t("groups.tasks")} />
-      <FlowGroup flows={FLOW_GROUPS.upkeep} title={t("groups.upkeep")} />
+      <FlowGroup edited={flows} flows={FLOW_GROUPS.tasks} open={RunFlow.FEATURE} title={t("groups.tasks")} />
+      <FlowGroup edited={flows} flows={FLOW_GROUPS.upkeep} title={t("groups.upkeep")} />
     </>
   );
 }

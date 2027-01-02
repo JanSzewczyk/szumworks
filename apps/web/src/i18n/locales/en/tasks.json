@@ -45,6 +45,27 @@
     "medium": "Medium"
   },
   "priority": "Priority",
+  "proposal": {
+    "accept": "Accept",
+    "accepted": "Proposal accepted",
+    "reject": "Reject",
+    "rejected": "Proposal rejected",
+    "rejectHint": "The card is removed. The hunter does not propose it again without new evidence.",
+    "rejectTitle": "Reject the proposal?",
+    "size": "Size: {{size}}",
+    "sizes": {
+      "large": "large",
+      "medium": "medium",
+      "small": "small"
+    },
+    "sources": {
+      "app": "App",
+      "history": "History",
+      "issue": "Issue",
+      "note": "Note"
+    },
+    "title": "Evidence"
+  },
   "remove": "Remove task",
   "removed": "Task removed",
   "removeHint": "A removed task cannot be restored.",

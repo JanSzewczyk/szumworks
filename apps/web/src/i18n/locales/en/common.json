@@ -6,6 +6,7 @@
   "configChanges": {
     "base": "{{name}}: different base",
     "description": "{{name}}: different description",
+    "flow": "Flow “{{name}}”: other steps or rules",
     "joined": "{{name}} joined",
     "left": "{{name}} left",
     "limits": "{{name}}: different limits",

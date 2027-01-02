@@ -1,5 +1,5 @@
 import type { AgentCatalog } from "@szumworks/shared/agent-catalog";
-import { type VariantInput, VariantKind } from "@szumworks/shared/evaluation";
+import { EVALUATED_FLOWS, type VariantInput, VariantKind } from "@szumworks/shared/evaluation";
 import { BaseKind, type MemberBase, type MemberModel } from "@szumworks/shared/team";
 
 /** A variant as the form holds it: empty means unchanged. */
@@ -9,6 +9,8 @@ export type VariantValues = {
   /** `kind:name` of an agent or a skill. */
   base: string;
   description: string | null;
+  /** One of the flows a case can go through. */
+  flow: (typeof EVALUATED_FLOWS)[number];
   model: string;
   version: string;
 };
@@ -16,6 +18,7 @@ export type VariantValues = {
 export const NEW_VARIANT: VariantValues = {
   base: "",
   description: null,
+  flow: EVALUATED_FLOWS[0],
   kind: VariantKind.MEMBER,
   memberId: "",
   model: "",
@@ -33,8 +36,17 @@ function toBase(value: string): MemberBase {
   return { kind: value.slice(0, colon) as MemberBase["kind"], ref: value.slice(colon + 1) };
 }
 
-export function toVariantInput({ kind, memberId, base, description, model, version }: VariantValues): VariantInput {
+export function toVariantInput({
+  kind,
+  memberId,
+  base,
+  description,
+  flow,
+  model,
+  version
+}: VariantValues): VariantInput {
   if (kind === VariantKind.NO_TESTER) return { kind };
+  if (kind === VariantKind.FLOW) return { flow, kind, version: Number(version) };
   if (kind === VariantKind.VERSION) return { kind, memberId, version: Number(version) };
   return {
     kind: VariantKind.MEMBER,

@@ -14,6 +14,7 @@ import {
   EmptyTitle
 } from "@szum-tech/design-system";
 import type { BoardStatus } from "@szumworks/shared/board";
+import { type Improvement, ImprovementState } from "@szumworks/shared/improvement";
 import type { Project } from "@szumworks/shared/project";
 import { isRunOpen, type RunSummary } from "@szumworks/shared/run";
 import { TASK_STATES, type Task, TaskKind } from "@szumworks/shared/task";
@@ -30,6 +31,7 @@ import { SelectField } from "~/components/select-field";
 import { BoardBar } from "./board-bar";
 import { copyPrompt } from "./copy-prompt";
 import { LINE_ORDER, PRIORITY_ORDER, PRIORITY_VARIANTS } from "./labels";
+import { ProposalActions } from "./proposal-section";
 import { doneCount, slicesOf } from "./slices";
 import { TaskSheet } from "./task-sheet";
 import { ALL, matches, NO_FILTERS, type TaskFilters } from "./task-values";
@@ -41,10 +43,12 @@ type TaskCardProps = {
   run: RunSummary | undefined;
   /** What the task is of a feature, or what it was split into. */
   family: string | null;
+  /** The proposal behind the card, while it waits for an answer. */
+  proposal: Improvement | undefined;
   onOpen(): void;
 };
 
-function TaskCard({ task, family, project, members, run, onOpen }: TaskCardProps) {
+function TaskCard({ task, family, proposal, project, members, run, onOpen }: TaskCardProps) {
   const { t } = useTranslation(["tasks", "runs"]);
 
   return (
@@ -81,6 +85,7 @@ function TaskCard({ task, family, project, members, run, onOpen }: TaskCardProps
             </Link>
           </Button>
         ) : null}
+        {proposal ? <ProposalActions improvement={proposal} /> : null}
         <Button
           className="self-start"
           onClick={() => void copyPrompt(taskPrompt(task, project, members))}
@@ -101,12 +106,22 @@ type TasksPageProps = {
   projects: Array<Project>;
   members: Array<Member>;
   runs: Array<RunSummary>;
+  improvements: Array<Improvement>;
   /** Id of the task open in the side panel, or "new". */
   openId: string | undefined;
   onOpenChange(id: string | undefined): void;
 };
 
-export function TasksPage({ board, tasks, projects, members, runs, openId, onOpenChange }: TasksPageProps) {
+export function TasksPage({
+  board,
+  tasks,
+  projects,
+  members,
+  runs,
+  improvements,
+  openId,
+  onOpenChange
+}: TasksPageProps) {
   const { t } = useTranslation(["tasks", "common"]);
   const [filters, setFilters] = React.useState<TaskFilters>(NO_FILTERS);
   /** Kept after the panel closes, to know where focus goes back to. */
@@ -250,6 +265,9 @@ export function TasksPage({ board, tasks, projects, members, runs, openId, onOpe
                       members={members.filter((member) => member.projectId === owner.id)}
                       onOpen={() => onOpenChange(task.id)}
                       project={owner}
+                      proposal={improvements.find(
+                        (item) => item.taskId === task.id && item.state === ImprovementState.PROPOSED
+                      )}
                       run={runs.find((run) => run.taskId === task.id && isRunOpen(run.status))}
                       task={task}
                     />
@@ -262,6 +280,7 @@ export function TasksPage({ board, tasks, projects, members, runs, openId, onOpe
       )}
 
       <TaskSheet
+        improvement={improvements.find((item) => item.taskId === open?.id)}
         members={members}
         onClose={() => onOpenChange(undefined)}
         onClosed={returnFocus}

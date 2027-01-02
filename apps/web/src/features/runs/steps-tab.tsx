@@ -124,7 +124,7 @@ function Attempt({ step, events, numbered, transcriptHref }: AttemptProps) {
 }
 
 type StepsTabProps = {
-  run: Pick<Run, "flow" | "modulePaths">;
+  run: Pick<Run, "flow" | "flowPlan" | "modulePaths">;
   steps: Array<RunStep>;
   log: Array<RunEvent>;
   /** The whole session of a step, where it can be read. */
@@ -136,7 +136,7 @@ export function StepsTab({ run, steps, log, transcriptUrl }: StepsTabProps) {
   const { t } = useTranslation("runs");
   const [picked, setPicked] = React.useState<string | null>(null);
   const views = stepViews(steps, run);
-  const latest = steps.findLast((step) => !isUserStep(run.flow, step.kind));
+  const latest = steps.findLast((step) => !isUserStep(run, step.kind));
   const open = views.find(({ attempts }) => latest !== undefined && attempts.includes(latest));
 
   return (

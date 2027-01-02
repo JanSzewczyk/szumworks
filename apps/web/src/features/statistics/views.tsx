@@ -16,12 +16,12 @@ import { formatDateTime } from "@szumworks/shared/i18n/language";
 import type { ConfigStep, Results, Statistics } from "@szumworks/shared/statistics";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-
 import { ConfigChanges } from "~/components/config-changes";
+import { flowName } from "~/components/flow-name";
 import { formatDuration, formatNumber, formatUsd } from "~/components/format";
 
 import { Counted, MeanValue, ShareValue } from "./counted-runs";
-import { changeClassName, flowName, reasonName } from "./labels";
+import { changeClassName, reasonName } from "./labels";
 
 /** The chart library is heavy, so it comes only when a chart is drawn. */
 const LazyChart = React.lazy(() => import("./measure-chart"));

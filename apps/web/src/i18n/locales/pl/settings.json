@@ -1,4 +1,41 @@
 {
+  "autonomy": {
+    "allowed": "Automatyczne scalanie włączone",
+    "allowedHint": "Wyłączenie od razu zatrzymuje je we wszystkich projektach.",
+    "cause": "Zobacz przebieg",
+    "facts": "{{packages}}. CI zielone na {{commit}}, {{approvals}} zatwierdzeń z rzędu, wymagane {{required}}. Polecenia bramki: {{commands}}. Ochrona gałęzi: {{protection}}.",
+    "failed": "Nie udało się sprawdzić warunków",
+    "hint": "Fabryka może sama scalać tylko wersje poprawkowe narzędzi deweloperskich. Każde inne scalenie należy do Ciebie.",
+    "lowered": {
+      "bug": "Wyłączone {{date}}, bo w scalonej zmianie znaleziono błąd.",
+      "ci-red": "Wyłączone {{date}}, bo po scaleniu CI na głównej gałęzi się nie powiodło.",
+      "reverted": "Wyłączone {{date}}, bo scalona zmiana została cofnięta."
+    },
+    "merges": "Scalone automatycznie",
+    "met": "Spełniony",
+    "noMerges": "Nic jeszcze nie zostało scalone automatycznie.",
+    "noProjects": "Dodaj najpierw projekt.",
+    "notMet": "Niespełniony",
+    "project": "Scalaj automatycznie: {{project}}",
+    "requiredOf": "Zatwierdzenia z rzędu bez poprawek: {{project}}",
+    "save": "Zapisz liczbę",
+    "title": "Automatyczne scalanie"
+  },
+  "container": {
+    "docker": "Docker",
+    "enabled": "Używaj kontenera",
+    "failed": "Nie udało się odczytać ustawień kontenera",
+    "from": "Od godziny",
+    "hint": "Przebiegi, które fabryka sama zaczyna w tych godzinach, wykonują polecenia w kontenerze Dockera. Bez Dockera nie ruszają.",
+    "hosts": "Dozwolone adresy",
+    "hostsHint": "Jeden w wierszu, np. registry.npmjs.org. Puste pole zamyka sieć, więc projekty, które pobierają pakiety, się nie przygotują.",
+    "ready": "Działa",
+    "save": "Zapisz kontener",
+    "saved": "Ustawienia kontenera zapisane",
+    "title": "Praca bez nadzoru",
+    "to": "Do godziny",
+    "toHint": "Ta sama godzina w obu polach oznacza całą dobę."
+  },
   "data": {
     "database": "Baza",
     "folder": "Folder z danymi",
@@ -7,6 +44,15 @@
     "migrations": "Zastosowane migracje",
     "none": "brak",
     "title": "Dane i kopie"
+  },
+  "discovery": {
+    "done": "Propozycje z ostatnich 30 dni: {{total}}, zrobione: {{done}}.",
+    "hint": "Włączasz je w Harmonogramie. Łowca tylko czyta i dodaje najwyżej 3 propozycje naraz.",
+    "notes": "Folder notatek: {{project}}",
+    "notesHint": "Pełna ścieżka do notatek o tym projekcie. Są tylko czytane. Puste pole oznacza, że łowca nie widzi żadnych.",
+    "save": "Zapisz folder",
+    "saved": "Folder zapisany",
+    "title": "Szukanie ulepszeń"
   },
   "factory": {
     "budget": "Dzienny budżet (USD)",
@@ -24,6 +70,7 @@
     "title": "Limity fabryki"
   },
   "groups": {
+    "autonomy": "Samodzielność",
     "data": "Dane",
     "factory": "Fabryka",
     "general": "Ogólne",
