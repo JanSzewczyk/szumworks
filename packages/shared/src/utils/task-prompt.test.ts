@@ -16,6 +16,7 @@ const PROJECT: Project = {
   mainBranch: "main",
   modules: [
     {
+      agents: {},
       dependsOn: [],
       gateCommands: ["npm test"],
       implementer: null,
@@ -25,6 +26,7 @@ const PROJECT: Project = {
       technology: "Next.js"
     },
     {
+      agents: {},
       dependsOn: [],
       gateCommands: ["pytest"],
       implementer: null,

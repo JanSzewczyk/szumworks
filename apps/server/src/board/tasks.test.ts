@@ -36,6 +36,7 @@ beforeEach(async () => {
         mainBranch: "main",
         modules: [
           {
+            agents: {},
             dependsOn: [],
             gateCommands: [],
             implementer: null,

@@ -14,9 +14,12 @@ function scan(gateCommands: Array<string>): ScanResult {
   return {
     branches: ["main"],
     commit: "41f78d7aa",
+    conflicts: [],
     input: { ...ProjectInputSchema.parse(PROJECT), modules: [{ ...WEB, gateCommands }], startCommand: "" },
+    problem: null,
     ref: "origin/main",
-    remoteUrl: null
+    remoteUrl: null,
+    sources: []
   };
 }
 

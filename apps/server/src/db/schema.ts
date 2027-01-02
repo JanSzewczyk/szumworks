@@ -63,6 +63,7 @@ export const projects = sqliteTable("projects", {
 export const modules = sqliteTable(
   "modules",
   {
+    agents: text({ mode: "json" }).$type<ModuleInput["agents"]>().notNull().default({}),
     dependsOn: text("depends_on", { mode: "json" }).$type<ModuleInput["dependsOn"]>().notNull(),
     gateCommands: text("gate_commands", { mode: "json" }).$type<ModuleInput["gateCommands"]>().notNull(),
     implementer: text(),

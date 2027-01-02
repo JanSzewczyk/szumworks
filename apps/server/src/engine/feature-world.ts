@@ -113,6 +113,7 @@ export function useMonorepo(): void {
       {
         ...input,
         modules: MODULES.map((module) => ({
+          agents: {},
           dependsOn: needs[module] ?? [],
           gateCommands: ["! grep -q RED a.txt"],
           implementer: null,

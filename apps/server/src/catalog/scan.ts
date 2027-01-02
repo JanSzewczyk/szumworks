@@ -201,6 +201,7 @@ export async function scanTree(tree: Tree, options: ScanOptions): Promise<Result
       const profile = options.profiles.find((candidate) => candidate.id === profileId);
       const dependencies = Object.keys(nodeDependencies(module.packageJson));
       return {
+        agents: {},
         dependsOn: dirs.filter((_dir, other) => other !== index && dependencies.includes(names[other] ?? "")),
         gateCommands: gateCommands(module, profile, runScript),
         implementer: implementers.get(module.dir) ?? null,
