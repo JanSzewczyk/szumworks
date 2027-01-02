@@ -67,7 +67,7 @@ export type BoxOptions = {
   folder: string;
 };
 
-export type BoxCommand = Pick<CommandOptions, "cwd" | "processes" | "signal" | "timeoutMs"> & {
+type BoxCommand = Pick<CommandOptions, "cwd" | "processes" | "signal" | "timeoutMs"> & {
   /** Variables of the command, all of them. Nothing of the server's own environment comes along. */
   env: Record<string, string>;
   /** Files it may read besides the checkout. */

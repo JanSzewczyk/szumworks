@@ -1,4 +1,5 @@
 {
+  "addHunter": "Add an improvement hunter",
   "addMember": "Add a team member",
   "byRole": "By role",
   "check": "Check",
@@ -58,6 +59,14 @@
     "dependencies": {
       "result": "A change to approve",
       "title": "Dependency updates"
+    },
+    "dev-tools": {
+      "result": "A change with patch versions of development tools only",
+      "title": "Tool patches"
+    },
+    "discovery": {
+      "result": "Up to 3 proposals in Ideas",
+      "title": "Looking for improvements"
     },
     "repository": {
       "result": "A report, no changes",

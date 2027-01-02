@@ -1,4 +1,5 @@
 {
+  "addHunter": "Dodaj łowcę ulepszeń",
   "addMember": "Dodaj członka zespołu",
   "byRole": "Według roli",
   "check": "Kontrola",
@@ -58,6 +59,14 @@
     "dependencies": {
       "result": "Zmiana do zatwierdzenia",
       "title": "Aktualizacja zależności"
+    },
+    "dev-tools": {
+      "result": "Zmiana z samymi wersjami poprawkowymi narzędzi deweloperskich",
+      "title": "Poprawki narzędzi"
+    },
+    "discovery": {
+      "result": "Do 3 propozycji w Pomysłach",
+      "title": "Szukanie ulepszeń"
     },
     "repository": {
       "result": "Raport bez zmian",

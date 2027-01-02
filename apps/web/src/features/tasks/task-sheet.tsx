@@ -10,6 +10,7 @@ import {
 } from "@szum-tech/design-system";
 import type { TaskCard } from "@szumworks/shared/board";
 import { CheckKind } from "@szumworks/shared/check-kind";
+import type { Improvement } from "@szumworks/shared/improvement";
 import { LineKind, type Project } from "@szumworks/shared/project";
 import type { RunSummary } from "@szumworks/shared/run";
 import { inputOf, TASK_STATES, type Task, type TaskInput, TaskKind, TaskState } from "@szumworks/shared/task";
@@ -33,6 +34,7 @@ import { CardSection } from "./card-section";
 import { copyPrompt } from "./copy-prompt";
 import { SliceScope, SlicesSection } from "./feature-section";
 import { LINE_ORDER, PRIORITY_ORDER } from "./labels";
+import { ProposalSection } from "./proposal-section";
 import { slicesOf } from "./slices";
 import { CheckboxRow, KindField, MemberField, ModulesField } from "./task-fields";
 import { newTask, type TaskFields, taskResolver, toFields, toTaskInput } from "./task-values";
@@ -180,6 +182,8 @@ function copyTask({ input, members, project, task }: CopiedTask): void {
 
 type TaskFormProps = {
   task: Task | null;
+  /** What the card was proposed on, when the hunter made it. */
+  improvement: Improvement | undefined;
   /** All tasks, to find the slices of a feature and the feature of a slice. */
   tasks: Array<Task>;
   projects: Array<Project>;
@@ -191,7 +195,7 @@ type TaskFormProps = {
   onClose(): void;
 };
 
-function TaskForm({ task, tasks, projects, members, run, projectId, onClose }: TaskFormProps) {
+function TaskForm({ task, improvement, tasks, projects, members, run, projectId, onClose }: TaskFormProps) {
   const { t } = useTranslation(["tasks", "common"]);
   const navigate = useNavigate();
   const { control, handleSubmit, reset, setValue, trigger } = useForm<TaskFields, unknown, TaskInput>({
@@ -249,6 +253,7 @@ function TaskForm({ task, tasks, projects, members, run, projectId, onClose }: T
   return (
     <>
       <div className="flex flex-col gap-4 overflow-y-auto px-4">
+        {improvement ? <ProposalSection improvement={improvement} onAnswered={onClose} /> : null}
         <Controller
           control={control}
           name="projectId"

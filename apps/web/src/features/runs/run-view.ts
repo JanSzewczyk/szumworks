@@ -1,12 +1,12 @@
 import {
-  FLOWS,
+  type FlowOfRun,
   type FlowStep,
   flowStep,
   makesChange,
-  type RunFlow,
   RunStepKind,
   StepActor,
-  StepEach
+  StepEach,
+  stepsOf
 } from "@szumworks/shared/flow";
 import {
   type ReviewNote,
@@ -34,8 +34,8 @@ export type StepView = {
 type Place = { step: FlowStep; modulePath: string | null };
 
 /** The flow written out: neighbouring steps of a module go together, once for each module. */
-function placesOf(flow: RunFlow, modulePaths: ReadonlyArray<string>): Array<Place> {
-  const steps = FLOWS[flow];
+function placesOf(run: FlowOfRun, modulePaths: ReadonlyArray<string>): Array<Place> {
+  const steps = stepsOf(run);
   const inModules = steps.filter((step) => step.each === StepEach.MODULE);
   const [first] = inModules;
   return steps.flatMap((step): Array<Place> => {
@@ -91,9 +91,9 @@ function statusOf(
 /** The steps of the run's flow with what has happened in each, in the order they are shown. */
 export function stepViews(
   steps: Array<RunStep>,
-  { flow, modulePaths }: Pick<Run, "flow" | "modulePaths">
+  { flow, flowPlan, modulePaths }: Pick<Run, "flow" | "flowPlan" | "modulePaths">
 ): Array<StepView> {
-  const places = placesOf(flow, modulePaths).map((place) => ({
+  const places = placesOf({ flow, flowPlan }, modulePaths).map((place) => ({
     ...place,
     attempts: steps.filter((item) => item.kind === place.step.kind && isIn(place, item))
   }));
@@ -115,8 +115,8 @@ function isIn({ modulePath }: Place, step: RunStep): boolean {
 }
 
 /** A decision is made above the tabs and has nothing to show in the list of steps. */
-export function isUserStep(flow: RunFlow, kind: RunStepKind): boolean {
-  return flowStep(flow, kind)?.actor === StepActor.USER;
+export function isUserStep(run: FlowOfRun, kind: RunStepKind): boolean {
+  return flowStep(run, kind)?.actor === StepActor.USER;
 }
 
 /** A run that ends in a change of the project, and not in a report or a plan. */

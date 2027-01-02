@@ -92,6 +92,7 @@
     "agent-blocked": "Agent uznał, że nie da się wykonać zadania",
     "agent-failed": "Agent zakończył pracę błędem",
     "baseline-red": "Bramka nie przechodzi jeszcze przed zmianą",
+    "container-missing": "Docker nie odpowiada",
     "cost-limit": "Przekroczono limit kosztu",
     "github-failed": "Nie udało się odczytać danych z GitHuba",
     "internal": "Błąd Szumworks",
@@ -126,6 +127,7 @@
   },
   "holds": {
     "budget": "Dzienny budżet jest wyczerpany.",
+    "container": "Praca bez nadzoru wymaga Dockera, a Docker nie działa.",
     "factory-off": "Fabryka jest wyłączona.",
     "gate-not-green": "Bramka projektu nie jest zielona.",
     "line-off": "Linia pracy jest wyłączona albo tylko raportuje.",
@@ -283,6 +285,7 @@
   },
   "talks": {
     "answer": "Twoja odpowiedź",
+    "automatic": "Scalone automatycznie",
     "decisions": {
       "approve": "Zatwierdzono",
       "discard": "Odrzucono",

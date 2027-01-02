@@ -8,7 +8,7 @@ const run = promisify(execFile);
 
 const SHORT_MS = 10_000;
 
-export type DockerAnswer = { isOk: boolean; output: string };
+type DockerAnswer = { isOk: boolean; output: string };
 
 /** One call of the `docker` program, without a shell. */
 export type Docker = {

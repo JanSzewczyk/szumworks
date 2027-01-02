@@ -9,6 +9,7 @@ import {
   estimateUsd,
   MAX_VARIANTS
 } from "@szumworks/shared/evaluation";
+import type { EditedFlow } from "@szumworks/shared/flow";
 import type { Project } from "@szumworks/shared/project";
 import { type Member, MemberModel } from "@szumworks/shared/team";
 import { useMutation } from "@tanstack/react-query";
@@ -40,6 +41,7 @@ type Values = {
 type NewEvaluationPageProps = {
   cases: Array<EvalCase>;
   catalog: AgentCatalog;
+  flows: ReadonlyArray<EditedFlow>;
   members: Array<Member>;
   projects: Array<Project>;
   projectId: string;
@@ -50,6 +52,7 @@ type NewEvaluationPageProps = {
 export function NewEvaluationPage({
   cases,
   catalog,
+  flows,
   members,
   projects,
   projectId,
@@ -147,6 +150,7 @@ export function NewEvaluationPage({
             {variants.fields.map((field, index) => (
               <VariantFields
                 catalog={catalog}
+                flows={flows}
                 key={field.id}
                 members={members.filter((member) => member.enabled)}
                 number={index + 2}

@@ -98,6 +98,7 @@ export default interface Resources {
     "configChanges": {
       "base": "{{name}}: inna baza",
       "description": "{{name}}: inny opis",
+      "flow": "Przepływ „{{name}}”: inne kroki lub zasady",
       "joined": "{{name}}: w zespole",
       "left": "{{name}}: poza zespołem",
       "limits": "{{name}}: inne limity",
@@ -186,10 +187,13 @@ export default interface Resources {
       "current": "Obecny zespół jest zawsze pierwszym wariantem.",
       "description": "Opis",
       "estimate": "Szacowany koszt wszystkich prób: {{cost}}, na podstawie kosztu pierwotnych przebiegów.",
+      "flow": "Przepływ",
+      "flowHint": "Przepływy zmieniasz na stronie Przepływy. Tu wybierasz zapisaną wersję.",
       "judge": "Model sędziego",
       "judgeHint": "Ocenia tylko kryteria, których nie obejmują ukryte testy.",
       "kind": "Co się zmienia",
       "kinds": {
+        "flow": "Inny przepływ",
         "member": "Członek zespołu",
         "no-tester": "Bez osobnego testera",
         "version": "Wcześniejsza wersja członka"
@@ -313,13 +317,18 @@ export default interface Resources {
       "coverage": "Według harmonogramu. Kończy się propozycjami w Pomysłach.",
       "dead-code": "Według harmonogramu. Kończy się propozycją usunięcia w Pomysłach.",
       "dependencies": "Według harmonogramu. Kończy się pull requestem, a gdy nie ma nic nowego, raportem.",
+      "dev-tools": "Według harmonogramu. Kończy się pull requestem z samymi wersjami poprawkowymi narzędzi. Tylko taką zmianę można scalać automatycznie.",
+      "discovery": "Według harmonogramu. Kończy się najwyżej trzema propozycjami w Pomysłach.",
       "feature": "Zaczynasz ją sam na tablicy. Kończy się zatwierdzonym planem podzielonym na części.",
       "modules": "Część zatwierdzonej funkcji albo zadanie z kilkoma modułami. Kończy się pull requestem z dowodem dla każdego kryterium.",
       "repository": "Według harmonogramu, bez modelu. Kończy się raportem.",
       "task": "Gotowe zadanie z tablicy, w jednym module albo w całym projekcie. Kończy się pull requestem.",
       "triage": "Według harmonogramu. Zgłoszenia i wyniki kontroli trafiają do Pomysłów."
     },
+    "addStep": "Dodaj krok",
+    "advice": "Opinia dla Ciebie",
     "backTo": "Wraca do: {{step}}",
+    "blocking": "Może cofnąć zmianę",
     "columns": {
       "back": "Gdy nie przejdzie",
       "gate": "Bramka",
@@ -327,7 +336,11 @@ export default interface Resources {
       "when": "Kiedy",
       "who": "Kto"
     },
+    "down": "Przesuń niżej: {{step}}",
+    "edit": "Edytuj",
     "engine": "Silnik",
+    "fixedHint": "Kroków bez przycisków nie da się usunąć ani przenieść: chronią Twój kod.",
+    "gateOf": "Bramka: {{step}}",
     "gates": {
       "checks": "Polecenia projektu",
       "document": "Spójność dokumentu",
@@ -338,15 +351,34 @@ export default interface Resources {
       "tasks": "Praca nad zadaniami",
       "upkeep": "Prace cykliczne"
     },
-    "hint": "Silnik prowadzi każdy przebieg dokładnie w tej kolejności. Żaden model jej nie zmienia.",
+    "hint": "Silnik prowadzi każdy przebieg dokładnie przez te kroki. Zmiana dotyczy przebiegów, które zaczną się po niej.",
     "names": {
       "feature": "Przygotowanie funkcji",
       "modules": "Zmiana w kilku modułach",
       "task": "Zadanie"
     },
+    "notSaved": "Przepływ nie został zapisany",
+    "proposed": "Zanim zaczniesz na nim polegać, sprawdź go na zestawie regresji.",
+    "remove": "Usuń krok: {{step}}",
+    "restore": "Przywróć tę wersję",
+    "restored": "Wersja przywrócona",
+    "roleOf": "Kto: {{step}}",
+    "rounds": "Rundy poprawek",
+    "roundsFactory": "Jak w limitach fabryki",
+    "roundsIs": "Rundy poprawek: {{rounds}}",
+    "roundsIs_factory": "Rundy poprawek: jak w limitach fabryki",
+    "save": "Zapisz przepływ",
+    "saved": "Przepływ zapisany",
     "stops": "Przebieg staje",
     "title": "Przepływy",
+    "toEvaluations": "Ewaluacje",
+    "up": "Przesuń wyżej: {{step}}",
     "user": "Ty",
+    "version": "Wersja",
+    "versionBuiltIn": "{{version}}, wbudowana",
+    "versionBuiltIn_current": "{{version}}, wbudowana (obecna)",
+    "versionOption": "{{version}}, {{date}}",
+    "versionOption_current": "{{version}}, {{date}} (obecna)",
     "when": {
       "always": "W każdej rundzie",
       "member": "Każdy członek po kolei",
@@ -562,6 +594,7 @@ export default interface Resources {
       "agent-blocked": "Agent uznał, że nie da się wykonać zadania",
       "agent-failed": "Agent zakończył pracę błędem",
       "baseline-red": "Bramka nie przechodzi jeszcze przed zmianą",
+      "container-missing": "Docker nie odpowiada",
       "cost-limit": "Przekroczono limit kosztu",
       "github-failed": "Nie udało się odczytać danych z GitHuba",
       "internal": "Błąd Szumworks",
@@ -596,6 +629,7 @@ export default interface Resources {
     },
     "holds": {
       "budget": "Dzienny budżet jest wyczerpany.",
+      "container": "Praca bez nadzoru wymaga Dockera, a Docker nie działa.",
       "factory-off": "Fabryka jest wyłączona.",
       "gate-not-green": "Bramka projektu nie jest zielona.",
       "line-off": "Linia pracy jest wyłączona albo tylko raportuje.",
@@ -753,6 +787,7 @@ export default interface Resources {
     },
     "talks": {
       "answer": "Twoja odpowiedź",
+      "automatic": "Scalone automatycznie",
       "decisions": {
         "approve": "Zatwierdzono",
         "discard": "Odrzucono",
@@ -782,6 +817,7 @@ export default interface Resources {
     "workTime": "Czas pracy"
   },
   "schedule": {
+    "addHunter": "Dodaj łowcę ulepszeń",
     "addMember": "Dodaj członka zespołu",
     "byRole": "Według roli",
     "check": "Kontrola",
@@ -842,6 +878,14 @@ export default interface Resources {
         "result": "Zmiana do zatwierdzenia",
         "title": "Aktualizacja zależności"
       },
+      "dev-tools": {
+        "result": "Zmiana z samymi wersjami poprawkowymi narzędzi deweloperskich",
+        "title": "Poprawki narzędzi"
+      },
+      "discovery": {
+        "result": "Do 3 propozycji w Pomysłach",
+        "title": "Szukanie ulepszeń"
+      },
       "repository": {
         "result": "Raport bez zmian",
         "title": "Ustawienia repozytorium"
@@ -856,6 +900,43 @@ export default interface Resources {
     "title": "Harmonogram"
   },
   "settings": {
+    "autonomy": {
+      "allowed": "Automatyczne scalanie włączone",
+      "allowedHint": "Wyłączenie od razu zatrzymuje je we wszystkich projektach.",
+      "cause": "Zobacz przebieg",
+      "facts": "{{packages}}. CI zielone na {{commit}}, {{approvals}} zatwierdzeń z rzędu, wymagane {{required}}. Polecenia bramki: {{commands}}. Ochrona gałęzi: {{protection}}.",
+      "failed": "Nie udało się sprawdzić warunków",
+      "hint": "Fabryka może sama scalać tylko wersje poprawkowe narzędzi deweloperskich. Każde inne scalenie należy do Ciebie.",
+      "lowered": {
+        "bug": "Wyłączone {{date}}, bo w scalonej zmianie znaleziono błąd.",
+        "ci-red": "Wyłączone {{date}}, bo po scaleniu CI na głównej gałęzi się nie powiodło.",
+        "reverted": "Wyłączone {{date}}, bo scalona zmiana została cofnięta."
+      },
+      "merges": "Scalone automatycznie",
+      "met": "Spełniony",
+      "noMerges": "Nic jeszcze nie zostało scalone automatycznie.",
+      "noProjects": "Dodaj najpierw projekt.",
+      "notMet": "Niespełniony",
+      "project": "Scalaj automatycznie: {{project}}",
+      "requiredOf": "Zatwierdzenia z rzędu bez poprawek: {{project}}",
+      "save": "Zapisz liczbę",
+      "title": "Automatyczne scalanie"
+    },
+    "container": {
+      "docker": "Docker",
+      "enabled": "Używaj kontenera",
+      "failed": "Nie udało się odczytać ustawień kontenera",
+      "from": "Od godziny",
+      "hint": "Przebiegi, które fabryka sama zaczyna w tych godzinach, wykonują polecenia w kontenerze Dockera. Bez Dockera nie ruszają.",
+      "hosts": "Dozwolone adresy",
+      "hostsHint": "Jeden w wierszu, np. registry.npmjs.org. Puste pole zamyka sieć, więc projekty, które pobierają pakiety, się nie przygotują.",
+      "ready": "Działa",
+      "save": "Zapisz kontener",
+      "saved": "Ustawienia kontenera zapisane",
+      "title": "Praca bez nadzoru",
+      "to": "Do godziny",
+      "toHint": "Ta sama godzina w obu polach oznacza całą dobę."
+    },
     "data": {
       "database": "Baza",
       "folder": "Folder z danymi",
@@ -864,6 +945,15 @@ export default interface Resources {
       "migrations": "Zastosowane migracje",
       "none": "brak",
       "title": "Dane i kopie"
+    },
+    "discovery": {
+      "done": "Propozycje z ostatnich 30 dni: {{total}}, zrobione: {{done}}.",
+      "hint": "Włączasz je w Harmonogramie. Łowca tylko czyta i dodaje najwyżej 3 propozycje naraz.",
+      "notes": "Folder notatek: {{project}}",
+      "notesHint": "Pełna ścieżka do notatek o tym projekcie. Są tylko czytane. Puste pole oznacza, że łowca nie widzi żadnych.",
+      "save": "Zapisz folder",
+      "saved": "Folder zapisany",
+      "title": "Szukanie ulepszeń"
     },
     "factory": {
       "budget": "Dzienny budżet (USD)",
@@ -881,6 +971,7 @@ export default interface Resources {
       "title": "Limity fabryki"
     },
     "groups": {
+      "autonomy": "Samodzielność",
       "data": "Dane",
       "factory": "Fabryka",
       "general": "Ogólne",
@@ -1046,6 +1137,27 @@ export default interface Resources {
       "medium": "Średni"
     },
     "priority": "Priorytet",
+    "proposal": {
+      "accept": "Przyjmij",
+      "accepted": "Propozycja przyjęta",
+      "reject": "Odrzuć",
+      "rejectHint": "Karta zniknie. Łowca nie zaproponuje tego ponownie bez nowych dowodów.",
+      "rejectTitle": "Odrzucić propozycję?",
+      "rejected": "Propozycja odrzucona",
+      "size": "Wielkość: {{size}}",
+      "sizes": {
+        "large": "duża",
+        "medium": "średnia",
+        "small": "mała"
+      },
+      "sources": {
+        "app": "Aplikacja",
+        "history": "Historia",
+        "issue": "Issue",
+        "note": "Notatka"
+      },
+      "title": "Dowody"
+    },
     "remove": "Usuń zadanie",
     "removeHint": "Zadania nie da się przywrócić.",
     "removeTitle": "Usunąć zadanie?",

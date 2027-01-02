@@ -4,7 +4,7 @@ import type { AppDatabase } from "#db/client";
 import { discovery, improvements } from "#db/schema";
 
 /** How much the server knew of each piece of evidence. */
-export type Known = Record<string, number>;
+type Known = Record<string, number>;
 
 /**
  * Writes down what the user made of a proposal, by whichever way: its buttons, the board or a removed card. A no

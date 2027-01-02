@@ -3,11 +3,13 @@ import type { Result } from "@szumworks/shared/service-error";
 import type { StatisticsFilter } from "@szumworks/shared/statistics";
 import { focusManager, QueryClient, queryOptions } from "@tanstack/react-query";
 
+import { getAutonomy, getContainer, listDiscovery, listImprovements } from "./autonomy";
 import { getBoard, getTaskCard } from "./board";
 import { listChecks } from "./checks";
 import { getClaudeUsage } from "./claude-usage";
 import { getCaseDraft, getEvaluation, getEvaluations, TRIAL_RUNS } from "./evaluations";
 import { getFactory, listRoutines } from "./factory";
+import { listFlows } from "./flows";
 import { getIdentity } from "./identity";
 import { getLanguageSetting } from "./language";
 import { getProject, listProfiles, listProjects } from "./projects";
@@ -63,6 +65,9 @@ export function live(intervalMs: number | null) {
  * old data back, also while the next page's loader is waiting for it.
  */
 export const queries = {
+  /** The settings below load with their own section: GitHub and Docker may take a while to answer. */
+  autonomy: () =>
+    queryOptions({ meta: { isExtra: true }, queryFn: () => unwrap(getAutonomy()), queryKey: ["autonomy"] }),
   board: () => queryOptions({ queryFn: () => unwrap(getBoard()), queryKey: ["board"] }),
   caseDraft: (runId: string) =>
     queryOptions({
@@ -75,10 +80,16 @@ export const queries = {
   /** `isExtra`: a failed refresh says nothing about the page, so `StaleNotice` skips it. */
   claudeUsage: () =>
     queryOptions({ meta: { isExtra: true }, queryFn: () => unwrap(getClaudeUsage()), queryKey: ["claude-usage"] }),
+  container: () =>
+    queryOptions({ meta: { isExtra: true }, queryFn: () => unwrap(getContainer()), queryKey: ["container"] }),
+  discovery: () =>
+    queryOptions({ meta: { isExtra: true }, queryFn: () => unwrap(listDiscovery()), queryKey: ["discovery"] }),
   evaluation: (id: string) => queryOptions({ queryFn: () => unwrap(getEvaluation(id)), queryKey: ["evaluations", id] }),
   evaluations: () => queryOptions({ queryFn: () => unwrap(getEvaluations()), queryKey: ["evaluations"] }),
   factory: () => queryOptions({ queryFn: () => unwrap(getFactory()), queryKey: ["factory"] }),
+  flows: () => queryOptions({ queryFn: () => unwrap(listFlows()), queryKey: ["flows"] }),
   identity: () => queryOptions({ queryFn: () => unwrap(getIdentity()), queryKey: ["identity"] }),
+  improvements: () => queryOptions({ queryFn: () => unwrap(listImprovements()), queryKey: ["improvements"] }),
   language: () => queryOptions({ queryFn: () => unwrap(getLanguageSetting()), queryKey: ["language"] }),
   memberDefaults: () => queryOptions({ queryFn: () => unwrap(getMemberDefaults()), queryKey: ["member-defaults"] }),
   memberStatistics: (id: string) =>

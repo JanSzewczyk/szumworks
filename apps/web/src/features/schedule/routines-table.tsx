@@ -10,7 +10,13 @@ import {
   TableRow
 } from "@szum-tech/design-system";
 import type { Project } from "@szumworks/shared/project";
-import { ROUTINE_INTERVALS, ROUTINE_ROLES, type Routine, type RoutineSettings } from "@szumworks/shared/routine";
+import {
+  ROUTINE_INTERVALS,
+  ROUTINE_ROLES,
+  type Routine,
+  RoutineKind,
+  type RoutineSettings
+} from "@szumworks/shared/routine";
 import type { Member } from "@szumworks/shared/team";
 import { Link } from "@tanstack/react-router";
 import { PlayIcon } from "lucide-react";
@@ -26,11 +32,12 @@ type MemberCellProps = {
   routine: Routine;
   members: Array<Member>;
   label: string;
+  onAddHunter(): void;
   onChange(memberId: string | null): void;
 };
 
 /** Who does it: a member whose role fits, or Szumworks itself. */
-function MemberCell({ routine, members, label, onChange }: MemberCellProps) {
+function MemberCell({ routine, members, label, onAddHunter, onChange }: MemberCellProps) {
   const { t } = useTranslation("schedule");
   const roles = new Set(ROUTINE_ROLES[routine.kind]);
   if (roles.size === 0) return <span className="text-mute">{t("noModel")}</span>;
@@ -40,6 +47,13 @@ function MemberCell({ routine, members, label, onChange }: MemberCellProps) {
   const assigned =
     routine.memberId === null || fitting.some((member) => member.id === routine.memberId) ? null : routine.memberId;
   const assignedName = members.find((member) => member.id === assigned)?.settings.name;
+  if (fitting.length === 0 && assigned === null && routine.kind === RoutineKind.DISCOVERY) {
+    return (
+      <Button onClick={onAddHunter} size="sm" variant="outline">
+        {t("addHunter")}
+      </Button>
+    );
+  }
   if (fitting.length === 0 && assigned === null) {
     return (
       <Button asChild className="text-primary-text px-0" size="sm" variant="link">
@@ -79,12 +93,21 @@ type RoutinesTableProps = {
   /** Of this project. */
   members: Array<Member>;
   pending: boolean;
+  onAddHunter(): void;
   onConfigure(routine: Routine, settings: RoutineSettings): void;
   onRun(routine: Routine): void;
 };
 
 /** Work the factory does in a project at regular intervals. */
-export function RoutinesTable({ project, routines, members, pending, onConfigure, onRun }: RoutinesTableProps) {
+export function RoutinesTable({
+  project,
+  routines,
+  members,
+  pending,
+  onAddHunter,
+  onConfigure,
+  onRun
+}: RoutinesTableProps) {
   const { t } = useTranslation("schedule");
 
   function configure(routine: Routine, patch: Partial<RoutineSettings>): void {
@@ -133,6 +156,7 @@ export function RoutinesTable({ project, routines, members, pending, onConfigure
                 <MemberCell
                   label={label}
                   members={members}
+                  onAddHunter={onAddHunter}
                   onChange={(memberId) => configure(routine, { memberId })}
                   routine={routine}
                 />

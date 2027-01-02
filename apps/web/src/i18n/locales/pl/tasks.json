@@ -45,6 +45,27 @@
     "medium": "Średni"
   },
   "priority": "Priorytet",
+  "proposal": {
+    "accept": "Przyjmij",
+    "accepted": "Propozycja przyjęta",
+    "reject": "Odrzuć",
+    "rejected": "Propozycja odrzucona",
+    "rejectHint": "Karta zniknie. Łowca nie zaproponuje tego ponownie bez nowych dowodów.",
+    "rejectTitle": "Odrzucić propozycję?",
+    "size": "Wielkość: {{size}}",
+    "sizes": {
+      "large": "duża",
+      "medium": "średnia",
+      "small": "mała"
+    },
+    "sources": {
+      "app": "Aplikacja",
+      "history": "Historia",
+      "issue": "Issue",
+      "note": "Notatka"
+    },
+    "title": "Dowody"
+  },
   "remove": "Usuń zadanie",
   "removed": "Usunięto zadanie",
   "removeHint": "Zadania nie da się przywrócić.",

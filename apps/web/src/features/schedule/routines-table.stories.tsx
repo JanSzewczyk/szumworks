@@ -51,6 +51,7 @@ function member(id: string, name: string, role: Member["settings"]["role"]): Mem
 const meta = preview.meta({
   args: {
     members: [member("dev", "Developer", "developer"), member("test", "Tester", "tester")],
+    onAddHunter: fn(),
     onConfigure: fn(),
     onRun: fn(),
     pending: false,

@@ -5,6 +5,7 @@
   "type": "module",
   "imports": {
     "#.storybook/preview": "./.storybook/preview.tsx",
+    "#.storybook/with-query": "./.storybook/with-query.tsx",
     "#.storybook/with-router": "./.storybook/with-router.tsx"
   },
   "scripts": {

@@ -8,15 +8,19 @@ export default defineConfig({
     output: "src/i18n/locales/{{language}}/{{namespace}}.json",
     /** Keys built at run time, which the search for unused texts cannot see. */
     preservePatterns: [
+      "autonomy:mainCi.*",
       "boardSync:fields.*",
       "member:crew.*",
       "prompt:lines.*",
       "pullRequest:proof.*",
+      "routine:proposalLeft_*",
       "routine:titles.*"
     ],
     primaryLanguage: "pl"
   },
   locales: ["pl", "en"],
+  /** Used only with a `context`, so they have no text of their own. */
+  status: { ignoreKeys: ["routine:proposal.size", "routine:proposalLeft"] },
   types: {
     input: ["src/i18n/locales/pl/*.json"],
     output: "src/@types/i18next.d.ts",

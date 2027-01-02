@@ -1,9 +1,11 @@
 import { Button, Card, CardAction, CardContent, CardHeader, CardTitle } from "@szum-tech/design-system";
 import type { AgentCatalog } from "@szumworks/shared/agent-catalog";
-import { VariantKind } from "@szumworks/shared/evaluation";
+import { EVALUATED_FLOWS, VariantKind } from "@szumworks/shared/evaluation";
+import type { EditedFlow } from "@szumworks/shared/flow";
 import type { Member } from "@szumworks/shared/team";
 import { useTranslation } from "react-i18next";
 
+import { flowName } from "~/components/flow-name";
 import { SelectField } from "~/components/select-field";
 import { TextAreaField } from "~/components/text-fields";
 import { MODEL_ORDER } from "~/features/team/labels";
@@ -15,14 +17,16 @@ type VariantFieldsProps = {
   value: VariantValues;
   members: Array<Member>;
   catalog: AgentCatalog;
+  flows: ReadonlyArray<EditedFlow>;
   onChange(value: VariantValues): void;
   onRemove(): void;
 };
 
 /** One way the team differs from what it is now. */
-export function VariantFields({ number, value, members, catalog, onChange, onRemove }: VariantFieldsProps) {
+export function VariantFields({ number, value, members, catalog, flows, onChange, onRemove }: VariantFieldsProps) {
   const { t } = useTranslation(["evaluations", "common", "statistics"]);
   const member = members.find((item) => item.id === value.memberId);
+  const versions = flows.find((item) => item.flow === value.flow)?.versions ?? [];
   const unchanged = { label: t("form.unchanged"), value: "" };
 
   function set(changes: Partial<VariantValues>): void {
@@ -45,14 +49,31 @@ export function VariantFields({ number, value, members, catalog, onChange, onRem
         <div className="grid gap-4 md:grid-cols-2">
           <SelectField
             label={t("form.kind")}
-            onValueChange={(kind) => set({ kind: kind as VariantValues["kind"] })}
-            options={[VariantKind.MEMBER, VariantKind.VERSION, VariantKind.NO_TESTER].map((kind) => ({
+            onValueChange={(kind) => set({ kind: kind as VariantValues["kind"], version: "" })}
+            options={[VariantKind.MEMBER, VariantKind.VERSION, VariantKind.NO_TESTER, VariantKind.FLOW].map((kind) => ({
               label: t(`form.kinds.${kind}`),
               value: kind
             }))}
             value={value.kind}
           />
-          {value.kind === VariantKind.NO_TESTER ? null : (
+          {value.kind === VariantKind.FLOW ? (
+            <>
+              <SelectField
+                label={t("form.flow")}
+                onValueChange={(flow) => set({ flow: flow as VariantValues["flow"], version: "" })}
+                options={EVALUATED_FLOWS.map((flow) => ({ label: flowName(flow), value: flow }))}
+                value={value.flow}
+              />
+              <SelectField
+                description={t("form.flowHint")}
+                label={t("form.version")}
+                onValueChange={(version) => set({ version })}
+                options={versions.map(({ version }) => ({ label: String(version), value: String(version) }))}
+                value={value.version}
+              />
+            </>
+          ) : null}
+          {value.kind === VariantKind.NO_TESTER || value.kind === VariantKind.FLOW ? null : (
             <SelectField
               label={t("statistics:member")}
               onValueChange={(memberId) => set({ base: "", description: null, memberId, model: "", version: "" })}

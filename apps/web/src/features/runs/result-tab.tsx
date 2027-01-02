@@ -59,7 +59,7 @@ function useTalks({ questions, decisions }: RunDetails): Array<Talk> {
       at: decision.at,
       id: decision.at,
       text: decision.reason,
-      title: t(`talks.decisions.${decision.kind}`)
+      title: decision.isAutomatic ? t("talks.automatic") : t(`talks.decisions.${decision.kind}`)
     }))
   ].sort((a, b) => a.at.localeCompare(b.at));
 }

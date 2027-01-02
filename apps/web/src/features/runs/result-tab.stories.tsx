@@ -25,6 +25,7 @@ export const WithNotesAndDecisions = meta.story({
       decisions: [
         {
           at: "2026-03-02T11:00:00.000Z",
+          isAutomatic: false,
           kind: "send-back",
           reason: "Cover a missing quantity.",
           reviewMs: 60_000,

@@ -1,5 +1,7 @@
-import type { ConfigChange } from "@szumworks/shared/config-change";
+import { type ConfigChange, ConfigPart } from "@szumworks/shared/config-change";
 import { useTranslation } from "react-i18next";
+
+import { flowName, isRunFlow } from "./flow-name";
 
 type ConfigChangesProps = {
   changes: Array<ConfigChange>;
@@ -12,7 +14,13 @@ export function ConfigChanges({ changes }: ConfigChangesProps) {
   return (
     <ul className="wrap-anywhere">
       {changes.map(({ from, name, part, to }) => (
-        <li key={`${part}:${name}`}>{t(`configChanges.${part}`, { from: from || "–", name, to: to || "–" })}</li>
+        <li key={`${part}:${name}`}>
+          {t(`configChanges.${part}`, {
+            from: from || "–",
+            name: part === ConfigPart.FLOW && isRunFlow(name) ? flowName(name) : name,
+            to: to || "–"
+          })}
+        </li>
       ))}
     </ul>
   );

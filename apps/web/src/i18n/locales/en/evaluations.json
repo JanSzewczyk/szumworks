@@ -23,10 +23,13 @@
     "current": "The team as it is now is always the first variant.",
     "description": "Description",
     "estimate": "Estimated cost of all trials: {{cost}}, from what the original runs cost.",
+    "flow": "Flow",
+    "flowHint": "Flows are changed on the Flows page. Choose a saved version here.",
     "judge": "Judge model",
     "judgeHint": "Judges only the criteria the hidden tests do not cover.",
     "kind": "What changes",
     "kinds": {
+      "flow": "Another flow",
       "member": "A team member",
       "no-tester": "No separate tester",
       "version": "An earlier version of a member"

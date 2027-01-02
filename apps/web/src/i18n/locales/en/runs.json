@@ -92,6 +92,7 @@
     "agent-blocked": "The agent found that the task cannot be done",
     "agent-failed": "The agent ended with an error",
     "baseline-red": "The gate fails even before the change",
+    "container-missing": "Docker does not answer",
     "cost-limit": "The cost limit was exceeded",
     "github-failed": "GitHub's data could not be read",
     "internal": "Szumworks error",
@@ -126,6 +127,7 @@
   },
   "holds": {
     "budget": "The daily budget is used up.",
+    "container": "Unattended work needs Docker, and Docker is not running.",
     "factory-off": "The factory is off.",
     "gate-not-green": "The project's gate is not green.",
     "line-off": "The line of work is off or only reports.",
@@ -281,6 +283,7 @@
   },
   "talks": {
     "answer": "Your answer",
+    "automatic": "Merged automatically",
     "decisions": {
       "approve": "Approved",
       "discard": "Discarded",

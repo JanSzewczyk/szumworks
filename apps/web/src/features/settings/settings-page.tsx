@@ -6,10 +6,13 @@ import type { Language } from "@szumworks/shared/i18n/language";
 import type { Profile } from "@szumworks/shared/profile";
 import type { SystemStatus } from "@szumworks/shared/system-status";
 import type { Limits } from "@szumworks/shared/team";
-import { BotIcon, DatabaseIcon, FactoryIcon, SlidersHorizontalIcon } from "lucide-react";
+import { BotIcon, DatabaseIcon, FactoryIcon, SlidersHorizontalIcon, WorkflowIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { AutonomySection } from "./autonomy-section";
+import { ContainerSection } from "./container-section";
 import { DataSection } from "./data-section";
+import { DiscoverySection } from "./discovery-section";
 import { FactorySection } from "./factory-section";
 import { LanguageRow } from "./language-row";
 import { LimitsSection } from "./limits-section";
@@ -55,6 +58,17 @@ export function SettingsPage({
       value: SettingsGroup.GENERAL
     },
     { content: <FactorySection factory={factory} />, icon: FactoryIcon, value: SettingsGroup.FACTORY },
+    {
+      content: (
+        <>
+          <AutonomySection />
+          <DiscoverySection />
+          <ContainerSection />
+        </>
+      ),
+      icon: WorkflowIcon,
+      value: SettingsGroup.AUTONOMY
+    },
     {
       content: (
         <>
