@@ -1,7 +1,7 @@
 # Flows redesign — plan
 
 Mockups: https://claude.ai/artifact/Ph66Za4HLVXZ6dtuXWbNXi
-Code baseline: `da3030e`.
+Code baseline: `f5dacf8`.
 
 One page with every flow becomes a list and a page per flow. A flow is drawn as a graph: read-only on its page, edited
 on the same graph on a page of its own.

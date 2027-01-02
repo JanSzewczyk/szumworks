@@ -39,6 +39,7 @@ The source of truth for what Szumworks is, how it behaves and how it is built.
 | Status | [Implementation](status/implementation.md) | Plan versus code, proven versus not |
 | | [Gaps and next steps](status/gaps.md) | What is missing or unproven |
 | | [Projects redesign plan](status/projects-redesign-plan.md) | Stages of the redesign, built or not |
+| | [Flows redesign plan](status/flows-redesign-plan.md) | Stages of the redesign, built or not |
 
 ## Origin
 
