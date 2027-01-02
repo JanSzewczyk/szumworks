@@ -9,8 +9,8 @@ type FormFieldProps<T extends FieldValues, Output> = {
   label: string;
   description?: string;
   placeholder?: string;
-  /** Lays the field out as a `FieldRow`. */
-  row?: boolean;
+  /** Lays the field out as a `FieldRow`, a `short` one for a value of a few characters. */
+  row?: boolean | "short";
 };
 
 function useTextControl<T extends FieldValues, Output>(control: Control<T, unknown, Output>, name: FieldPath<T>) {

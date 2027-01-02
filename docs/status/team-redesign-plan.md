@@ -73,7 +73,7 @@ numbered sections below.
 | 3 | Project team under `/projects/$projectId/team`, without a visual change | 2 | [42](https://github.com/JanSzewczyk/szumworks/pull/42) |
 | 4 | `PriorityIcon` on the task list and the dashboard; priority in `WaitingTaskSchema`; priorities of checks in `shared` | 5 | [44](https://github.com/JanSzewczyk/szumworks/pull/44) |
 | 5 | Foreman page with the overview and the factory switch; the dashboard only shows the state | 5 | [46](https://github.com/JanSzewczyk/szumworks/pull/46) |
-| 6 | Foreman, tab "Configuration": limits and unattended work, moved from Settings | 5 | |
+| 6 | Foreman, tab "Configuration": limits and unattended work, moved from Settings | 5 | [48](https://github.com/JanSzewczyk/szumworks/pull/48) |
 | 7 | Foreman configuration: table of projects and the project dialog; recurring work read-only elsewhere | 5 | |
 | 8 | Guard page with the overview; a waiting check is shown as waiting | 6 | |
 | 9 | Guard, tab "Configuration": table of projects and the project dialog; checks read-only elsewhere | 6 | |
@@ -343,8 +343,10 @@ Data:
 - Tabs "Overview" and "Configuration" in a search param. Contents: the sections above.
 - `PriorityIcon` and the row of the work table, used on the overview.
 - Factory switch in the header. It is off by default, so the first visit shows "Off".
-- Move `factory-section.tsx` and `container-section.tsx` with their schemas out of `settings`. Settings loses the Factory
-  group and gets "Built-in agents" in the Team group: two rows that link to the configuration (`Ustawienia-zespol`).
+- The limits and unattended work moved out of `settings` with their schemas (`limits-form.tsx`, `container-form.tsx`). Settings
+  has no Factory group and has "Built-in agents" in the Team group: rows that link to the configuration
+  (`Ustawienia-zespol`). Step 6 adds the foreman's row, step 7 adds "projects" to its description, step 9 the guard's row.
+- What is typed in "Configuration" and not saved stays when the tab changes.
 - Recurring work becomes read-only on `/schedule` and on the project's schedule tab, with "Run now" and "Change" (opens the
   project dialog). `ScheduleDialog` edits checks and recurring work together today: its recurring part moves to the dialog of
   the foreman here, the checks to the one of the guard in step 9, and then it is removed.
@@ -385,7 +387,8 @@ Data:
 | `factory-bar.tsx` | No switch: state and a link to `/team/foreman` | 5 |
 | Texts "turned off on the dashboard" (`schedule:factoryOff`, `team:foreman.factoryOff`) | Name the foreman's page | 5 |
 | `settings:discovery.hint` ("you turn it on in the Schedule") | Name the foreman's page | 7 |
-| `settings-group.ts`, `settings-page.tsx` | Factory group removed, old address redirected, "Built-in agents" in the Team group | 6 |
+| `settings-group.ts`, `settings-page.tsx` | Factory group removed, old address redirected, "Built-in agents" in the Team group with the foreman's row | 6 |
+| `built-in-section.tsx` in Settings | "projects" in the foreman's description; the guard's row | 7, 9 |
 | `ready-list.tsx` on the dashboard | `PriorityIcon` before the title | 4 |
 | `tasks-page.tsx` | `PriorityIcon` instead of the priority `Badge`; remove `PRIORITY_VARIANTS` | 4 |
 | `checkState` | State "waiting" | 8 |

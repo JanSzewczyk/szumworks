@@ -1,4 +1,19 @@
 {
+  "container": {
+    "docker": "Docker",
+    "enabled": "Używaj kontenera",
+    "failed": "Nie udało się odczytać ustawień kontenera",
+    "from": "Od godziny",
+    "hint": "Przebiegi zaczęte przez fabrykę w tych godzinach pracują w kontenerze Dockera. Bez Dockera nie ruszą.",
+    "hosts": "Dozwolone adresy",
+    "hostsHint": "Jeden w wierszu. Puste pole zamyka sieć.",
+    "notReady": "Nie działa",
+    "ready": "Działa",
+    "save": "Zapisz kontener",
+    "saved": "Ustawienia kontenera zapisane",
+    "title": "Praca bez nadzoru",
+    "to": "Do godziny"
+  },
   "foreman": {
     "changeLimits": "Zmień limity",
     "cost": "Koszt dziś",
@@ -47,5 +62,24 @@
     "reviews_one": "{{count}} zmiana do decyzji",
     "reviews_other": "{{count}} zmiany do decyzji",
     "reviews_zero": "Limit zmian wypełniony"
+  },
+  "limits": {
+    "budget": "Dzienny budżet (USD)",
+    "budgetHint": "Wstrzymuje nowe przebiegi, trwające kończą pracę. Puste pole to brak budżetu.",
+    "budgetSuggested": "Propozycja z dotychczasowych kosztów: {{amount}}. Wstrzymuje nowe przebiegi, trwające kończą pracę.",
+    "hint": "Obowiązują też przebiegi uruchomione ręcznie.",
+    "projectRuns": "Przebiegi naraz w projekcie",
+    "reviews": "Zmiany czekające na Ciebie w projekcie",
+    "reviewsHint": "Razem ze zmianami w toku. Przy tym limicie projekt nie zaczyna nowych.",
+    "rounds": "Rundy poprawek",
+    "roundsHint": "Ile razy zespół poprawia zmianę, zanim zapyta Ciebie.",
+    "runs": "Przebiegi naraz w całej fabryce",
+    "save": "Zapisz limity",
+    "saved": "Limity zapisane",
+    "title": "Limity"
+  },
+  "tabs": {
+    "config": "Konfiguracja",
+    "overview": "Przegląd"
   }
 }

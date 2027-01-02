@@ -10,7 +10,9 @@ Switching the factory or a project off stops new runs of the Foreman at once; ru
 
 ### Page
 
-`/team/foreman` switches the factory, off by default, and shows:
+`/team/foreman` has the switch of the factory, off by default, above two tabs: the overview and the [configuration](#limits) (`?tab=config`), with the limits and [unattended work](#unattended-work).
+
+The overview shows:
 
 - places taken, today's cost against the budget, work in the queue and on hold,
 - the runs that take a place, and how many places are free,
@@ -26,7 +28,7 @@ With the factory off the other reasons are not known, so every task counts as qu
 
 ## Limits
 
-Settings → Factory.
+Foreman → Configuration (`/team/foreman?tab=config`).
 
 | Limit | Default |
 | --- | --- |
@@ -39,6 +41,10 @@ Settings → Factory.
 - The budget holds back new runs, so runs under way may exceed it.
 - Publishing never waits for a place.
 - A change sent back while its project is full waits and goes on by itself.
+
+## Unattended work
+
+On the same tab: whether runs the Foreman starts in the given hours (22 to 7 by default) run in a [container](../security/security.md#containers), and the addresses they may reach. The same hour in both fields means the whole day. No address closes the network, so a project that downloads packages cannot be prepared.
 
 ## Recurring work
 

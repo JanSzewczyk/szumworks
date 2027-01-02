@@ -89,7 +89,7 @@ The documents are written in the format of the `sdd` plugin and arrive in `specs
 The Foreman takes tasks from Ready by itself: every minute, highest priority first, then the oldest. It uses no model. Everything is off in a new installation; you switch on the factory (the Foreman page), the project and its lines (team page), and only you move a task to Ready.
 
 - It starts work only in a project with a green gate, on a line at level 1 or higher.
-- Limits (Settings → Factory): 2 runs at once, 1 per project, 2 changes per project waiting for you (changes under way count), 2 rounds of fixes, and a daily budget you set yourself; after 10 runs an amount is suggested. The budget holds back new runs, so those under way may go over it.
+- Limits (Team → Foreman → Configuration): 2 runs at once, 1 per project, 2 changes per project waiting for you (changes under way count), 2 rounds of fixes, and a daily budget you set yourself; after 10 runs an amount is suggested. The budget holds back new runs, so those under way may go over it.
 - Switching the factory or a project off stops new runs at once. Runs under way finish and wait for your decision.
 - A change you send back while its project is full waits for a place and goes on by itself.
 
@@ -126,7 +126,7 @@ Level 2 exists for one class of change: patch versions of development dependenci
 
 ### Containers
 
-Runs the factory starts by itself at night (22 to 7, a setting) run their commands in Docker: the gate, the preparation and everything the agent runs. Without Docker Engine 28 or newer such a run waits and says why; it never runs outside instead.
+Runs the factory starts by itself at night (22 to 7, set under Team → Foreman → Configuration) run their commands in Docker: the gate, the preparation and everything the agent runs. Without Docker Engine 28 or newer such a run waits and says why; it never runs outside instead.
 
 - A container sees its own worktree and no network, unless you allow addresses. Projects that download packages need, for example, `registry.npmjs.org`.
 - The Claude session stays on the host, so no sign-in goes into a container. It has no shell there and reads and edits files of its worktree only.

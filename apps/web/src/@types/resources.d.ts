@@ -320,6 +320,21 @@ export default interface Resources {
     "yourVerdict": "Czy przyjmujesz zmianę?"
   },
   "factory": {
+    "container": {
+      "docker": "Docker",
+      "enabled": "Używaj kontenera",
+      "failed": "Nie udało się odczytać ustawień kontenera",
+      "from": "Od godziny",
+      "hint": "Przebiegi zaczęte przez fabrykę w tych godzinach pracują w kontenerze Dockera. Bez Dockera nie ruszą.",
+      "hosts": "Dozwolone adresy",
+      "hostsHint": "Jeden w wierszu. Puste pole zamyka sieć.",
+      "notReady": "Nie działa",
+      "ready": "Działa",
+      "save": "Zapisz kontener",
+      "saved": "Ustawienia kontenera zapisane",
+      "title": "Praca bez nadzoru",
+      "to": "Do godziny"
+    },
     "foreman": {
       "changeLimits": "Zmień limity",
       "cost": "Koszt dziś",
@@ -368,6 +383,25 @@ export default interface Resources {
       "reviews_one": "{{count}} zmiana do decyzji",
       "reviews_other": "{{count}} zmiany do decyzji",
       "reviews_zero": "Limit zmian wypełniony"
+    },
+    "limits": {
+      "budget": "Dzienny budżet (USD)",
+      "budgetHint": "Wstrzymuje nowe przebiegi, trwające kończą pracę. Puste pole to brak budżetu.",
+      "budgetSuggested": "Propozycja z dotychczasowych kosztów: {{amount}}. Wstrzymuje nowe przebiegi, trwające kończą pracę.",
+      "hint": "Obowiązują też przebiegi uruchomione ręcznie.",
+      "projectRuns": "Przebiegi naraz w projekcie",
+      "reviews": "Zmiany czekające na Ciebie w projekcie",
+      "reviewsHint": "Razem ze zmianami w toku. Przy tym limicie projekt nie zaczyna nowych.",
+      "rounds": "Rundy poprawek",
+      "roundsHint": "Ile razy zespół poprawia zmianę, zanim zapyta Ciebie.",
+      "runs": "Przebiegi naraz w całej fabryce",
+      "save": "Zapisz limity",
+      "saved": "Limity zapisane",
+      "title": "Limity"
+    },
+    "tabs": {
+      "config": "Konfiguracja",
+      "overview": "Przegląd"
     }
   },
   "flows": {
@@ -1465,21 +1499,12 @@ export default interface Resources {
       "noMerges": "Nic jeszcze nie zostało scalone automatycznie.",
       "title": "Automatyczne scalanie"
     },
-    "container": {
-      "docker": "Docker",
-      "enabled": "Używaj kontenera",
-      "failed": "Nie udało się odczytać ustawień kontenera",
-      "from": "Od godziny",
-      "hint": "Przebiegi, które fabryka sama zaczyna w tych godzinach, wykonują polecenia w kontenerze Dockera. Bez Dockera nie ruszają.",
-      "hosts": "Dozwolone adresy",
-      "hostsHint": "Jeden w wierszu, np. registry.npmjs.org. Puste pole zamyka sieć, więc projekty, które pobierają pakiety, się nie przygotują.",
-      "notReady": "Nie działa: {{reason}}",
-      "ready": "Działa",
-      "save": "Zapisz kontener",
-      "saved": "Ustawienia kontenera zapisane",
-      "title": "Praca bez nadzoru",
-      "to": "Do godziny",
-      "toHint": "Ta sama godzina w obu polach oznacza całą dobę."
+    "builtIn": {
+      "configure": "Konfiguracja",
+      "configureForeman": "Konfiguracja Brygadzisty",
+      "foreman": "Brygadzista",
+      "foremanHint": "Limity, praca bez nadzoru",
+      "title": "Wbudowani agenci"
     },
     "data": {
       "database": "Baza",
@@ -1491,25 +1516,9 @@ export default interface Resources {
       "title": "Dane i kopie",
       "version": "Wersja aplikacji"
     },
-    "factory": {
-      "budget": "Dzienny budżet (USD)",
-      "budgetHint": "Puste pole to brak budżetu. Po 10 przebiegach pojawi się tu propozycja kwoty. Budżet wstrzymuje nowe przebiegi, a trwające kończą pracę, więc dzień może kosztować trochę więcej.",
-      "budgetSuggested": "Propozycja z dotychczasowych kosztów: {{amount}}. Budżet wstrzymuje nowe przebiegi, a trwające kończą pracę, więc dzień może kosztować trochę więcej.",
-      "hint": "Obowiązują też przebiegi uruchomione ręcznie.",
-      "projectRuns": "Przebiegi naraz w projekcie",
-      "reviews": "Zmiany czekające na Ciebie w projekcie",
-      "reviewsHint": "Liczą się też zmiany w toku. Przy tym limicie projekt nie zaczyna nowych.",
-      "rounds": "Rundy poprawek",
-      "roundsHint": "Ile razy zespół poprawia zmianę, zanim zapyta Ciebie.",
-      "runs": "Przebiegi naraz w całej fabryce",
-      "save": "Zapisz limity",
-      "saved": "Limity zapisane",
-      "title": "Limity fabryki"
-    },
     "groups": {
       "autonomy": "Samodzielność",
       "data": "Dane",
-      "factory": "Fabryka",
       "general": "Ogólne",
       "team": "Zespół i agenci"
     },

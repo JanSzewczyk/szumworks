@@ -1,4 +1,19 @@
 {
+  "container": {
+    "docker": "Docker",
+    "enabled": "Use a container",
+    "failed": "The container settings could not be read",
+    "from": "From hour",
+    "hint": "Runs the factory starts in these hours work in a Docker container. Without Docker they do not start.",
+    "hosts": "Allowed addresses",
+    "hostsHint": "One per line. Left empty, the network is closed.",
+    "notReady": "Not running",
+    "ready": "Running",
+    "save": "Save container",
+    "saved": "Container settings saved",
+    "title": "Unattended work",
+    "to": "To hour"
+  },
   "foreman": {
     "changeLimits": "Change limits",
     "cost": "Cost today",
@@ -43,5 +58,24 @@
     "reviews_one": "{{count}} change to decide",
     "reviews_other": "{{count}} changes to decide",
     "reviews_zero": "The limit of changes is reached"
+  },
+  "limits": {
+    "budget": "Daily budget (USD)",
+    "budgetHint": "Holds back new runs while those under way finish. Left empty, there is no budget.",
+    "budgetSuggested": "Suggested from the costs so far: {{amount}}. Holds back new runs while those under way finish.",
+    "hint": "They apply to runs you start by hand too.",
+    "projectRuns": "Runs at once in a project",
+    "reviews": "Changes waiting for you in a project",
+    "reviewsHint": "Together with the changes under way. At this limit the project starts no new ones.",
+    "rounds": "Rounds of fixes",
+    "roundsHint": "How many times the team fixes a change before it asks you.",
+    "runs": "Runs at once in the whole factory",
+    "save": "Save limits",
+    "saved": "Limits saved",
+    "title": "Limits"
+  },
+  "tabs": {
+    "config": "Configuration",
+    "overview": "Overview"
   }
 }

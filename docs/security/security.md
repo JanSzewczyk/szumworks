@@ -52,7 +52,7 @@ The prepare and gate commands execute code an agent has just written.
 
 ## Containers
 
-Runs the Foreman starts between 22:00 and 07:00 (setting) run commands in Docker.
+Runs the Foreman starts between 22:00 and 07:00 ([setting](../product/factory.md#unattended-work)) run commands in Docker.
 
 - One container per command: read-only root, no capabilities, no new privileges, 4 GB memory, 2048 processes.
 - Only the worktree is mounted; Docker is called with an empty configuration.

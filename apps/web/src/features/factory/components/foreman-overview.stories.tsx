@@ -116,7 +116,7 @@ Working.test("Shows places, cost, queue and work on hold", async ({ canvas }) =>
   await expect(canvas.getByRole("progressbar", { name: "Places taken" })).toHaveAttribute("aria-valuetext", "2 of 3");
   await expect(canvas.getByText("In the queue").nextElementSibling).toHaveTextContent("2");
   await expect(canvas.getByText("On hold", { selector: "dt" }).nextElementSibling).toHaveTextContent("2");
-  await expect(canvas.getByRole("link", { name: "Change limits" })).toHaveAttribute("href", "/settings?group=factory");
+  await expect(canvas.getByRole("link", { name: "Change limits" })).toHaveAttribute("href", "/team/foreman?tab=config");
 });
 
 Working.test("Shows who works on what, and the free places", async ({ canvas }) => {

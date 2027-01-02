@@ -40,7 +40,7 @@ EveryReason.test("The only change to decide opens at once", async ({ canvas }) =
 EveryReason.test("Each reason leads to where it can be changed", async ({ canvas }) => {
   await expect(canvas.getByRole("link", { name: "Change limits: budget" })).toHaveAttribute(
     "href",
-    "/settings?group=factory"
+    "/team/foreman?tab=config"
   );
   await expect(canvas.getByRole("link", { name: "See the gate: gate-not-green" })).toHaveAttribute(
     "href",

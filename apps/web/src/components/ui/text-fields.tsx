@@ -17,8 +17,8 @@ type TextFieldProps = {
 };
 
 type RowProps = {
-  /** Lays the field out as a `FieldRow`. */
-  row?: boolean;
+  /** Lays the field out as a `FieldRow`, a `short` one for a value of a few characters. */
+  row?: boolean | "short";
 };
 
 export function TextField({
@@ -42,7 +42,14 @@ export function TextField({
   );
 
   return row ? (
-    <FieldRow controlId={id} description={description} error={error} errorId={errorId} label={label}>
+    <FieldRow
+      controlId={id}
+      description={description}
+      error={error}
+      errorId={errorId}
+      label={label}
+      short={row === "short"}
+    >
       {input}
     </FieldRow>
   ) : (
