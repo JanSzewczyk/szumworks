@@ -22,18 +22,25 @@ Nothing is written into the project's repository at this point.
 
 ### Scanning again
 
-"Scan again" on the project page fills the form on the Configuration tab with a new scan; nothing changes until it is saved.
+"Scan again" on the project page lists how a new scan differs from the project and applies the chosen differences.
 
-| Kept from the project | Taken from the scan |
+| Difference | Chosen at first |
 | --- | --- |
-| Name, lines, on/off | Modules with their technologies and gate commands |
-| Values of variables (new ones are added) | Prepare command, empty without a lockfile |
-| Start command and URL | Gate of the repository, only when the project has none |
+| Prepare command, gate command, variable, module, technology or profile that is new or changed | Yes |
+| Prepare command, gate command or module that the scan does not find | No |
+| Module dependencies | Yes, unless one would be dropped |
+
+- Never listed: names, folder, main branch, lines, on/off, description, start command and URL, values of existing variables.
+- The gate of the repository is listed only when the project has none.
+- The suggested implementer follows the scan, also when the scan drops it.
+- Modules are matched by path. Technology and profile are skipped when the scan does not recognise them.
+- A command counts as changed only for the same script under another package manager, or a script that got a variant (`test` → `test:unit`). A command with extra arguments does not match its plain script.
 
 ## Project settings
 
 | Setting | Use |
 | --- | --- |
+| Description | The user's own words, shown at the top of the overview |
 | Main branch | Base of runs and target of pull requests |
 | Prepare command | Runs before the gate, e.g. installing dependencies |
 | Gate commands | Of the repository and of each module |
@@ -53,15 +60,17 @@ Project state: `unchecked` (gate not run), `ready` (gate passed), `needs-fix` (g
 | Overview | What needs attention, runs in progress, a running gate, numbers of open tasks and enabled checks |
 | Gate | The last result, running the gate, its steps: preparation, whole repository, modules; previous runs |
 | Schedule | Guard checks and recurring work with their last and next run; "Run now" |
-| Configuration | The settings form |
+| Configuration | Cards: repository, modules, lines, automatic merging and notes folder |
 
 "Change schedule" on the Schedule tab switches checks and recurring work, sets frequencies and who does the work; each change is saved at once. The tab is marked while a check runs, or when an enabled check found a problem or could not run.
 
 Previous runs are taken from the newest 20, without the one shown above and those still running: when, result with the failed command, commit, duration (none for an interrupted run).
 
+The repository, modules and lines cards each have an edit dialog. A save reads the project again and changes only that dialog's fields. Automatic merging and the notes folder are read-only here and set in Settings → Autonomy.
+
 The header menu scans again, switches the project off or on, and removes it.
 
-- Off: nothing new starts and the Guard checks stop; runs under way finish and wait for the decision. The lines keep their setting. Switching drops unsaved edits in the form.
+- Off: nothing new starts and the Guard checks stop; runs under way finish and wait for the decision. The lines keep their setting.
 - Removal deletes the settings, team, tasks, Guard settings and gate history; the repository on disk and the runs stay. It is refused while a run is open. A running gate is waited for, by the app for up to 2 hours.
 
 ## Members
