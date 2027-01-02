@@ -1,22 +1,10 @@
 import { Badge, Spinner, Tooltip, TooltipContent, TooltipTrigger } from "@szum-tech/design-system";
 import { cn } from "@szum-tech/design-system/utils";
-import type { TFunction } from "i18next";
 import { CalendarClockIcon, CircleXIcon, ClockIcon, HandIcon, PauseIcon, PowerOffIcon } from "lucide-react";
 import type * as React from "react";
 import { useTranslation } from "react-i18next";
 
-/** Where a piece of work of the foreman or the guard stands. */
-export type WorkStateValue =
-  /** `text` is the current step, or what the run waits for while it keeps its place. */
-  | { phase: "working"; text: string; waitsFor?: "limit" | "user" }
-  /** It starts by itself; `why` says what it waits for. With `isOff` only once the factory is on. */
-  | { phase: "queued"; why?: string; isOff?: boolean }
-  /** It will not start without a change, for which `text` gives the reason. */
-  | { phase: "held"; text: string; waitsForUser: boolean; detail?: string }
-  /** What a check found. */
-  | { phase: "problem"; text: string }
-  /** `text` is the time. */
-  | { phase: "planned"; text: string };
+import { stateText, type WorkStateValue } from "../utils/state-text";
 
 type Look = {
   Icon: React.ComponentType<{ className?: string }>;
@@ -43,11 +31,6 @@ function lookOf(state: WorkStateValue): Look {
     default:
       return { color: "text-muted-foreground", Icon: CalendarClockIcon, variant: "outline" };
   }
-}
-
-export function stateText(state: WorkStateValue, t: TFunction<"work">): string {
-  if (state.phase !== "queued") return state.text;
-  return state.isOff ? t("factoryOff") : t("queued");
 }
 
 type WhyProps = {
