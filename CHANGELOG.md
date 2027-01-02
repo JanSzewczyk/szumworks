@@ -3,6 +3,25 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.7.0](https://github.com/JanSzewczyk/szumworks/compare/v0.6.0...v0.7.0) (2027-01-02)
+
+### Features
+
+* **work:** add one list of the work of the foreman and the guard ([30e4148](https://github.com/JanSzewczyk/szumworks/commit/30e414874e629873d2352bf97e5993d171d12630))
+
+### Documentation
+
+* link the pull request of step 12 in the plan ([5d015a2](https://github.com/JanSzewczyk/szumworks/commit/5d015a2c87d04775e213c73093563755eff03a9b))
+
+### Code Refactoring
+
+* **guard:** replace the promise chains with one queue and two workers ([e628c64](https://github.com/JanSzewczyk/szumworks/commit/e628c64f56ecad2153d49609ba1c489477c87c55))
+
+### Tests
+
+* **guard:** pin down what the queue of checks guarantees ([9f3ff9e](https://github.com/JanSzewczyk/szumworks/commit/9f3ff9eebf76f62bf53bfb170c7e3a2578385f84))
+* **work:** keep a run that waits for the budget in the queue ([3059994](https://github.com/JanSzewczyk/szumworks/commit/305999429260c190cbd84e9d5a198b25dc1ff9d4))
+
 ## [0.6.0](https://github.com/JanSzewczyk/szumworks/compare/v0.5.0...v0.6.0) (2027-01-02)
 
 ### Features
