@@ -16,6 +16,7 @@
   "addStep": "Add a step",
   "advice": "Advice for you",
   "afterStep": "After: {{step}}",
+  "alwaysStays": "Always stays",
   "backTo": "Back to: {{step}}",
   "blocking": "Can send the change back",
   "changed": "Changed",
@@ -158,5 +159,6 @@
     "repair": "After objections",
     "repairModule": "After objections, in the modules they are about",
     "together": "All at the same time"
-  }
+  },
+  "wholeFlow": "Whole flow"
 }

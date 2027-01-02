@@ -4,7 +4,7 @@ import { BotIcon, DatabaseIcon, FactoryIcon, SlidersHorizontalIcon, WorkflowIcon
 import { useTranslation } from "react-i18next";
 
 import { useFactory } from "~/features/factory";
-import { ProjectsFolderSetting, useProfiles } from "~/features/projects";
+import { ProjectsFolderSetting } from "~/features/projects";
 import { useAgentCatalog, useMemberDefaults } from "~/features/team";
 import { AutonomySection } from "../components/autonomy-section";
 import { ContainerSection } from "../components/container-section";
@@ -13,7 +13,6 @@ import { DiscoverySection } from "../components/discovery-section";
 import { FactorySection } from "../components/factory-section";
 import { LanguageRow } from "../components/language-row";
 import { LimitsSection } from "../components/limits-section";
-import { ProfilesSection } from "../components/profiles-section";
 import { SettingsSection } from "../components/settings-section";
 import { SourcesSection } from "../components/sources-section";
 import { ThemeRow } from "../components/theme-row";
@@ -29,7 +28,6 @@ type SettingsPageProps = {
 export function SettingsPage({ group, onGroupChange }: SettingsPageProps) {
   const { t } = useTranslation(["settings", "common"]);
   const status = useSystemStatus();
-  const profiles = useProfiles();
   const limits = useMemberDefaults();
   const catalog = useAgentCatalog();
   const factory = useFactory();
@@ -67,7 +65,6 @@ export function SettingsPage({ group, onGroupChange }: SettingsPageProps) {
       content: (
         <>
           <LimitsSection limits={limits} />
-          <ProfilesSection profiles={profiles} />
           <SourcesSection catalog={catalog} />
         </>
       ),

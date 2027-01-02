@@ -6,15 +6,18 @@ import { useTranslation } from "react-i18next";
 
 import type { ProjectValues } from "../schemas/project-form-values";
 import { dependencyOptions } from "../utils/dependency-options";
+import { SourceText } from "./source-text";
 
 type DependsOnFieldProps = {
   control: Control<ProjectValues, unknown, ProjectInput>;
   /** Of the module that depends on the others. */
   index: number;
+  /** `file:line` the scan read a dependency in. */
+  sourceOf(path: string): string | null;
 };
 
 /** The other modules this one needs; nothing when there is none to choose. */
-export function DependsOnField({ control, index }: DependsOnFieldProps) {
+export function DependsOnField({ control, index, sourceOf }: DependsOnFieldProps) {
   const { t } = useTranslation("projects");
   const id = React.useId();
   const modules = useWatch({ control, name: "modules" });
@@ -42,6 +45,7 @@ export function DependsOnField({ control, index }: DependsOnFieldProps) {
             <FieldLabel className="font-normal break-all" htmlFor={`${id}-${path}`}>
               {name}
             </FieldLabel>
+            {chosen.has(path) ? <SourceText>{sourceOf(path)}</SourceText> : null}
           </Field>
         ))}
       </div>

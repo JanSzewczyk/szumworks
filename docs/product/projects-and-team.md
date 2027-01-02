@@ -5,22 +5,32 @@
 A dialog in three steps (`/projects/new`, over the project list):
 
 1. **Repository.** One from the projects folder, one found by browsing, a typed path, or a GitHub URL with a folder to clone into.
-2. **Modules and gate.** The server scans one commit and proposes modules, technologies and gate commands; the user corrects them. Choosing another main branch scans again and keeps the name and the lines.
+2. **Modules and gate.** One commit is scanned and the setup proposed; the user corrects it. Choosing another main branch scans again and keeps the name and the lines.
 3. **Lines of work.**
 
-Saving adds the project, proposes a team from the module technologies and starts a trial gate in a separate worktree; the user's checkout is not touched. A new project is on; its description is set later on the Configuration tab.
+Saving adds the project, proposes a team from the agents of the modules and starts a trial gate in a separate worktree; the user's checkout is not touched. A new project is on; its description is set later on the Configuration tab.
 
 Nothing is written into the project's repository at this point.
 
 ### What the scan reads
 
-| Information | Source |
+Git gives the branches, the commit, its files and the `origin` remote. A Claude session (Sonnet) reads the files of that commit and proposes the rest; it runs nothing.
+
+| Proposed | Notes |
 | --- | --- |
-| Modules | Workspaces of `package.json`, Nx, Turbo, pnpm files, folders with `pyproject.toml`; `node_modules`, fixtures, templates, examples and test data are skipped |
-| Technology | Dependencies |
-| Gate commands | npm scripts (`generate:check`, `type-check`, lint, tests) or a `make check` target |
-| Suggested implementer | `specs/capabilities.yml`, if present |
-| GitHub repository | The `origin` remote |
+| Modules | Name, folder, technology, gate commands and the modules each depends on |
+| Gate of the repository | What CI requires comes first, then the build tools' configuration, then the written guides |
+| Prepare command, start command and URL | Empty when the repository shows none |
+| Variables | Those the commands need. Only the name, unless the value is a harmless switch such as `true`; a name left without a value is not saved |
+| Agents | By role (developer, tester, reviewer, QA), chosen for each module from the agent catalog and the repository's own `.claude/agents`; read-only in the form |
+| Contradictions | Where the repository's files disagree about the above |
+
+- Every value except names and agents needs a file and a quoted line. The server looks the quote up in the commit and drops the value when it is not there; it also drops folders, agents and dependencies that do not exist, and commands that publish. The proof is that the line exists, not that the model understood it.
+- The form shows the file and line under a value until the value is edited. They are not stored.
+- Lines and levels never come from the model.
+- Limits: 1.5 USD, 50 turns and 6 minutes, a second try included. The cost is written to the log and does not count towards the daily budget.
+- Without an answer (signed out, usage limit, a limit above, a failure) the wizard says why and continues with what git knows and one empty module.
+- Closing the dialog or choosing another branch stops the scan. A clone under way is finished, but not scanned.
 
 ### Projects folder
 
@@ -36,15 +46,17 @@ Set in Settings → General, or from the first step when none is set. It must be
 
 | Difference | Chosen at first |
 | --- | --- |
-| Prepare command, gate command, variable, module, technology or profile that is new or changed | Yes |
-| Prepare command, gate command or module that the scan does not find | No |
+| Prepare command, gate command, variable, module, technology or agents that are new or changed | Yes |
+| Prepare command, gate command, module or app start that the scan does not find | No |
 | Module dependencies | Yes, unless one would be dropped |
+| Start command and URL, as one difference | Only when the project has none |
 
-- Never listed: names, folder, main branch, lines, on/off, description, start command and URL, values of existing variables.
-- The gate of the repository is listed only when the project has none.
-- The suggested implementer follows the scan, also when the scan drops it.
-- Modules are matched by path. Technology and profile are skipped when the scan does not recognise them.
-- A command counts as changed only for the same script under another package manager, or a script that got a variant (`test` → `test:unit`). A command with extra arguments does not match its plain script.
+- The model is shown the current configuration, without the values of variables that may be secret, and keeps what is still right word for word.
+- Never listed: names, folder, main branch, lines, on/off, description, values of existing variables, variables the scan only names.
+- Modules are matched by path. A technology, an agent or a URL the scan does not find is no difference.
+- A command counts as changed when the scan names the one it replaces; otherwise it is new.
+- Agents are used only when a team is proposed, so accepting them changes no existing member.
+- A scan without an answer is an error and proposes nothing.
 
 ## Project settings
 
@@ -120,6 +132,10 @@ Links from the overview to tasks and runs ("All runs" next to the activity chart
 - A value comes from the defaults, then the template, then the project; the form shows which.
 - Every change adds a version. Restoring an earlier one creates a newer version.
 - A member whose base is gone from the catalog is marked.
+
+### Proposed team
+
+One member per role and agent the scan chose, covering every module it was chosen for and named after their technologies. No model is called. A template with the same role and agent is reused with the name it has, whatever the technology, and an agent that is gone from the catalog is left out. Projects added before the scan chose agents have none: "Scan again" finds them. A project that has members gets no proposal.
 
 ### Roles and permissions
 

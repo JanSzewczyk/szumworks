@@ -12,6 +12,7 @@ export default defineConfig({
       "boardSync:fields.*",
       "member:crew.*",
       "member:hunter.*",
+      "member:proposed.*",
       "member:triage.*",
       "prompt:lines.*",
       "pullRequest:proof.*",
