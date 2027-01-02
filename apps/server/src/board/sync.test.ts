@@ -174,10 +174,8 @@ beforeEach(async () => {
             agents: {},
             dependsOn: [],
             gateCommands: [],
-            implementer: null,
             name: "web",
             path: "web",
-            profileId: "typescript",
             technology: "TypeScript"
           }
         ],

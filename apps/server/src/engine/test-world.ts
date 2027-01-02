@@ -430,10 +430,8 @@ export function startWorld(): void {
               agents: {},
               dependsOn: [],
               gateCommands: [],
-              implementer: null,
               name: "app",
               path: "app",
-              profileId: "node",
               technology: ""
             }
           ],

@@ -35,7 +35,6 @@ import {
   ProjectsPage,
   type ProjectTab,
   parseProjectTab,
-  profilesQueryOptions,
   projectQueryOptions,
   projectsFolderQueryOptions,
   projectsQueryOptions
@@ -362,7 +361,6 @@ const newProjectRoute = createRoute({
       load(projectsQueryOptions()),
       load(activityQueryOptions()),
       load(runsQueryOptions()),
-      load(profilesQueryOptions()),
       /** The wizard says what went wrong itself, and still takes an address. */
       queryClient.prefetchQuery(projectsFolderQueryOptions())
     ]),
@@ -388,7 +386,6 @@ const projectRoute = createRoute({
       load(projectQueryOptions(params.projectId)),
       load(activityQueryOptions()),
       load(gateRunsQueryOptions(params.projectId)),
-      load(profilesQueryOptions()),
       load(tasksQueryOptions()),
       load(checksQueryOptions()),
       load(runsQueryOptions()),
@@ -501,7 +498,6 @@ const settingsRoute = createRoute({
   loader: () =>
     Promise.all([
       load(systemStatusQueryOptions()),
-      load(profilesQueryOptions()),
       load(memberDefaultsQueryOptions()),
       load(catalogQueryOptions()),
       load(languageQueryOptions()),

@@ -1478,17 +1478,6 @@ export default interface Resources {
       "title": "Wartości domyślne członków",
       "turns": "Limit tur"
     },
-    "profiles": {
-      "gate": "Skrypty bramki",
-      "gateHint": "Skrypty do bramki, po jednym w linii. Zamienniki rozdziel znakiem |.",
-      "hint": "Z nich skan proponuje bramkę modułu. Zmiana działa przy następnym skanie.",
-      "invalidTeam": "Popraw zespół: rola to np. developer, tester, reviewer albo qa, potem nazwa i podstawa.",
-      "save": "Zapisz profil",
-      "saved": "Zapisano profil {{name}}",
-      "team": "Domyślny zespół",
-      "teamHint": "Po jednej osobie w linii: rola | nazwa | podstawa.",
-      "title": "Profile technologii"
-    },
     "sources": {
       "counts": "agenci: {{agents}}, skille: {{skills}}",
       "hint": "Repozytoria wtyczek dodane w Claude Code z folderu, ~/.claude i folder .claude każdego projektu.",

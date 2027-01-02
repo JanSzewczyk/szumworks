@@ -66,11 +66,9 @@ export const modules = sqliteTable(
     agents: text({ mode: "json" }).$type<ModuleInput["agents"]>().notNull().default({}),
     dependsOn: text("depends_on", { mode: "json" }).$type<ModuleInput["dependsOn"]>().notNull(),
     gateCommands: text("gate_commands", { mode: "json" }).$type<ModuleInput["gateCommands"]>().notNull(),
-    implementer: text(),
     name: text().notNull(),
     path: text().notNull(),
     position: integer().notNull(),
-    profileId: text("profile_id").notNull(),
     projectId: text("project_id")
       .notNull()
       .references(() => projects.id, { onDelete: "cascade" }),

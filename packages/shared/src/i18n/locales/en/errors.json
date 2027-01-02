@@ -83,7 +83,6 @@
   "noGateCommand": "The project has no gate command",
   "noGithubRepository": "The project has no repository on GitHub",
   "noMember": "There is no such team member",
-  "noProfile": "There is no such profile",
   "noProject": "There is no such project",
   "noProposal": "There is no such proposal",
   "noReviewer": "The team has no reviewer for the task's modules",

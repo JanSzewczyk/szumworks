@@ -116,10 +116,8 @@ export function useMonorepo(): void {
           agents: {},
           dependsOn: needs[module] ?? [],
           gateCommands: ["! grep -q RED a.txt"],
-          implementer: null,
           name: path.basename(module),
           path: module,
-          profileId: "node",
           technology: ""
         }))
       },

@@ -222,7 +222,6 @@ export default interface Resources {
     "noGateCommand": "Projekt nie ma żadnego polecenia bramki",
     "noGithubRepository": "Projekt nie ma repozytorium na GitHubie",
     "noMember": "Nie ma takiego członka zespołu",
-    "noProfile": "Nie ma takiego profilu",
     "noProject": "Nie ma takiego projektu",
     "noProposal": "Nie ma takiej propozycji",
     "noReviewer": "W zespole nie ma recenzenta dla modułów tego zadania",
@@ -333,14 +332,6 @@ export default interface Resources {
       "description": "Czyta zgłoszenia z GitHuba i wyniki kontroli, szuka przyczyny w kodzie i proponuje zadania z kryteriami. Niczego nie zmienia.",
       "name": "Selekcjoner zgłoszeń"
     }
-  },
-  "profiles": {
-    "developer": "Programista {{label}}",
-    "other": "Inne",
-    "reviewer": "Recenzent {{label}}",
-    "tester": "Tester {{label}}",
-    "typescript": "TypeScript i Node",
-    "unknownTechnology": "Nieznana"
   },
   "prompt": {
     "agentHint": "Użyj subagenta `{{ref}}`.",

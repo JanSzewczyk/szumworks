@@ -21,10 +21,8 @@ export function project(values: Partial<Project> = {}): Project {
         agents: {},
         dependsOn: [],
         gateCommands: ["npm run type-check", "npm run test"],
-        implementer: null,
         name: "web",
         path: ".",
-        profileId: "other",
         technology: "TypeScript"
       }
     ],
