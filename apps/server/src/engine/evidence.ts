@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { RunStepKind } from "@szumworks/shared/flow";
 import { type AgentResult, EvidenceKind, type Proof, type RunEvidence, RunStepStatus } from "@szumworks/shared/run";
+import { isTestFile } from "#engine/access";
 import type { EvidenceRow, RunRepository, StepRow } from "#engine/repository";
 import type { Worktree } from "#engine/worktree";
 
@@ -39,7 +40,7 @@ export function screenFile(transcriptsDir: string, runId: string, screen: string
 }
 
 /**
- * Looks for what an agent offered as proof. A test has to be in the change with the title it was given, a command
+ * Looks for what an agent offered as proof. A test has to be in a test file of the change with the title it was given, a command
  * has to have run in this step without an error, and a picture has to be one the server took in it.
  */
 export async function collectEvidence({
@@ -69,11 +70,16 @@ export async function collectEvidence({
     if (kind === EvidenceKind.TEST) {
       const file = path.posix.normalize(clean(ref)).replace(/^\.\//, "");
       const [error, content] = await tree.git(["show", `${commit}:${file}`]);
-      return { isVerified: !error && name.trim() !== "" && content.includes(name.trim()), text: "" };
+      return {
+        isVerified: !error && isTestFile(file) && name.trim() !== "" && content.includes(name.trim()),
+        text: ""
+      };
     }
     if (kind === EvidenceKind.COMMAND) {
       const found = commands.findLast((event) => plain(event.command ?? "") === plain(clean(ref)));
-      const isVerified = found !== undefined && found.text.trim() !== "" && !isReading(ref) && !hidesFailure(ref);
+      /** Judged as it ran: the agent writes it on one line and may leave something out. */
+      const ran = found?.command ?? "";
+      const isVerified = found !== undefined && found.text.trim() !== "" && !isReading(ran) && !hidesFailure(ran);
       return { isVerified, text: found?.text.slice(-MAX_TEXT) ?? "" };
     }
     const isOwn = new RegExp(`^${step.position}-\\d+$`).test(ref);

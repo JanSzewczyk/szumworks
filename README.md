@@ -80,7 +80,7 @@ A task of the kind Feature goes from an idea to pull requests. “Start the prep
 3. Plan: written by the architect, judged by the plan reviewer, approved by you.
 4. Split: the server turns the plan into slices. A plan with unknown modules, a dependency cycle or a criterion nobody serves is refused with the reason.
 
-Each slice is a task in Ready with its own run and pull request; the next one that depends on it waits for the merge. “Add the feature crew” on the team page adds the missing members; with the `sdd` plugin they use its agents.
+Each slice is a task in Ready with its own run and pull request; they go one at a time in the order of the plan, and the next starts once the one before is merged. “Add the feature crew” on the team page adds the missing members; with the `sdd` plugin they use its agents.
 
 The documents are written in the format of the `sdd` plugin and arrive in `specs/<name>/` with the slice's pull request. A feature that waits for you takes no place in the limits. The Flows page lists the steps and gates of every flow.
 

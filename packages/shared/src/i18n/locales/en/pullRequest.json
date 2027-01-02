@@ -1,4 +1,5 @@
 {
+  "blocking": "**Blocking:** {{text}}",
   "criteria": "Acceptance criteria",
   "gate": "Checks run before publishing",
   "neutralBody": "The details of this change are kept outside GitHub.",

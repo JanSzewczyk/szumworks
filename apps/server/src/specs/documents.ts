@@ -379,24 +379,27 @@ export type ReviewContent = {
   date: string;
   /** Which part of the feature it is about. */
   slice: { number: number; total: number; title: string };
-  criteria: ReadonlyArray<Criterion & { isProven: boolean; evidence: ReadonlyArray<string> }>;
+  criteria: ReadonlyArray<Criterion & { status: "met" | "not met" | "unproven"; evidence: ReadonlyArray<string> }>;
   tests: ReadonlyArray<{ project: string; command: string; passed: boolean }>;
+  /** What was still to be fixed when the user approved the change. */
+  blockers: ReadonlyArray<string>;
   notes: ReadonlyArray<string>;
 };
 
 export function renderReview(review: ReviewContent): string {
-  const proven = review.criteria.filter((item) => item.isProven).length;
+  const met = review.criteria.filter((item) => item.status === "met").length;
+  const isReady = met === review.criteria.length && review.blockers.length === 0;
   const rows = review.criteria.map(
-    ({ evidence, id, isProven }) =>
-      `| ${id} | ${isProven ? "met" : "unproven"} | ${evidence.map(line).join("; ").replaceAll("|", "\\|") || "—"} |`
+    ({ evidence, id, status }) =>
+      `| ${id} | ${status} | ${evidence.map(line).join("; ").replaceAll("|", "\\|") || "—"} |`
   );
   return joined([
     `# Review: ${line(review.title)}`,
-    `**Branch:** ${review.branch}\n**Date:** ${review.date}\n**Verdict:** READY`,
+    `**Branch:** ${review.branch}\n**Date:** ${review.date}\n**Verdict:** ${isReady ? "READY" : "NOT READY"}`,
     `Slice ${review.slice.number} of ${review.slice.total}: ${line(review.slice.title)}`,
     section(
       "Spec compliance (spec-verifier)",
-      `${proven}/${review.criteria.length} AC met\n\n| AC | Status | Evidence |\n|---|---|---|\n${rows.join("\n")}`
+      `${met}/${review.criteria.length} AC met\n\n| AC | Status | Evidence |\n|---|---|---|\n${rows.join("\n")}`
     ),
     section(
       "Tests",
@@ -404,7 +407,7 @@ export function renderReview(review: ReviewContent): string {
         .map(({ command, passed, project }) => `- ${line(project)}: \`${line(command)}\` — ${passed ? "pass" : "fail"}`)
         .join("\n")
     ),
-    section("Blockers", "- none"),
+    section("Blockers", list(review.blockers)),
     section("Follow-ups", list(review.notes))
   ]);
 }

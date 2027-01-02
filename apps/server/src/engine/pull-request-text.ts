@@ -1,5 +1,5 @@
 import type { GateStep } from "@szumworks/shared/project";
-import { type AgentResult, EvidenceKind, type RunEvidence, type RunTask } from "@szumworks/shared/run";
+import { type AgentResult, EvidenceKind, FindingSeverity, type RunEvidence, type RunTask } from "@szumworks/shared/run";
 import { redactSecrets } from "@szumworks/shared/task-prompt";
 import i18next from "i18next";
 
@@ -50,7 +50,8 @@ export function pullRequestText(
     .flatMap((review) => review.findings)
     .map((finding) => {
       const where = finding.file ? `\`${finding.file}${finding.line === null ? "" : `:${finding.line}`}\` ` : "";
-      return `- ${where}${finding.text}`;
+      const isBlocking = finding.severity === FindingSeverity.BLOCKING;
+      return `- ${where}${isBlocking ? i18next.t("pullRequest:blocking", { text: finding.text }) : finding.text}`;
     });
   const body = [
     ...(task.description ? [task.description] : []),
