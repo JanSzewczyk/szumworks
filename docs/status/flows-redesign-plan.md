@@ -13,7 +13,7 @@ Stacked PRs, one per row; each branch starts from the previous one, the first fr
 | PR | Stage | Branch | Built in |
 | --- | --- | --- | --- |
 | 1 | 1, graph layout (and this plan) | `feature/flow-graph-layout` | [#29](https://github.com/JanSzewczyk/szumworks/pull/29) |
-| 2 | 2, graph components | `feature/flow-graph-view` | — |
+| 2 | 2, graph components | `feature/flow-graph-view` | [#31](https://github.com/JanSzewczyk/szumworks/pull/31) |
 | 3 | 3, pages and routes | `feature/flow-pages` | — |
 | 4 | 4, editing on the graph | `feature/flow-graph-editing` | — |
 
