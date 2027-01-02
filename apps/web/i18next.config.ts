@@ -11,6 +11,7 @@ export default defineConfig({
     preservePatterns: [
       "app:errorTitles.*",
       "catalog:kinds.*",
+      "common:builtIn.tabs.*",
       "common:configChanges.*",
       "evaluations:caseStates.*",
       "evaluations:form.kinds.*",
@@ -21,7 +22,6 @@ export default defineConfig({
       "evaluations:status.*",
       "evaluations:stopReasons.*",
       "factory:holds.*",
-      "factory:tabs.*",
       "flows:about.*",
       "flows:does.*",
       "flows:ends.*",

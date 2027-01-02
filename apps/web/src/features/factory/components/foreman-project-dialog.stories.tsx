@@ -24,7 +24,6 @@ const meta = preview.meta({
     members: [DEVELOPER, member("test", "Tester", "tester")],
     onAddHunter: fn(),
     onClose: fn(),
-    onClosed: fn(),
     onSave: fn(async (saves: Array<ForemanSave>) => saves.map((save) => ({ error: null, save }))),
     project: project({ lines: LINES }),
     routines: ROUTINE_KINDS.map((kind) =>

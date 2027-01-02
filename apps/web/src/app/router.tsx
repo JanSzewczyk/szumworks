@@ -18,7 +18,7 @@ import {
   NewEvaluationPage,
   TrialRunPage
 } from "~/features/evaluations";
-import { ForemanPage, factoryQueryOptions, parseForemanSearch, routinesQueryOptions } from "~/features/factory";
+import { ForemanPage, factoryQueryOptions, routinesQueryOptions } from "~/features/factory";
 import {
   FlowEditPage,
   FlowPage,
@@ -70,6 +70,7 @@ import {
   templatesQueryOptions
 } from "~/features/team";
 import { queryClient } from "~/lib/query-client";
+import { parseBuiltInSearch } from "~/utils/built-in-tab";
 
 /**
  * Loaders always ask the server: forms start from what they get, and a cached copy would show old values and
@@ -515,7 +516,7 @@ const foremanRoute = createRoute({
       load(tasksQueryOptions())
     ]),
   path: "/team/foreman",
-  validateSearch: parseForemanSearch
+  validateSearch: parseBuiltInSearch
 });
 
 const guardRoute = createRoute({

@@ -1,4 +1,6 @@
-import { type Control, type FieldPath, type FieldValues, useController } from "react-hook-form";
+import { Field, FieldLabel, Switch } from "@szum-tech/design-system";
+import * as React from "react";
+import { type Control, type FieldPath, type FieldPathByValue, type FieldValues, useController } from "react-hook-form";
 
 import { NumberField, TextAreaField, TextField } from "./text-fields";
 
@@ -47,4 +49,39 @@ export function FormNumberField<T extends FieldValues, Output>({
 }: Omit<FormFieldProps<T, Output>, "placeholder">) {
   const { value, ...bound } = useTextControl(control, name);
   return <NumberField {...props} {...bound} value={value as number} />;
+}
+
+type FormSwitchFieldProps<T extends FieldValues, Output> = {
+  control: Control<T, unknown, Output>;
+  name: FieldPathByValue<T, boolean>;
+  label: string;
+  className?: string;
+  /** The element that says why the switch was not saved, when it was not. */
+  errorId: string | undefined;
+};
+
+export function FormSwitchField<T extends FieldValues, Output>({
+  control,
+  name,
+  label,
+  className,
+  errorId
+}: FormSwitchFieldProps<T, Output>) {
+  const id = React.useId();
+  const { onChange, ref, value } = useController({ control, name }).field;
+  const isInvalid = errorId !== undefined;
+
+  return (
+    <Field className={className} data-invalid={isInvalid} orientation="horizontal">
+      <Switch
+        aria-describedby={errorId}
+        aria-invalid={isInvalid}
+        checked={value as boolean}
+        id={id}
+        onCheckedChange={onChange}
+        ref={ref}
+      />
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+    </Field>
+  );
 }

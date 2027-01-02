@@ -95,6 +95,15 @@ export default interface Resources {
     "actions": "Akcje",
     "addProject": "Dodaj projekt",
     "all": "Wszystkie",
+    "builtIn": {
+      "change": "Zmień",
+      "changeIn": "Zmień: {{name}}",
+      "enabled": "Włączony",
+      "tabs": {
+        "config": "Konfiguracja",
+        "overview": "Przegląd"
+      }
+    },
     "cancel": "Anuluj",
     "configChanges": {
       "base": "{{name}}: inna baza",
@@ -400,10 +409,7 @@ export default interface Resources {
       "title": "Limity"
     },
     "projects": {
-      "change": "Zmień",
-      "changeIn": "Zmień: {{name}}",
       "dialogHint": "Brygadzista w tym projekcie",
-      "enabled": "Włączony",
       "enabledIn": "Brygadzista w projekcie {{name}}",
       "hint": "Wyłączony projekt zatrzymuje też Strażnika.",
       "lines": "Linie pracy",
@@ -411,10 +417,6 @@ export default interface Resources {
       "noRoutines": "Żadna",
       "routines": "Prace cykliczne",
       "routinesOf": "{{enabled}} z {{total}}"
-    },
-    "tabs": {
-      "config": "Konfiguracja",
-      "overview": "Przegląd"
     }
   },
   "flows": {

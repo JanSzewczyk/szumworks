@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { parseForemanSearch, parseForemanTab } from "./foreman-tab";
+import { parseBuiltInSearch, parseBuiltInTab } from "./built-in-tab";
 
 test.each([
   ["config", "config"],
@@ -8,7 +8,7 @@ test.each([
   ["work", "overview"],
   [undefined, "overview"]
 ])("the address %j opens the tab %s", (value, tab) => {
-  expect(parseForemanTab(value)).toBe(tab);
+  expect(parseBuiltInTab(value)).toBe(tab);
 });
 
 test.each([
@@ -21,5 +21,5 @@ test.each([
   [{ project: "p1", tab: "overview" }, { tab: "overview" }],
   [{ project: 1, tab: "config" }, { tab: "config" }]
 ])("the address %j means %j", (search, expected) => {
-  expect(parseForemanSearch(search)).toEqual(expected);
+  expect(parseBuiltInSearch(search)).toEqual(expected);
 });

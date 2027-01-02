@@ -2,6 +2,15 @@
   "actions": "Actions",
   "addProject": "Add project",
   "all": "All",
+  "builtIn": {
+    "change": "Change",
+    "changeIn": "Change: {{name}}",
+    "enabled": "Enabled",
+    "tabs": {
+      "config": "Configuration",
+      "overview": "Overview"
+    }
+  },
   "cancel": "Cancel",
   "configChanges": {
     "base": "{{name}}: different base",
