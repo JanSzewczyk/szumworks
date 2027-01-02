@@ -25,6 +25,7 @@ import { Trans, useTranslation } from "react-i18next";
 
 import { type Reason, ReasonKind } from "~/utils/attention";
 import { gateProgress } from "../utils/gate-progress";
+import type { ProjectTab } from "../utils/project-tab";
 
 const SHOWN_TASKS = 5;
 
@@ -102,8 +103,11 @@ type TargetProps = {
 function ReasonLink({ project, reason: { kind, runId, taskId }, ...props }: TargetProps) {
   if (runId) return <Link {...props} params={{ runId }} to="/runs/$runId" />;
   if (taskId) return <Link {...props} search={{ task: taskId }} to="/tasks" />;
-  if (kind === ReasonKind.UNCHECKED) return <Link {...props} to="/schedule" />;
-  const tab = kind === ReasonKind.GATE_FAILS ? "gate" : "config";
+  const tabs: Partial<Record<ReasonKind, ProjectTab>> = {
+    [ReasonKind.GATE_FAILS]: "gate",
+    [ReasonKind.UNCHECKED]: "schedule"
+  };
+  const tab = tabs[kind] ?? "config";
   return <Link {...props} params={{ projectId: project.id }} search={{ tab }} to="/projects/$projectId" />;
 }
 
@@ -266,7 +270,12 @@ export function ProjectOverview({
           <div className="flex flex-col gap-1">
             <dt className="text-mute">{t("tiles.checks")}</dt>
             <dd className="text-heading-h2">
-              <Link className="hover:underline" to="/schedule">
+              <Link
+                className="hover:underline"
+                params={{ projectId: project.id }}
+                search={{ tab: "schedule" }}
+                to="/projects/$projectId"
+              >
                 {t("tiles.checksValue", {
                   enabled: checks.filter((check) => check.enabled).length,
                   total: checks.length

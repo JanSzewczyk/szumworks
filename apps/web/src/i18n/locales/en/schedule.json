@@ -17,25 +17,41 @@
     "30": "Monthly",
     "91": "Quarterly"
   },
+  "dialog": {
+    "checks": "Checks",
+    "done": "Done",
+    "open": "Change schedule",
+    "saved": "Changes are saved right away.",
+    "title": "Schedule of {{name}}"
+  },
+  "disabled": "Off",
   "emptyHint": "Checks appear once you add a project.",
   "enabled": "Enabled",
   "enabledLabel": "Enabled: {{label}}",
   "factoryOff": "The factory is off on the dashboard, so recurring work does not start by itself.",
   "frequency": "Frequency",
   "frequencyLabel": "Frequency: {{label}}",
+  "headline": {
+    "none": "All checks are off",
+    "some": "Enabled checks: {{enabled}} of {{total}}"
+  },
   "intervals": {
     "60": "Every hour",
     "360": "Every 6 hours",
     "1440": "Daily",
     "10080": "Weekly"
   },
+  "lastResult": "Last result",
   "lastRun": "Last run",
+  "lastStart": "Last start",
   "member": "Who",
   "memberGone": "No such member",
   "memberLabel": "Who: {{label}}",
   "memberUnfit": "{{name}} (cannot do this)",
   "never": "Not run yet",
   "next": "next {{time}}",
+  "nextCheck": "Next",
+  "nextRoutine": "Next",
   "noModel": "Szumworks, without a model",
   "off": "off",
   "openTask": "Open task",
@@ -77,7 +93,9 @@
       "title": "Issue triage"
     }
   },
+  "routinesTitle": "Recurring work",
   "runNow": "Run now",
   "runNowLabel": "Run now: {{label}}",
-  "title": "Schedule"
+  "title": "Schedule",
+  "viewProject": "View project"
 }

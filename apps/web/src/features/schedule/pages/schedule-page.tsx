@@ -2,16 +2,16 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle, Table, TableBody } fr
 import type { Project } from "@szumworks/shared/schemas/project";
 import type { Routine } from "@szumworks/shared/schemas/routine";
 import type { Member } from "@szumworks/shared/schemas/team";
-import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { useConfigureRoutine, useFactory, useRoutines, useRunRoutine } from "~/features/factory";
+import { useFactory, useRoutines } from "~/features/factory";
 import { useProjects } from "~/features/projects";
-import { useAddHunter, useTeams } from "~/features/team";
+import { useTeams } from "~/features/team";
 import { live, REFRESH_MS } from "~/lib/query-client";
 import { CheckRow } from "../components/check-row";
 import { RoutinesTable } from "../components/routines-table";
 import { ScheduleHeader } from "../components/schedule-header";
 import { useCheckAction } from "../mutations/use-check-action";
+import { useRoutineActions } from "../mutations/use-routine-actions";
 import { useWatchedChecks } from "../queries/use-watched-checks";
 
 type RoutinesProps = {
@@ -21,21 +21,15 @@ type RoutinesProps = {
 };
 
 function Routines({ project, routines, members }: RoutinesProps) {
-  const navigate = useNavigate();
-
-  const configure = useConfigureRoutine(project.id);
-  const start = useRunRoutine(project.id, {
-    onStarted: ({ id }) => navigate({ params: { runId: id }, to: "/runs/$runId" })
-  });
-  const hire = useAddHunter(project.id);
+  const actions = useRoutineActions(project.id);
 
   return (
     <RoutinesTable
       members={members}
-      onAddHunter={() => hire.mutate()}
-      onConfigure={({ kind }, settings) => configure.mutate({ kind, settings })}
-      onRun={(routine) => start.mutate(routine)}
-      pending={configure.isPending || hire.isPending || start.isPending}
+      onAddHunter={actions.addHunter}
+      onConfigure={actions.configure}
+      onRun={actions.run}
+      pending={actions.pending}
       project={project}
       routines={routines}
     />

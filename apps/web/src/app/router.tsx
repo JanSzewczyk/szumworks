@@ -291,7 +291,10 @@ const projectRoute = createRoute({
       load(profilesQueryOptions()),
       load(tasksQueryOptions()),
       load(checksQueryOptions()),
-      load(runsQueryOptions())
+      load(runsQueryOptions()),
+      load(factoryQueryOptions()),
+      load(routinesQueryOptions()),
+      load(teamQueryOptions(params.projectId))
     ]),
   path: "/projects/$projectId",
   validateSearch: (search: Record<string, unknown>): { tab?: ProjectTab } =>
