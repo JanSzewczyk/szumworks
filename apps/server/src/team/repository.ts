@@ -14,12 +14,13 @@ import {
   type Limits,
   LimitsSchema,
   type Member,
+  type MemberBase,
   type MemberInput,
   type Scope,
   type Template,
   type TemplateInput
 } from "@szumworks/shared/schemas/team";
-import { BaseKind, MemberModel, MemberRole } from "@szumworks/shared/types/team";
+import { BaseKind, BuiltinAgent, MemberRole } from "@szumworks/shared/types/team";
 import { catalogFor } from "@szumworks/shared/utils/agent-catalog";
 import { resolveMember, settingsProblems } from "@szumworks/shared/utils/member";
 import { asc, desc, eq } from "drizzle-orm";
@@ -27,7 +28,15 @@ import i18next from "i18next";
 
 import type { AppDatabase } from "#db/client";
 import { members, memberTemplates, memberVersions, projects, settings } from "#db/schema";
-import { missingCrew } from "#team/crew";
+import {
+  BUILTIN_AGENTS,
+  builtinSettings,
+  CREW_KEYS,
+  isBuiltin,
+  laterBase,
+  type Present,
+  pickBuiltin
+} from "#team/builtin";
 import { proposeTeam } from "#team/proposal";
 import { inputWith, type Snapshot } from "#team/versions";
 
@@ -48,39 +57,6 @@ function overlaps(first: Scope, second: Scope): boolean {
   return first.paths.some((modulePath) => second.paths.includes(modulePath));
 }
 
-/** Reading strangers' texts asks for care, so not the smallest model; the work itself is short. */
-function triageTemplate(): TemplateInput {
-  return {
-    base: { kind: BaseKind.NONE, ref: "" },
-    description: i18next.t("member:triage.description"),
-    maxCostUsd: 1,
-    maxTurns: 30,
-    model: MemberModel.SONNET,
-    name: i18next.t("member:triage.name"),
-    role: MemberRole.SPECIALIST,
-    timeoutMinutes: 15
-  };
-}
-
-/** Judging what is worth doing takes a good model; looking at the app takes more turns than reading reports. */
-function hunterTemplate(): TemplateInput {
-  return {
-    base: { kind: BaseKind.NONE, ref: "" },
-    description: i18next.t("member:hunter.description"),
-    maxCostUsd: 2,
-    maxTurns: 60,
-    model: MemberModel.SONNET,
-    name: i18next.t("member:hunter.name"),
-    role: MemberRole.SPECIALIST,
-    timeoutMinutes: 30
-  };
-}
-
-/** Both are specialists, and only their names tell them apart. */
-function namesOf(who: "hunter" | "triage"): Array<string> {
-  return ["pl", "en"].map((lng) => i18next.t(`member:${who}.name`, { lng }));
-}
-
 export type TeamRepository = ReturnType<typeof createTeamRepository>;
 
 export function createTeamRepository({ orm }: AppDatabase) {
@@ -98,10 +74,15 @@ export function createTeamRepository({ orm }: AppDatabase) {
     return row ? LimitsSchema.parse(row.value) : DEFAULT_LIMITS;
   }
 
+  function templateRow(id: string) {
+    return (
+      orm.select().from(memberTemplates).where(eq(memberTemplates.id, id)).get() ??
+      refuse(ServiceErrorCode.NOT_FOUND, i18next.t("errors:noTemplate"))
+    );
+  }
+
   function templateSettings(id: string | null): TemplateInput | null {
-    if (id === null) return null;
-    const row = orm.select().from(memberTemplates).where(eq(memberTemplates.id, id)).get();
-    return row ? row.settings : refuse(ServiceErrorCode.NOT_FOUND, i18next.t("errors:noTemplate"));
+    return id === null ? null : templateRow(id).settings;
   }
 
   function memberRow(id: string): MemberRow {
@@ -147,16 +128,18 @@ export function createTeamRepository({ orm }: AppDatabase) {
     }
   }
 
+  function isBaseMissing({ kind, ref }: MemberBase, catalog: AgentCatalog, projectId: string | null): boolean {
+    if (kind !== BaseKind.AGENT && kind !== BaseKind.SKILL) return false;
+    return !catalogFor(catalog, projectId).entries.some((entry) => entry.kind === kind && entry.name === ref);
+  }
+
   function toMember(row: MemberRow, project: Project, catalog: AgentCatalog): Member {
     const { createdAt, updatedAt, ...stored } = row;
     const { settings: values, origins } = resolved(row);
-    const { kind, ref } = values.base;
-    const checked = kind === BaseKind.AGENT || kind === BaseKind.SKILL;
     const modulePaths = new Set(project.modules.map((module) => module.path));
     return {
       ...stored,
-      baseMissing:
-        checked && !catalogFor(catalog, project.id).entries.some((entry) => entry.kind === kind && entry.name === ref),
+      baseMissing: isBaseMissing(values.base, catalog, project.id),
       missingModules: row.scope.kind === "modules" ? row.scope.paths.filter((item) => !modulePaths.has(item)) : [],
       origins,
       settings: values,
@@ -187,6 +170,7 @@ export function createTeamRepository({ orm }: AppDatabase) {
       .from(memberTemplates)
       .all()
       .map((row) => ({
+        builtin: row.builtin,
         id: row.id,
         settings: row.settings,
         usedIn: uses
@@ -196,11 +180,11 @@ export function createTeamRepository({ orm }: AppDatabase) {
       .sort((a, b) => a.settings.name.localeCompare(b.settings.name));
   }
 
-  function insertTemplate(input: TemplateInput): string {
+  function insertTemplate(input: TemplateInput, builtin: BuiltinAgent | null = null): string {
     invalid(settingsProblems(resolveMember(readLimits(), input, {}).settings));
     const id = randomUUID();
     const now = new Date();
-    orm.insert(memberTemplates).values({ createdAt: now, id, settings: input, updatedAt: now }).run();
+    orm.insert(memberTemplates).values({ builtin, createdAt: now, id, settings: input, updatedAt: now }).run();
     return id;
   }
 
@@ -231,49 +215,94 @@ export function createTeamRepository({ orm }: AppDatabase) {
     return found?.snapshot ?? refuse(ServiceErrorCode.NOT_FOUND, i18next.t("errors:noVersion"));
   }
 
-  function agentNames(catalog: AgentCatalog, project: Project): Set<string> {
-    const { entries } = catalogFor(catalog, project.id);
+  function agentNames(catalog: AgentCatalog, projectId: string | null): Set<string> {
+    const { entries } = catalogFor(catalog, projectId);
     return new Set(entries.filter((entry) => entry.kind === BaseKind.AGENT).map((entry) => entry.name));
   }
 
-  /** Its template is made once and is then the user's, like any other. */
-  function addSpecialist(project: Project, catalog: AgentCatalog, who: "hunter" | "triage"): Member {
-    const names = namesOf(who);
-    const known = listTemplates().find(
-      ({ settings: { name, role } }) => role === MemberRole.SPECIALIST && names.includes(name)
+  /**
+   * Creates the built-in agents that are not there yet, out of the user's templates where one fits, and gives those
+   * made before the plugin its agents. Writes nothing when nothing is missing.
+   */
+  function ensureBuiltins(catalog: AgentCatalog): void {
+    const names = agentNames(catalog, null);
+    const usedIds = new Set(
+      orm
+        .select({ id: members.templateId })
+        .from(members)
+        .all()
+        .map(({ id }) => id)
     );
-    const templateId = known?.id ?? insertTemplate(who === "hunter" ? hunterTemplate() : triageTemplate());
-    const scope = { kind: "project" as const };
-    const input = { enabled: true, isDefault: false, overrides: {}, scope, templateId };
-    return toMember(write(randomUUID(), project, input, new Date()), project, catalog);
+    const templates = orm
+      .select()
+      .from(memberTemplates)
+      .orderBy(asc(memberTemplates.createdAt), asc(memberTemplates.id))
+      .all();
+    for (const definition of BUILTIN_AGENTS) {
+      const { key } = definition;
+      const keyed = templates.find(({ builtin }) => builtin === key);
+      const template = keyed ?? pickBuiltin(definition, templates, usedIds);
+      if (!template) {
+        const created = builtinSettings(definition, names);
+        if (created) insertTemplate(created, key);
+        continue;
+      }
+      const ofTemplate = eq(memberTemplates.id, template.id);
+      if (!keyed) orm.update(memberTemplates).set({ builtin: key }).where(ofTemplate).run();
+      const base = laterBase(definition, template.settings, names);
+      if (!base) continue;
+      orm
+        .update(memberTemplates)
+        .set({ settings: { ...template.settings, base }, updatedAt: new Date() })
+        .where(ofTemplate)
+        .run();
+      for (const row of orm.select().from(members).where(eq(members.templateId, template.id)).all()) recordVersion(row);
+    }
   }
 
-  function specialistNames(projectId: string): Array<string> {
-    const all = rowsOf(projectId).map((row) => resolved(row).settings);
-    return all.filter(({ role }) => role === MemberRole.SPECIALIST).map(({ name }) => name);
+  function builtinTemplate(key: BuiltinAgent) {
+    return orm.select().from(memberTemplates).where(eq(memberTemplates.builtin, key)).get();
+  }
+
+  function presentIn(projectId: string): Array<Present> {
+    return orm
+      .select({ builtin: memberTemplates.builtin, member: members })
+      .from(members)
+      .leftJoin(memberTemplates, eq(members.templateId, memberTemplates.id))
+      .where(eq(members.projectId, projectId))
+      .all()
+      .map(({ builtin, member }) => ({ builtin, settings: resolved(member).settings }));
+  }
+
+  function addFromTemplate(project: Project, templateId: string, createdAt: Date): MemberRow {
+    const scope = { kind: "project" as const };
+    const input = { enabled: true, isDefault: false, overrides: {}, scope, templateId };
+    return write(randomUUID(), project, input, createdAt);
+  }
+
+  function addSpecialist(project: Project, catalog: AgentCatalog, key: BuiltinAgent): Member {
+    const template = builtinTemplate(key) ?? refuse(ServiceErrorCode.NOT_FOUND, i18next.t("errors:noTemplate"));
+    return toMember(addFromTemplate(project, template.id, new Date()), project, catalog);
   }
 
   return {
     /** Adds whoever is missing to prepare features. Their templates are shared by projects, like any other. */
     addCrew(project: Project, catalog: AgentCatalog): Result<Array<Member>> {
       return attempt("Add feature crew", () => {
-        const present = rowsOf(project.id).map((row) => resolved(row));
-        const missing = missingCrew(present, agentNames(catalog, project));
+        ensureBuiltins(catalog);
+        const present = presentIn(project.id);
+        const missing = CREW_KEYS.filter((key) => !present.some((member) => isBuiltin(key, member)))
+          .map(builtinTemplate)
+          .filter((template) => template !== undefined)
+          /** Without the plugin the verifier would have no instructions. */
+          .filter(
+            ({ builtin, settings: { base } }) =>
+              builtin !== BuiltinAgent.SPEC_VERIFIER || !base || !isBaseMissing(base, catalog, project.id)
+          );
         if (missing.length === 0) refuse(ServiceErrorCode.ALREADY_EXISTS, i18next.t("errors:hasCrew"));
         const now = Date.now();
-        for (const [index, settings] of missing.entries()) {
-          const known = listTemplates().find(
-            (template) =>
-              template.settings.role === settings.role &&
-              template.settings.name === settings.name &&
-              isDeepStrictEqual(template.settings.base, settings.base)
-          );
-          const templateId = known?.id ?? insertTemplate(settings);
-          const scope = { kind: "project" as const };
-          const input = { enabled: true, isDefault: false, overrides: {}, scope, templateId };
-          /** Distinct times keep the order: the architect comes before the one who judges the plan. */
-          write(randomUUID(), project, input, new Date(now + index));
-        }
+        /** Distinct times keep the order: the architect comes before the one who judges the plan. */
+        for (const [index, { id }] of missing.entries()) addFromTemplate(project, id, new Date(now + index));
         return rowsOf(project.id).map((row) => toMember(row, project, catalog));
       });
     },
@@ -281,22 +310,27 @@ export function createTeamRepository({ orm }: AppDatabase) {
     /** Adds the member who looks for improvements. */
     addHunter(project: Project, catalog: AgentCatalog): Result<Member> {
       return attempt("Add improvement hunter", () => {
-        const names = namesOf("hunter");
-        if (specialistNames(project.id).some((name) => names.includes(name))) {
+        ensureBuiltins(catalog);
+        if (presentIn(project.id).some((member) => isBuiltin(BuiltinAgent.HUNTER, member))) {
           refuse(ServiceErrorCode.ALREADY_EXISTS, i18next.t("errors:hasHunter"));
         }
-        return addSpecialist(project, catalog, "hunter");
+        return addSpecialist(project, catalog, BuiltinAgent.HUNTER);
       });
     },
 
     /** Adds the member who turns issues and check results into draft tasks. */
     addTriage(project: Project, catalog: AgentCatalog): Result<Member> {
       return attempt("Add triage member", () => {
-        const names = namesOf("hunter");
-        if (specialistNames(project.id).some((name) => !names.includes(name))) {
+        ensureBuiltins(catalog);
+        const hasSpecialist = presentIn(project.id).some(
+          (member) =>
+            isBuiltin(BuiltinAgent.TRIAGE, member) ||
+            (member.settings.role === MemberRole.SPECIALIST && !isBuiltin(BuiltinAgent.HUNTER, member))
+        );
+        if (hasSpecialist) {
           refuse(ServiceErrorCode.ALREADY_EXISTS, i18next.t("errors:hasSpecialist"));
         }
-        return addSpecialist(project, catalog, "triage");
+        return addSpecialist(project, catalog, BuiltinAgent.TRIAGE);
       });
     },
 
@@ -310,6 +344,14 @@ export function createTeamRepository({ orm }: AppDatabase) {
       return attempt("Create template", () => {
         insertTemplate(input);
         return listTemplates();
+      });
+    },
+
+    /** Run at every start. The catalog is read inside: one that cannot be read must not stop the server. */
+    ensureBuiltins(catalog: () => AgentCatalog): Result<null> {
+      return attempt("Create built-in agents", () => {
+        ensureBuiltins(catalog());
+        return null;
       });
     },
 
@@ -333,7 +375,7 @@ export function createTeamRepository({ orm }: AppDatabase) {
       return attempt("Propose team", () => {
         if (rowsOf(project.id).length > 0) refuse(ServiceErrorCode.ALREADY_EXISTS, i18next.t("errors:teamExists"));
         const now = Date.now();
-        const proposal = proposeTeam(project, profiles, listTemplates(), agentNames(catalog, project));
+        const proposal = proposeTeam(project, profiles, listTemplates(), agentNames(catalog, project.id));
         for (const [index, proposed] of proposal.entries()) {
           const templateId =
             "id" in proposed.template ? proposed.template.id : insertTemplate(proposed.template.settings);
@@ -356,7 +398,10 @@ export function createTeamRepository({ orm }: AppDatabase) {
 
     removeTemplate(id: string): Result<Array<Template>> {
       return attempt("Remove template", () => {
-        templateSettings(id);
+        /** The next start would bring it back. */
+        if (templateRow(id).builtin !== null) {
+          refuse(ServiceErrorCode.PERMISSION_DENIED, i18next.t("errors:templateBuiltin"));
+        }
         if (orm.select().from(members).where(eq(members.templateId, id)).get()) {
           refuse(ServiceErrorCode.ALREADY_EXISTS, i18next.t("errors:templateInUse"));
         }

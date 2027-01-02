@@ -140,6 +140,14 @@ Permissions can only be removed from a role, never added.
 - **Feature crew:** architect, plan reviewer, researchers and verifier; built on agents of the `sdd` plugin when installed.
 - **Triage** and **improvement hunter:** specialists.
 
+Their templates are built in:
+
+- They exist from the first start, in the app's language at that moment. The verifier appears once the plugin is there.
+- A template from before, with the role and the Polish or English name of one, becomes the built-in one and keeps its settings. Of several, the one built on an agent is taken, then the one in use, then the oldest; the others stay ordinary templates.
+- They can be edited, also renamed, but not removed.
+- When the plugin is installed later, its agent becomes the base of a built-in template with no base and the original description. Members that use it get a new version. This happens at the next start or when one of the additions is used.
+- When the plugin is removed, the base stays and is marked as gone; the verifier is then not added to a project.
+
 ## Agent catalog
 
 Reads agents and skills from local plugin marketplaces, `~/.claude` and each project's `.claude`. Shows description, tools, model, source and which members use each. The name check reports names used by projects or members that no source defines, with suggestions.

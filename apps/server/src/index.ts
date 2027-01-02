@@ -95,6 +95,10 @@ function agentCatalog() {
   return readAgentCatalog({ claudeDir: env.SZUMWORKS_CLAUDE_DIR, projects: list ?? [] });
 }
 
+/** Before listening, so the first page already shows them. Without them the team still works. */
+const [builtinsError] = team.ensureBuiltins(agentCatalog);
+if (builtinsError) log.warn("Create built-in agents failed", { error: builtinsError });
+
 /** Changes when a plugin, agent or skill appears or disappears. */
 function catalogFingerprint(): string {
   const { entries } = agentCatalog();

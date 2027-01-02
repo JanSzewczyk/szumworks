@@ -79,7 +79,7 @@ function TemplateEditor({ template, catalog, limits }: TemplateEditorProps) {
           {t("saveTemplate")}
         </Button>
       </form>
-      {template && template.usedIn.length === 0 ? (
+      {template && template.builtin === null && template.usedIn.length === 0 ? (
         <ConfirmButton
           description={t("templateUnused")}
           label={t("removeTemplate")}

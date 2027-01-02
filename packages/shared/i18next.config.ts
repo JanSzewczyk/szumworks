@@ -11,6 +11,8 @@ export default defineConfig({
       "autonomy:mainCi.*",
       "boardSync:fields.*",
       "member:crew.*",
+      "member:hunter.*",
+      "member:triage.*",
       "prompt:lines.*",
       "pullRequest:proof.*",
       "routine:proposalLeft_*",

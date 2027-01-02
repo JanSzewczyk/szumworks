@@ -20,6 +20,7 @@ SQLite (WAL, foreign keys on). Schema: [db/schema.ts](../../apps/server/src/db/s
 
 - Runs outlive tasks, members and projects: they hold plain ids and snapshots, so statistics stay complete.
 - A member's scope and module paths are plain values.
+- `member_templates.builtin` is the unique key of a built-in agent, `null` for a template of the user. Code finds a built-in agent by it, never by the name.
 - `settings` holds, by key, what has no table of its own, e.g. the technology profiles and the projects folder (`projects-folder`).
 - `cards` has no foreign key: a removed task must still be removed from the board.
 - `checks` holds the last run of a check, `check_runs` every run; the rows go with their project.

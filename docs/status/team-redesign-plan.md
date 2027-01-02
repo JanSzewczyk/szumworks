@@ -277,6 +277,8 @@ Data:
   - When `sdd` appears later, a built-in agent that still has base `none` and its original description gets the plugin's
     agent as its base. An edited one is left alone.
   - The spec verifier is not created while the catalog lacks `sdd:spec-verifier`, as today.
+  - The same runs before `addCrew`, `addHunter` and `addTriage`, so a plugin installed while the server works counts at once.
+  - `Template.builtin` is the key, `null` for the user's own agents.
 - An agent with a `builtin` key can be edited but not deleted: the next start would bring it back.
 
 ## 2. Project team under the project

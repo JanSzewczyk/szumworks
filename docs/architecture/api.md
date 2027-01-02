@@ -24,7 +24,7 @@ Base: `http://127.0.0.1:4310`. No authentication; host and origin are checked ([
 | GET | `/api/name-check` | Names nothing defines |
 | GET, PUT | `/api/member-defaults` | Default limits |
 | GET, POST | `/api/team-templates` | Templates |
-| PUT, DELETE | `/api/team-templates/:id` | One template |
+| PUT, DELETE | `/api/team-templates/:id` | One template; DELETE gives 403 for a built-in one, 409 for one in use |
 | GET, POST | `/api/projects/:id/team` | Team, add a member |
 | POST | `/api/projects/:id/team/proposal` | Fill an empty team |
 | POST | `/api/projects/:id/team/crew` | Add the feature crew |
