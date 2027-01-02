@@ -44,7 +44,8 @@
     "lastBackup": "Last backup",
     "migrations": "Applied migrations",
     "none": "none",
-    "title": "Data and backups"
+    "title": "Data and backups",
+    "version": "App version"
   },
   "discovery": {
     "done": "Proposals of the last 30 days: {{total}}, done: {{done}}.",
