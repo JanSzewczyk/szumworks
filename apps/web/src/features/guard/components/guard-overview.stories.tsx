@@ -37,7 +37,7 @@ AllWell.test("Says that there are no problems and when the next check is", async
 });
 
 AllWell.test("A project opens its schedule", async ({ canvas }) => {
-  await expect(canvas.getByRole("link", { name: "store" })).toHaveAttribute("href", "/projects/store?tab=schedule");
+  await expect(canvas.getByRole("link", { name: "store" })).toHaveAttribute("href", "/projects/store/schedule");
 });
 
 export const Problems = meta.story({
