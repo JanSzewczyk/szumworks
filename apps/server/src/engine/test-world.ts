@@ -59,6 +59,13 @@ type World = {
     state: PullRequest["state"];
     merged: Array<string>;
     opened: Array<string>;
+    /** Checks of the main branch after a merge. */
+    mainCi: CiState;
+    /** What GitHub made of the merge; without one the pull request's own commit went in. */
+    mergeCommit: string | null;
+    /** The last commit of a pull request someone has pushed to. */
+    edited: string | null;
+    heads: Record<string, string>;
     /** Address of the pull request of each branch. */
     pulls: Record<string, string>;
   };
@@ -126,17 +133,26 @@ function fakeAgents(): AgentRunner {
   };
 }
 
-function fakeGithub(): CodeHost {
+export function fakeGithub(): CodeHost {
   function pull(url: string): Result<PullRequest> {
     if (world.github.isDown) return [new ServiceError(ServiceErrorCode.UNAVAILABLE, "could not resolve host"), null];
-    return [null, { ci: world.github.ci, headCommit: "", state: world.github.state, url }];
+    const branch = Object.keys(world.github.pulls).find((name) => world.github.pulls[name] === url) ?? "";
+    const headCommit = world.github.edited ?? world.github.heads[branch] ?? "";
+    return [null, { ci: world.github.ci, headCommit, state: world.github.state, url }];
   }
   return {
+    commitCi: () => Promise.resolve([null, world.github.mainCi]),
     deleteBranch: () => Promise.resolve(),
     merge(_repository, _url, commit) {
       world.github.merged.push(commit);
       world.github.state = "merged";
       return Promise.resolve([null, true]);
+    },
+    merged(url) {
+      const [error, answer] = pull(url);
+      if (error) return Promise.resolve([error, null]);
+      const mergeCommit = world.github.mergeCommit ?? answer.headCommit;
+      return Promise.resolve([null, { headCommit: answer.headCommit, mergeCommit, mergedAt: new Date(world.time) }]);
     },
     openPullRequest({ body, branch, title }) {
       const { opened, pulls } = world.github;
@@ -153,6 +169,7 @@ function fakeGithub(): CodeHost {
       if (world.github.isDown)
         return Promise.resolve([new ServiceError(ServiceErrorCode.UNAVAILABLE, "offline"), null]);
       sh(folder, "push", "--quiet", "origin", `${commit}:refs/heads/${branch}`);
+      world.github.heads[branch] = commit;
       return Promise.resolve([null, true]);
     }
   };
@@ -387,7 +404,18 @@ export function startWorld(): void {
       reviewer: [approves],
       tester: [() => result()]
     };
-    world.github = { ci: CiState.PENDING, isDown: false, merged: [], opened: [], pulls: {}, state: "open" };
+    world.github = {
+      ci: CiState.PENDING,
+      edited: null,
+      heads: {},
+      isDown: false,
+      mainCi: CiState.PASSED,
+      mergeCommit: null,
+      merged: [],
+      opened: [],
+      pulls: {},
+      state: "open"
+    };
     world.engine = newEngine();
   });
 

@@ -6,6 +6,7 @@ import {
   type DecisionKind,
   type Finding,
   isRunOpen,
+  type Outcome,
   type ReviewNote,
   type Run,
   type RunDecision,
@@ -28,6 +29,7 @@ import {
   runDecisions,
   runEvents,
   runEvidence,
+  runOutcomes,
   runQuestions,
   runSteps,
   runs
@@ -89,6 +91,17 @@ function toEvent({ runId, at, ...event }: EventRow): RunEvent {
 
 function toQuestion({ runId, askedAt, answeredAt, ...question }: typeof runQuestions.$inferSelect): RunQuestion {
   return { ...question, answeredAt: iso(answeredAt), askedAt: askedAt.toISOString() };
+}
+
+export function toOutcome({
+  bugAt,
+  bugNote,
+  ci,
+  mergeCommit,
+  revertCommit,
+  revertedAt
+}: typeof runOutcomes.$inferSelect): Outcome {
+  return { bugAt: iso(bugAt), bugNote, ci, mergeCommit, revertCommit, revertedAt: iso(revertedAt) };
 }
 
 export type NewRun = {
@@ -370,6 +383,11 @@ export function createRunRepository({ orm }: AppDatabase, now: () => Date = () =
         });
     },
 
+    outcome(runId: string): Outcome | null {
+      const row = orm.select().from(runOutcomes).where(eq(runOutcomes.runId, runId)).get();
+      return row ? toOutcome(row) : null;
+    },
+
     questions(runId: string): Array<RunQuestion> {
       return orm
         .select()
@@ -385,6 +403,15 @@ export function createRunRepository({ orm }: AppDatabase, now: () => Date = () =
       const id = createHash("sha256").update(JSON.stringify(content)).digest("hex").slice(0, 16);
       orm.insert(configVersions).values({ content, createdAt: now(), id }).onConflictDoNothing().run();
       return id;
+    },
+
+    saveOutcome(runId: string, values: Partial<Omit<typeof runOutcomes.$inferInsert, "runId">>): void {
+      orm
+        .insert(runOutcomes)
+        .values({ ...values, runId })
+        .onConflictDoUpdate({ set: values, target: runOutcomes.runId })
+        .run();
+      tell({ runId });
     },
 
     /** Cost of every day on which something was spent, by this machine's clock. */
