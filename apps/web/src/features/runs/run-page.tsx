@@ -1,36 +1,21 @@
 import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from "@szum-tech/design-system";
-import { makesChange, RunFlow } from "@szumworks/shared/flow";
-import { formatDateTime } from "@szumworks/shared/i18n/language";
+import { RunFlow } from "@szumworks/shared/flow";
 import { type RunDetails, RunStatus } from "@szumworks/shared/run";
-import { Link } from "@tanstack/react-router";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 
 import { stopRun } from "~/api/runs";
-import { formatDuration, formatUsd } from "~/components/format";
 
 import { ChangesTab } from "./changes-tab";
 import { DocumentsTab } from "./documents-tab";
 import { STOPPABLE } from "./labels";
-import { NextStep, PullRequestLink } from "./next-step";
+import { NextStep } from "./next-step";
 import { ResultTab } from "./result-tab";
+import { RunFacts } from "./run-facts";
 import { RunStatus as RunStatusBadge } from "./run-status";
+import { isChange } from "./run-view";
 import { StepsTab } from "./steps-tab";
 import { useRunAction, useRunLog } from "./use-run";
-
-type FactProps = {
-  label: string;
-  children: React.ReactNode;
-};
-
-function Fact({ label, children }: FactProps) {
-  return (
-    <div className="flex flex-col gap-1">
-      <dt className="text-mute">{label}</dt>
-      <dd className="text-body-sm wrap-anywhere">{children}</dd>
-    </div>
-  );
-}
 
 /** Where there is something to look at: the result once it is ready, the work until then. */
 function startTab({ documents, run: { flow, status } }: RunDetails): string {
@@ -56,7 +41,7 @@ export function RunPage({ details }: RunPageProps) {
   const isFeature = run.flow === RunFlow.FEATURE;
   const log = useRunLog(run.id);
   const stop = useRunAction();
-  const hasChange = makesChange(run.flow) && run.status !== RunStatus.REPORTED;
+  const hasChange = isChange(run);
   /** A slice shows what it was approved with. */
   const hasDocuments = !isFeature && documents.length > 0;
   const [tab, setTab] = React.useState<string | null>(null);
@@ -75,43 +60,7 @@ export function RunPage({ details }: RunPageProps) {
             </Button>
           ) : null}
         </div>
-        <dl className="grid grid-cols-2 gap-4 sm:flex sm:flex-wrap sm:gap-x-10">
-          <Fact label={t("project")}>
-            <Link className="text-primary-text" params={{ projectId: run.projectId }} to="/projects/$projectId">
-              {run.projectName}
-            </Link>
-            {run.modulePath === null ? null : `, ${run.modulePath}`}
-          </Fact>
-          {run.task.parentId ? (
-            <Fact label={t("feature")}>
-              <Link className="text-primary-text" search={{ task: run.task.parentId }} to="/tasks">
-                {t("openFeature")}
-              </Link>
-            </Fact>
-          ) : null}
-          {run.modulePaths.length > 1 ? (
-            <Fact label={t("moduleOrder")}>
-              <ol className="list-inside list-decimal">
-                {run.modulePaths.map((path) => (
-                  <li key={path}>{path}</li>
-                ))}
-              </ol>
-            </Fact>
-          ) : null}
-          <Fact label={t("startedAt")}>{formatDateTime(run.createdAt, "short")}</Fact>
-          <Fact label={t("workTime")}>{formatDuration(run.durationMs)}</Fact>
-          <Fact label={t("cost")}>{formatUsd(run.costUsd)}</Fact>
-          {hasChange ? (
-            <Fact label={t("branch")}>
-              <code className="text-code">{run.branch}</code>
-            </Fact>
-          ) : null}
-          {run.prUrl && run.status !== RunStatus.PUBLISHED ? (
-            <Fact label={t("pullRequestLabel")}>
-              <PullRequestLink url={run.prUrl} />
-            </Fact>
-          ) : null}
-        </dl>
+        <RunFacts run={run} />
       </header>
 
       <NextStep details={details} key={`${run.status}:${steps.at(-1)?.id ?? ""}`} />

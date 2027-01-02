@@ -24,6 +24,10 @@
     "review": "A team member's verdict",
     "user": "Your decision"
   },
+  "groups": {
+    "tasks": "Work on tasks",
+    "upkeep": "Recurring work"
+  },
   "hint": "The engine takes every run through exactly these steps. No model changes their order.",
   "names": {
     "feature": "Preparing a feature",

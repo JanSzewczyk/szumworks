@@ -63,6 +63,27 @@ The “Create a board on GitHub” button in Tasks creates a private `Szumworks`
 - Approving pushes the branch `szumworks/<id>` and opens a pull request. Nothing is merged until you press Merge, which needs green CI or a repository without checks.
 - Stopping the server interrupts a run; the next start continues from the interrupted step.
 
+### Changes in several modules
+
+A task that covers more than one module is done in one worktree, module by module in the order of their `dependsOn`. Each module has its own developer (an agent or a command such as `npm run generate`), tester and gate; a failure holds the later ones back. Then come the gate of the whole repository, the check against the criteria, the review and QA. A step may change only its own module.
+
+### Evidence
+
+Every acceptance criterion needs a proof the server finds itself: a test in the change, a command that ran in the step, or a screenshot. Without one it is shown as unproven. For screenshots set the command that starts the app in the project's settings; `{port}` in the command and in the address becomes a free port. Without that command QA works from the outside and takes none.
+
+## Features
+
+A task of the kind Feature goes from an idea to pull requests. “Start the preparation” starts it; the Foreman never does.
+
+1. Specification: the architect asks, you approve the criteria or send them back.
+2. Research: the code, the history, the documentation and the risks, all at once. You answer what comes out of it.
+3. Plan: written by the architect, judged by the plan reviewer, approved by you.
+4. Split: the server turns the plan into slices. A plan with unknown modules, a dependency cycle or a criterion nobody serves is refused with the reason.
+
+Each slice is a task in Ready with its own run and pull request; the next one that depends on it waits for the merge. “Add the feature crew” on the team page adds the missing members; with the `sdd` plugin they use its agents.
+
+The documents are written in the format of the `sdd` plugin and arrive in `specs/<name>/` with the slice's pull request. A feature that waits for you takes no place in the limits. The Flows page lists the steps and gates of every flow.
+
 ## Factory
 
 The Foreman takes tasks from Ready by itself: every minute, highest priority first, then the oldest. It uses no model. Everything is off in a new installation; you switch on the factory (dashboard), the project and its lines (team page), and only you move a task to Ready.

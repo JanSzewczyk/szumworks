@@ -36,6 +36,8 @@ const PROJECT: Project = {
   path: "/code/formlens",
   prepareCommand: "npm ci",
   remoteUrl: null,
+  startCommand: "",
+  startUrl: "",
   status: "ready"
 };
 
@@ -43,12 +45,17 @@ const TASK: Task = {
   checkKind: null,
   createdAt: "2027-01-01T00:00:00.000Z",
   criteria: ["Plik CSV się pobiera"],
+  dependsOn: [],
   description: "Dodaj eksport",
   id: "t",
+  kind: "task",
   line: "features",
   localOnly: false,
   memberId: null,
   modulePaths: ["apps/studio"],
+  parentId: null,
+  parts: [],
+  position: 0,
   priority: "medium",
   projectId: "p",
   state: "ready",

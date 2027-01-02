@@ -17,6 +17,7 @@ import {
 import { cn } from "@szum-tech/design-system/utils";
 import { formatDateTime } from "@szumworks/shared/i18n/language";
 import { type Run, type RunEvent, type RunStep, RunStepStatus } from "@szumworks/shared/run";
+import i18next from "i18next";
 import { CheckIcon, CircleAlertIcon, ClockIcon, MinusIcon, PauseIcon, XIcon } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
@@ -50,6 +51,40 @@ function StepIcon({ status }: StepIconProps) {
   }
 }
 
+type AttemptResultProps = {
+  step: RunStep;
+};
+
+function AttemptResult({ step: { gate, result, revertedFiles } }: AttemptResultProps) {
+  const { t } = useTranslation("runs");
+
+  return (
+    <>
+      {revertedFiles.length > 0 ? (
+        <Alert>
+          <CircleAlertIcon />
+          <AlertTitle>{t("reverted")}</AlertTitle>
+          <AlertDescription className="wrap-anywhere">{revertedFiles.join(", ")}</AlertDescription>
+        </Alert>
+      ) : null}
+      {result?.notes ? <p className="text-body-default wrap-anywhere whitespace-pre-wrap">{result.notes}</p> : null}
+      {gate && gate.length > 0 ? <GateSteps steps={gate} /> : null}
+    </>
+  );
+}
+
+/** What is known about a pass of a step, in the order it is shown. */
+function attemptFacts(step: RunStep, round: string | null): Array<string> {
+  return [
+    round,
+    step.model,
+    formatDateTime(step.startedAt, "short"),
+    step.durationMs === null ? null : formatDuration(step.durationMs),
+    step.turns === 0 ? null : i18next.t("runs:turns", { count: step.turns }),
+    step.costUsd === 0 ? null : formatUsd(step.costUsd)
+  ].filter((fact) => fact !== null);
+}
+
 type AttemptProps = {
   step: RunStep;
   events: Array<RunEvent>;
@@ -61,23 +96,14 @@ function Attempt({ step, events, numbered }: AttemptProps) {
   const { t } = useTranslation("runs");
   const round = t("attempt", { attempt: step.attempt, round: step.round + 1 });
   /** Members who share the step are told apart by their names. */
-  const isShared = step.part !== null && step.memberName !== null;
-  const title = step.part !== null && step.memberName !== null ? step.memberName : round;
-  const facts = [
-    isShared ? null : step.memberName,
-    isShared && step.round + step.attempt > 1 ? round : null,
-    step.model,
-    formatDateTime(step.startedAt, "short"),
-    step.durationMs === null ? null : formatDuration(step.durationMs),
-    step.turns === 0 ? null : t("turns", { count: step.turns }),
-    step.costUsd === 0 ? null : formatUsd(step.costUsd)
-  ].filter((fact) => fact !== null);
-  const running = step.status === RunStepStatus.RUNNING;
+  const shared = step.part === null ? null : step.memberName;
+  const repeated = step.round + step.attempt > 1 ? round : null;
+  const facts = attemptFacts(step, shared === null ? step.memberName : repeated);
 
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        {numbered ? <h3 className="text-heading-h4">{title}</h3> : null}
+        {numbered ? <h3 className="text-heading-h4">{shared ?? round}</h3> : null}
         <ul className="text-mute flex flex-wrap gap-x-4">
           {facts.map((fact) => (
             <li key={fact}>{fact}</li>
@@ -85,18 +111,8 @@ function Attempt({ step, events, numbered }: AttemptProps) {
         </ul>
       </div>
       {step.failure ? <FailureAlert failure={step.failure} /> : null}
-      {step.revertedFiles.length > 0 ? (
-        <Alert>
-          <CircleAlertIcon />
-          <AlertTitle>{t("reverted")}</AlertTitle>
-          <AlertDescription className="wrap-anywhere">{step.revertedFiles.join(", ")}</AlertDescription>
-        </Alert>
-      ) : null}
-      {step.result?.notes ? (
-        <p className="text-body-default wrap-anywhere whitespace-pre-wrap">{step.result.notes}</p>
-      ) : null}
-      {step.gate && step.gate.length > 0 ? <GateSteps steps={step.gate} /> : null}
-      {step.memberId === null ? null : <RunLog events={events} running={running} />}
+      <AttemptResult step={step} />
+      {step.memberId === null ? null : <RunLog events={events} running={step.status === RunStepStatus.RUNNING} />}
     </section>
   );
 }

@@ -12,6 +12,7 @@ type SlicesSectionProps = {
 /** What a feature was split into, in the order of its plan. */
 export function SlicesSection({ slices }: SlicesSectionProps) {
   const { t } = useTranslation("tasks");
+  if (slices.length === 0) return null;
 
   return (
     <section className="flex flex-col gap-2">

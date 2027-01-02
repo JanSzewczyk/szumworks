@@ -15,16 +15,10 @@ import i18next from "i18next";
 import { useTranslation } from "react-i18next";
 
 /** Object keys are kept sorted by Biome and say nothing about the order on screen. */
-const FLOW_ORDER: ReadonlyArray<RunFlow> = [
-  RunFlow.FEATURE,
-  RunFlow.MODULES,
-  RunFlow.TASK,
-  RunFlow.DEPENDENCIES,
-  RunFlow.DEAD_CODE,
-  RunFlow.COVERAGE,
-  RunFlow.REPOSITORY,
-  RunFlow.TRIAGE
-];
+const FLOW_GROUPS = {
+  tasks: [RunFlow.FEATURE, RunFlow.MODULES, RunFlow.TASK],
+  upkeep: [RunFlow.DEPENDENCIES, RunFlow.DEAD_CODE, RunFlow.COVERAGE, RunFlow.REPOSITORY, RunFlow.TRIAGE]
+} as const;
 
 function flowName(flow: RunFlow): string {
   switch (flow) {
@@ -91,6 +85,34 @@ function FlowTable({ flow }: FlowTableProps) {
   );
 }
 
+type FlowGroupProps = {
+  title: string;
+  flows: ReadonlyArray<RunFlow>;
+  /** Opened from the start. */
+  open?: RunFlow;
+};
+
+function FlowGroup({ title, flows, open }: FlowGroupProps) {
+  const { t } = useTranslation("flows");
+
+  return (
+    <section className="flex flex-col gap-2">
+      <h2 className="text-heading-h3">{title}</h2>
+      <Accordion collapsible defaultValue={open} type="single">
+        {flows.map((flow) => (
+          <AccordionItem key={flow} value={flow}>
+            <AccordionTrigger>{flowName(flow)}</AccordionTrigger>
+            <AccordionContent className="flex flex-col gap-4">
+              <p className="text-body-default">{t(`about.${flow}`)}</p>
+              <FlowTable flow={flow} />
+            </AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
+    </section>
+  );
+}
+
 /** The steps and gates of every flow, read from the definition the engine executes. */
 export function FlowsPage() {
   const { t } = useTranslation("flows");
@@ -101,17 +123,8 @@ export function FlowsPage() {
         <h1 className="text-heading-h1">{t("title")}</h1>
         <p className="text-mute">{t("hint")}</p>
       </div>
-      <Accordion collapsible defaultValue={RunFlow.FEATURE} type="single">
-        {FLOW_ORDER.map((flow) => (
-          <AccordionItem key={flow} value={flow}>
-            <AccordionTrigger>{flowName(flow)}</AccordionTrigger>
-            <AccordionContent className="flex flex-col gap-4">
-              <p className="text-body-default">{t(`about.${flow}`)}</p>
-              <FlowTable flow={flow} />
-            </AccordionContent>
-          </AccordionItem>
-        ))}
-      </Accordion>
+      <FlowGroup flows={FLOW_GROUPS.tasks} open={RunFlow.FEATURE} title={t("groups.tasks")} />
+      <FlowGroup flows={FLOW_GROUPS.upkeep} title={t("groups.upkeep")} />
     </>
   );
 }

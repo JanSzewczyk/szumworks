@@ -1,9 +1,19 @@
-import { FLOWS, type FlowStep, flowStep, type RunFlow, RunStepKind, StepActor, StepEach } from "@szumworks/shared/flow";
+import {
+  FLOWS,
+  type FlowStep,
+  flowStep,
+  makesChange,
+  type RunFlow,
+  RunStepKind,
+  StepActor,
+  StepEach
+} from "@szumworks/shared/flow";
 import {
   type ReviewNote,
   type Run,
   type RunDetails,
   type RunEvidence,
+  RunStatus,
   type RunStep,
   RunStepStatus
 } from "@szumworks/shared/run";
@@ -109,6 +119,11 @@ export function isUserStep(flow: RunFlow, kind: RunStepKind): boolean {
   return flowStep(flow, kind)?.actor === StepActor.USER;
 }
 
+/** A run that ends in a change of the project, and not in a report or a plan. */
+export function isChange({ flow, status }: Pick<Run, "flow" | "status">): boolean {
+  return makesChange(flow) && status !== RunStatus.REPORTED;
+}
+
 type Judgement = { step: RunStep; role: MemberRole; met: boolean; text: string };
 
 export type CriterionView = {
@@ -164,7 +179,7 @@ export function criterionViews({
     const judges = independent.length > 0 ? independent : judgements;
     const isRefused = judges.some((item) => !item.met);
     const state = isRefused ? "notMet" : proofs.some((item) => item.isValid) ? "met" : "unproven";
-    const told = judgements.filter((item) => judges.includes(item) || !item.met);
+    const told = judgements.filter(({ met, role }) => !met || independent.length === 0 || INDEPENDENT.has(role));
     return { judgements: told, proofs, state, text };
   });
 }

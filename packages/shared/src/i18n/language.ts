@@ -26,6 +26,11 @@ export function getLanguage(): Language {
   return Object.values(Language).find((language) => language === i18next.resolvedLanguage) ?? DEFAULT_LANGUAGE;
 }
 
+/** "A, B and C", the way the language joins names. */
+export function formatList(items: ReadonlyArray<string>): string {
+  return new Intl.ListFormat(LOCALES[getLanguage()], { type: "conjunction" }).format(items);
+}
+
 export function formatClockTime(value: string): string {
   return new Intl.DateTimeFormat(LOCALES[getLanguage()], { hour: "2-digit", minute: "2-digit" }).format(
     new Date(value)

@@ -1,8 +1,5 @@
 import {
   Button,
-  Checkbox,
-  Field,
-  FieldLabel,
   Sheet,
   SheetContent,
   SheetDescription,
@@ -34,28 +31,64 @@ import { SelectField } from "~/components/select-field";
 import { CardSection } from "./card-section";
 import { copyPrompt } from "./copy-prompt";
 import { SliceScope, SlicesSection } from "./feature-section";
-import { KIND_ORDER, LINE_ORDER, PRIORITY_ORDER } from "./labels";
+import { LINE_ORDER, PRIORITY_ORDER } from "./labels";
 import { slicesOf } from "./slices";
+import { CheckboxRow, KindField, MemberField, ModulesField } from "./task-fields";
 import { newTask, type TaskFields, taskResolver, toFields, toTaskInput } from "./task-values";
 
-/** A select cannot hold an empty value. */
-const BY_MODULE = "module";
+function moduleName(project: Project | undefined, path: string): string {
+  return project?.modules.find((module) => module.path === path)?.name ?? path;
+}
 
-type CheckboxRowProps = {
-  label: string;
-  checked: boolean;
-  disabled?: boolean;
-  onCheckedChange(checked: boolean): void;
+type TaskActionsProps = {
+  canCopy: boolean;
+  canSave: boolean;
+  canStart: boolean;
+  isFeature: boolean;
+  isSaving: boolean;
+  isStarting: boolean;
+  /** The task's open run. */
+  runId: string | undefined;
+  onCopy(): void;
+  onSave(): void;
+  onStart(): void;
 };
 
-function CheckboxRow({ label, checked, disabled = false, onCheckedChange }: CheckboxRowProps) {
-  const id = React.useId();
+function TaskActions({
+  canCopy,
+  canSave,
+  canStart,
+  isFeature,
+  isSaving,
+  isStarting,
+  runId,
+  onCopy,
+  onSave,
+  onStart
+}: TaskActionsProps) {
+  const { t } = useTranslation(["tasks", "common"]);
 
   return (
-    <Field orientation="horizontal">
-      <Checkbox checked={checked} disabled={disabled} id={id} onCheckedChange={(v) => onCheckedChange(v === true)} />
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
-    </Field>
+    <SheetFooter>
+      <Button disabled={!canSave} loading={isSaving} onClick={onSave}>
+        {t("common:save")}
+      </Button>
+      {runId ? (
+        <Button asChild variant="outline">
+          <Link params={{ runId }} to="/runs/$runId">
+            {t("openRun")}
+          </Link>
+        </Button>
+      ) : null}
+      {canStart ? (
+        <Button loading={isStarting} onClick={onStart} startIcon={<PlayIcon />} variant="outline">
+          {isFeature ? t("prepare") : t("run")}
+        </Button>
+      ) : null}
+      <Button disabled={!canCopy} onClick={onCopy} variant="outline">
+        {t("copy")}
+      </Button>
+    </SheetFooter>
   );
 }
 
@@ -171,23 +204,13 @@ function TaskForm({ task, tasks, projects, members, run, projectId, onClose }: T
           )}
         />
         {slice ? null : (
-          <Controller
+          <KindField
             control={control}
-            name="kind"
-            render={({ field }) => (
-              <SelectField
-                description={t("kindHint")}
-                disabled={Boolean(task?.checkKind) || slices.length > 0 || run !== undefined}
-                label={t("kind")}
-                onValueChange={(kind) => {
-                  field.onChange(kind);
-                  if (kind === TaskKind.FEATURE) setValue("line", LineKind.FEATURES);
-                  if (isSubmitted) void trigger("criteria");
-                }}
-                options={KIND_ORDER.map((kind) => ({ label: t(`kinds.${kind}`), value: kind }))}
-                value={field.value}
-              />
-            )}
+            disabled={Boolean(task?.checkKind) || slices.length > 0 || run !== undefined}
+            onChange={(kind) => {
+              if (kind === TaskKind.FEATURE) setValue("line", LineKind.FEATURES);
+              if (isSubmitted) void trigger("criteria");
+            }}
           />
         )}
         <FormTextField control={control} label={t("titleField")} name="title" />
@@ -195,9 +218,7 @@ function TaskForm({ task, tasks, projects, members, run, projectId, onClose }: T
         {slice ? (
           <SliceScope
             feature={tasks.find((item) => item.id === slice.parentId)}
-            modules={slice.modulePaths.map(
-              (path) => project?.modules.find((module) => module.path === path)?.name ?? path
-            )}
+            modules={slice.modulePaths.map((path) => moduleName(project, path))}
             slice={slice}
           />
         ) : (
@@ -208,29 +229,9 @@ function TaskForm({ task, tasks, projects, members, run, projectId, onClose }: T
             name="criteria"
           />
         )}
-        {slices.length > 0 ? <SlicesSection slices={slices} /> : null}
+        <SlicesSection slices={slices} />
         {project && project.modules.length > 1 && !slice ? (
-          <Controller
-            control={control}
-            name="modulePaths"
-            render={({ field }) => (
-              <fieldset className="flex flex-col gap-2">
-                <legend className="text-body-sm mb-2">{t("modulesLegend")}</legend>
-                {project.modules.map((module) => (
-                  <CheckboxRow
-                    checked={field.value.includes(module.path)}
-                    key={module.path}
-                    label={module.name}
-                    onCheckedChange={(checked) =>
-                      field.onChange(
-                        checked ? [...field.value, module.path] : field.value.filter((path) => path !== module.path)
-                      )
-                    }
-                  />
-                ))}
-              </fieldset>
-            )}
-          />
+          <ModulesField control={control} modules={project.modules} />
         ) : null}
         <Controller
           control={control}
@@ -272,26 +273,7 @@ function TaskForm({ task, tasks, projects, members, run, projectId, onClose }: T
             />
           )}
         />
-        {developers.length > 0 && !isFeature ? (
-          <Controller
-            control={control}
-            name="memberId"
-            render={({ field }) => (
-              <SelectField
-                label={t("member")}
-                onValueChange={(value) => field.onChange(value === BY_MODULE ? null : value)}
-                options={[
-                  { label: t("memberByModule"), value: BY_MODULE },
-                  ...developers.map(({ enabled, id, settings: { name } }) => ({
-                    label: enabled ? name : t("memberOff", { name }),
-                    value: id
-                  }))
-                ]}
-                value={field.value ?? BY_MODULE}
-              />
-            )}
-          />
-        ) : null}
+        {developers.length > 0 && !isFeature ? <MemberField control={control} developers={developers} /> : null}
         <Controller
           control={control}
           name="localOnly"
@@ -314,35 +296,18 @@ function TaskForm({ task, tasks, projects, members, run, projectId, onClose }: T
           />
         ) : null}
       </div>
-      <SheetFooter>
-        <Button
-          disabled={!project}
-          loading={save.isPending}
-          onClick={() => void handleSubmit((next) => save.mutate(next))()}
-        >
-          {t("common:save")}
-        </Button>
-        {run ? (
-          <Button asChild variant="outline">
-            <Link params={{ runId: run.id }} to="/runs/$runId">
-              {t("openRun")}
-            </Link>
-          </Button>
-        ) : null}
-        {task && !run && values.state === TaskState.READY ? (
-          <Button
-            loading={start.isPending}
-            onClick={() => void handleSubmit((next) => start.mutate({ id: task.id, next }))()}
-            startIcon={<PlayIcon />}
-            variant="outline"
-          >
-            {isFeature ? t("prepare") : t("run")}
-          </Button>
-        ) : null}
-        <Button disabled={!project || input.title.trim() === ""} onClick={copy} variant="outline">
-          {t("copy")}
-        </Button>
-      </SheetFooter>
+      <TaskActions
+        canCopy={project !== undefined && input.title.trim() !== ""}
+        canSave={project !== undefined}
+        canStart={task !== null && !run && values.state === TaskState.READY}
+        isFeature={isFeature}
+        isSaving={save.isPending}
+        isStarting={start.isPending}
+        onCopy={copy}
+        onSave={() => void handleSubmit((next) => save.mutate(next))()}
+        onStart={() => void handleSubmit((next) => (task ? start.mutate({ id: task.id, next }) : undefined))()}
+        runId={run?.id}
+      />
     </>
   );
 }

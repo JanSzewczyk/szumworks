@@ -24,6 +24,10 @@
     "review": "Ocena członka zespołu",
     "user": "Twoja decyzja"
   },
+  "groups": {
+    "tasks": "Praca nad zadaniami",
+    "upkeep": "Prace cykliczne"
+  },
   "hint": "Silnik prowadzi każdy przebieg dokładnie w tej kolejności. Żaden model jej nie zmienia.",
   "names": {
     "feature": "Przygotowanie funkcji",
