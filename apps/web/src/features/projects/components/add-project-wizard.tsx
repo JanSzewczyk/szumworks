@@ -77,6 +77,7 @@ export function AddProjectWizard({ folder, onScan, onClone, onAdd, onChooseFolde
   const { errors, isSubmitting } = useFormState({ control });
   const lines = useWatch({ control, name: "lines" });
   const modules = useWatch({ control, name: "modules" });
+  const gate = useWatch({ control, name: "gateCommands" });
 
   const parsed = repositoryQuery(query);
   const main = folder.data?.missing ? undefined : folder.data?.folder?.label;
@@ -182,6 +183,7 @@ export function AddProjectWizard({ folder, onScan, onClone, onAdd, onChooseFolde
             value={step}
           >
             <WizardStepList
+              gate={gate}
               lines={lines}
               modules={modules}
               repository={scanned?.source ?? scanning}

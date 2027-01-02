@@ -257,7 +257,7 @@ export const Contradictions = meta.story({
       Promise.resolve({
         ...SCAN,
         conflicts: ["README.md says to run `npm test`, but ci.yml runs `npm run test:ci`."],
-        input: { ...INPUT, env: { API_KEY: "", SKIP_ENV_VALIDATION: "true" } }
+        input: { ...INPUT, env: { API_KEY: "", SKIP_ENV_VALIDATION: "true" }, gateCommands: ["npm run knip"] }
       })
     )
   }
@@ -267,6 +267,7 @@ Contradictions.test("Shows them, and leaves out a variable without a value", asy
   await userEvent.click(await screen.findByRole("button", { name: /^blog/ }));
   await userEvent.click(screen.getByRole("button", { name: "Scan" }));
   await expect(await screen.findByRole("alert")).toHaveTextContent("README.md says to run");
+  await expect(screen.getByText("1 module, 3 commands")).toBeInTheDocument();
 
   await userEvent.click(screen.getByRole("button", { name: "Next" }));
   await userEvent.click(await screen.findByRole("button", { name: "Add and run the gate" }));
