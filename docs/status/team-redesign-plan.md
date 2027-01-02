@@ -79,7 +79,7 @@ numbered sections below.
 | 9 | Guard, tab "Configuration": table of projects and the project dialog; checks read-only elsewhere | 6 | [53](https://github.com/JanSzewczyk/szumworks/pull/53) |
 | 10 | `/team` is the global list of agents and built-ins | 3 | [54](https://github.com/JanSzewczyk/szumworks/pull/54) |
 | 11 | Agent page `/team/$agentId` with its projects and "Add to project" | 3 | [56](https://github.com/JanSzewczyk/szumworks/pull/56) |
-| 12 | Server: the guard's queue as one array, `GET /api/work` | 8 | |
+| 12 | Server: the guard's queue as one array, `GET /api/work` | 8 | [57](https://github.com/JanSzewczyk/szumworks/pull/57) |
 | 13 | Tab "Work" with the table, "See the queue" on both overviews | 8 | |
 | 14 | Server: saved order, `PUT /api/work/order`, used by the foreman and the guard | 8 | |
 | 15 | Reordering by dragging, pins, "Restore order" | 8 | |
