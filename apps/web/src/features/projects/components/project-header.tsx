@@ -17,6 +17,7 @@ import {
   RefreshCwIcon,
   Trash2Icon
 } from "lucide-react";
+import type * as React from "react";
 import { useTranslation } from "react-i18next";
 
 import { repositoryLink } from "../utils/repository-link";
@@ -26,12 +27,22 @@ type ProjectHeaderProps = {
   project: Project;
   checking: boolean;
   switching: boolean;
+  /** The menu's button, where focus goes back after a dialog opened from the menu. */
+  menuRef?: React.Ref<HTMLButtonElement>;
   onRescan(): void;
   onSwitch(enabled: boolean): void;
   onRemove(): void;
 };
 
-export function ProjectHeader({ project, checking, switching, onRescan, onSwitch, onRemove }: ProjectHeaderProps) {
+export function ProjectHeader({
+  project,
+  checking,
+  switching,
+  menuRef,
+  onRescan,
+  onSwitch,
+  onRemove
+}: ProjectHeaderProps) {
   const { t } = useTranslation("projects");
   const repository = project.remoteUrl === null ? null : repositoryLink(project.remoteUrl);
   const technologies = [...new Set(project.modules.map((module) => module.technology).filter(Boolean))].join(", ");
@@ -45,7 +56,7 @@ export function ProjectHeader({ project, checking, switching, onRescan, onSwitch
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button aria-label={t("menu.label")} size="icon" variant="outline">
+            <Button aria-label={t("menu.label")} ref={menuRef} size="icon" variant="outline">
               <EllipsisVerticalIcon />
             </Button>
           </DropdownMenuTrigger>

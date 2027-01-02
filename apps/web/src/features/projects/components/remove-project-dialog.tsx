@@ -15,6 +15,7 @@ import {
 } from "@szum-tech/design-system";
 import { Link } from "@tanstack/react-router";
 import { CircleAlertIcon } from "lucide-react";
+import type * as React from "react";
 import { useTranslation } from "react-i18next";
 
 type RemoveProjectDialogProps = {
@@ -26,6 +27,7 @@ type RemoveProjectDialogProps = {
   gateRunning: boolean;
   pending: boolean;
   error: string | null;
+  returnFocusRef?: React.RefObject<HTMLElement | null>;
   onOpenChange(open: boolean): void;
   onRemove(): void;
 };
@@ -37,6 +39,7 @@ export function RemoveProjectDialog({
   gateRunning,
   pending,
   error,
+  returnFocusRef,
   onOpenChange,
   onRemove
 }: RemoveProjectDialogProps) {
@@ -44,7 +47,13 @@ export function RemoveProjectDialog({
 
   return (
     <AlertDialog onOpenChange={(next) => (pending ? undefined : onOpenChange(next))} open={open}>
-      <AlertDialogContent>
+      <AlertDialogContent
+        onCloseAutoFocus={(event) => {
+          /** There is no trigger: the menu item that opened the dialog is gone by now. */
+          event.preventDefault();
+          returnFocusRef?.current?.focus();
+        }}
+      >
         <AlertDialogHeader>
           <AlertDialogTitle>{t("page.removeTitle", { name })}</AlertDialogTitle>
           <AlertDialogDescription>

@@ -43,6 +43,7 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
   const navigate = useNavigate();
   const [error, setError] = React.useState<string | null>(null);
   const [removing, setRemoving] = React.useState(false);
+  const menuRef = React.useRef<HTMLButtonElement>(null);
   /**
    * What the form starts from. A new revision remounts it with these values, so that it does not depend on when the
    * router hands over the reloaded project.
@@ -113,6 +114,7 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
     <>
       <ProjectHeader
         checking={gateRunning}
+        menuRef={menuRef}
         onRemove={() => {
           remove.reset();
           setRemoving(true);
@@ -191,6 +193,7 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
         onRemove={() => remove.mutate()}
         open={removing}
         pending={remove.isPending}
+        returnFocusRef={menuRef}
       />
     </>
   );
