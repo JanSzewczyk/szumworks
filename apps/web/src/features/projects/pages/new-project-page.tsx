@@ -6,27 +6,20 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  FieldGroup,
-  toast
+  FieldGroup
 } from "@szum-tech/design-system";
-import type { Profile } from "@szumworks/shared/schemas/profile";
-import {
-  CloneRequestSchema,
-  type ProjectInput,
-  ScanRequestSchema,
-  type ScanResult
-} from "@szumworks/shared/schemas/project";
-import { useMutation } from "@tanstack/react-query";
+import { CloneRequestSchema, ScanRequestSchema, type ScanResult } from "@szumworks/shared/schemas/project";
 import { useNavigate } from "@tanstack/react-router";
 import * as React from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { queries, queryClient, unwrap } from "~/api/queries";
 import { FormTextField } from "~/components/ui/form-fields";
 import { SaveError } from "~/components/ui/save-error";
-import { cloneRepository, createProject, scanRepository, startGateRun } from "../api/projects";
-
 import { ProjectForm } from "../components/project-form";
+import { useAddProject } from "../mutations/use-add-project";
+import { useCloneRepository } from "../mutations/use-clone-repository";
+import { useScanRepository } from "../mutations/use-scan-repository";
+import { useProfiles } from "../queries/use-profiles";
 
 type SourceFormProps = {
   onScanned(scan: ScanResult): void;
@@ -37,17 +30,8 @@ function SourceForm({ onScanned }: SourceFormProps) {
   const { t } = useTranslation(["projects", "common"]);
   const local = useForm({ defaultValues: { path: "" }, resolver: zodResolver(ScanRequestSchema) });
   const github = useForm({ defaultValues: { targetPath: "", url: "" }, resolver: zodResolver(CloneRequestSchema) });
-  /** Reading a repository changes nothing on the server. */
-  // react-doctor-disable-next-line react-doctor/query-mutation-missing-invalidation -- reads a folder, changes nothing
-  const scan = useMutation({
-    mutationFn: ({ path }: { path: string }) => unwrap(scanRepository(path)),
-    onSuccess: onScanned
-  });
-  // react-doctor-disable-next-line react-doctor/query-mutation-missing-invalidation -- writes a folder no query reads
-  const clone = useMutation({
-    mutationFn: ({ url, targetPath }: { url: string; targetPath: string }) => unwrap(cloneRepository(url, targetPath)),
-    onSuccess: onScanned
-  });
+  const scan = useScanRepository({ onSuccess: onScanned });
+  const clone = useCloneRepository({ onCloned: onScanned });
   const busy = scan.isPending || clone.isPending;
 
   return (
@@ -123,27 +107,13 @@ function SourceForm({ onScanned }: SourceFormProps) {
   );
 }
 
-type NewProjectPageProps = {
-  profiles: Array<Profile>;
-};
-
-export function NewProjectPage({ profiles }: NewProjectPageProps) {
+export function NewProjectPage() {
   const { t } = useTranslation("projects");
+  const profiles = useProfiles();
   const [scan, setScan] = React.useState<ScanResult | null>(null);
   const navigate = useNavigate();
-
-  /** Saves, then starts the trial run; the project page shows its progress. */
-  const add = useMutation({
-    async mutationFn(input: ProjectInput) {
-      const project = await unwrap(createProject(input));
-      const [gateError] = await startGateRun(project.id);
-      if (gateError) toast.error(gateError.message);
-      return project;
-    },
-    onSuccess(project) {
-      void queryClient.invalidateQueries({ queryKey: queries.projects().queryKey, refetchType: "none" });
-      return navigate({ params: { projectId: project.id }, to: "/projects/$projectId" });
-    }
+  const add = useAddProject({
+    onAdded: (project) => navigate({ params: { projectId: project.id }, to: "/projects/$projectId" })
   });
 
   return (

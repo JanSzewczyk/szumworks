@@ -1,21 +1,17 @@
 import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from "@szum-tech/design-system";
-import type { RunDetails } from "@szumworks/shared/schemas/run";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { queries } from "~/api/queries";
-import { ChangesTab } from "~/features/runs/components/changes-tab";
-import { RunStatus } from "~/features/runs/components/run-status";
-import { StepsTab } from "~/features/runs/components/steps-tab";
-import { useRunLog } from "~/features/runs/hooks/use-run";
+import { ChangesTab, RunStatus, StepsTab, useRunLog, useTrialRun } from "~/features/runs";
 import { formatDuration, formatUsd } from "~/utils/format";
-import { transcriptUrl } from "../api/evaluations";
+import { transcriptUrl } from "../utils/transcript-url";
 
 type TrialRunPageProps = {
-  details: RunDetails;
+  runId: string;
 };
 
 /** What a trial did, to check its score by. Nothing can be done with it. */
-export function TrialRunPage({ details: { run, steps } }: TrialRunPageProps) {
+export function TrialRunPage({ runId }: TrialRunPageProps) {
+  const { run, steps } = useTrialRun(runId);
   const { t } = useTranslation(["evaluations", "runs"]);
   const log = useRunLog(run.id, true);
 
@@ -37,7 +33,7 @@ export function TrialRunPage({ details: { run, steps } }: TrialRunPageProps) {
           <TabsTrigger value="steps">{t("runs:tabs.steps")}</TabsTrigger>
         </TabsList>
         <TabsContent value="changes">
-          <ChangesTab query={queries.trialDiff} run={run} />
+          <ChangesTab isTrial run={run} />
         </TabsContent>
         <TabsContent value="steps">
           <StepsTab

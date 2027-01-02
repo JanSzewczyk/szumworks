@@ -23,7 +23,7 @@ import {
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 
-import { queryClient } from "~/api/queries";
+import { queryClient } from "~/lib/query-client";
 
 import { errorView } from "~/utils/error-view";
 import { useBreadcrumbTrail } from "./use-breadcrumb-trail";

@@ -7,7 +7,7 @@ import { VariantKind } from "@szumworks/shared/types/evaluation";
 import { useTranslation } from "react-i18next";
 import { SelectField } from "~/components/ui/select-field";
 import { TextAreaField } from "~/components/ui/text-fields";
-import { MODEL_ORDER } from "~/features/team/constants/labels";
+import { MODEL_ORDER } from "~/features/team";
 import { flowName } from "~/utils/flow-name";
 
 import { baseOptions, type VariantValues } from "../utils/evaluation-values";

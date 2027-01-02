@@ -17,15 +17,11 @@ import { formatDateTime } from "@szumworks/shared/i18n/language";
 import type { MemberStatistics } from "@szumworks/shared/schemas/statistics";
 import type { Member } from "@szumworks/shared/schemas/team";
 import { rateOf } from "@szumworks/shared/utils/statistics";
-import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-
-import { queries, queryClient, unwrap } from "~/api/queries";
 import { ConfirmButton } from "~/components/ui/confirm-button";
-import { RunList } from "~/features/statistics/components/counted-runs";
-import { RunsContext } from "~/features/statistics/components/runs-context";
+import { RunList, RunsContext, useMemberStatistics } from "~/features/statistics";
 import { formatPercent, formatUsd } from "~/utils/format";
-import { restoreVersion } from "../api/team";
+import { useRestoreVersion } from "../mutations/use-restore-version";
 
 type VersionsTableProps = {
   versions: Member["versions"];
@@ -109,16 +105,15 @@ type MemberHistoryProps = {
 /** What the member's work has come to, version by version, and the way back to an earlier one. */
 export function MemberHistory({ member, onRestored }: MemberHistoryProps) {
   const { t } = useTranslation("team");
-  const { data, error } = useQuery({ ...queries.memberStatistics(member.id), refetchOnMount: true });
+  const { data, error } = useMemberStatistics(member.id);
 
-  const restore = useMutation({
-    mutationFn: (version: number) => unwrap(restoreVersion(member.id, version)),
-    onError: (refusal) => toast.error(refusal.message),
-    onSuccess(saved) {
+  const restore = useRestoreVersion({
+    memberId: member.id,
+    onRestored(saved) {
       onRestored(saved);
       toast.success(t("history.restored"));
-      return queryClient.invalidateQueries({ queryKey: queries.team(member.projectId).queryKey });
-    }
+    },
+    projectId: member.projectId
   });
 
   return (

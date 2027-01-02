@@ -13,11 +13,9 @@ import {
 } from "@szum-tech/design-system";
 import { formatDateTime } from "@szumworks/shared/i18n/language";
 import type { TaskCard } from "@szumworks/shared/schemas/board";
-import { useMutation } from "@tanstack/react-query";
 import { ExternalLinkIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { queries, queryClient, unwrap } from "~/api/queries";
-import { publishTask } from "../api/board";
+import { usePublishTask } from "../mutations/use-publish-task";
 
 type PublishButtonProps = {
   publish: NonNullable<TaskCard["publish"]>;
@@ -61,22 +59,7 @@ type CardSectionProps = {
 /** What a task's card on GitHub is, and what has happened to the task. */
 export function CardSection({ taskId, card }: CardSectionProps) {
   const { t } = useTranslation("board");
-  const publish = useMutation({
-    mutationFn: ({ title, body }: NonNullable<TaskCard["publish"]>) => unwrap(publishTask(taskId, { body, title })),
-    /** The text may have changed: the dialog has to show the current one. */
-    onError(error) {
-      toast.error(error.message);
-      return queryClient.invalidateQueries({ queryKey: queries.taskCard(taskId).queryKey });
-    },
-    onSuccess(next) {
-      toast.success(t("issueCreated"));
-      queryClient.setQueryData(queries.taskCard(taskId).queryKey, next);
-      return Promise.all([
-        queryClient.invalidateQueries({ queryKey: queries.board().queryKey }),
-        queryClient.invalidateQueries({ queryKey: queries.tasks().queryKey })
-      ]);
-    }
-  });
+  const publish = usePublishTask(taskId, { onPublished: () => toast.success(t("issueCreated")) });
 
   return (
     <div className="flex flex-col gap-2">

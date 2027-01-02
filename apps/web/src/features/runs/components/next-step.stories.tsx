@@ -3,7 +3,7 @@ import { expect, screen, waitFor } from "storybook/test";
 import preview from "#.storybook/preview";
 import { withRouter } from "#.storybook/with-router";
 
-import { queryClient } from "~/api/queries";
+import { queryClient } from "~/lib/query-client";
 import { run, runDetails, runStep } from "../test/story-data";
 import { NextStep } from "./next-step";
 

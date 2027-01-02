@@ -24,9 +24,6 @@ import { type RequestOptions, request } from "~/lib/request";
 /** Saving a case reads the repository, and a switch reads the catalogue of agents. */
 const SLOW_MS = 120_000;
 
-/** Where the runs of trials are read from. */
-export const TRIAL_RUNS = `${ApiPath.EVALUATIONS}/runs`;
-
 function path(...parts: Array<string>): string {
   return [ApiPath.EVALUATIONS, ...parts.map((part) => encodeURIComponent(part))].join("/");
 }
@@ -93,8 +90,4 @@ export function setCaseSet(id: string, set: CaseSet): Promise<Result<EvalCase>> 
 
 export function removeCase(id: string): Promise<Result<unknown>> {
   return removal(path("cases", id));
-}
-
-export function transcriptUrl(runId: string, transcriptPath: string): string {
-  return path("runs", runId, "transcripts", transcriptPath.slice(transcriptPath.lastIndexOf("/") + 1));
 }

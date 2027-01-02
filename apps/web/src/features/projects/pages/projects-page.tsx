@@ -13,12 +13,11 @@ import {
   TableHeader,
   TableRow
 } from "@szum-tech/design-system";
-import type { Project } from "@szumworks/shared/schemas/project";
 import { Link } from "@tanstack/react-router";
 import { FolderGit2Icon, PlusIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-
 import { StatusBadges } from "../components/status-badges";
+import { useProjects } from "../queries/use-projects";
 
 function AddProjectButton() {
   const { t } = useTranslation("common");
@@ -32,12 +31,9 @@ function AddProjectButton() {
   );
 }
 
-type ProjectsPageProps = {
-  projects: Array<Project>;
-};
-
-export function ProjectsPage({ projects }: ProjectsPageProps) {
+export function ProjectsPage() {
   const { t } = useTranslation(["projects", "common"]);
+  const projects = useProjects();
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">

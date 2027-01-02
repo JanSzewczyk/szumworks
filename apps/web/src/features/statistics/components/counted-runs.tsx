@@ -13,7 +13,7 @@ import { rateOf } from "@szumworks/shared/utils/statistics";
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { RunStatus } from "~/features/runs/components/run-status";
+import { RunStatus } from "~/features/runs";
 import { formatPercent, formatUsd } from "~/utils/format";
 
 import { RunsContext } from "./runs-context";

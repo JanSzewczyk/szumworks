@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMatches } from "@tanstack/react-router";
-
-import { queries } from "~/api/queries";
+import { projectQueryOptions, projectsQueryOptions } from "~/features/projects";
+import { runQueryOptions } from "~/features/runs";
+import { teamQueryOptions, templatesQueryOptions } from "~/features/team";
 
 import { breadcrumbTrail, type Crumb, type TrailNames } from "./breadcrumb-trail";
 
@@ -14,11 +15,11 @@ function useTrailNames({
 }: Record<string, string | undefined>): TrailNames {
   /** Not `skipToken`: the query is shared, and a page's own refetch would then have no function to call. */
   const cached = { enabled: false };
-  const { data: projects } = useQuery({ ...queries.projects(), ...cached });
-  const { data: details } = useQuery({ ...queries.project(projectId), ...cached });
-  const { data: members } = useQuery({ ...queries.team(projectId), ...cached });
-  const { data: run } = useQuery({ ...queries.run(runId), ...cached });
-  const { data: templates } = useQuery({ ...queries.templates(), ...cached });
+  const { data: projects } = useQuery({ ...projectsQueryOptions(), ...cached });
+  const { data: details } = useQuery({ ...projectQueryOptions(projectId), ...cached });
+  const { data: members } = useQuery({ ...teamQueryOptions(projectId), ...cached });
+  const { data: run } = useQuery({ ...runQueryOptions(runId), ...cached });
+  const { data: templates } = useQuery({ ...templatesQueryOptions(), ...cached });
 
   return {
     member: members?.find((member) => member.id === memberId)?.settings.name,

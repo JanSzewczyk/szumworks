@@ -1,12 +1,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, toast } from "@szum-tech/design-system";
 import type { FactoryLimits, FactoryState } from "@szumworks/shared/schemas/factory";
-import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { queries, queryClient, unwrap } from "~/api/queries";
 import { FormNumberField, FormTextField } from "~/components/ui/form-fields";
-import { saveFactoryLimits } from "~/features/factory/api/factory";
+import { useSaveFactoryLimits } from "~/features/factory";
 import { formatUsd } from "~/utils/format";
 
 import { type FactoryFields, FactoryFormSchema, toFactoryFields } from "../schemas/factory-values";
@@ -22,14 +20,7 @@ export function FactorySection({ factory: { limits, suggestedBudgetUsd } }: Fact
     defaultValues: toFactoryFields(limits),
     resolver: zodResolver(FactoryFormSchema)
   });
-  const save = useMutation({
-    mutationFn: (input: FactoryLimits) => unwrap(saveFactoryLimits(input)),
-    onError: (error) => toast.error(error.message),
-    onSuccess() {
-      toast.success(t("factory.saved"));
-      return queryClient.invalidateQueries({ queryKey: queries.factory().queryKey });
-    }
-  });
+  const save = useSaveFactoryLimits({ onSaved: () => void toast.success(t("factory.saved")) });
 
   return (
     <form noValidate onSubmit={(event) => void handleSubmit((input) => save.mutate(input))(event)}>

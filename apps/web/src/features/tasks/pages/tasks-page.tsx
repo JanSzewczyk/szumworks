@@ -14,7 +14,6 @@ import {
   EmptyTitle
 } from "@szum-tech/design-system";
 import { TASK_STATES } from "@szumworks/shared/constants/task";
-import type { BoardStatus } from "@szumworks/shared/schemas/board";
 import type { Improvement } from "@szumworks/shared/schemas/improvement";
 import type { Project } from "@szumworks/shared/schemas/project";
 import type { RunSummary } from "@szumworks/shared/schemas/run";
@@ -29,11 +28,16 @@ import { CircleAlertIcon, CopyIcon, PlusIcon, SearchXIcon } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { SelectField } from "~/components/ui/select-field";
-import { BoardBar } from "~/features/board/components/board-bar";
-import { FirstProject } from "~/features/projects/components/first-project";
+import { useImprovements } from "~/features/autonomy";
+import { BoardBar, useBoard } from "~/features/board";
+import { FirstProject, useProjects } from "~/features/projects";
+import { useRuns } from "~/features/runs";
+import { useTeams } from "~/features/team";
+import { live, REFRESH_MS } from "~/lib/query-client";
 import { ProposalActions } from "../components/proposal-section";
 import { TaskSheet } from "../components/task-sheet";
 import { LINE_ORDER, PRIORITY_ORDER, PRIORITY_VARIANTS } from "../constants/labels";
+import { useTasks } from "../queries/use-tasks";
 import { ALL, matches, NO_FILTERS, type TaskFilters } from "../schemas/task-values";
 import { copyPrompt } from "../utils/copy-prompt";
 import { doneCount, slicesOf } from "../utils/slices";
@@ -103,28 +107,24 @@ function TaskCard({ task, family, proposal, project, members, run, onOpen }: Tas
 }
 
 type TasksPageProps = {
-  board: BoardStatus;
-  tasks: Array<Task>;
-  projects: Array<Project>;
-  members: Array<Member>;
-  runs: Array<RunSummary>;
-  improvements: Array<Improvement>;
-  /** Id of the task open in the side panel, or "new". */
+  /** "new", an id of a task, or nothing when the panel is closed. */
   openId: string | undefined;
-  onOpenChange(id: string | undefined): void;
+  onOpenChange(openId: string | undefined): void;
 };
 
-export function TasksPage({
-  board,
-  tasks,
-  projects,
-  members,
-  runs,
-  improvements,
-  openId,
-  onOpenChange
-}: TasksPageProps) {
+export function TasksPage({ openId, onOpenChange }: TasksPageProps) {
   const { t } = useTranslation(["tasks", "common"]);
+  /** Paused while the panel is open: a task removed elsewhere would close it and drop the unsaved text. */
+  function isOpen(list: Array<Task>): boolean {
+    return openId === "new" || list.some((task) => task.id === openId);
+  }
+  const tasks = useTasks(isOpen);
+  const runs = useRuns();
+  const refreshing = live(isOpen(tasks) ? null : REFRESH_MS);
+  const projects = useProjects(refreshing);
+  const board = useBoard(refreshing);
+  const improvements = useImprovements(refreshing);
+  const members = useTeams(projects, refreshing);
   const [filters, setFilters] = React.useState<TaskFilters>(NO_FILTERS);
   /** Kept after the panel closes, to know where focus goes back to. */
   const opener = React.useRef("new");

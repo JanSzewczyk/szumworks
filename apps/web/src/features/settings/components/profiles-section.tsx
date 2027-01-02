@@ -1,12 +1,10 @@
 import { Button, FieldGroup, toast } from "@szum-tech/design-system";
 import type { Profile } from "@szumworks/shared/schemas/profile";
-import { useMutation } from "@tanstack/react-query";
 import { ChevronDownIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { queries, queryClient, unwrap } from "~/api/queries";
 import { FormTextAreaField } from "~/components/ui/form-fields";
-import { saveProfile } from "~/features/projects/api/projects";
+import { useSaveProfile } from "~/features/projects";
 
 import { formatGate, formatTeam, type ProfileValues, profileResolver } from "../schemas/profile-text";
 import { SettingsSection } from "./settings-section";
@@ -21,14 +19,7 @@ function ProfileFields({ profile }: ProfileFieldsProps) {
     defaultValues: { gate: formatGate(profile.gateScripts), team: formatTeam(profile.team) },
     resolver: profileResolver(profile)
   });
-  const save = useMutation({
-    mutationFn: (input: Profile) => unwrap(saveProfile(input)),
-    onError: (error) => toast.error(error.message),
-    onSuccess() {
-      toast.success(t("profiles.saved", { name: profile.name }));
-      return queryClient.invalidateQueries({ queryKey: queries.profiles().queryKey });
-    }
-  });
+  const save = useSaveProfile({ onSaved: () => toast.success(t("profiles.saved", { name: profile.name })) });
 
   return (
     <details className="group/profile py-4">

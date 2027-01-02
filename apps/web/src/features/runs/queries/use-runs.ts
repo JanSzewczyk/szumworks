@@ -1,0 +1,16 @@
+import type { RunSummary } from "@szumworks/shared/schemas/run";
+import { isRunOpen } from "@szumworks/shared/utils/run-status";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { REFRESH_MS } from "~/lib/query-client";
+import { runsQueryOptions } from "../api/query-options";
+
+const RUN_OPEN_MS = 3000;
+
+/** A list of runs moves on its own while any of them is open. */
+export function useRuns(): Array<RunSummary> {
+  return useSuspenseQuery({
+    ...runsQueryOptions(),
+    refetchInterval: (query) => (query.state.data?.some((run) => isRunOpen(run.status)) ? RUN_OPEN_MS : REFRESH_MS),
+    refetchOnWindowFocus: true
+  }).data;
+}

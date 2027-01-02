@@ -3,27 +3,27 @@ import type { AgentCatalog } from "@szumworks/shared/schemas/agent-catalog";
 import type { Limits, Template, TemplateInput } from "@szumworks/shared/schemas/team";
 import { catalogFor } from "@szumworks/shared/utils/agent-catalog";
 import { resolveMember } from "@szumworks/shared/utils/member";
-import { useMutation } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { notFound, useNavigate } from "@tanstack/react-router";
 import { Controller, useForm, useFormState } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-
-import { queries, queryClient, unwrap } from "~/api/queries";
 import { ConfirmButton } from "~/components/ui/confirm-button";
 import { SaveError } from "~/components/ui/save-error";
-import { createTemplate, removeTemplate, updateTemplate } from "../api/team";
-
 import { SettingsFields } from "../components/settings-fields";
+import { useRemoveTemplate } from "../mutations/use-remove-template";
+import { useSaveTemplate } from "../mutations/use-save-template";
+import { useAgentCatalog } from "../queries/use-agent-catalog";
+import { useMemberDefaults } from "../queries/use-member-defaults";
+import { useTemplates } from "../queries/use-templates";
 import { type TemplateValues, templateResolver } from "../schemas/template-resolver";
 
-type TemplatePageProps = {
+type TemplateEditorProps = {
   /** `null` while a new one is being written. */
   template: Template | null;
   catalog: AgentCatalog;
   limits: Limits;
 };
 
-export function TemplatePage({ template, catalog, limits }: TemplatePageProps) {
+function TemplateEditor({ template, catalog, limits }: TemplateEditorProps) {
   const { t } = useTranslation(["team", "common"]);
   const navigate = useNavigate();
   const { control, handleSubmit, setError } = useForm<TemplateValues, unknown, TemplateInput>({
@@ -32,22 +32,16 @@ export function TemplatePage({ template, catalog, limits }: TemplatePageProps) {
   });
   const { errors, isSubmitting } = useFormState({ control });
 
-  const save = useMutation({
-    mutationFn: (input: TemplateInput) => unwrap(template ? updateTemplate(template.id, input) : createTemplate(input)),
-    onSuccess() {
+  const save = useSaveTemplate(template, {
+    onSaved() {
       toast.success(t("templateSaved"));
-      void queryClient.invalidateQueries({ queryKey: queries.templates().queryKey, refetchType: "none" });
       return navigate({ to: "/team" });
     }
   });
 
-  const remove = useMutation({
-    mutationFn: (id: string) => unwrap(removeTemplate(id)),
+  const remove = useRemoveTemplate({
     onError: (error) => setError("root.server", { message: error.message }),
-    onSuccess() {
-      void queryClient.invalidateQueries({ queryKey: queries.templates().queryKey, refetchType: "none" });
-      return navigate({ to: "/team" });
-    }
+    onRemoved: () => navigate({ to: "/team" })
   });
 
   async function submit(settings: TemplateInput): Promise<void> {
@@ -94,4 +88,19 @@ export function TemplatePage({ template, catalog, limits }: TemplatePageProps) {
       ) : null}
     </>
   );
+}
+
+type TemplatePageProps = {
+  /** "new" for one that is not there yet. */
+  templateId: string;
+};
+
+export function TemplatePage({ templateId }: TemplatePageProps) {
+  const { t } = useTranslation("app");
+  const templates = useTemplates();
+  const catalog = useAgentCatalog();
+  const limits = useMemberDefaults();
+  const template = templates.find((item) => item.id === templateId) ?? null;
+  if (!template && templateId !== "new") throw notFound({ data: t("noTemplate") });
+  return <TemplateEditor catalog={catalog} key={template?.id ?? "new"} limits={limits} template={template} />;
 }

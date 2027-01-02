@@ -14,26 +14,25 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableRow,
-  toast
+  TableRow
 } from "@szum-tech/design-system";
 import { CHECK_INTERVALS } from "@szumworks/shared/constants/check";
-import type { Result } from "@szumworks/shared/lib/service-error";
 import type { Check, CheckSettings } from "@szumworks/shared/schemas/check";
 import type { Project } from "@szumworks/shared/schemas/project";
-import type { Routine, RoutineSettings } from "@szumworks/shared/schemas/routine";
+import type { Routine } from "@szumworks/shared/schemas/routine";
 import type { Member } from "@szumworks/shared/schemas/team";
 import { CheckOutcome } from "@szumworks/shared/types/check";
-import { useMutation } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { PlayIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { queries, queryClient, unwrap } from "~/api/queries";
-import { configureRoutine, runRoutine } from "~/features/factory/api/factory";
-import { addHunter } from "~/features/team/api/team";
-import { configureCheck, runCheck } from "../api/checks";
+import { useConfigureRoutine, useFactory, useRoutines, useRunRoutine } from "~/features/factory";
+import { useProjects } from "~/features/projects";
+import { useAddHunter, useTeams } from "~/features/team";
+import { live, REFRESH_MS } from "~/lib/query-client";
 import { RoutinesTable } from "../components/routines-table";
 import { ScheduleHeader } from "../components/schedule-header";
+import { useCheckAction } from "../mutations/use-check-action";
+import { useWatchedChecks } from "../queries/use-watched-checks";
 import { checkState, formatTime } from "../utils/labels";
 
 type CheckRowProps = {
@@ -46,15 +45,11 @@ function CheckRow({ check, projectName }: CheckRowProps) {
   const label = `${t(`checks.${check.kind}`)}, ${projectName}`;
   const state = checkState(check);
 
-  const apply = useMutation({
-    mutationFn: (request: () => Promise<Result<unknown>>) => unwrap(request()),
-    onError: (error) => toast.error(error.message),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: queries.checks().queryKey })
-  });
+  const apply = useCheckAction(check);
 
   function configure(patch: Partial<CheckSettings>): void {
     const { enabled, intervalMinutes } = check;
-    apply.mutate(() => configureCheck(check.projectId, check.kind, { enabled, intervalMinutes, ...patch }));
+    apply.mutate({ settings: { enabled, intervalMinutes, ...patch }, type: "configure" });
   }
 
   return (
@@ -109,7 +104,7 @@ function CheckRow({ check, projectName }: CheckRowProps) {
         <Button
           aria-label={t("runNowLabel", { label })}
           disabled={check.running}
-          onClick={() => apply.mutate(() => runCheck(check.projectId, check.kind))}
+          onClick={() => apply.mutate({ type: "run" })}
           size="icon-sm"
           title={t("runNow")}
           variant="outline"
@@ -130,28 +125,11 @@ type RoutinesProps = {
 function Routines({ project, routines, members }: RoutinesProps) {
   const navigate = useNavigate();
 
-  const configure = useMutation({
-    mutationFn: ({ kind, settings }: { kind: Routine["kind"]; settings: RoutineSettings }) =>
-      unwrap(configureRoutine(project.id, kind, settings)),
-    onError: (error) => toast.error(error.message),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: queries.routines().queryKey })
+  const configure = useConfigureRoutine(project.id);
+  const start = useRunRoutine(project.id, {
+    onStarted: ({ id }) => navigate({ params: { runId: id }, to: "/runs/$runId" })
   });
-  const start = useMutation({
-    mutationFn: ({ kind }: Routine) => unwrap(runRoutine(project.id, kind)),
-    onError: (error) => toast.error(error.message),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: queries.routines().queryKey }),
-    onSuccess: ({ id }) => navigate({ params: { runId: id }, to: "/runs/$runId" })
-  });
-
-  const hire = useMutation({
-    mutationFn: () => unwrap(addHunter(project.id)),
-    onError: (error) => toast.error(error.message),
-    onSettled: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: queries.team(project.id).queryKey }),
-        queryClient.invalidateQueries({ queryKey: queries.routines().queryKey })
-      ])
-  });
+  const hire = useAddHunter(project.id);
 
   return (
     <RoutinesTable
@@ -166,16 +144,13 @@ function Routines({ project, routines, members }: RoutinesProps) {
   );
 }
 
-type SchedulePageProps = {
-  projects: Array<Project>;
-  checks: Array<Check>;
-  routines: Array<Routine>;
-  members: Array<Member>;
-  factoryEnabled: boolean;
-};
-
-export function SchedulePage({ projects, checks, routines, members, factoryEnabled }: SchedulePageProps) {
+export function SchedulePage() {
   const { t } = useTranslation(["schedule", "common"]);
+  const checks = useWatchedChecks();
+  const projects = useProjects(live(REFRESH_MS));
+  const routines = useRoutines(live(REFRESH_MS));
+  const { enabled: factoryEnabled } = useFactory(live(REFRESH_MS));
+  const members = useTeams(projects);
 
   return (
     <>

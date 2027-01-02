@@ -14,28 +14,30 @@ import {
   Button,
   toast
 } from "@szum-tech/design-system";
-import type { Profile } from "@szumworks/shared/schemas/profile";
-import { type ProjectDetails, type ProjectInput, ProjectInputSchema } from "@szumworks/shared/schemas/project";
+import { ProjectInputSchema } from "@szumworks/shared/schemas/project";
 import { FolderState, GateStatus } from "@szumworks/shared/types/project";
-import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { CircleAlertIcon, PlayIcon, ScanSearchIcon } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { queries, queryClient, unwrap } from "~/api/queries";
-import { removeProject, scanRepository, startGateRun, updateProject } from "../api/projects";
-
 import { GateRunCard } from "../components/gate-run-card";
 import { ProjectForm } from "../components/project-form";
 import { StatusBadges } from "../components/status-badges";
+import { useRemoveProject } from "../mutations/use-remove-project";
+import { useRunGate } from "../mutations/use-run-gate";
+import { useScanRepository } from "../mutations/use-scan-repository";
+import { useUpdateProject } from "../mutations/use-update-project";
+import { useProfiles } from "../queries/use-profiles";
+import { useWatchedProject } from "../queries/use-project";
 
 type ProjectPageProps = {
-  details: ProjectDetails;
-  profiles: Array<Profile>;
+  projectId: string;
 };
 
-export function ProjectPage({ details, profiles }: ProjectPageProps) {
+export function ProjectPage({ projectId }: ProjectPageProps) {
   const { t } = useTranslation(["projects", "common"]);
+  const details = useWatchedProject(projectId);
+  const profiles = useProfiles();
   const { project, latestRun } = details;
   const navigate = useNavigate();
   const [error, setError] = React.useState<string | null>(null);
@@ -54,17 +56,10 @@ export function ProjectPage({ details, profiles }: ProjectPageProps) {
     setError(failure.message);
   }
 
-  const gate = useMutation({
-    mutationFn: () => unwrap(startGateRun(project.id)),
-    onError: fail,
-    onMutate: () => setError(null),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: queries.project(project.id).queryKey })
-  });
+  const gate = useRunGate(project.id, { onError: fail, onMutate: () => setError(null) });
 
   /** A fresh proposal replaces the form's modules and commands; the name, lines and variables stay. */
-  // react-doctor-disable-next-line react-doctor/query-mutation-missing-invalidation -- reads the repository, changes nothing
-  const rescan = useMutation({
-    mutationFn: () => unwrap(scanRepository(project.path, project.mainBranch)),
+  const rescan = useScanRepository({
     onError: fail,
     onMutate: () => setError(null),
     onSuccess(scan) {
@@ -74,29 +69,18 @@ export function ProjectPage({ details, profiles }: ProjectPageProps) {
     }
   });
 
-  const save = useMutation({
-    mutationFn: (input: ProjectInput) => unwrap(updateProject(project.id, input)),
-    onSuccess(saved) {
+  const save = useUpdateProject(project.id, {
+    onSaved(saved) {
       setForm((current) => ({
         input: ProjectInputSchema.parse(saved),
         revision: current.revision + 1,
         scanned: false
       }));
       toast.success(t("common:savedChanges"));
-      /** The list's key also covers this project's details. */
-      return queryClient.invalidateQueries({ queryKey: queries.projects().queryKey });
     }
   });
 
-  const remove = useMutation({
-    mutationFn: () => unwrap(removeProject(project.id)),
-    onError: fail,
-    onSuccess() {
-      /** Only marked: asking again while this page is still up would ask for a removed project. */
-      void queryClient.invalidateQueries({ queryKey: queries.projects().queryKey, refetchType: "none" });
-      return navigate({ to: "/projects" });
-    }
-  });
+  const remove = useRemoveProject(project.id, { onError: fail, onRemoved: () => navigate({ to: "/projects" }) });
 
   return (
     <>
@@ -138,7 +122,7 @@ export function ProjectPage({ details, profiles }: ProjectPageProps) {
           <Button
             disabled={project.folderState === FolderState.MISSING}
             loading={rescan.isPending}
-            onClick={() => rescan.mutate()}
+            onClick={() => rescan.mutate({ branch: project.mainBranch, path: project.path })}
             startIcon={<ScanSearchIcon />}
             variant="outline"
           >

@@ -1,29 +1,17 @@
-import {
-  Button,
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemTitle,
-  Switch,
-  toast
-} from "@szum-tech/design-system";
+import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemTitle, Switch } from "@szum-tech/design-system";
 import { formatDateTime } from "@szumworks/shared/i18n/language";
-import type { Result } from "@szumworks/shared/lib/service-error";
 import type {
   AutomaticMerge,
   Autonomy,
   ProjectAutonomy,
   ProjectAutonomyInput
 } from "@szumworks/shared/schemas/autonomy";
-import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { queries, queryClient, unwrap } from "~/api/queries";
 import { FieldRow } from "~/components/ui/field-row";
 import { NumberField } from "~/components/ui/text-fields";
-import { configureAutonomy, switchAutonomy } from "~/features/autonomy/api/autonomy";
+import { useAutonomy, useChangeAutonomy } from "~/features/autonomy";
 
 import { SettingsLoading } from "./settings-loading";
 import { SettingsSection } from "./settings-section";
@@ -167,18 +155,14 @@ export function AutonomySettings({ autonomy, pending, onConfigure, onSwitch }: A
 
 export function AutonomySection() {
   const { t } = useTranslation("settings");
-  const { data, error } = useQuery({ ...queries.autonomy(), refetchOnMount: "always" });
-  const change = useMutation({
-    mutationFn: (request: () => Promise<Result<unknown>>) => unwrap(request()),
-    onError: (refused) => toast.error(refused.message),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: queries.autonomy().queryKey })
-  });
+  const { data, error } = useAutonomy();
+  const change = useChangeAutonomy();
 
   return data ? (
     <AutonomySettings
       autonomy={data}
-      onConfigure={(projectId, input) => change.mutate(() => configureAutonomy(projectId, input))}
-      onSwitch={(isAllowed) => change.mutate(() => switchAutonomy(isAllowed))}
+      onConfigure={(projectId, input) => change.mutate({ input, projectId, type: "configure" })}
+      onSwitch={(isAllowed) => change.mutate({ isAllowed, type: "switch" })}
       pending={change.isPending}
     />
   ) : (

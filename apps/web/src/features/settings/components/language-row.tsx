@@ -1,23 +1,14 @@
-import { toast } from "@szum-tech/design-system";
 import { LANGUAGE_NAMES, Language } from "@szumworks/shared/i18n/language";
-import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { unwrap } from "~/api/queries";
 import { SelectField } from "~/components/ui/select-field";
-import { saveLanguageSetting } from "~/lib/language-api";
+import { useSaveLanguage } from "../mutations/use-save-language";
 
 /** Stands for no choice, because an option needs a value. */
 const AUTOMATIC = "automatic";
 
 export function LanguageRow({ choice }: { choice: Language | null }) {
   const { t } = useTranslation("settings");
-  // react-doctor-disable-next-line react-doctor/query-mutation-missing-invalidation -- the page reloads, which drops the cache
-  const save = useMutation({
-    mutationFn: (language: Language | null) => unwrap(saveLanguageSetting({ language })),
-    onError: (error) => toast.error(error.message),
-    /** Every text on the page, and what the server wrote into it, comes back in the new language. */
-    onSuccess: () => window.location.reload()
-  });
+  const save = useSaveLanguage();
 
   return (
     <SelectField

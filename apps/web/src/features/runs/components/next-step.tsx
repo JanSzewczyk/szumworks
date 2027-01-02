@@ -18,7 +18,6 @@ import {
   StatusLabel
 } from "@szum-tech/design-system";
 import { formatDateTime, formatList } from "@szumworks/shared/i18n/language";
-import type { Result } from "@szumworks/shared/lib/service-error";
 import type { Run, RunDetails, RunQuestion, RunStep } from "@szumworks/shared/schemas/run";
 import { RunFlow, RunStepKind } from "@szumworks/shared/types/flow";
 import { CiState, DecisionKind, RunStatus, RunStepStatus } from "@szumworks/shared/types/run";
@@ -29,12 +28,11 @@ import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { ConfirmButton } from "~/components/ui/confirm-button";
 import { TextAreaField } from "~/components/ui/text-fields";
-import { answerRun, decideRun, mergeRun, retryRun } from "../api/runs";
 import { CI_VARIANTS } from "../constants/labels";
-import { useRunAction } from "../hooks/use-run";
+import { type RunAction, useRunAction } from "../mutations/use-run-action";
 import { FailureAlert } from "./failure-alert";
 
-type Act = (request: () => Promise<Result<Run>>) => void;
+type Act = (action: RunAction) => void;
 
 type PanelProps = {
   title: string;
@@ -83,7 +81,7 @@ function QuestionPanel({ run, question, left, act, pending }: QuestionPanelProps
         className="self-start"
         disabled={answer.trim() === ""}
         loading={pending}
-        onClick={() => act(() => answerRun(run.id, { answer, questionId: question.id }))}
+        onClick={() => act({ input: { answer, questionId: question.id }, type: "answer" })}
       >
         {t("question.send")}
       </Button>
@@ -127,7 +125,9 @@ function NoteForm({ run, openedAt, stepId, noteHint, act, pending, onCancel }: N
         <Button
           disabled={note.trim() === ""}
           loading={pending}
-          onClick={() => act(() => decideRun(run.id, { kind: DecisionKind.SEND_BACK, openedAt, reason: note, stepId }))}
+          onClick={() =>
+            act({ input: { kind: DecisionKind.SEND_BACK, openedAt, reason: note, stepId }, type: "decide" })
+          }
         >
           {t("decision.sendBackNow")}
         </Button>
@@ -182,7 +182,7 @@ function Discard({ run, openedAt, stepId, act, pending }: DecideProps) {
       description={description}
       disabled={pending}
       label={t("discard.label")}
-      onConfirm={() => act(() => decideRun(run.id, { kind: DecisionKind.DISCARD, openedAt, reason: "", stepId }))}
+      onConfirm={() => act({ input: { kind: DecisionKind.DISCARD, openedAt, reason: "", stepId }, type: "decide" })}
       title={title}
     />
   );
@@ -222,7 +222,7 @@ function DecisionPanel({ details, ...props }: DecisionPanelProps) {
           <Button
             disabled={!isReady}
             loading={pending}
-            onClick={() => act(() => decideRun(run.id, { kind: DecisionKind.APPROVE, openedAt, reason: "", stepId }))}
+            onClick={() => act({ input: { kind: DecisionKind.APPROVE, openedAt, reason: "", stepId }, type: "decide" })}
           >
             {t("decision.approve")}
           </Button>
@@ -243,7 +243,7 @@ type DocumentPanelProps = DecideProps & {
 /** The document itself is right below, so the panel only says what the approval starts. */
 function DocumentPanel({ canApprove, document, ...props }: DocumentPanelProps) {
   const { t } = useTranslation("runs");
-  const { act, openedAt, pending, run, stepId } = props;
+  const { act, openedAt, pending, stepId } = props;
 
   return (
     <Panel
@@ -261,7 +261,7 @@ function DocumentPanel({ canApprove, document, ...props }: DocumentPanelProps) {
           <Button
             disabled={!canApprove}
             loading={pending}
-            onClick={() => act(() => decideRun(run.id, { kind: DecisionKind.APPROVE, openedAt, reason: "", stepId }))}
+            onClick={() => act({ input: { kind: DecisionKind.APPROVE, openedAt, reason: "", stepId }, type: "decide" })}
           >
             {t(`decision.${document}.approve`)}
           </Button>
@@ -296,7 +296,7 @@ function PublishedPanel(props: DecideProps) {
             description={t("publish.mergeHint")}
             disabled={!isGreen || pending}
             label={t("publish.merge")}
-            onConfirm={() => act(() => mergeRun(run.id))}
+            onConfirm={() => act({ type: "merge" })}
             primary
             title={t("publish.mergeTitle")}
           />
@@ -335,7 +335,7 @@ function HaltedPanel(props: DecideProps) {
     >
       {run.failure ? <FailureAlert failure={run.failure} /> : null}
       <div className="flex flex-wrap gap-2">
-        <Button loading={pending} onClick={() => act(() => retryRun(run.id))}>
+        <Button loading={pending} onClick={() => act({ type: "retry" })}>
           {t("halted.retry")}
         </Button>
         <Discard {...props} />
@@ -360,7 +360,7 @@ function PausedPanel({ run, act, pending }: ActionProps) {
       }
       title={isLimit ? t("paused.limit") : t("paused.github")}
     >
-      <Button className="self-start" loading={pending} onClick={() => act(() => retryRun(run.id))} variant="outline">
+      <Button className="self-start" loading={pending} onClick={() => act({ type: "retry" })} variant="outline">
         {t("paused.now")}
       </Button>
     </Panel>
@@ -441,7 +441,7 @@ type NextStepProps = {
 export function NextStep({ details }: NextStepProps) {
   const { t } = useTranslation("runs");
   const { canApprove, hold, run, steps, questions } = details;
-  const { mutate: act, isPending: pending } = useRunAction();
+  const { mutate: act, isPending: pending } = useRunAction(details.run.id);
   /** When the user first saw the run in this state, for the time a review takes. */
   const [openedAt] = React.useState(() => new Date().toISOString());
   const last = steps.at(-1);

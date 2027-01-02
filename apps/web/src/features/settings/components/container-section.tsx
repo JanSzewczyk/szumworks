@@ -1,14 +1,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Switch, toast } from "@szum-tech/design-system";
 import type { ContainerSettings, ContainerState } from "@szumworks/shared/schemas/container";
-import { useMutation, useQuery } from "@tanstack/react-query";
 import * as React from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { queries, queryClient, unwrap } from "~/api/queries";
 import { FieldRow } from "~/components/ui/field-row";
 import { FormNumberField, FormTextAreaField } from "~/components/ui/form-fields";
-import { saveContainer } from "~/features/autonomy/api/autonomy";
+import { useContainer, useSaveContainer } from "~/features/autonomy";
 
 import { type ContainerFields, ContainerFormSchema, toContainerFields } from "../schemas/container-values";
 import { SettingsLoading } from "./settings-loading";
@@ -74,15 +72,8 @@ export function ContainerSettingsView({ state, pending, onSave }: ContainerSetti
 
 export function ContainerSection() {
   const { t } = useTranslation("settings");
-  const { data, error } = useQuery({ ...queries.container(), refetchOnMount: "always" });
-  const save = useMutation({
-    mutationFn: (settings: ContainerSettings) => unwrap(saveContainer(settings)),
-    onError: (refused) => toast.error(refused.message),
-    onSuccess(saved) {
-      toast.success(t("container.saved"));
-      queryClient.setQueryData(queries.container().queryKey, saved);
-    }
-  });
+  const { data, error } = useContainer();
+  const save = useSaveContainer({ onSaved: () => void toast.success(t("container.saved")) });
 
   return data ? (
     <ContainerSettingsView onSave={(settings) => save.mutate(settings)} pending={save.isPending} state={data} />

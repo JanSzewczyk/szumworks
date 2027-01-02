@@ -2,7 +2,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { expect } from "storybook/test";
 import preview from "#.storybook/preview";
 
-import { queryClient } from "~/api/queries";
+import { queryClient } from "~/lib/query-client";
 import { evaluation, HAIKU_VARIANT, variant } from "../test/story-data";
 import { Decision } from "./decision";
 

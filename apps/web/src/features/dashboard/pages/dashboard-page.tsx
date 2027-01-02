@@ -17,21 +17,17 @@ import {
   ItemContent,
   ItemDescription,
   ItemGroup,
-  ItemTitle,
-  toast
+  ItemTitle
 } from "@szum-tech/design-system";
-import type { Check } from "@szumworks/shared/schemas/check";
-import type { FactoryState } from "@szumworks/shared/schemas/factory";
-import type { Project } from "@szumworks/shared/schemas/project";
-import type { RunSummary } from "@szumworks/shared/schemas/run";
-import type { Task } from "@szumworks/shared/schemas/task";
-import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { InfoIcon } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
-import { queries, queryClient, unwrap } from "~/api/queries";
-import { switchFactory } from "~/features/factory/api/factory";
-import { RunStatus } from "~/features/runs/components/run-status";
+import { useFactory, useSwitchFactory } from "~/features/factory";
+import { useProjects } from "~/features/projects";
+import { RunStatus, useRuns } from "~/features/runs";
+import { useChecks } from "~/features/schedule";
+import { useTasks } from "~/features/tasks";
+import { live, REFRESH_MS } from "~/lib/query-client";
 import { FactoryBar } from "../components/factory-bar";
 import { ReadyList } from "../components/ready-list";
 import { type Attention, attention, working } from "../utils/attention";
@@ -62,29 +58,21 @@ function ReasonText({ reason }: ReasonTextProps) {
   );
 }
 
-type DashboardPageProps = {
-  projects: Array<Project>;
-  tasks: Array<Task>;
-  checks: Array<Check>;
-  runs: Array<RunSummary>;
-  factory: FactoryState;
-};
+/** The factory acts on its own, so its state is asked for more often. */
+const FACTORY_REFRESH_MS = 3000;
 
-export function DashboardPage({ projects, tasks, checks, runs, factory }: DashboardPageProps) {
+export function DashboardPage() {
   const { t } = useTranslation(["dashboard", "common", "runs"]);
+  const projects = useProjects(live(REFRESH_MS));
+  const tasks = useTasks();
+  const checks = useChecks(live(REFRESH_MS));
+  const factory = useFactory(live(FACTORY_REFRESH_MS));
+  const runs = useRuns();
   const waiting = attention({ checks, projects, runs, tasks });
   const inProgress = working(runs);
   const guarded = checks.some((check) => check.enabled);
 
-  const toggle = useMutation({
-    mutationFn: (enabled: boolean) => unwrap(switchFactory(enabled)),
-    onError: (error) => toast.error(error.message),
-    onSettled: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: queries.factory().queryKey }),
-        queryClient.invalidateQueries({ queryKey: queries.runs().queryKey })
-      ])
-  });
+  const toggle = useSwitchFactory();
 
   return (
     <>

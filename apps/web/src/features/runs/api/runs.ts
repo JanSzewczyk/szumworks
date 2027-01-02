@@ -36,17 +36,15 @@ export function listRuns(): Promise<Result<Array<RunSummary>>> {
   return request("Runs", ApiPath.RUNS, (body) => RunListSchema.parse(body));
 }
 
+/** Where the runs of trials of evaluations are read from. */
+export const TRIAL_RUNS = `${ApiPath.EVALUATIONS}/runs`;
+
 export function getRun(id: string, root?: string): Promise<Result<RunDetails>> {
   return request("Run", runPath(id, root), (body) => RunDetailsSchema.parse(body));
 }
 
 export function getRunDiff(id: string, root?: string): Promise<Result<Array<FileChange>>> {
   return request("Changes", `${runPath(id, root)}/diff`, (body) => FileChangeListSchema.parse(body));
-}
-
-/** Address of a screenshot the run keeps as evidence. */
-export function screenUrl(runId: string, evidenceId: number): string {
-  return `${runPath(runId)}/evidence/${evidenceId}`;
 }
 
 export function startRun(taskId: string): Promise<Result<Run>> {

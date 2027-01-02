@@ -2,10 +2,8 @@ import { Badge } from "@szum-tech/design-system";
 import type { RunEvidence } from "@szumworks/shared/schemas/run";
 import { EvidenceKind } from "@szumworks/shared/types/run";
 import { useTranslation } from "react-i18next";
-
-import { screenUrl } from "../api/runs";
-
 import type { CriterionView } from "../utils/run-view";
+import { screenUrl } from "../utils/screen-url";
 
 const STATE_VARIANTS = { met: "success", notMet: "error", unproven: "warning" } as const;
 

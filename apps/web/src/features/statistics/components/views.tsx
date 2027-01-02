@@ -19,7 +19,7 @@ import { useTranslation } from "react-i18next";
 import { ConfigChanges } from "~/components/ui/config-changes";
 import { flowName } from "~/utils/flow-name";
 import { formatDuration, formatNumber, formatUsd } from "~/utils/format";
-import { changeClassName, reasonName } from "../constants/labels";
+import { changeClassName, reasonName } from "../utils/labels";
 import { Counted, MeanValue, ShareValue } from "./counted-runs";
 
 /** The chart library is heavy, so it comes only when a chart is drawn. */

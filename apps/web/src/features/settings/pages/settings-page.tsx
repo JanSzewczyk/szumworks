@@ -1,14 +1,11 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@szum-tech/design-system";
 import { useIsMobile } from "@szum-tech/design-system/hooks";
-import type { Language } from "@szumworks/shared/i18n/language";
-import type { AgentCatalog } from "@szumworks/shared/schemas/agent-catalog";
-import type { FactoryState } from "@szumworks/shared/schemas/factory";
-import type { Profile } from "@szumworks/shared/schemas/profile";
-import type { SystemStatus } from "@szumworks/shared/schemas/system-status";
-import type { Limits } from "@szumworks/shared/schemas/team";
 import { BotIcon, DatabaseIcon, FactoryIcon, SlidersHorizontalIcon, WorkflowIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { useFactory } from "~/features/factory";
+import { useProfiles } from "~/features/projects";
+import { useAgentCatalog, useMemberDefaults } from "~/features/team";
 import { AutonomySection } from "../components/autonomy-section";
 import { ContainerSection } from "../components/container-section";
 import { DataSection } from "../components/data-section";
@@ -20,31 +17,23 @@ import { ProfilesSection } from "../components/profiles-section";
 import { SettingsSection } from "../components/settings-section";
 import { SourcesSection } from "../components/sources-section";
 import { ThemeRow } from "../components/theme-row";
+import { useLanguageSetting } from "../queries/use-language-setting";
+import { useSystemStatus } from "../queries/use-system-status";
 import { parseSettingsGroup, SettingsGroup } from "../utils/settings-group";
 
 type SettingsPageProps = {
-  status: SystemStatus;
-  profiles: Array<Profile>;
-  limits: Limits;
-  factory: FactoryState;
-  catalog: AgentCatalog;
-  /** `null` follows the browser. */
-  language: Language | null;
   group: SettingsGroup;
   onGroupChange(group: SettingsGroup): void;
 };
 
-export function SettingsPage({
-  status,
-  profiles,
-  limits,
-  factory,
-  catalog,
-  language,
-  group,
-  onGroupChange
-}: SettingsPageProps) {
+export function SettingsPage({ group, onGroupChange }: SettingsPageProps) {
   const { t } = useTranslation("settings");
+  const status = useSystemStatus();
+  const profiles = useProfiles();
+  const limits = useMemberDefaults();
+  const catalog = useAgentCatalog();
+  const factory = useFactory();
+  const { language } = useLanguageSetting();
   const isMobile = useIsMobile();
   const groups = [
     {
