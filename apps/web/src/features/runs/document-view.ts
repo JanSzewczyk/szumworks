@@ -18,10 +18,8 @@ const FENCE = /^```/;
 export function documentBlocks(content: string): Array<BlockView> {
   const blocks: Array<BlockView> = [];
   let isCode = false;
-  for (const [id, line] of content
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .split("\n")
-    .entries()) {
+  for (const [id, line] of content.split("\n").entries()) {
+    if (!isCode && isNote(line)) continue;
     const last = blocks.at(-1);
     if (FENCE.test(line)) {
       isCode = !isCode;
@@ -47,6 +45,11 @@ export function documentBlocks(content: string): Array<BlockView> {
     }
   }
   return blocks;
+}
+
+/** The note research starts with. Only a whole line is one, so no other text can be hidden from the user. */
+function isNote(line: string): boolean {
+  return line.startsWith("<!--") && line.endsWith("-->");
 }
 
 /** Whether something other than the next line lies between two lines. */
