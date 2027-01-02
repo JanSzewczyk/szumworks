@@ -32,8 +32,49 @@ type CheckItemProps = {
   onRun(): void;
 };
 
-function CheckItem({ check, projectName, onRun }: CheckItemProps) {
+function LastResult({ check }: Pick<CheckItemProps, "check">) {
   const { t } = useTranslation(["schedule", "common"]);
+  if (!check.outcome && !check.running) return <span className="text-small">{t("never")}</span>;
+
+  return (
+    <div className="flex items-center gap-3">
+      <CheckStateBadge check={check} className={check.enabled || check.running ? undefined : "opacity-50"} />
+      {check.running ? null : <span className="text-small">{formatTime(check.lastRunAt)}</span>}
+      {check.runningSince ? (
+        <span className="text-small tabular-nums">
+          <Elapsed since={check.runningSince}>{(duration) => t("common:since", { duration })}</Elapsed>
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+/** Leads to where the problem is dealt with: the team for an outdated agent name, otherwise the task. */
+function ProblemLink({ check }: Pick<CheckItemProps, "check">) {
+  const { t } = useTranslation("schedule");
+
+  if (check.kind === CheckKind.NAMES && check.outcome === CheckOutcome.PROBLEM) {
+    return (
+      <Button asChild size="sm" variant="ghost">
+        <Link params={{ projectId: check.projectId }} to="/team/$projectId">
+          {t("viewTeam")}
+        </Link>
+      </Button>
+    );
+  }
+  if (!check.taskId) return null;
+
+  return (
+    <Button asChild size="sm" variant="ghost">
+      <Link search={{ task: check.taskId }} to="/tasks">
+        {t("openTask")}
+      </Link>
+    </Button>
+  );
+}
+
+function CheckItem({ check, projectName, onRun }: CheckItemProps) {
+  const { t } = useTranslation("schedule");
   const interval = CHECK_INTERVALS.find((minutes) => minutes === check.intervalMinutes);
   const frequency = interval ? t(`intervals.${interval}`) : "–";
 
@@ -47,36 +88,12 @@ function CheckItem({ check, projectName, onRun }: CheckItemProps) {
         {check.enabled ? frequency : t("disabled")}
       </TableCell>
       <TableCell className={CELL}>
-        {check.outcome || check.running ? (
-          <div className="flex items-center gap-3">
-            <CheckStateBadge check={check} className={check.enabled || check.running ? undefined : "opacity-50"} />
-            {check.running ? null : <span className="text-small">{formatTime(check.lastRunAt)}</span>}
-            {check.runningSince ? (
-              <span className="text-small tabular-nums">
-                <Elapsed since={check.runningSince}>{(duration) => t("common:since", { duration })}</Elapsed>
-              </span>
-            ) : null}
-          </div>
-        ) : (
-          <span className="text-small">{t("never")}</span>
-        )}
+        <LastResult check={check} />
       </TableCell>
       <TableCell className={NEXT}>{check.enabled ? formatTime(check.nextRunAt) : "–"}</TableCell>
       <TableCell className={CELL}>
         <div className="flex items-center justify-end gap-2">
-          {check.kind === CheckKind.NAMES && check.outcome === CheckOutcome.PROBLEM ? (
-            <Button asChild size="sm" variant="ghost">
-              <Link params={{ projectId: check.projectId }} to="/team/$projectId">
-                {t("viewTeam")}
-              </Link>
-            </Button>
-          ) : check.taskId ? (
-            <Button asChild size="sm" variant="ghost">
-              <Link search={{ task: check.taskId }} to="/tasks">
-                {t("openTask")}
-              </Link>
-            </Button>
-          ) : null}
+          <ProblemLink check={check} />
           <Button
             aria-label={t("runNowLabel", { label: `${t(`checks.${check.kind}`)}, ${projectName}` })}
             className={RUN}
