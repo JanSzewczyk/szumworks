@@ -153,6 +153,107 @@ function Release({ details }: { details: RepositoryDetails | undefined }) {
   );
 }
 
+type TilesProps = {
+  projectId: string;
+  /** Absent where there is no history; a dash where it cannot be read. */
+  commits: string | null;
+  openTasks: number;
+  checks: Array<Check>;
+  details: RepositoryDetails | undefined;
+};
+
+/** The numbers of the project. */
+function Tiles({ projectId, commits, openTasks, checks, details }: TilesProps) {
+  const { t } = useTranslation("projects");
+
+  return (
+    <dl className="grid grid-cols-2 gap-x-8 gap-y-6 lg:grid-cols-4">
+      {commits === null ? null : (
+        <div className="flex flex-col gap-1">
+          <dt className="text-mute">{t("tiles.commits")}</dt>
+          <dd className="text-heading-h2">{commits}</dd>
+        </div>
+      )}
+      <div className="flex flex-col gap-1">
+        <dt className="text-mute">{t("tiles.openTasks")}</dt>
+        <dd className="text-heading-h2">
+          <Link className="hover:underline" to="/tasks">
+            {openTasks}
+          </Link>
+        </dd>
+      </div>
+      <div className="flex flex-col gap-1">
+        <dt className="text-mute">{t("tiles.checks")}</dt>
+        <dd className="text-heading-h2">
+          <Link
+            className="hover:underline"
+            params={{ projectId }}
+            search={{ tab: "schedule" }}
+            to="/projects/$projectId"
+          >
+            {t("tiles.checksValue", { enabled: checks.filter((check) => check.enabled).length, total: checks.length })}
+          </Link>
+        </dd>
+      </div>
+      <div className="flex min-w-0 flex-col gap-1">
+        <dt className="text-mute">{t("tiles.release")}</dt>
+        <dd className="text-heading-h2 break-words">
+          <Release details={details} />
+        </dd>
+      </div>
+    </dl>
+  );
+}
+
+type AsideProps = {
+  events: ProjectActivity["events"];
+  openTasks: Array<Task>;
+};
+
+/** The column beside the overview: recent events above open tasks. */
+function Aside({ events, openTasks }: AsideProps) {
+  const { t } = useTranslation(["projects", "tasks"]);
+  if (events.length === 0 && openTasks.length === 0) return null;
+
+  return (
+    <div className="flex min-w-0 flex-col gap-8">
+      {events.length > 0 ? (
+        <Section title={t("events.title")}>
+          <RecentEvents events={events} />
+        </Section>
+      ) : null}
+      {openTasks.length > 0 ? (
+        <Section
+          action={
+            <Button asChild size="xs" variant="ghost">
+              <Link to="/tasks">{t("openTasks.board")}</Link>
+            </Button>
+          }
+          title={t("openTasks.title")}
+        >
+          <ul className="flex flex-col">
+            {openTasks.slice(0, SHOWN_TASKS).map((task) => (
+              <li
+                className="border-border flex items-baseline justify-between gap-4 py-2 not-first:border-t"
+                key={task.id}
+              >
+                <Link
+                  className="text-body-sm min-w-0 wrap-anywhere hover:underline"
+                  search={{ task: task.id }}
+                  to="/tasks"
+                >
+                  {task.title}
+                </Link>
+                <span className="text-small shrink-0">{t(`tasks:states.${task.state}`)}</span>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
+    </div>
+  );
+}
+
 type ProjectOverviewProps = {
   project: Project;
   latestRun: GateRun | null;
@@ -186,7 +287,7 @@ export function ProjectOverview({
   onSwitchOn,
   onPointFolder
 }: ProjectOverviewProps) {
-  const { t } = useTranslation(["projects", "dashboard", "runs", "tasks"]);
+  const { t } = useTranslation(["projects", "dashboard", "runs"]);
   const wording = useWording(project, latestRun);
   const openTasks = tasks.filter((task) => task.state !== "done");
   const gate = latestRun?.status === GateStatus.RUNNING ? gateProgress(latestRun.steps) : null;
@@ -302,44 +403,13 @@ export function ProjectOverview({
           </Section>
         ) : null}
 
-        <dl className="grid grid-cols-2 gap-x-8 gap-y-6 lg:grid-cols-4">
-          {present ? (
-            <div className="flex flex-col gap-1">
-              <dt className="text-mute">{t("tiles.commits")}</dt>
-              <dd className="text-heading-h2">{activity?.commits ? formatNumber(totals(rows).commits) : "–"}</dd>
-            </div>
-          ) : null}
-          <div className="flex flex-col gap-1">
-            <dt className="text-mute">{t("tiles.openTasks")}</dt>
-            <dd className="text-heading-h2">
-              <Link className="hover:underline" to="/tasks">
-                {openTasks.length}
-              </Link>
-            </dd>
-          </div>
-          <div className="flex flex-col gap-1">
-            <dt className="text-mute">{t("tiles.checks")}</dt>
-            <dd className="text-heading-h2">
-              <Link
-                className="hover:underline"
-                params={{ projectId: project.id }}
-                search={{ tab: "schedule" }}
-                to="/projects/$projectId"
-              >
-                {t("tiles.checksValue", {
-                  enabled: checks.filter((check) => check.enabled).length,
-                  total: checks.length
-                })}
-              </Link>
-            </dd>
-          </div>
-          <div className="flex min-w-0 flex-col gap-1">
-            <dt className="text-mute">{t("tiles.release")}</dt>
-            <dd className="text-heading-h2 break-words">
-              <Release details={details} />
-            </dd>
-          </div>
-        </dl>
+        <Tiles
+          checks={checks}
+          commits={present ? (activity?.commits ? formatNumber(totals(rows).commits) : "–") : null}
+          details={details}
+          openTasks={openTasks.length}
+          projectId={project.id}
+        />
 
         {present ? (
           <Section
@@ -353,43 +423,7 @@ export function ProjectOverview({
         ) : null}
       </div>
 
-      {events.length > 0 || openTasks.length > 0 ? (
-        <div className="flex min-w-0 flex-col gap-8">
-          {events.length > 0 ? (
-            <Section title={t("events.title")}>
-              <RecentEvents events={events} />
-            </Section>
-          ) : null}
-          {openTasks.length > 0 ? (
-            <Section
-              action={
-                <Button asChild size="xs" variant="ghost">
-                  <Link to="/tasks">{t("openTasks.board")}</Link>
-                </Button>
-              }
-              title={t("openTasks.title")}
-            >
-              <ul className="flex flex-col">
-                {openTasks.slice(0, SHOWN_TASKS).map((task) => (
-                  <li
-                    className="border-border flex items-baseline justify-between gap-4 py-2 not-first:border-t"
-                    key={task.id}
-                  >
-                    <Link
-                      className="text-body-sm min-w-0 wrap-anywhere hover:underline"
-                      search={{ task: task.id }}
-                      to="/tasks"
-                    >
-                      {task.title}
-                    </Link>
-                    <span className="text-small shrink-0">{t(`tasks:states.${task.state}`)}</span>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          ) : null}
-        </div>
-      ) : null}
+      <Aside events={events} openTasks={openTasks} />
     </div>
   );
 }
