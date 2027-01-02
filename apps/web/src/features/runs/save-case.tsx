@@ -21,6 +21,7 @@ import { type CaseDraft, type CaseInput, CaseSet } from "@szumworks/shared/evalu
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import { saveCase } from "~/api/evaluations";
@@ -28,6 +29,13 @@ import { queries, queryClient, unwrap } from "~/api/queries";
 import { SaveError } from "~/components/save-error";
 import { SelectField } from "~/components/select-field";
 import { TextAreaField } from "~/components/text-fields";
+
+type CaseValues = {
+  description: string;
+  set: CaseSet;
+  /** Test files left out. */
+  skipped: Array<string>;
+};
 
 type CaseFormProps = {
   runId: string;
@@ -38,47 +46,71 @@ type CaseFormProps = {
 
 export function CaseForm({ runId, draft, pending, onSave }: CaseFormProps) {
   const { t } = useTranslation(["runs", "evaluations"]);
-  const [description, setDescription] = React.useState(draft.description);
-  /** A failed change is often tried on a new model or flow, which is what the development set is for. */
-  const [set, setSet] = React.useState<CaseSet>(draft.isSolved ? CaseSet.REGRESSION : CaseSet.DEVELOPMENT);
-  const [skipped, setSkipped] = React.useState<Array<string>>([]);
+  const { control, handleSubmit } = useForm<CaseValues>({
+    defaultValues: {
+      description: draft.description,
+      /** A failed change is often tried on a new model or flow, which is what the development set is for. */
+      set: draft.isSolved ? CaseSet.REGRESSION : CaseSet.DEVELOPMENT,
+      skipped: []
+    }
+  });
+  const set = useWatch({ control, name: "set" });
+
+  function submit({ description, set: chosen, skipped }: CaseValues): void {
+    const left = new Set(skipped);
+    onSave({ description, runId, set: chosen, tests: draft.tests.filter((test) => !left.has(test)) });
+  }
 
   return (
     <FieldGroup>
-      <TextAreaField label={t("case.description")} onValueChange={setDescription} value={description} />
-      <FieldSet>
-        <FieldLegend>{t("case.tests")}</FieldLegend>
-        <p className="text-mute">{t(draft.tests.length > 0 ? "case.testsHint" : "case.noTests")}</p>
-        {draft.tests.map((test) => (
-          <Field key={test} orientation="horizontal">
-            <Checkbox
-              checked={!skipped.includes(test)}
-              id={`test-${test}`}
-              onCheckedChange={(checked) =>
-                setSkipped(checked === true ? skipped.filter((item) => item !== test) : [...skipped, test])
-              }
-            />
-            <FieldLabel className="wrap-anywhere" htmlFor={`test-${test}`}>
-              {test}
-            </FieldLabel>
-          </Field>
-        ))}
-      </FieldSet>
-      {draft.isSolved ? null : <p className="text-mute">{t("case.unsolved")}</p>}
-      <SelectField
-        description={t(`evaluations:setHints.${set}`)}
-        label={t("case.set")}
-        onValueChange={(value) => setSet(value as CaseSet)}
-        options={Object.values(CaseSet).map((value) => ({ label: t(`evaluations:sets.${value}`), value }))}
-        value={set}
+      <Controller
+        control={control}
+        name="description"
+        render={({ field }) => (
+          <TextAreaField label={t("case.description")} onValueChange={field.onChange} value={field.value} />
+        )}
       />
-      <Button
-        className="self-start"
-        loading={pending}
-        onClick={() =>
-          onSave({ description, runId, set, tests: draft.tests.filter((test) => !skipped.includes(test)) })
-        }
-      >
+      <Controller
+        control={control}
+        name="skipped"
+        render={({ field }) => (
+          <FieldSet>
+            <FieldLegend>{t("case.tests")}</FieldLegend>
+            <p className="text-mute">{t(draft.tests.length > 0 ? "case.testsHint" : "case.noTests")}</p>
+            {draft.tests.map((test) => (
+              <Field key={test} orientation="horizontal">
+                <Checkbox
+                  checked={!field.value.includes(test)}
+                  id={`test-${test}`}
+                  onCheckedChange={(checked) =>
+                    field.onChange(
+                      checked === true ? field.value.filter((item) => item !== test) : [...field.value, test]
+                    )
+                  }
+                />
+                <FieldLabel className="wrap-anywhere" htmlFor={`test-${test}`}>
+                  {test}
+                </FieldLabel>
+              </Field>
+            ))}
+          </FieldSet>
+        )}
+      />
+      {draft.isSolved ? null : <p className="text-mute">{t("case.unsolved")}</p>}
+      <Controller
+        control={control}
+        name="set"
+        render={({ field }) => (
+          <SelectField
+            description={t(`evaluations:setHints.${set}`)}
+            label={t("case.set")}
+            onValueChange={field.onChange}
+            options={Object.values(CaseSet).map((value) => ({ label: t(`evaluations:sets.${value}`), value }))}
+            value={field.value}
+          />
+        )}
+      />
+      <Button className="self-start" loading={pending} onClick={() => void handleSubmit(submit)()}>
         {t("case.submit")}
       </Button>
     </FieldGroup>

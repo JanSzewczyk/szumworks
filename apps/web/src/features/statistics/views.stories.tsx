@@ -3,7 +3,7 @@ import { expect, screen } from "storybook/test";
 import preview from "#.storybook/preview";
 import { withRouter } from "#.storybook/with-router";
 
-import { RunsContext } from "./counted-runs";
+import { RunsContext } from "./runs-context";
 import { FixesView } from "./views";
 
 const RUN = { costUsd: 0.4, createdAt: "2026-03-02T10:00:00.000Z", projectName: "store", status: "merged" } as const;

@@ -8,7 +8,7 @@ import {
   DialogTrigger
 } from "@szum-tech/design-system";
 import { formatDateTime } from "@szumworks/shared/i18n/language";
-import { type CountedRun, type Mean, rateOf, type Share } from "@szumworks/shared/statistics";
+import { type Mean, rateOf, type Share } from "@szumworks/shared/statistics";
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
@@ -16,8 +16,7 @@ import { useTranslation } from "react-i18next";
 import { formatPercent, formatUsd } from "~/components/format";
 import { RunStatus } from "~/features/runs/run-status";
 
-/** The runs the numbers of the page were made from, by id. */
-export const RunsContext = React.createContext<Record<string, CountedRun>>({});
+import { RunsContext } from "./runs-context";
 
 type RunListProps = {
   ids: Array<string>;

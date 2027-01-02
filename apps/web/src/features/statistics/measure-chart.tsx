@@ -1,4 +1,5 @@
 import { ChartContainer } from "@szum-tech/design-system";
+// react-doctor-disable-next-line react-doctor/prefer-dynamic-import -- this module is what views.tsx loads lazily
 import { Bar, BarChart, LabelList, XAxis, YAxis } from "recharts";
 
 /** Height of one bar with the space around it. */
@@ -12,7 +13,7 @@ type MeasureChartProps = {
 };
 
 /** One measure compared across names. The table below carries the same numbers and the runs behind them. */
-export function MeasureChart({ label, rows, format }: MeasureChartProps) {
+export default function MeasureChart({ label, rows, format }: MeasureChartProps) {
   if (rows.length === 0) return null;
   return (
     <ChartContainer

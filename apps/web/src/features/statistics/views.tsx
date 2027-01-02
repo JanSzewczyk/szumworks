@@ -4,6 +4,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  Skeleton,
   Table,
   TableBody,
   TableCell,
@@ -13,7 +14,7 @@ import {
 } from "@szum-tech/design-system";
 import { formatDateTime } from "@szumworks/shared/i18n/language";
 import type { ConfigStep, Results, Statistics } from "@szumworks/shared/statistics";
-import type * as React from "react";
+import * as React from "react";
 import { useTranslation } from "react-i18next";
 
 import { ConfigChanges } from "~/components/config-changes";
@@ -21,7 +22,17 @@ import { formatDuration, formatNumber, formatUsd } from "~/components/format";
 
 import { Counted, MeanValue, ShareValue } from "./counted-runs";
 import { changeClassName, flowName, reasonName } from "./labels";
-import { MeasureChart } from "./measure-chart";
+
+/** The chart library is heavy, so it comes only when a chart is drawn. */
+const LazyChart = React.lazy(() => import("./measure-chart"));
+
+function MeasureChart(props: React.ComponentProps<typeof LazyChart>) {
+  return (
+    <React.Suspense fallback={<Skeleton className="h-16 w-full" />}>
+      <LazyChart {...props} />
+    </React.Suspense>
+  );
+}
 
 type ViewProps = {
   statistics: Statistics;
