@@ -1,5 +1,5 @@
 import { Badge, Spinner, Tooltip, TooltipContent, TooltipTrigger } from "@szum-tech/design-system";
-import { CalendarClockIcon, ClockIcon, HandIcon, PauseIcon } from "lucide-react";
+import { CalendarClockIcon, CircleXIcon, ClockIcon, HandIcon, PauseIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 /** Where a piece of work of the foreman or the guard stands. */
@@ -10,6 +10,8 @@ export type WorkStateValue =
   | { phase: "queued"; why?: string }
   /** It will not start without a change, for which `text` gives the reason. */
   | { phase: "held"; text: string; waitsForUser: boolean; detail?: string }
+  /** What a check found. */
+  | { phase: "problem"; text: string }
   /** `text` is the time. */
   | { phase: "planned"; text: string };
 
@@ -59,6 +61,13 @@ export function WorkState({ state }: WorkStateProps) {
         </Badge>
       );
     }
+    case "problem":
+      return (
+        <Badge className={WRAPPED} variant="error">
+          <CircleXIcon aria-hidden="true" className="shrink-0" data-icon="inline-start" />
+          {state.text}
+        </Badge>
+      );
     default:
       return (
         <Badge className={WRAPPED} variant="outline">

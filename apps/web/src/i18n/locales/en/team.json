@@ -32,7 +32,8 @@
   "guard": {
     "enabled": "Guard enabled",
     "hint": "Built in, uses no model. Reports problems as tasks.",
-    "title": "Project Guard"
+    "title": "Project Guard",
+    "view": "View the Guard"
   },
   "history": {
     "approved": "Approved",

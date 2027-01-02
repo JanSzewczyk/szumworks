@@ -54,8 +54,21 @@ CouldNotCheck.test("Says why", async ({ canvas }) => {
   await expect(canvas.getByText("gh does not respond")).toBeVisible();
 });
 
-export const Running = meta.story({ args: { check: check("security", { outcome: "ok", running: true }) } });
+export const Running = meta.story({
+  args: { check: check("security", { outcome: "ok", running: true, runningSince: "2026-03-02T10:00:00.000Z" }) }
+});
+
+Running.test("Says that it runs", async ({ canvas }) => {
+  await expect(canvas.getByText("Running")).toBeVisible();
+});
 
 Running.test("Cannot be started again", async ({ canvas }) => {
+  await expect(canvas.getByRole("button", { name: "Run now: Security alerts, store" })).toBeDisabled();
+});
+
+export const Waiting = meta.story({ args: { check: check("security", { outcome: "ok", running: true }) } });
+
+Waiting.test("Says that it waits, and cannot be started again", async ({ canvas }) => {
+  await expect(canvas.getByText("In the queue")).toBeVisible();
   await expect(canvas.getByRole("button", { name: "Run now: Security alerts, store" })).toBeDisabled();
 });

@@ -93,7 +93,23 @@ CheckRunning.test("Counts how long it has been running", async ({ canvas }) => {
   await expect(canvas.getByText(/^for 1 min/)).toBeVisible();
 });
 
+CheckRunning.test("Says that it runs", async ({ canvas }) => {
+  await expect(canvas.getByText("Running")).toBeVisible();
+  await expect(canvas.queryByText("In the queue")).not.toBeInTheDocument();
+});
+
 CheckRunning.test("Cannot start it again", async ({ canvas }) => {
+  await expect(canvas.getByRole("button", { name: "Run now: Waiting Dependabot PRs, store" })).toBeDisabled();
+});
+
+export const CheckWaiting = meta.story({
+  args: { checks: [check("dependabot", { ...ran, running: true })] }
+});
+
+CheckWaiting.test("Says that it waits, and cannot be started again", async ({ canvas }) => {
+  await expect(canvas.getByText("In the queue")).toBeVisible();
+  await expect(canvas.queryByText("Running")).not.toBeInTheDocument();
+  await expect(canvas.queryByLabelText("Loading")).not.toBeInTheDocument();
   await expect(canvas.getByRole("button", { name: "Run now: Waiting Dependabot PRs, store" })).toBeDisabled();
 });
 

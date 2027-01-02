@@ -583,6 +583,32 @@ export default interface Resources {
     },
     "wholeFlow": "Cały przepływ"
   },
+  "guard": {
+    "checks": "Kontrole",
+    "guarded": "Projekty pod opieką",
+    "hint": "Sprawdza repozytoria i zgłasza problemy jako zadania. Nie używa modelu.",
+    "idle": {
+      "checks-off": "W żadnym projekcie nie ma włączonych kontroli.",
+      "no-projects": "Zacznie, gdy dodasz projekt i włączysz w nim kontrole.",
+      "projects-off": "Projekty z włączonymi kontrolami są wyłączone.",
+      "switchGuard": "Włącz Strażnika w zespole",
+      "switchProject": "Włącz projekt",
+      "title": "Strażnik niczego nie sprawdza"
+    },
+    "last": "Ostatnio",
+    "next": "Następna planowana",
+    "noProblems": "Brak problemów",
+    "openTaskOf": "Otwórz zadanie: {{check}}, {{project}}",
+    "partOf": "{{part}} z {{total}}",
+    "problemCount_few": "{{count}} problemy",
+    "problemCount_many": "{{count}} problemów",
+    "problemCount_one": "{{count}} problem",
+    "problemCount_other": "{{count}} problemu",
+    "problems": "Problemy",
+    "queued": "W kolejce",
+    "results": "Ostatnie wyniki",
+    "title": "Strażnik projektu"
+  },
   "nav": {
     "dashboard": "Pulpit",
     "evaluations": "Ewaluacje",
@@ -1490,7 +1516,8 @@ export default interface Resources {
     "runNowLabel": "Uruchom teraz: {{label}}",
     "title": "Harmonogram",
     "viewProject": "Zobacz projekt",
-    "viewTeam": "Zobacz zespół"
+    "viewTeam": "Zobacz zespół",
+    "waiting": "W kolejce"
   },
   "settings": {
     "autonomy": {
@@ -1788,7 +1815,8 @@ export default interface Resources {
     "guard": {
       "enabled": "Strażnik włączony",
       "hint": "Wbudowany, bez modelu. Zgłasza problemy jako zadania.",
-      "title": "Strażnik projektu"
+      "title": "Strażnik projektu",
+      "view": "Zobacz Strażnika"
     },
     "history": {
       "approved": "Zatwierdzone",

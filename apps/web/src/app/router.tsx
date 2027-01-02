@@ -27,6 +27,7 @@ import {
   flowsQueryOptions,
   parseFlowSearch
 } from "~/features/flows";
+import { GuardPage } from "~/features/guard";
 import {
   activityQueryOptions,
   gateRunsQueryOptions,
@@ -517,6 +518,13 @@ const foremanRoute = createRoute({
   validateSearch: parseForemanSearch
 });
 
+const guardRoute = createRoute({
+  component: GuardPage,
+  getParentRoute: () => rootRoute,
+  loader: () => Promise.all([load(projectsQueryOptions()), load(checksQueryOptions())]),
+  path: "/team/guard"
+});
+
 const catalogRoute = createRoute({
   component: CatalogPage,
   getParentRoute: () => rootRoute,
@@ -611,6 +619,7 @@ export const router = createRouter({
     oldMemberRoute,
     templateRoute,
     foremanRoute,
+    guardRoute,
     catalogRoute,
     settingsRoute
   ])

@@ -41,7 +41,7 @@ The interface is in Polish or English. It follows the browser (Polish when the b
 
 ## Tasks and the Guard
 
-You switch the Guard on per project in the Team tab (frequencies are under Schedule). It reads GitHub through `gh` and writes nothing there; check results become tasks in the local database. The gate check fetches the main branch (`git fetch`) and runs the project's commands in a separate worktree.
+You switch the Guard on per project in the Team tab (frequencies are under Schedule); its page (`/team/guard`) shows the problems and the last results of every project. It reads GitHub through `gh` and writes nothing there; check results become tasks in the local database. The gate check fetches the main branch (`git fetch`) and runs the project's commands in a separate worktree.
 
 ### GitHub board
 

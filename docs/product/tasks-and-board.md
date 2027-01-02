@@ -37,6 +37,19 @@ All checks of a project are switched on the Team page; single checks and their f
 - A check that cannot run changes nothing and is tried again after an hour.
 - Runs missed during sleep are caught up once.
 - Every run is recorded with its outcome (`ok`, `problem`, `unknown`) and kept for 91 days; older rows are removed when a check next runs.
+- At most two checks run at once in the whole app: one gate and one of the others. The rest wait and are shown as "In the queue".
+
+### Guard page
+
+`/team/guard`, the overview of all projects. It has no switch, because the Guard is switched per project.
+
+A project is guarded when it is on and at least one of its checks is. Only its enabled checks count: what the others found may be long gone.
+
+- Four numbers: guarded projects, problems, checks that wait in the queue (also those started by hand), the next planned check.
+- Problems by priority, each with its message and a button to its open task.
+- Last results: a row per guarded project with its enabled checks, the time of the latest one and the worst result. A row opens the project's [Schedule tab](projects-and-team.md#project-page).
+
+With no guarded project the page says why and leads to where that is changed.
 
 ## GitHub board
 
