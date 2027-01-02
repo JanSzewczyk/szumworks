@@ -1,6 +1,7 @@
 import type { CheckOutcome } from "@szumworks/shared/check";
 import type { CheckKind } from "@szumworks/shared/check-kind";
 import type { GateRun, GateStep, LineKind, ModuleInput, Project, ProjectInput } from "@szumworks/shared/project";
+import type { RoutineKind } from "@szumworks/shared/routine";
 import type {
   AgentResult,
   CiState,
@@ -127,6 +128,8 @@ export const tasks = sqliteTable(
     id: text().primaryKey(),
     line: text().$type<LineKind>().notNull(),
     localOnly: integer("local_only", { mode: "boolean" }).notNull(),
+    /** Who does it. A member that is removed leaves the task to the one responsible for its module. */
+    memberId: text("member_id").references(() => members.id, { onDelete: "set null" }),
     /** Plain values, not references: a project save rewrites its module rows. */
     modulePaths: text("module_paths", { mode: "json" }).$type<Array<string>>().notNull(),
     priority: text().$type<TaskPriority>().notNull(),
@@ -158,6 +161,51 @@ export const checks = sqliteTable(
       .references(() => projects.id, { onDelete: "cascade" })
   },
   (table) => [primaryKey({ columns: [table.projectId, table.kind] })]
+);
+
+/** One row per routine of a project, created when it is first switched on or run. */
+export const routines = sqliteTable(
+  "routines",
+  {
+    enabled: integer({ mode: "boolean" }).notNull(),
+    intervalDays: integer("interval_days").notNull(),
+    kind: text().$type<RoutineKind>().notNull(),
+    lastRunAt: integer("last_run_at", { mode: "timestamp_ms" }),
+    memberId: text("member_id").references(() => members.id, { onDelete: "set null" }),
+    message: text().notNull(),
+    nextRunAt: integer("next_run_at", { mode: "timestamp_ms" }),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    runId: text("run_id")
+  },
+  (table) => [primaryKey({ columns: [table.projectId, table.kind] })]
+);
+
+/**
+ * What a routine has already made a card of, so that it never does it twice. Kept after the task is gone: a card
+ * the user removed was an answer.
+ */
+export const routineCards = sqliteTable(
+  "routine_cards",
+  {
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    id: integer().primaryKey({ autoIncrement: true }),
+    /** What the card is about: a file, an issue, a check. */
+    key: text().notNull(),
+    kind: text().$type<RoutineKind>().notNull(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    runId: text("run_id").notNull(),
+    /** `null` for a report that was read and led to no card. */
+    taskId: text("task_id"),
+    title: text().notNull()
+  },
+  (table) => [
+    uniqueIndex("routine_cards_key").on(table.projectId, table.kind, table.key, table.taskId),
+    index("routine_cards_run").on(table.runId)
+  ]
 );
 
 /**
@@ -290,6 +338,22 @@ export const runSteps = sqliteTable(
     uniqueIndex("run_steps_run").on(table.runId, table.position),
     index("run_steps_member").on(table.memberId)
   ]
+);
+
+/**
+ * What was spent and when. A step that waits over midnight costs on both days, which its own total cannot say.
+ * Kept without references: money spent stays spent.
+ */
+export const runCosts = sqliteTable(
+  "run_costs",
+  {
+    at: integer({ mode: "timestamp_ms" }).notNull(),
+    costUsd: real("cost_usd").notNull(),
+    id: integer().primaryKey({ autoIncrement: true }),
+    runId: text("run_id").notNull(),
+    stepId: text("step_id").notNull()
+  },
+  (table) => [index("run_costs_at").on(table.at)]
 );
 
 export const runEvents = sqliteTable(

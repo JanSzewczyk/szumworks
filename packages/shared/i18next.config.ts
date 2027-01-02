@@ -7,7 +7,7 @@ export default defineConfig({
     input: ["src/**/*.ts", "../../apps/server/src/**/*.ts"],
     output: "src/i18n/locales/{{language}}/{{namespace}}.json",
     /** Keys built at run time, which the search for unused texts cannot see. */
-    preservePatterns: ["boardSync:fields.*", "prompt:lines.*"],
+    preservePatterns: ["boardSync:fields.*", "prompt:lines.*", "routine:titles.*"],
     primaryLanguage: "pl"
   },
   locales: ["pl", "en"],

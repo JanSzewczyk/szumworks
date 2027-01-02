@@ -14,6 +14,7 @@ const EMPTY_TASK = {
   description: "",
   line: "maintenance",
   localOnly: false,
+  memberId: null,
   modulePaths: [],
   priority: "medium",
   projectId: "p",

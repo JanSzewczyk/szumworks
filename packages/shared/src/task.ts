@@ -58,6 +58,8 @@ export const TaskInputSchema = z.strictObject({
   line: z.enum(LineKind),
   /** Never sent to GitHub. */
   localOnly: z.boolean(),
+  /** The developer who does the task, or `null` for the one responsible for its module. */
+  memberId: z.string().min(1).nullable(),
   /** Empty means the whole project. */
   modulePaths: z.array(z.string().min(1)),
   priority: z.enum(TaskPriority),

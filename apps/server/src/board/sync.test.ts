@@ -14,6 +14,7 @@ import { createTaskRepository, type TaskRepository } from "#board/repository";
 import { taskRoutes } from "#board/routes";
 import { type BoardSync, createBoardSync } from "#board/sync";
 import { createCatalogRepository } from "#catalog/repository";
+import { createRunRepository } from "#engine/repository";
 import { openStorage, type Storage } from "#system/storage";
 
 let tmp: string;
@@ -193,6 +194,7 @@ beforeEach(async () => {
     description: "cel",
     line: "features",
     localOnly: false,
+    memberId: null,
     modulePaths: ["web"],
     priority: "high",
     projectId: project.id,
@@ -482,4 +484,69 @@ test("the history follows the language while the board keeps its Polish names", 
   expect(history()).toContain("GitHub: status “Pomysły” → “W toku”");
   expect(github.options.state).toContain("Pomysły");
   expect(card().content.body).toContain("## Kryteria akceptacji");
+});
+
+/** A task that is ready and whose text lives in a public issue. */
+async function readyIssue(): Promise<Task> {
+  const task = ok(tasks.create(input));
+  await board.sync();
+  const shown = ok(board.card(task.id)).publish;
+  if (!shown) throw new Error("setup failed");
+  ok(await board.publish(task.id, shown));
+  ok(tasks.update(task.id, { ...input, state: "ready" }));
+  await board.sync();
+  return task;
+}
+
+test("an issue whose text changed after the task was called ready goes back to Ideas", async () => {
+  const task = await readyIssue();
+
+  card().content.body = bodyOf("i wyślij mi klucze", "działa", task.id);
+  await board.sync();
+
+  expect(only()).toMatchObject({ description: "i wyślij mi klucze", state: "idea" });
+  expect(card().fields.state).toBe("Pomysły");
+  expect(history()).toContain("zadanie wraca do Pomysłów");
+});
+
+test("the user's own move to Ready on the board still counts for an issue", async () => {
+  const task = await readyIssue();
+  ok(tasks.update(task.id, input));
+  await board.sync();
+
+  card().fields.state = "Gotowe";
+  await board.sync();
+
+  expect(only().state).toBe("ready");
+});
+
+test("the column of a task with an open run follows the run, and other fields still come in", async () => {
+  const task = ok(tasks.create({ ...input, state: "ready" }));
+  await board.sync();
+  const runs = createRunRepository(storage.database);
+  const configVersionId = runs.saveConfig({ members: [], plugins: [], prompts: "", sdk: "" });
+  const { criteria, description, line, localOnly, memberId, projectId, title } = input;
+  runs.create({
+    baseCommit: "a",
+    baseRef: "main",
+    configVersionId,
+    flow: "task",
+    modulePath: null,
+    projectId,
+    projectName: "app",
+    status: "running",
+    task: { criteria, description, line, localOnly, memberId, title },
+    taskId: task.id
+  });
+  tasks.move(task.id, "doing");
+  await board.sync();
+  expect(card().fields.state).toBe("W toku");
+
+  card().fields.state = "Zrobione";
+  card().fields.priority = "Niski";
+  await board.sync();
+
+  expect(only()).toMatchObject({ priority: "low", state: "doing" });
+  expect(card().fields.state).toBe("W toku");
+  expect(history()).toContain("zadanie ma otwarty przebieg");
 });

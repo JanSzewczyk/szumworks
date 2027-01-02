@@ -1,0 +1,19 @@
+{
+  "dependencies": {
+    "criteria": {
+      "behaviour": "Zmieniły się tylko wersje, plik blokady i kod, którego wymagały nowe wersje",
+      "majors": "Żadna nowa wersja główna nie weszła bez decyzji użytkownika",
+      "updated": "Zależności mają najnowsze zgodne wersje, a każda pominięta ma podany powód"
+    }
+  },
+  "fromCheck": "Źródło: kontrola „{{title}}”.",
+  "fromIssue": "Źródło: {{url}}",
+  "nothingNew": "Nie ma nowych zgłoszeń ani wyników kontroli.",
+  "titles": {
+    "coverage": "Luki w testach",
+    "dead-code": "Martwy kod",
+    "dependencies": "Aktualizacja zależności",
+    "repository": "Ustawienia repozytorium",
+    "triage": "Selekcja zgłoszeń"
+  }
+}

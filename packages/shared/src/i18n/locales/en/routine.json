@@ -1,0 +1,19 @@
+{
+  "dependencies": {
+    "criteria": {
+      "behaviour": "Only versions, the lock file and the code the new versions needed have changed",
+      "majors": "No new major version was taken without the user's decision",
+      "updated": "Dependencies are at their latest compatible versions, and every one left behind has a reason"
+    }
+  },
+  "fromCheck": "Source: the check “{{title}}”.",
+  "fromIssue": "Source: {{url}}",
+  "nothingNew": "There are no new issues or check results.",
+  "titles": {
+    "coverage": "Test gaps",
+    "dead-code": "Dead code",
+    "dependencies": "Update dependencies",
+    "repository": "Repository settings",
+    "triage": "Issue triage"
+  }
+}

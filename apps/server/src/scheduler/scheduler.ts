@@ -96,6 +96,8 @@ export function createScheduler(options: {
     const open = tasks.openFromCheck(projectId, kind);
     if (probe.outcome === CheckOutcome.OK) {
       for (const { checkKind, createdAt, id, updatedAt, ...input } of open) {
+        /** Its run decides where it stands; the next check closes it if it is still open then. */
+        if (tasks.hasRun(id)) continue;
         const [error] = tasks.update(id, { ...input, state: TaskState.DONE });
         if (error) throw error;
       }
@@ -120,6 +122,7 @@ export function createScheduler(options: {
         description,
         line: LineKind.MAINTENANCE,
         localOnly: false,
+        memberId: null,
         modulePaths: [],
         priority,
         projectId,

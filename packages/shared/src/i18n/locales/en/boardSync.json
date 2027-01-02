@@ -24,11 +24,13 @@
   "reasons": {
     "criteriaNeeded": "this status needs a criterion",
     "criteriaToStart": "a task cannot start without acceptance criteria",
+    "followsRun": "the task has an open run and its state follows the run",
     "guardTaskStays": "a Guard task stays in its project",
     "noModule": "there is no such module",
     "noProject": "there is no such project",
     "unknownColumn": "unknown column",
     "unknownValue": "unknown value"
   },
+  "textUnseen": "The issue's text was changed on GitHub, so the task goes back to Ideas. Check it and move the task to Ready again.",
   "valueChanged": "GitHub: {{field}} “{{from}}” → “{{to}}”"
 }

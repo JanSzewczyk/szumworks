@@ -11,6 +11,7 @@ import {
   LimitsSchema,
   type Member,
   type MemberInput,
+  MemberModel,
   MemberRole,
   resolveMember,
   type Scope,
@@ -40,6 +41,20 @@ function invalid(problems: Array<string>, who = ""): void {
 function overlaps(first: Scope, second: Scope): boolean {
   if (first.kind === "project" || second.kind === "project") return true;
   return first.paths.some((modulePath) => second.paths.includes(modulePath));
+}
+
+/** Reading strangers' texts asks for care, so not the smallest model; the work itself is short. */
+function triageTemplate(): TemplateInput {
+  return {
+    base: { kind: BaseKind.NONE, ref: "" },
+    description: i18next.t("member:triage.description"),
+    maxCostUsd: 1,
+    maxTurns: 30,
+    model: MemberModel.SONNET,
+    name: i18next.t("member:triage.name"),
+    role: MemberRole.SPECIALIST,
+    timeoutMinutes: 15
+  };
 }
 
 export type TeamRepository = ReturnType<typeof createTeamRepository>;
@@ -181,6 +196,30 @@ export function createTeamRepository({ orm }: AppDatabase) {
   }
 
   return {
+    /**
+     * Adds the member who turns issues and check results into draft tasks. Its template is made once and is then
+     * the user's, like any other.
+     */
+    addTriage(project: Project, catalog: AgentCatalog): Result<Member> {
+      return attempt("Add triage member", () => {
+        const hasSpecialist = rowsOf(project.id).some((row) => resolved(row).settings.role === MemberRole.SPECIALIST);
+        if (hasSpecialist) refuse(ServiceErrorCode.ALREADY_EXISTS, i18next.t("errors:hasSpecialist"));
+        const names = ["pl", "en"].map((lng) => i18next.t("member:triage.name", { lng }));
+        const known = listTemplates().find(
+          ({ settings: { name, role } }) => role === MemberRole.SPECIALIST && names.includes(name)
+        );
+        const templateId = known?.id ?? insertTemplate(triageTemplate());
+        const input = {
+          enabled: true,
+          isDefault: false,
+          overrides: {},
+          scope: { kind: "project" as const },
+          templateId
+        };
+        return toMember(write(randomUUID(), project, input, new Date()), project, catalog);
+      });
+    },
+
     createMember(project: Project, input: MemberInput, catalog: AgentCatalog): Result<Member> {
       return attempt("Create member", () =>
         toMember(write(randomUUID(), project, input, new Date()), project, catalog)
@@ -193,6 +232,13 @@ export function createTeamRepository({ orm }: AppDatabase) {
         return listTemplates();
       });
     },
+
+    /** Whether a member of the project may be given work meant for some roles. */
+    fits(projectId: string, memberId: string, roles: ReadonlyArray<string>): boolean {
+      const row = orm.select().from(members).where(eq(members.id, memberId)).get();
+      return row?.projectId === projectId && roles.includes(resolved(row).settings.role);
+    },
+
     limits(): Result<Limits> {
       return attempt("Read member defaults", readLimits);
     },

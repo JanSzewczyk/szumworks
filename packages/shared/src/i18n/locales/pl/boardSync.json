@@ -24,11 +24,13 @@
   "reasons": {
     "criteriaNeeded": "w tym stanie potrzebne jest kryterium",
     "criteriaToStart": "bez kryteriów akceptacji zadanie nie może ruszyć",
+    "followsRun": "zadanie ma otwarty przebieg i jego stan wynika z przebiegu",
     "guardTaskStays": "zadanie Strażnika zostaje w projekcie",
     "noModule": "nie ma takiego modułu",
     "noProject": "nie ma takiego projektu",
     "unknownColumn": "nieznana kolumna",
     "unknownValue": "nieznana wartość"
   },
+  "textUnseen": "Treść issue zmieniła się na GitHubie, więc zadanie wraca do Pomysłów. Sprawdź ją i przenieś zadanie do Gotowe jeszcze raz.",
   "valueChanged": "GitHub: {{field}} „{{from}}” → „{{to}}”"
 }

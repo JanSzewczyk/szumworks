@@ -3,5 +3,9 @@
   "limits": "Limits must be positive numbers, and turns and minutes whole ones",
   "name": "Enter a name",
   "permissions": "You can only remove permissions that the role gives",
-  "pickBase": "Choose a base"
+  "pickBase": "Choose a base",
+  "triage": {
+    "description": "Reads GitHub issues and check results, looks for the cause in the code and proposes tasks with criteria. Changes nothing.",
+    "name": "Issue triage"
+  }
 }
