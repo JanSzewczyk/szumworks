@@ -33,6 +33,7 @@ const meta = preview.meta({
   args: {
     checks: CHECKS,
     latestRun: gateRun("passed", ["passed", "passed", "passed"]),
+    onPointFolder: fn(),
     onSwitchOn: fn(),
     project: project(),
     reasons: [],
@@ -126,9 +127,10 @@ export const MissingFolder = meta.story({
   args: { project: project({ folderState: "missing" }), reasons: [reason(ReasonKind.NO_FOLDER, "", { urgent: true })] }
 });
 
-MissingFolder.test("Asks where the repository is now", async ({ canvas }) => {
+MissingFolder.test("Asks where the repository is now", async ({ args, canvas, userEvent }) => {
   await expect(canvas.getByText("There is no repository in /projects/store")).toBeVisible();
-  await expect(canvas.getByRole("link", { name: "Point to folder" })).toBeVisible();
+  await userEvent.click(canvas.getByRole("button", { name: "Point to folder" }));
+  await expect(args.onPointFolder).toHaveBeenCalledOnce();
 });
 
 export const SwitchedOff = meta.story({ args: { project: project({ enabled: false }) } });

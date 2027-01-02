@@ -68,7 +68,7 @@ export function breadcrumbTrail(path: string, params: TrailParams, names: TrailN
     case "/projects/new":
       return [
         { label: i18next.t("nav:projects"), link: { to: "/projects" } },
-        { label: i18next.t("projects:new.title") }
+        { label: i18next.t("common:addProject") }
       ];
     case "/projects/$projectId":
       return [{ label: i18next.t("nav:projects"), link: { to: "/projects" } }, ...named(names.project)];

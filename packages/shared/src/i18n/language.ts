@@ -40,3 +40,10 @@ export function formatClockTime(value: string): string {
 export function formatDateTime(value: string, dateStyle: "short" | "medium"): string {
   return new Intl.DateTimeFormat(LOCALES[getLanguage()], { dateStyle, timeStyle: "short" }).format(new Date(value));
 }
+
+/** A day without the time; the year only when it is not this one. */
+export function formatDay(value: string, now = new Date()): string {
+  const date = new Date(value);
+  const year = date.getFullYear() === now.getFullYear() ? undefined : "numeric";
+  return new Intl.DateTimeFormat(LOCALES[getLanguage()], { day: "numeric", month: "short", year }).format(date);
+}

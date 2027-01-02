@@ -10,7 +10,7 @@ test.each([
   ["/dashboard", [{ label: "Pulpit" }]],
   ["/flows", [{ label: "Przepływy" }]],
   ["/settings", [{ label: "Ustawienia" }]],
-  ["/projects/new", [{ label: "Projekty", link: { to: "/projects" } }, { label: "Nowy projekt" }]],
+  ["/projects/new", [{ label: "Projekty", link: { to: "/projects" } }, { label: "Dodaj projekt" }]],
   ["/projects/$projectId", [{ label: "Projekty", link: { to: "/projects" } }, { label: "Craft" }]],
   ["/runs/$runId", [{ label: "Przebiegi", link: { to: "/runs" } }, { label: "Filtry" }]],
   ["/team/$projectId", [TEAM, { label: "Craft" }]],

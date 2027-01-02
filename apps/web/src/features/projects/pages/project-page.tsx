@@ -1,4 +1,4 @@
-import { Alert, AlertDescription, AlertTitle, Tabs, TabsContent, toast } from "@szum-tech/design-system";
+import { Alert, AlertDescription, AlertTitle, Button, Tabs, TabsContent, toast } from "@szum-tech/design-system";
 import { FolderState, GateStatus, LineKind } from "@szumworks/shared/types/project";
 import { isRunOpen } from "@szumworks/shared/utils/run-status";
 import { useNavigate } from "@tanstack/react-router";
@@ -12,6 +12,7 @@ import { useTasks } from "~/features/tasks";
 import { attention, working } from "~/utils/attention";
 import { AutonomyCard } from "../components/autonomy-card";
 import { ConfigTab } from "../components/config-tab";
+import { FolderPickerDialog } from "../components/folder-picker-dialog";
 import { GateTab } from "../components/gate-tab";
 import { ProjectHeader } from "../components/project-header";
 import { ProjectOverview } from "../components/project-overview";
@@ -47,6 +48,8 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
   const [removing, setRemoving] = React.useState(false);
   const [rescanning, setRescanning] = React.useState(false);
   const menuRef = React.useRef<HTMLButtonElement>(null);
+  const [pointing, setPointing] = React.useState(false);
+  const pointOpener = React.useRef<HTMLElement | null>(null);
   /** What opened the rescan, where focus goes back to. */
   const rescanOpener = React.useRef<HTMLElement | null>(null);
 
@@ -64,6 +67,11 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
     rescanOpener.current = opener;
     setRescanning(true);
     scan.mutate({ branch: project.mainBranch, path: project.path });
+  }
+
+  function pointFolder(opener: HTMLElement): void {
+    pointOpener.current = opener;
+    setPointing(true);
   }
 
   /** The switch of the project only: its lines stay as they are. */
@@ -113,13 +121,19 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
           <Alert variant="destructive">
             <CircleAlertIcon />
             <AlertTitle className="min-w-0 wrap-anywhere">{t("page.noRepository", { path: project.path })}</AlertTitle>
-            <AlertDescription>{t("page.noRepositoryHint")}</AlertDescription>
+            <AlertDescription>
+              <p>{t("attention.noFolderHint")}</p>
+              <Button onClick={(event) => pointFolder(event.currentTarget)} size="sm" variant="outline">
+                {t("attention.kinds.no-folder.action")}
+              </Button>
+            </AlertDescription>
           </Alert>
         ) : null}
         <TabsContent value="overview">
           <ProjectOverview
             checks={ownChecks}
             latestRun={latestRun}
+            onPointFolder={pointFolder}
             onSwitchOn={() => switchProject(true)}
             project={project}
             reasons={attention({ checks, projects: [project], runs, tasks })[0]?.reasons ?? []}
@@ -144,6 +158,17 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
           />
         </TabsContent>
       </Tabs>
+
+      <FolderPickerDialog
+        description={t("folders.pointHint")}
+        mode="repository"
+        onChoose={({ path }) => save.mutateAsync((current) => ({ ...current, path }))}
+        onOpenChange={setPointing}
+        open={pointing}
+        ownPath={project.path}
+        returnFocusRef={pointOpener}
+        title={t("folders.point", { name: project.name })}
+      />
 
       {rescanning ? (
         <RescanDialog

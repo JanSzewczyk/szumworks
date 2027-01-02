@@ -201,9 +201,7 @@ export function createFolders({ database, projects, home = homedir() }: FoldersO
         null,
         {
           folder: { label: label(folder), path: folder },
-          folders: entries.sort(
-            (a, b) => Number(a.repository) - Number(b.repository) || a.name.localeCompare(b.name)
-          ),
+          folders: entries.sort((a, b) => Number(a.repository) - Number(b.repository) || a.name.localeCompare(b.name)),
           trail
         }
       ];

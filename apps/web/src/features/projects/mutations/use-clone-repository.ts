@@ -1,12 +1,12 @@
-import type { ScanResult } from "@szumworks/shared/schemas/project";
 import { useMutation } from "@tanstack/react-query";
-import { unwrap } from "~/lib/query-client";
+import { queryClient, unwrap } from "~/lib/query-client";
 import { cloneRepository } from "../api/projects";
+import { projectsFolderQueryOptions } from "../api/query-options";
 
-export function useCloneRepository({ onCloned }: { onCloned(scan: ScanResult): void }) {
-  // react-doctor-disable-next-line react-doctor/query-mutation-missing-invalidation -- writes a folder no query reads
+export function useCloneRepository() {
   return useMutation({
     mutationFn: ({ url, targetPath }: { url: string; targetPath: string }) => unwrap(cloneRepository(url, targetPath)),
-    onSuccess: onCloned
+    /** Also after a failure: the clone may be there while its scan failed. */
+    onSettled: () => queryClient.invalidateQueries({ queryKey: projectsFolderQueryOptions().queryKey })
   });
 }

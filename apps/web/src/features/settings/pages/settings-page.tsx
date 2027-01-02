@@ -4,7 +4,7 @@ import { BotIcon, DatabaseIcon, FactoryIcon, SlidersHorizontalIcon, WorkflowIcon
 import { useTranslation } from "react-i18next";
 
 import { useFactory } from "~/features/factory";
-import { useProfiles } from "~/features/projects";
+import { ProjectsFolderSetting, useProfiles } from "~/features/projects";
 import { useAgentCatalog, useMemberDefaults } from "~/features/team";
 import { AutonomySection } from "../components/autonomy-section";
 import { ContainerSection } from "../components/container-section";
@@ -27,7 +27,7 @@ type SettingsPageProps = {
 };
 
 export function SettingsPage({ group, onGroupChange }: SettingsPageProps) {
-  const { t } = useTranslation("settings");
+  const { t } = useTranslation(["settings", "common"]);
   const status = useSystemStatus();
   const profiles = useProfiles();
   const limits = useMemberDefaults();
@@ -38,10 +38,15 @@ export function SettingsPage({ group, onGroupChange }: SettingsPageProps) {
   const groups = [
     {
       content: (
-        <SettingsSection title={t("groups.general")}>
-          <ThemeRow />
-          <LanguageRow choice={language} />
-        </SettingsSection>
+        <>
+          <SettingsSection title={t("groups.general")}>
+            <ThemeRow />
+            <LanguageRow choice={language} />
+          </SettingsSection>
+          <SettingsSection title={t("common:projects")}>
+            <ProjectsFolderSetting />
+          </SettingsSection>
+        </>
       ),
       icon: SlidersHorizontalIcon,
       value: SettingsGroup.GENERAL

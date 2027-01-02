@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { FormTextAreaField, FormTextField } from "~/components/ui/form-fields";
 import type { ProjectValues } from "../schemas/project-form-values";
+import { FolderField } from "./folder-field";
 import { VariablesField } from "./list-fields";
 
 /** Where the code comes from and how a copy of it is prepared for work. */
@@ -20,7 +21,7 @@ export function RepositoryFields({ control }: { control: Control<ProjectValues, 
         label={t("form.description")}
         name="description"
       />
-      <FormTextField control={control} label={t("common:folder")} name="path" />
+      <FolderField control={control} />
       <FormTextField
         control={control}
         description={t("form.mainBranchHint")}

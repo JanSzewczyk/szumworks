@@ -1,144 +1,38 @@
-import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  FieldGroup
-} from "@szum-tech/design-system";
-import { CloneRequestSchema, ScanRequestSchema, type ScanResult } from "@szumworks/shared/schemas/project";
 import { useNavigate } from "@tanstack/react-router";
-import * as React from "react";
-import { useForm } from "react-hook-form";
-import { useTranslation } from "react-i18next";
-import { FormTextField } from "~/components/ui/form-fields";
-import { SaveError } from "~/components/ui/save-error";
-import { ProjectForm } from "../components/project-form";
+
+import { AddProjectWizard } from "../components/add-project-wizard";
 import { useAddProject } from "../mutations/use-add-project";
 import { useCloneRepository } from "../mutations/use-clone-repository";
+import { useSaveProjectsFolder } from "../mutations/use-save-projects-folder";
 import { useScanRepository } from "../mutations/use-scan-repository";
 import { useProfiles } from "../queries/use-profiles";
+import { useProjectsFolder } from "../queries/use-projects-folder";
+import { ProjectsPage } from "./projects-page";
 
-type SourceFormProps = {
-  onScanned(scan: ScanResult): void;
-};
-
-/** Either a folder on disk or a GitHub repository to clone into a new folder. */
-function SourceForm({ onScanned }: SourceFormProps) {
-  const { t } = useTranslation(["projects", "common"]);
-  const local = useForm({ defaultValues: { path: "" }, resolver: zodResolver(ScanRequestSchema) });
-  const github = useForm({ defaultValues: { targetPath: "", url: "" }, resolver: zodResolver(CloneRequestSchema) });
-  const scan = useScanRepository({ onSuccess: onScanned });
-  const clone = useCloneRepository({ onCloned: onScanned });
-  const busy = scan.isPending || clone.isPending;
-
-  return (
-    <div className="flex flex-col gap-4">
-      <SaveError messages={[scan.error?.message, clone.error?.message]} title={t("new.readFailed")} />
-      <div className="grid items-start gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("new.localTitle")}</CardTitle>
-            <CardDescription>{t("new.localHint")}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form
-              className="flex flex-col gap-4"
-              noValidate
-              onSubmit={(event) =>
-                void local.handleSubmit((values) => {
-                  clone.reset();
-                  scan.mutate(values);
-                })(event)
-              }
-            >
-              <FormTextField
-                control={local.control}
-                label={t("common:path")}
-                name="path"
-                placeholder={t("new.pathPlaceholder")}
-              />
-              <Button className="self-start" disabled={busy} loading={scan.isPending} type="submit">
-                {t("new.scan")}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("new.githubTitle")}</CardTitle>
-            <CardDescription>{t("new.githubHint")}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form
-              className="flex flex-col gap-4"
-              noValidate
-              onSubmit={(event) =>
-                void github.handleSubmit((values) => {
-                  scan.reset();
-                  clone.mutate(values);
-                })(event)
-              }
-            >
-              <FieldGroup>
-                <FormTextField
-                  control={github.control}
-                  label={t("new.address")}
-                  name="url"
-                  placeholder={t("new.addressPlaceholder")}
-                />
-                <FormTextField
-                  control={github.control}
-                  label={t("new.target")}
-                  name="targetPath"
-                  placeholder={t("new.pathPlaceholder")}
-                />
-              </FieldGroup>
-              <Button className="self-start" disabled={busy} loading={clone.isPending} type="submit" variant="outline">
-                {t("new.cloneAndScan")}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
-  );
-}
-
+/** The list of projects with the wizard that adds one open over it. */
 export function NewProjectPage() {
-  const { t } = useTranslation("projects");
   const profiles = useProfiles();
-  const [scan, setScan] = React.useState<ScanResult | null>(null);
+  const folder = useProjectsFolder();
   const navigate = useNavigate();
+  const scan = useScanRepository();
+  const clone = useCloneRepository();
+  const saveFolder = useSaveProjectsFolder();
   const add = useAddProject({
     onAdded: (project) => navigate({ params: { projectId: project.id }, to: "/projects/$projectId" })
   });
 
   return (
     <>
-      <h1 className="text-heading-h1">{t("new.title")}</h1>
-      {scan ? (
-        <>
-          <p className="text-mute">
-            {t("new.proposal", { commit: scan.commit.slice(0, 7), ref: scan.ref })}{" "}
-            {scan.remoteUrl ?? t("new.noOrigin")} {t("new.adjust")}
-          </p>
-          <Button className="self-start" onClick={() => setScan(null)} variant="outline">
-            {t("new.pickAnother")}
-          </Button>
-          <ProjectForm
-            initial={scan.input}
-            key={`${scan.input.path}:${scan.commit}`}
-            onSubmit={add.mutateAsync}
-            profiles={profiles}
-            submitLabel={t("new.submit")}
-          />
-        </>
-      ) : (
-        <SourceForm onScanned={setScan} />
-      )}
+      <ProjectsPage />
+      <AddProjectWizard
+        folder={{ data: folder.data, error: folder.error?.message ?? null }}
+        onAdd={add.mutateAsync}
+        onChooseFolder={saveFolder.mutateAsync}
+        onClone={(url, targetPath) => clone.mutateAsync({ targetPath, url })}
+        onClose={() => void navigate({ to: "/projects" })}
+        onScan={(path, branch) => scan.mutateAsync({ path, ...(branch ? { branch } : {}) })}
+        profiles={profiles}
+      />
     </>
   );
 }
