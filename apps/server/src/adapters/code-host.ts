@@ -21,6 +21,8 @@ export type PullState = (typeof PullState)[keyof typeof PullState];
 
 export type PullRequest = { url: string; state: PullState; ci: CiState; headCommit: string };
 
+export type MergedPull = { headCommit: string; mergeCommit: string; mergedAt: Date };
+
 type NewPullRequest = { repository: string; branch: string; base: string; title: string; body: string };
 
 /** Everything that leaves the machine. An error that is retryable means GitHub could not be reached. */
@@ -31,6 +33,10 @@ export type CodeHost = {
   pullRequest(url: string): Promise<Result<PullRequest>>;
   /** Merges only when the pull request still ends with this commit. */
   merge(repository: string, url: string, commit: string): Promise<Result<true>>;
+  /** What a merged pull request has become, or `null` while it is not merged. */
+  merged(url: string): Promise<Result<MergedPull | null>>;
+  /** Checks of any commit, such as one of the main branch. */
+  commitCi(repository: string, commit: string): Promise<Result<CiState>>;
   deleteBranch(repository: string, branch: string): Promise<void>;
 };
 
@@ -49,6 +55,18 @@ const PullRequestAnswer = z.object({
 });
 
 const FIELDS = "createdAt,headRefOid,state,statusCheckRollup,url";
+
+const MergedAnswer = z.object({
+  headRefOid: z.string(),
+  mergeCommit: z.object({ oid: z.string() }).nullable(),
+  mergedAt: z.string().nullable()
+});
+
+/** The same as in a pull request, but in the words of GitHub's other API. */
+const CheckRunsAnswer = z.object({
+  check_runs: z.array(z.object({ conclusion: z.string().nullable(), status: z.string() }))
+});
+const StatusAnswer = z.object({ statuses: z.array(z.object({ state: z.string() })) });
 
 const MERGE_METHODS = z.object({
   allow_merge_commit: z.boolean().optional(),
@@ -104,6 +122,26 @@ export function createCodeHost({ gh, now = () => Date.now() }: { gh: Gh; now?():
   }
 
   return {
+    async commitCi(repository, commit) {
+      const [runsError, runs] = await ask(
+        ["api", `repos/${repository}/commits/${commit}/check-runs?per_page=100`],
+        CheckRunsAnswer
+      );
+      if (runsError) return [runsError, null];
+      const [statusError, status] = await ask(["api", `repos/${repository}/commits/${commit}/status`], StatusAnswer);
+      if (statusError) return [statusError, null];
+      return [
+        null,
+        ciOf([
+          ...runs.check_runs.map((run) => ({
+            conclusion: run.conclusion?.toUpperCase(),
+            status: run.status.toUpperCase()
+          })),
+          ...status.statuses.map(({ state }) => ({ state: state.toUpperCase() }))
+        ])
+      ];
+    },
+
     async deleteBranch(repository, branch) {
       /** GitHub may have deleted it already. */
       await gh(["api", "--method", "DELETE", `repos/${repository}/git/refs/heads/${branch}`]);
@@ -119,6 +157,16 @@ export function createCodeHost({ gh, now = () => Date.now() }: { gh: Gh; now?():
         "--squash";
       const [mergeError] = await gh(["pr", "merge", url, method, "--match-head-commit", commit]);
       return mergeError ? [classify(mergeError), null] : [null, true];
+    },
+
+    async merged(url) {
+      const [error, answer] = await ask(["pr", "view", url, "--json", "headRefOid,mergeCommit,mergedAt"], MergedAnswer);
+      if (error) return [error, null];
+      const { headRefOid: headCommit, mergeCommit, mergedAt } = answer;
+      return [
+        null,
+        mergeCommit && mergedAt ? { headCommit, mergeCommit: mergeCommit.oid, mergedAt: new Date(mergedAt) } : null
+      ];
     },
 
     async openPullRequest({ repository, branch, base, title, body }) {

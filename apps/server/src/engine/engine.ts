@@ -25,7 +25,7 @@ import {
 import { categorizeServiceError, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
 import { type Task, TaskKind, TaskPriority, TaskState } from "@szumworks/shared/task";
 import i18next from "i18next";
-import { PullState } from "#adapters/code-host";
+import { type PullRequest, PullState } from "#adapters/code-host";
 import { gateSteps } from "#catalog/gate";
 import { git, resolveBranch } from "#catalog/git";
 import { holdError, isIdea, isPublishing, limitReached, startOfDay } from "#engine/admission";
@@ -444,6 +444,12 @@ export function createEngine(options: EngineOptions) {
     return saved;
   }
 
+  /** A pull request that ends with another commit than the published one has been changed by hand. */
+  function merged(run: RunRow, { headCommit }: PullRequest): Promise<RunRow> {
+    runs.saveOutcome(run.id, { isEdited: headCommit !== run.publishedCommit });
+    return finish(run, RunStatus.MERGED);
+  }
+
   /** Follows a pull request, also when the user merges or closes it on GitHub. */
   async function follow(run: RunRow): Promise<void> {
     if (!run.prUrl) return;
@@ -459,7 +465,8 @@ export function createEngine(options: EngineOptions) {
       if (pull.ci !== current.ci) runs.update(run.id, { ci: pull.ci });
       return;
     }
-    await finish(current, pull.state === PullState.MERGED ? RunStatus.MERGED : RunStatus.CLOSED);
+    if (pull.state === PullState.MERGED) await merged(current, pull);
+    else await finish(current, RunStatus.CLOSED);
   }
 
   async function look(): Promise<void> {
@@ -730,6 +737,7 @@ export function createEngine(options: EngineOptions) {
               ? holdOf({ flow: run.flow, projectId: run.projectId, runId: run.id })
               : null,
           notes: runs.notes(runId),
+          outcome: runs.outcome(runId),
           questions: runs.questions(runId),
           repository: project ? repositorySlug(project.remoteUrl) : null,
           run: runs.toRun(run),
@@ -784,10 +792,10 @@ export function createEngine(options: EngineOptions) {
       const waitingMs = Math.max(0, now().getTime() - publishedAt.getTime());
       const stepId = runs.steps(runId).at(-1)?.id ?? null;
       runs.addDecision(runId, { kind: DecisionKind.MERGE, reason: "", reviewMs: 0, stepId, waitingMs });
-      const merged = await finish(runs.update(runId, { ci: pull.ci }), RunStatus.MERGED);
+      const saved = await merged(runs.update(runId, { ci: pull.ci }), pull);
       await codeHost.deleteBranch(repository, run.branch);
       if (project) await git(project.path, ["branch", "--delete", "--remotes", `origin/${run.branch}`]);
-      return [null, runs.toRun(merged)];
+      return [null, runs.toRun(saved)];
     },
 
     /** Goes on with the runs a previous server left. Call once, when no other server uses the data folder. */
