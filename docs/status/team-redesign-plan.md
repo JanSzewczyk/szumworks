@@ -74,7 +74,7 @@ numbered sections below.
 | 4 | `PriorityIcon` on the task list and the dashboard; priority in `WaitingTaskSchema`; priorities of checks in `shared` | 5 | [44](https://github.com/JanSzewczyk/szumworks/pull/44) |
 | 5 | Foreman page with the overview and the factory switch; the dashboard only shows the state | 5 | [46](https://github.com/JanSzewczyk/szumworks/pull/46) |
 | 6 | Foreman, tab "Configuration": limits and unattended work, moved from Settings | 5 | [48](https://github.com/JanSzewczyk/szumworks/pull/48) |
-| 7 | Foreman configuration: table of projects and the project dialog; recurring work read-only elsewhere | 5 | |
+| 7 | Foreman configuration: table of projects and the project dialog; recurring work read-only elsewhere | 5 | [49](https://github.com/JanSzewczyk/szumworks/pull/49) |
 | 8 | Guard page with the overview; a waiting check is shown as waiting | 6 | |
 | 9 | Guard, tab "Configuration": table of projects and the project dialog; checks read-only elsewhere | 6 | |
 | 10 | `/team` is the global list of agents and built-ins | 3 | |
