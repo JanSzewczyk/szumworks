@@ -2,11 +2,24 @@
   "addFirst": "Add your first project",
   "blocked": "Blocked",
   "emptyHint": "Projects that need your attention show up here.",
+  "factory": {
+    "cost": "{{cost}} today",
+    "costOfBudget": "{{cost}} of {{budget}} today",
+    "limits": "Limits",
+    "off": "Nothing new starts by itself. Runs under way finish and wait for your decision.",
+    "on": "Takes tasks from Ready by itself and keeps up the recurring work.",
+    "setBudget": "Set a budget",
+    "title": "Factory"
+  },
   "gateFails": "The gate fails",
   "guardOff": "The Guard is off in every project",
   "guardOffHint": "<teamLink>Switch it on in the Team tab</teamLink> so that problems report themselves.",
   "noFolder": "The project folder is missing",
   "nothingWaits": "Nothing is waiting for you",
+  "ready": {
+    "next": "starts at the next opportunity",
+    "title": "Waiting to start"
+  },
   "review": "In review",
   "runs": {
     "blocked": "Run blocked: {{title}}",

@@ -2,11 +2,24 @@
   "addFirst": "Dodaj pierwszy projekt",
   "blocked": "Zablokowane",
   "emptyHint": "Tu pojawią się projekty, które wymagają uwagi.",
+  "factory": {
+    "cost": "Dziś {{cost}}",
+    "costOfBudget": "Dziś {{cost}} z {{budget}}",
+    "limits": "Limity",
+    "off": "Nic nowego nie ruszy samo. Trwające przebiegi kończą pracę i czekają na Twoją decyzję.",
+    "on": "Sama bierze zadania z kolumny Gotowe i pilnuje prac cyklicznych.",
+    "setBudget": "Ustaw budżet",
+    "title": "Fabryka"
+  },
   "gateFails": "Bramka nie przechodzi",
   "guardOff": "Strażnik jest wyłączony we wszystkich projektach",
   "guardOffHint": "<teamLink>Włącz go w zakładce Zespół</teamLink>, żeby problemy zgłaszały się same.",
   "noFolder": "Nie ma folderu projektu",
   "nothingWaits": "Nic na Ciebie nie czeka",
+  "ready": {
+    "next": "ruszy przy najbliższej okazji",
+    "title": "Czeka na start"
+  },
   "review": "Do przeglądu",
   "runs": {
     "blocked": "Przebieg zablokowany: {{title}}",

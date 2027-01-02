@@ -1,7 +1,8 @@
 import {
+  FLOW_STEPS,
   type ReviewNote,
-  RUN_STEPS,
   type RunDetails,
+  type RunFlow,
   type RunStep,
   RunStepKind,
   RunStepStatus
@@ -16,21 +17,26 @@ export type StepView = {
   attempts: Array<RunStep>;
 };
 
-function statusOf(kind: RunStepKind, attempts: Array<RunStep>, current: RunStep | undefined): StepView["status"] {
+function statusOf(
+  kind: RunStepKind,
+  attempts: Array<RunStep>,
+  { current, order }: { current: RunStep | undefined; order: ReadonlyArray<RunStepKind> }
+): StepView["status"] {
   const last = attempts.at(-1);
   if (!current) return "pending";
-  const order = RUN_STEPS.indexOf(kind) - RUN_STEPS.indexOf(current.kind);
+  const distance = order.indexOf(kind) - order.indexOf(current.kind);
   /** A round of fixes goes back to the gate, so the fixes stand after the step that runs now. */
-  if (order > 0 && !(kind === RunStepKind.FIXES && last && last.round === current.round)) return "pending";
+  if (distance > 0 && !(kind === RunStepKind.FIXES && last && last.round === current.round)) return "pending";
   return last?.status ?? RunStepStatus.SKIPPED;
 }
 
-/** The nine steps with what has happened in each, in the order they are shown. */
-export function stepViews(steps: Array<RunStep>): Array<StepView> {
+/** The steps of the run's flow with what has happened in each, in the order they are shown. */
+export function stepViews(steps: Array<RunStep>, flow: RunFlow): Array<StepView> {
   const current = steps.at(-1);
-  return RUN_STEPS.map((kind) => {
+  const order = FLOW_STEPS[flow];
+  return order.map((kind) => {
     const attempts = steps.filter((step) => step.kind === kind);
-    return { attempts, kind, status: statusOf(kind, attempts, current) };
+    return { attempts, kind, status: statusOf(kind, attempts, { current, order }) };
   });
 }
 

@@ -1,6 +1,7 @@
 {
   "addMember": "Dodaj członka",
   "addTemplate": "Dodaj wzorzec",
+  "addTriage": "Dodaj selekcjonera zgłoszeń",
   "base": "Podstawa",
   "baseKind": "Rodzaj podstawy",
   "baseKinds": {
@@ -26,6 +27,17 @@
   "enabled": "Włączony",
   "firstProject": "Najpierw dodaj projekt",
   "firstProjectHint": "Zespół składa się dla projektu, na podstawie jego modułów.",
+  "foreman": {
+    "changeLimits": "Limity fabryki",
+    "enabled": "Projekt włączony",
+    "factoryOff": "Fabryka jest wyłączona na pulpicie, więc nic nie ruszy samo.",
+    "hint": "Wbudowany, nie używa modelu. Uruchamia gotowe zadania i prace cykliczne.",
+    "initials": "BR",
+    "limits": "W tym projekcie: przebiegi naraz {{runs}}, zmiany do Twojej decyzji {{reviews}}.",
+    "projectOff": "Projekt jest wyłączony: nic nowego nie ruszy, kontrole Strażnika też stoją. Trwające przebiegi kończą pracę i czekają na Twoją decyzję.",
+    "reportsOnly": "{{line}} (tylko raporty)",
+    "title": "Brygadzista"
+  },
   "goneModule": "{{path}} (nie ma go już w projekcie)",
   "guard": {
     "enabled": "Strażnik włączony",
@@ -43,7 +55,7 @@
   "none": "Projekt nie ma zespołu",
   "noneHint": "Przyjmij propozycję z technologii modułów albo dodawaj po jednym.",
   "noProposal": "Profile modułów nie mają domyślnego zespołu",
-  "noRuns": "Brak. Członkowie zaczną pracować w etapie 3.",
+  "noRuns": "Przebiegi i ich koszt są na stronie Przebiegi.",
   "noTemplate": "Bez wzorca",
   "off": "Wyłączony",
   "origins": {

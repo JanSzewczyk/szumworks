@@ -1,14 +1,16 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@szum-tech/design-system";
 import { useIsMobile } from "@szum-tech/design-system/hooks";
 import type { AgentCatalog } from "@szumworks/shared/agent-catalog";
+import type { FactoryState } from "@szumworks/shared/factory";
 import type { Language } from "@szumworks/shared/i18n/language";
 import type { Profile } from "@szumworks/shared/profile";
 import type { SystemStatus } from "@szumworks/shared/system-status";
 import type { Limits } from "@szumworks/shared/team";
-import { BotIcon, DatabaseIcon, SlidersHorizontalIcon } from "lucide-react";
+import { BotIcon, DatabaseIcon, FactoryIcon, SlidersHorizontalIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { DataSection } from "./data-section";
+import { FactorySection } from "./factory-section";
 import { LanguageRow } from "./language-row";
 import { LimitsSection } from "./limits-section";
 import { ProfilesSection } from "./profiles-section";
@@ -21,6 +23,7 @@ type SettingsPageProps = {
   status: SystemStatus;
   profiles: Array<Profile>;
   limits: Limits;
+  factory: FactoryState;
   catalog: AgentCatalog;
   /** `null` follows the browser. */
   language: Language | null;
@@ -28,7 +31,16 @@ type SettingsPageProps = {
   onGroupChange(group: SettingsGroup): void;
 };
 
-export function SettingsPage({ status, profiles, limits, catalog, language, group, onGroupChange }: SettingsPageProps) {
+export function SettingsPage({
+  status,
+  profiles,
+  limits,
+  factory,
+  catalog,
+  language,
+  group,
+  onGroupChange
+}: SettingsPageProps) {
   const { t } = useTranslation("settings");
   const isMobile = useIsMobile();
   const groups = [
@@ -42,6 +54,7 @@ export function SettingsPage({ status, profiles, limits, catalog, language, grou
       icon: SlidersHorizontalIcon,
       value: SettingsGroup.GENERAL
     },
+    { content: <FactorySection factory={factory} />, icon: FactoryIcon, value: SettingsGroup.FACTORY },
     {
       content: (
         <>

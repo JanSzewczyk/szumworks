@@ -37,6 +37,8 @@
   "discard": {
     "hint": "Gałąź i kopia robocza znikną, a zadanie wróci do Pomysłów. Zapis przebiegu zostanie.",
     "label": "Odrzuć",
+    "reportHint": "Zapis przebiegu zostanie.",
+    "reportTitle": "Zamknąć ten przebieg?",
     "title": "Odrzucić tę zmianę?"
   },
   "failures": {
@@ -44,6 +46,7 @@
     "agent-failed": "Agent zakończył pracę błędem",
     "baseline-red": "Bramka nie przechodzi jeszcze przed zmianą",
     "cost-limit": "Przekroczono limit kosztu",
+    "github-failed": "Nie udało się odczytać danych z GitHuba",
     "internal": "Błąd Szumworks",
     "invalid-result": "Agent nie zwrócił poprawnego wyniku",
     "no-changes": "Agent niczego nie zmienił",
@@ -59,7 +62,9 @@
   "finished": {
     "closed": "Pull request zamknięto na GitHubie bez scalenia. Zadanie wróciło do Pomysłów.",
     "discarded": "Zmiana została odrzucona. Zadanie wróciło do Pomysłów.",
-    "merged": "Zmiana jest w gałęzi głównej."
+    "merged": "Zmiana jest w gałęzi głównej.",
+    "reportDiscarded": "Przebieg został zamknięty bez raportu.",
+    "reported": "Przebieg skończył się raportem i niczego nie zmienił w kodzie."
   },
   "halted": {
     "blocked": "Przebieg nie może iść dalej",
@@ -67,6 +72,17 @@
     "retry": "Ponów",
     "stopped": "Przebieg zatrzymany",
     "stoppedHint": "Ponowienie zacznie od przerwanego kroku."
+  },
+  "holds": {
+    "budget": "Dzienny budżet jest wyczerpany.",
+    "factory-off": "Fabryka jest wyłączona.",
+    "gate-not-green": "Bramka projektu nie jest zielona.",
+    "line-off": "Linia pracy jest wyłączona albo tylko raportuje.",
+    "project-off": "Projekt jest wyłączony.",
+    "project-runs": "W tym projekcie trwa już tyle przebiegów, na ile pozwala limit.",
+    "refused": "Zadanie nie mogło wystartować.",
+    "reviews": "Na Twoją decyzję czeka już tyle zmian z tego projektu, na ile pozwala limit.",
+    "runs": "Trwa już tyle przebiegów, na ile pozwala limit fabryki."
   },
   "log": {
     "earlier": "Wcześniejsze wpisy",
@@ -97,6 +113,7 @@
     "limit": "Limit subskrypcji Claude się wyczerpał",
     "limitHint": "Przebieg ruszy dalej, gdy limit się odnowi.",
     "now": "Spróbuj teraz",
+    "slot": "Przebieg czeka na wolne miejsce i ruszy sam",
     "until": "Przebieg ruszy sam {{time}}."
   },
   "project": "Projekt",
@@ -126,6 +143,16 @@
     "send": "Wyślij odpowiedź",
     "title": "Zespół ma pytanie"
   },
+  "report": {
+    "cards": "Propozycje w Pomysłach",
+    "none": "Nie ma jeszcze raportu.",
+    "removed": "{{title}} (usunięte)",
+    "severity": {
+      "blocking": "Ważne",
+      "minor": "Drobne"
+    },
+    "title": "Raport"
+  },
   "reverted": "Cofnięto zmiany w plikach, których ten członek zespołu nie może zmieniać",
   "startedAt": "Start",
   "starting": "Przebieg się zaczyna",
@@ -136,12 +163,14 @@
     "discarded": "Odrzucony",
     "merged": "Scalony",
     "published": "PR otwarty",
+    "reported": "Raport",
     "running": "Trwa",
     "stopped": "Zatrzymany",
     "waiting-answer": "Czeka na odpowiedź",
     "waiting-decision": "Czeka na decyzję",
     "waiting-github": "Czeka na GitHuba",
-    "waiting-limit": "Czeka na limit"
+    "waiting-limit": "Czeka na limit",
+    "waiting-slot": "Czeka na miejsce"
   },
   "step": "Krok",
   "stepStatus": {
@@ -161,6 +190,7 @@
     "gate": "Bramka",
     "prepare": "Przygotowanie",
     "publish": "Publikacja",
+    "report": "Raport",
     "review": "Recenzja",
     "tests": "Testy"
   },

@@ -70,11 +70,18 @@ const dashboardRoute = createRoute({
     const { data: projects } = useSuspenseQuery({ ...queries.projects(), ...live(REFRESH_MS) });
     const { data: tasks } = useSuspenseQuery({ ...queries.tasks(), ...live(REFRESH_MS) });
     const { data: checks } = useSuspenseQuery({ ...queries.checks(), ...live(REFRESH_MS) });
-    return <DashboardPage checks={checks} projects={projects} runs={useRuns()} tasks={tasks} />;
+    const { data: factory } = useSuspenseQuery({ ...queries.factory(), ...live(RUN_OPEN_MS) });
+    return <DashboardPage checks={checks} factory={factory} projects={projects} runs={useRuns()} tasks={tasks} />;
   },
   getParentRoute: () => rootRoute,
   loader: () =>
-    Promise.all([load(queries.projects()), load(queries.tasks()), load(queries.checks()), load(queries.runs())]),
+    Promise.all([
+      load(queries.projects()),
+      load(queries.tasks()),
+      load(queries.checks()),
+      load(queries.runs()),
+      load(queries.factory())
+    ]),
   path: "/dashboard"
 });
 
@@ -155,10 +162,18 @@ const scheduleRoute = createRoute({
       refetchOnWindowFocus: true
     });
     const { data: projects } = useSuspenseQuery({ ...queries.projects(), ...live(REFRESH_MS) });
-    return <SchedulePage checks={checks} projects={projects} />;
+    const { data: routines } = useSuspenseQuery({ ...queries.routines(), ...live(REFRESH_MS) });
+    const members = useQueries({
+      combine: (results) => results.flatMap((result) => result.data ?? []),
+      queries: projects.map((project) => queries.team(project.id))
+    });
+    return <SchedulePage checks={checks} members={members} projects={projects} routines={routines} />;
   },
   getParentRoute: () => rootRoute,
-  loader: () => Promise.all([load(queries.projects()), load(queries.checks())]),
+  loader: async () => {
+    const [projects] = await Promise.all([load(queries.projects()), load(queries.checks()), load(queries.routines())]);
+    await Promise.all(projects.map((project) => load(queries.team(project.id))));
+  },
   path: "/schedule"
 });
 
@@ -215,11 +230,13 @@ const projectTeamRoute = createRoute({
     const { data: members } = useSuspenseQuery(queries.team(projectId));
     const { data: templates } = useSuspenseQuery(queries.templates());
     const { data: checks } = useSuspenseQuery(queries.checks());
+    const { data: factory } = useSuspenseQuery(queries.factory());
     const project = projects.find((item) => item.id === projectId);
     if (!project) return <PageNotFound data={t("noProject")} />;
     return (
       <TeamPage
         checks={checks.filter((check) => check.projectId === projectId)}
+        factory={factory}
         key={project.id}
         members={members}
         project={project}
@@ -234,7 +251,8 @@ const projectTeamRoute = createRoute({
       load(queries.projects()),
       load(queries.team(params.projectId)),
       load(queries.templates()),
-      load(queries.checks())
+      load(queries.checks()),
+      load(queries.factory())
     ]),
   path: "/team/$projectId"
 });
@@ -327,10 +345,12 @@ const settingsRoute = createRoute({
     const { data: limits } = useSuspenseQuery(queries.memberDefaults());
     const { data: catalog } = useSuspenseQuery(queries.catalog());
     const { data: language } = useSuspenseQuery(queries.language());
+    const { data: factory } = useSuspenseQuery(queries.factory());
     const navigate = settingsRoute.useNavigate();
     return (
       <SettingsPage
         catalog={catalog}
+        factory={factory}
         group={parseSettingsGroup(settingsRoute.useSearch().group)}
         language={language.language}
         limits={limits}
@@ -347,7 +367,8 @@ const settingsRoute = createRoute({
       load(queries.profiles()),
       load(queries.memberDefaults()),
       load(queries.catalog()),
-      load(queries.language())
+      load(queries.language()),
+      load(queries.factory())
     ]),
   path: "/settings",
   validateSearch: (search: Record<string, unknown>): { group?: SettingsGroup } =>

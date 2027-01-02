@@ -8,8 +8,24 @@
     "none": "none",
     "title": "Data and backups"
   },
+  "factory": {
+    "budget": "Daily budget (USD)",
+    "budgetHint": "Leave it empty for no budget. After 10 runs an amount is suggested here. The budget holds back new runs while those under way finish, so a day can cost a little more.",
+    "budgetSuggested": "Suggested from the costs so far: {{amount}}. The budget holds back new runs while those under way finish, so a day can cost a little more.",
+    "hint": "They apply to runs you start by hand too.",
+    "projectRuns": "Runs at once in a project",
+    "reviews": "Changes waiting for you in a project",
+    "reviewsHint": "Changes under way count too. At this limit the project starts no new ones.",
+    "rounds": "Rounds of fixes",
+    "roundsHint": "How many times the team fixes a change before it asks you.",
+    "runs": "Runs at once in the whole factory",
+    "save": "Save limits",
+    "saved": "Limits saved",
+    "title": "Factory limits"
+  },
   "groups": {
     "data": "Data",
+    "factory": "Factory",
     "general": "General",
     "team": "Team and agents"
   },

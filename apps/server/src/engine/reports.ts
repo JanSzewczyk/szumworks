@@ -70,7 +70,7 @@ type Source = TriageSource & {
 };
 
 /** The user approves what they see, so nothing may hide in a card: no comments, no invisible characters. */
-export function visibleText(text: string, limit: number): string {
+function visibleText(text: string, limit: number): string {
   return text
     .replace(/<!--[\s\S]*?(?:-->|$)/g, "")
     .replace(/[\p{Cf}\p{Co}\p{Cn}]/gu, "")
@@ -94,7 +94,7 @@ export type ReportWork = {
   save(run: { id: string; projectId: string }, drafts: ReadonlyArray<Draft>, folder: string): number;
 };
 
-export type Reports = ReturnType<typeof createReports>;
+type Reports = ReturnType<typeof createReports>;
 
 /** What each routine that reports looks at, and what becomes of its proposals. */
 export function createReports({ gh, routines, tasks }: { gh: Gh; routines: RoutineRepository; tasks: TaskRepository }) {

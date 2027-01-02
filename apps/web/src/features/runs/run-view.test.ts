@@ -27,11 +27,11 @@ function judged(...criteria: Array<[criterion: number, met: boolean]>): RunStep[
 }
 
 function statuses(steps: Array<RunStep>): Record<string, string> {
-  return Object.fromEntries(stepViews(steps).map(({ kind, status }) => [kind, status]));
+  return Object.fromEntries(stepViews(steps, "task").map(({ kind, status }) => [kind, status]));
 }
 
 test("a run that has not started has all nine steps ahead", () => {
-  const views = stepViews([]);
+  const views = stepViews([], "task");
 
   expect(views).toHaveLength(9);
   expect(new Set(views.map(({ status }) => status))).toEqual(new Set(["pending"]));
@@ -61,7 +61,7 @@ test("after a round of fixes the gate runs again and the review is ahead again",
   ];
 
   expect(statuses(steps)).toMatchObject({ fixes: "passed", gate: "running", review: "pending" });
-  expect(stepViews(steps).find(({ kind }) => kind === "gate")?.attempts).toHaveLength(2);
+  expect(stepViews(steps, "task").find(({ kind }) => kind === "gate")?.attempts).toHaveLength(2);
 });
 
 test("one member who finds a criterion not met outweighs the others", () => {
@@ -92,4 +92,11 @@ test("notes of an earlier review are set apart also when the last one has none",
   const notes = [{ id: 1, stepId: "review-0" }] as RunDetails["notes"];
 
   expect(splitNotes({ notes, steps })).toEqual({ current: [], earlier: notes });
+});
+
+test("a run that only reports shows the steps of its own flow", () => {
+  expect(stepViews([step("report")], "repository").map(({ kind, status }) => [kind, status])).toEqual([
+    ["report", "passed"]
+  ]);
+  expect(stepViews([], "dependencies").map(({ kind }) => kind)).not.toContain("tests");
 });

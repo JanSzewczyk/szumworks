@@ -76,7 +76,7 @@ export function TextAreaField({ label, onValueChange, description, error, ...con
   );
 }
 
-type NumberFieldProps = Pick<TextFieldProps, "label" | "error" | "name" | "onBlur" | "ref"> &
+type NumberFieldProps = Pick<TextFieldProps, "description" | "label" | "error" | "name" | "onBlur" | "ref"> &
   RowProps & {
     value: number;
     /** `NaN` while the text is not a number. */

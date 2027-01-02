@@ -16,7 +16,7 @@ import {
 } from "@szum-tech/design-system";
 import { cn } from "@szum-tech/design-system/utils";
 import { formatDateTime } from "@szumworks/shared/i18n/language";
-import { type RunEvent, type RunStep, RunStepKind, RunStepStatus } from "@szumworks/shared/run";
+import { type RunEvent, type RunFlow, type RunStep, RunStepKind, RunStepStatus } from "@szumworks/shared/run";
 import { CheckIcon, CircleAlertIcon, ClockIcon, MinusIcon, PauseIcon, XIcon } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
@@ -99,15 +99,16 @@ function Attempt({ step, events, numbered }: AttemptProps) {
 }
 
 type StepsTabProps = {
+  flow: RunFlow;
   steps: Array<RunStep>;
   log: Array<RunEvent>;
 };
 
 /** What happened step by step. It shows the step that runs now until the user picks another one. */
-export function StepsTab({ steps, log }: StepsTabProps) {
+export function StepsTab({ flow, steps, log }: StepsTabProps) {
   const { t } = useTranslation("runs");
   const [picked, setPicked] = React.useState<string | null>(null);
-  const views = stepViews(steps);
+  const views = stepViews(steps, flow);
   /** A decision has nothing to show here. */
   const latest = steps.findLast((step) => step.kind !== RunStepKind.DECISION);
 

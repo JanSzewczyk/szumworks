@@ -1,4 +1,6 @@
 {
+  "addMember": "Dodaj członka zespołu",
+  "byRole": "Według roli",
   "check": "Kontrola",
   "checks": {
     "ci": "Czerwone CI na głównej gałęzi",
@@ -6,6 +8,13 @@
     "gate": "Bramka na świeżej głównej gałęzi",
     "names": "Nieaktualne nazwy agentów",
     "security": "Alerty bezpieczeństwa"
+  },
+  "days": {
+    "1": "Codziennie",
+    "7": "Co tydzień",
+    "14": "Co 2 tygodnie",
+    "30": "Co miesiąc",
+    "91": "Co kwartał"
   },
   "emptyHint": "Kontrole pojawią się po dodaniu projektu.",
   "enabled": "Włączona",
@@ -19,8 +28,11 @@
     "10080": "Raz w tygodniu"
   },
   "lastRun": "Ostatni start",
+  "member": "Kto",
+  "memberLabel": "Kto: {{label}}",
   "never": "Jeszcze nie było",
   "next": "następny {{time}}",
+  "noModel": "Szumworks, bez modelu",
   "off": "wyłączona",
   "openTask": "Otwórz zadanie",
   "outcomes": {
@@ -30,6 +42,29 @@
   },
   "projectOff": "Projekt jest wyłączony, więc kontrole nie ruszają same.",
   "result": "Wynik",
+  "routine": "Praca cykliczna",
+  "routines": {
+    "coverage": {
+      "result": "Do 5 propozycji w Pomysłach",
+      "title": "Luki w testach"
+    },
+    "dead-code": {
+      "result": "Propozycja usunięcia w Pomysłach",
+      "title": "Martwy kod"
+    },
+    "dependencies": {
+      "result": "Zmiana do zatwierdzenia",
+      "title": "Aktualizacja zależności"
+    },
+    "repository": {
+      "result": "Raport bez zmian",
+      "title": "Ustawienia repozytorium"
+    },
+    "triage": {
+      "result": "Issue i wyniki kontroli jako Pomysły",
+      "title": "Selekcja zgłoszeń"
+    }
+  },
   "runNow": "Uruchom teraz",
   "runNowLabel": "Uruchom teraz: {{label}}",
   "title": "Harmonogram"

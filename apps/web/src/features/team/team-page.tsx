@@ -17,18 +17,21 @@ import {
   toast
 } from "@szum-tech/design-system";
 import type { Check } from "@szumworks/shared/check";
+import type { FactoryState, Service } from "@szumworks/shared/factory";
 import type { Project } from "@szumworks/shared/project";
-import type { Member, Template } from "@szumworks/shared/team";
+import { type Member, MemberRole, type Template } from "@szumworks/shared/team";
 import { useMutation } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import i18next from "i18next";
 import { CircleAlertIcon, PlusIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { setService } from "~/api/factory";
 import { queries, queryClient, unwrap } from "~/api/queries";
-import { proposeTeam } from "~/api/team";
+import { addTriage, proposeTeam } from "~/api/team";
 import { SelectField } from "~/components/select-field";
 
 import { coverageProblems } from "./coverage";
+import { ForemanCard } from "./foreman-card";
 import { GuardCard } from "./guard-card";
 import { MemberCard } from "./member-card";
 
@@ -93,9 +96,10 @@ type TeamPageProps = {
   templates: Array<Template>;
   /** Checks of this project. */
   checks: Array<Check>;
+  factory: FactoryState;
 };
 
-export function TeamPage({ projects, project, members, templates, checks }: TeamPageProps) {
+export function TeamPage({ projects, project, members, templates, checks, factory }: TeamPageProps) {
   const { t } = useTranslation(["team", "common"]);
   const navigate = useNavigate();
   const problems = members.length > 0 ? coverageProblems(project.modules, members) : [];
@@ -111,6 +115,26 @@ export function TeamPage({ projects, project, members, templates, checks }: Team
     onSuccess(proposed) {
       if (proposed.length === 0) toast.info(t("noProposal"));
     }
+  });
+
+  const triage = useMutation({
+    mutationFn: () => unwrap(addTriage(project.id)),
+    onError: (error) => toast.error(error.message),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: queries.team(project.id).queryKey }),
+        queryClient.invalidateQueries({ queryKey: queries.templates().queryKey })
+      ])
+  });
+
+  const serve = useMutation({
+    mutationFn: (service: Service) => unwrap(setService(project.id, service)),
+    onError: (error) => toast.error(error.message),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: queries.projects().queryKey }),
+        queryClient.invalidateQueries({ queryKey: queries.factory().queryKey })
+      ])
   });
 
   const addMember = (
@@ -173,11 +197,26 @@ export function TeamPage({ projects, project, members, templates, checks }: Team
               <MemberCard key={member.id} member={member} scope={scopeLabel(project, member)} />
             ))}
           </div>
-          <div>{addMember}</div>
+          <div className="flex flex-wrap gap-2">
+            {addMember}
+            {members.some((member) => member.settings.role === MemberRole.SPECIALIST) ? null : (
+              <Button loading={triage.isPending} onClick={() => triage.mutate()} variant="outline">
+                {t("addTriage")}
+              </Button>
+            )}
+          </div>
         </>
       )}
 
-      <GuardCard checks={checks} projectId={project.id} />
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        <ForemanCard
+          factory={factory}
+          onChange={(service) => serve.mutate(service)}
+          pending={serve.isPending}
+          project={project}
+        />
+        <GuardCard checks={checks} projectId={project.id} />
+      </div>
 
       <Templates templates={templates} />
     </>

@@ -5,6 +5,7 @@ import { focusManager, QueryClient, queryOptions } from "@tanstack/react-query";
 import { getBoard, getTaskCard } from "./board";
 import { listChecks } from "./checks";
 import { getClaudeUsage } from "./claude-usage";
+import { getFactory, listRoutines } from "./factory";
 import { getIdentity } from "./identity";
 import { getLanguageSetting } from "./language";
 import { getProject, listProfiles, listProjects } from "./projects";
@@ -65,6 +66,7 @@ export const queries = {
   /** `isExtra`: a failed refresh says nothing about the page, so `StaleNotice` skips it. */
   claudeUsage: () =>
     queryOptions({ meta: { isExtra: true }, queryFn: () => unwrap(getClaudeUsage()), queryKey: ["claude-usage"] }),
+  factory: () => queryOptions({ queryFn: () => unwrap(getFactory()), queryKey: ["factory"] }),
   identity: () => queryOptions({ queryFn: () => unwrap(getIdentity()), queryKey: ["identity"] }),
   language: () => queryOptions({ queryFn: () => unwrap(getLanguageSetting()), queryKey: ["language"] }),
   memberDefaults: () => queryOptions({ queryFn: () => unwrap(getMemberDefaults()), queryKey: ["member-defaults"] }),
@@ -72,6 +74,7 @@ export const queries = {
   profiles: () => queryOptions({ queryFn: () => unwrap(listProfiles()), queryKey: ["profiles"] }),
   project: (id: string) => queryOptions({ queryFn: () => unwrap(getProject(id)), queryKey: ["projects", id] }),
   projects: () => queryOptions({ queryFn: () => unwrap(listProjects()), queryKey: ["projects"] }),
+  routines: () => queryOptions({ queryFn: () => unwrap(listRoutines()), queryKey: ["routines"] }),
   run: (id: string) => queryOptions({ queryFn: () => unwrap(getRun(id)), queryKey: ["runs", id] }),
   /** Keyed by the commit: every step that saves its work makes a new diff. */
   runDiff: ({ id, headCommit }: Run) =>

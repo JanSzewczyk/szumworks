@@ -1,5 +1,6 @@
 export const SettingsGroup = {
   DATA: "data",
+  FACTORY: "factory",
   GENERAL: "general",
   TEAM: "team"
 } as const;

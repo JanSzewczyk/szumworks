@@ -37,6 +37,8 @@
   "discard": {
     "hint": "The branch and the working copy are removed and the task goes back to Ideas. The record of the run stays.",
     "label": "Discard",
+    "reportHint": "The record of the run stays.",
+    "reportTitle": "Close this run?",
     "title": "Discard this change?"
   },
   "failures": {
@@ -44,6 +46,7 @@
     "agent-failed": "The agent ended with an error",
     "baseline-red": "The gate fails even before the change",
     "cost-limit": "The cost limit was exceeded",
+    "github-failed": "GitHub's data could not be read",
     "internal": "Szumworks error",
     "invalid-result": "The agent did not return a valid result",
     "no-changes": "The agent changed nothing",
@@ -59,7 +62,9 @@
   "finished": {
     "closed": "The pull request was closed on GitHub without merging. The task is back in Ideas.",
     "discarded": "The change was discarded. The task is back in Ideas.",
-    "merged": "The change is in the main branch."
+    "merged": "The change is in the main branch.",
+    "reportDiscarded": "The run was closed without a report.",
+    "reported": "The run ended with a report and changed nothing in the code."
   },
   "halted": {
     "blocked": "The run cannot go on",
@@ -67,6 +72,17 @@
     "retry": "Retry",
     "stopped": "The run is stopped",
     "stoppedHint": "Retrying starts from the interrupted step."
+  },
+  "holds": {
+    "budget": "The daily budget is used up.",
+    "factory-off": "The factory is off.",
+    "gate-not-green": "The project's gate is not green.",
+    "line-off": "The line of work is off or only reports.",
+    "project-off": "The project is off.",
+    "project-runs": "This project already has as many runs under way as its limit allows.",
+    "refused": "The task could not start.",
+    "reviews": "As many changes of this project as the limit allows already wait for your decision.",
+    "runs": "As many runs as the factory's limit allows are already under way."
   },
   "log": {
     "earlier": "Earlier lines",
@@ -97,6 +113,7 @@
     "limit": "The Claude subscription limit is used up",
     "limitHint": "The run goes on when the limit renews.",
     "now": "Try now",
+    "slot": "The run waits for a free place and goes on by itself",
     "until": "The run goes on by itself {{time}}."
   },
   "project": "Project",
@@ -126,6 +143,16 @@
     "send": "Send the answer",
     "title": "The team has a question"
   },
+  "report": {
+    "cards": "Proposals in Ideas",
+    "none": "There is no report yet.",
+    "removed": "{{title}} (removed)",
+    "severity": {
+      "blocking": "Important",
+      "minor": "Minor"
+    },
+    "title": "Report"
+  },
   "reverted": "Changes to files this team member may not change were undone",
   "startedAt": "Started",
   "starting": "The run is starting",
@@ -136,12 +163,14 @@
     "discarded": "Discarded",
     "merged": "Merged",
     "published": "PR open",
+    "reported": "Report",
     "running": "Running",
     "stopped": "Stopped",
     "waiting-answer": "Waiting for an answer",
     "waiting-decision": "Waiting for a decision",
     "waiting-github": "Waiting for GitHub",
-    "waiting-limit": "Waiting for the limit"
+    "waiting-limit": "Waiting for the limit",
+    "waiting-slot": "Waiting for a place"
   },
   "step": "Step",
   "stepStatus": {
@@ -161,6 +190,7 @@
     "gate": "Gate",
     "prepare": "Preparation",
     "publish": "Publishing",
+    "report": "Report",
     "review": "Review",
     "tests": "Tests"
   },
