@@ -7,16 +7,12 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  Switch,
-  toast
+  Switch
 } from "@szum-tech/design-system";
 import type { Check } from "@szumworks/shared/schemas/check";
-import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { queries, queryClient, unwrap } from "~/api/queries";
-import { setGuard } from "~/features/schedule/api/checks";
-import { checkState } from "~/features/schedule/utils/labels";
+import { checkState, useSetGuard } from "~/features/schedule";
 
 type GuardCardProps = {
   projectId: string;
@@ -28,11 +24,7 @@ export function GuardCard({ projectId, checks }: GuardCardProps) {
   const { t } = useTranslation(["team", "schedule"]);
   const enabled = checks.some((check) => check.enabled);
 
-  const toggle = useMutation({
-    mutationFn: (value: boolean) => unwrap(setGuard(projectId, value)),
-    onError: (error) => toast.error(error.message),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: queries.checks().queryKey })
-  });
+  const toggle = useSetGuard(projectId);
 
   return (
     <Card>

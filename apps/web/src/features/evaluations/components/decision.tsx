@@ -6,7 +6,6 @@ import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { ConfirmButton } from "~/components/ui/confirm-button";
 import { TextField } from "~/components/ui/text-fields";
-import { chooseVariant, undoChoice } from "../api/evaluations";
 
 import { useEvaluationAction } from "../mutations/use-evaluation-action";
 
@@ -40,7 +39,7 @@ export function Decision({ evaluation: { choice, id, variants } }: DecisionProps
   const best = bestOf(variants);
 
   function choose(variant: number): void {
-    action.mutate(() => chooseVariant(id, { note, variant }));
+    action.mutate({ id, input: { note, variant }, type: "choose" });
   }
 
   return (
@@ -68,7 +67,7 @@ export function Decision({ evaluation: { choice, id, variants } }: DecisionProps
             description={t("switchHint")}
             harmless
             label={t("undo")}
-            onConfirm={() => action.mutate(() => undoChoice(id))}
+            onConfirm={() => action.mutate({ id, type: "undo" })}
             title={t("undo")}
           />
         ) : null}

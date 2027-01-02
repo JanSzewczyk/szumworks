@@ -1,19 +1,16 @@
 import { Alert, AlertDescription, AlertTitle, Badge, Button, Input, Label, Progress } from "@szum-tech/design-system";
-import type { EvaluationDetails } from "@szumworks/shared/schemas/evaluation";
 import { EvaluationStatus } from "@szumworks/shared/types/evaluation";
 import { useNavigate } from "@tanstack/react-router";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { queries, queryClient } from "~/api/queries";
 import { ConfirmButton } from "~/components/ui/confirm-button";
 import { formatUsd } from "~/utils/format";
-import { removeEvaluation, resumeEvaluation, setVerdict, stopEvaluation } from "../api/evaluations";
-
 import { Decision } from "../components/decision";
 import { TrialsTable } from "../components/trials-table";
 import { VariantResults } from "../components/variant-results";
 import { EVALUATION_VARIANTS } from "../constants/labels";
 import { useEvaluationAction } from "../mutations/use-evaluation-action";
+import { useEvaluation } from "../queries/use-evaluation";
 
 type ResumeProps = {
   budgetUsd: number;
@@ -46,23 +43,17 @@ function Resume({ budgetUsd, pending, onResume }: ResumeProps) {
 }
 
 type EvaluationPageProps = {
-  evaluation: EvaluationDetails;
+  evaluationId: string;
 };
 
-export function EvaluationPage({ evaluation }: EvaluationPageProps) {
+export function EvaluationPage({ evaluationId }: EvaluationPageProps) {
+  const evaluation = useEvaluation(evaluationId);
   const { t } = useTranslation("evaluations");
   const navigate = useNavigate();
-  const action = useEvaluationAction();
+  const action = useEvaluationAction({ onRemoved: () => void navigate({ to: "/evaluations" }) });
   const { agreement, id, status } = evaluation;
   const isRunning = status === EvaluationStatus.RUNNING;
   const progress = t("progressOf", { done: evaluation.done, total: evaluation.total });
-
-  /** The page's own data is not among what every action refreshes. */
-  function act(request: Parameters<typeof action.mutate>[0]): void {
-    action.mutate(request, {
-      onSettled: () => void queryClient.invalidateQueries({ queryKey: queries.evaluation(id).queryKey })
-    });
-  }
 
   return (
     <>
@@ -75,7 +66,7 @@ export function EvaluationPage({ evaluation }: EvaluationPageProps) {
             <Badge variant={EVALUATION_VARIANTS[status]}>{t(`status.${status}`)}</Badge>
           </div>
           {isRunning ? (
-            <Button loading={action.isPending} onClick={() => act(() => stopEvaluation(id))} variant="outline">
+            <Button loading={action.isPending} onClick={() => action.mutate({ id, type: "stop" })} variant="outline">
               {t("stop")}
             </Button>
           ) : null}
@@ -100,7 +91,7 @@ export function EvaluationPage({ evaluation }: EvaluationPageProps) {
       {status === EvaluationStatus.STOPPED ? (
         <Resume
           budgetUsd={evaluation.budgetUsd}
-          onResume={(budget) => act(() => resumeEvaluation(id, budget))}
+          onResume={(budget) => action.mutate({ budgetUsd: budget, id, type: "resume" })}
           pending={action.isPending}
         />
       ) : null}
@@ -114,7 +105,7 @@ export function EvaluationPage({ evaluation }: EvaluationPageProps) {
         <h2 className="text-heading-h3">{t("trials")}</h2>
         {agreement.trials > 0 ? <p>{t("agreement", { agreed: agreement.agreed, trials: agreement.trials })}</p> : null}
         <TrialsTable
-          onVerdict={(trialId, isAccepted) => act(() => setVerdict(trialId, isAccepted))}
+          onVerdict={(trialId, isAccepted) => action.mutate({ isAccepted, trialId, type: "verdict" })}
           trials={evaluation.results}
         />
       </section>
@@ -123,9 +114,7 @@ export function EvaluationPage({ evaluation }: EvaluationPageProps) {
         <ConfirmButton
           description={t("removeHint")}
           label={t("remove")}
-          onConfirm={() =>
-            action.mutate(() => removeEvaluation(id), { onSuccess: () => void navigate({ to: "/evaluations" }) })
-          }
+          onConfirm={() => action.mutate({ id, type: "remove" })}
           title={t("removeTitle")}
         />
       )}

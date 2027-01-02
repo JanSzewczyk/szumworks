@@ -1,15 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, toast } from "@szum-tech/design-system";
 import { type Limits, LimitsSchema } from "@szumworks/shared/schemas/team";
-import { useMutation } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-
-import { queries, queryClient, unwrap } from "~/api/queries";
 import { FormNumberField } from "~/components/ui/form-fields";
 import { SelectField } from "~/components/ui/select-field";
-import { saveMemberDefaults } from "~/features/team/api/team";
-import { MODEL_ORDER } from "~/features/team/constants/labels";
+import { MODEL_ORDER, useSaveMemberDefaults } from "~/features/team";
 
 import { SettingsSection } from "./settings-section";
 
@@ -20,14 +16,7 @@ type LimitsSectionProps = {
 export function LimitsSection({ limits }: LimitsSectionProps) {
   const { t } = useTranslation(["settings", "common"]);
   const { control, handleSubmit } = useForm<Limits>({ defaultValues: limits, resolver: zodResolver(LimitsSchema) });
-  const save = useMutation({
-    mutationFn: (input: Limits) => unwrap(saveMemberDefaults(input)),
-    onError: (error) => toast.error(error.message),
-    onSuccess() {
-      toast.success(t("limits.saved"));
-      return queryClient.invalidateQueries({ queryKey: queries.memberDefaults().queryKey });
-    }
-  });
+  const save = useSaveMemberDefaults({ onSaved: () => toast.success(t("limits.saved")) });
 
   return (
     <form noValidate onSubmit={(event) => void handleSubmit((input) => save.mutate(input))(event)}>

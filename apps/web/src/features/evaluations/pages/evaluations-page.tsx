@@ -1,22 +1,19 @@
 import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from "@szum-tech/design-system";
-import type { Evaluations } from "@szumworks/shared/schemas/evaluation";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-
-import { removeCase, setCaseSet } from "../api/evaluations";
-
 import { CasesTable } from "../components/cases-table";
 import { EvaluationsTable } from "../components/evaluations-table";
 import { Proposals } from "../components/proposals";
 import { useEvaluationAction } from "../mutations/use-evaluation-action";
+import { useWatchedEvaluations } from "../queries/use-evaluations";
 
 type EvaluationsPageProps = {
-  data: Evaluations;
   tab: "cases" | "evaluations";
   onTabChange(tab: "cases" | "evaluations"): void;
 };
 
-export function EvaluationsPage({ data, tab, onTabChange }: EvaluationsPageProps) {
+export function EvaluationsPage({ tab, onTabChange }: EvaluationsPageProps) {
+  const data = useWatchedEvaluations();
   const { t } = useTranslation("evaluations");
   const action = useEvaluationAction();
 
@@ -42,8 +39,8 @@ export function EvaluationsPage({ data, tab, onTabChange }: EvaluationsPageProps
         <TabsContent value="cases">
           <CasesTable
             cases={data.cases}
-            onRemove={(id) => action.mutate(() => removeCase(id))}
-            onSetChange={(id, set) => action.mutate(() => setCaseSet(id, set))}
+            onRemove={(id) => action.mutate({ id, type: "removeCase" })}
+            onSetChange={(id, set) => action.mutate({ id, set, type: "setCaseSet" })}
           />
         </TabsContent>
       </Tabs>

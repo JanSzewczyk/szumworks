@@ -1,26 +1,27 @@
 import { Button, Checkbox, Field, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@szum-tech/design-system";
 import { MAX_VARIANTS } from "@szumworks/shared/constants/evaluation";
 import type { AgentCatalog } from "@szumworks/shared/schemas/agent-catalog";
-import { type EvalCase, type Evaluation, EvaluationInputSchema } from "@szumworks/shared/schemas/evaluation";
+import { type EvalCase, EvaluationInputSchema } from "@szumworks/shared/schemas/evaluation";
 import type { EditedFlow } from "@szumworks/shared/schemas/flow";
 import type { Project } from "@szumworks/shared/schemas/project";
 import type { Member } from "@szumworks/shared/schemas/team";
 import { CaseSet, CaseState } from "@szumworks/shared/types/evaluation";
 import { MemberModel } from "@szumworks/shared/types/team";
 import { estimateUsd } from "@szumworks/shared/utils/evaluation";
-import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import * as React from "react";
 import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { queries, queryClient, unwrap } from "~/api/queries";
 import { SaveError } from "~/components/ui/save-error";
 import { SelectField } from "~/components/ui/select-field";
 import { TextField } from "~/components/ui/text-fields";
-import { MODEL_ORDER } from "~/features/team/constants/labels";
+import { useFlows } from "~/features/flows";
+import { useProjects } from "~/features/projects";
+import { MODEL_ORDER, useAgentCatalog, useTeams } from "~/features/team";
 import { formatUsd } from "~/utils/format";
-import { startEvaluation } from "../api/evaluations";
 import { VariantFields } from "../components/variant-fields";
+import { useStartEvaluation } from "../mutations/use-start-evaluation";
+import { useEvaluations } from "../queries/use-evaluations";
 import { NEW_VARIANT, toVariantInput, type VariantValues } from "../utils/evaluation-values";
 
 type Values = {
@@ -32,7 +33,7 @@ type Values = {
   variants: Array<VariantValues>;
 };
 
-type NewEvaluationPageProps = {
+type NewEvaluationFormProps = {
   cases: Array<EvalCase>;
   catalog: AgentCatalog;
   flows: ReadonlyArray<EditedFlow>;
@@ -43,7 +44,7 @@ type NewEvaluationPageProps = {
   onScopeChange(scope: { projectId: string; set: CaseSet }): void;
 };
 
-export function NewEvaluationPage({
+function NewEvaluationForm({
   cases,
   catalog,
   flows,
@@ -52,7 +53,7 @@ export function NewEvaluationPage({
   projectId,
   set,
   onScopeChange
-}: NewEvaluationPageProps) {
+}: NewEvaluationFormProps) {
   const { t } = useTranslation(["evaluations", "common"]);
   const navigate = useNavigate();
   const { control, handleSubmit } = useForm<Values>({
@@ -68,12 +69,8 @@ export function NewEvaluationPage({
   const chosen = ready.filter((item) => !skipped.has(item.id));
   const trials = Number(values.trials) || 0;
 
-  const start = useMutation({
-    mutationFn: (request: Parameters<typeof startEvaluation>[0]) => unwrap(startEvaluation(request)),
-    async onSuccess({ id }: Evaluation) {
-      await queryClient.invalidateQueries({ queryKey: queries.evaluations().queryKey });
-      return navigate({ params: { evaluationId: id }, to: "/evaluations/$evaluationId" });
-    }
+  const start = useStartEvaluation({
+    onStarted: (id) => navigate({ params: { evaluationId: id }, to: "/evaluations/$evaluationId" })
   });
 
   function submit(form: Values): void {
@@ -212,5 +209,35 @@ export function NewEvaluationPage({
         </Button>
       </form>
     </>
+  );
+}
+
+type NewEvaluationPageProps = {
+  /** What the address asks for; the rest is chosen from the cases there are. */
+  scope: { projectId?: string; set?: CaseSet };
+  onScopeChange(scope: { projectId: string; set: CaseSet }): void;
+};
+
+export function NewEvaluationPage({ scope, onScopeChange }: NewEvaluationPageProps) {
+  const projects = useProjects();
+  const catalog = useAgentCatalog();
+  const flows = useFlows();
+  const { cases } = useEvaluations();
+  const members = useTeams(projects);
+  const set = scope.set ?? CaseSet.REGRESSION;
+  const withCase = cases.find((item) => item.state === CaseState.READY && item.set === set);
+  const projectId = scope.projectId ?? withCase?.projectId ?? projects[0]?.id ?? "";
+  return (
+    <NewEvaluationForm
+      cases={cases}
+      catalog={catalog}
+      flows={flows}
+      key={`${projectId}:${set}`}
+      members={members.filter((member) => member.projectId === projectId)}
+      onScopeChange={onScopeChange}
+      projectId={projectId}
+      projects={projects}
+      set={set}
+    />
   );
 }

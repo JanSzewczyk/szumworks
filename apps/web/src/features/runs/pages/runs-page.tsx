@@ -16,10 +16,9 @@ import { formatDateTime } from "@szumworks/shared/i18n/language";
 import type { RunSummary } from "@szumworks/shared/schemas/run";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-
 import { formatDuration, formatUsd } from "~/utils/format";
-
 import { RunStatus } from "../components/run-status";
+import { useRuns } from "../queries/use-runs";
 
 type RunRowProps = {
   run: RunSummary;
@@ -50,12 +49,9 @@ function RunRow({ run }: RunRowProps) {
   );
 }
 
-type RunsPageProps = {
-  runs: Array<RunSummary>;
-};
-
-export function RunsPage({ runs }: RunsPageProps) {
+export function RunsPage() {
   const { t } = useTranslation("runs");
+  const runs = useRuns();
 
   return (
     <>

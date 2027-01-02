@@ -22,9 +22,8 @@ import { GateStatus } from "@szumworks/shared/types/project";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { GateSteps } from "~/components/ui/gate-steps";
-import { transcriptUrl } from "../api/evaluations";
-
 import { OUTCOME_VARIANTS } from "../constants/labels";
+import { transcriptUrl } from "../utils/transcript-url";
 
 function isGreen(steps: Array<GateStep>): boolean {
   return steps.every((step) => step.status === GateStatus.PASSED);

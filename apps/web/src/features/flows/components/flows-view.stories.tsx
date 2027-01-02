@@ -7,7 +7,7 @@ import preview from "#.storybook/preview";
 import { withQuery } from "#.storybook/with-query";
 import { withRouter } from "#.storybook/with-router";
 
-import { FlowsPage } from "./flows-page";
+import { FlowsView } from "./flows-view";
 
 const content = builtInContent(RunFlow.TASK);
 const builtIn = Object.values(RunFlow).map(
@@ -19,7 +19,7 @@ const edited = builtIn.map((item): EditedFlow => {
   return item.flow === RunFlow.TASK ? { ...item, versions: [newest, ...item.versions] } : item;
 });
 
-const meta = preview.meta({ args: { flows: builtIn }, component: FlowsPage, decorators: [withQuery, withRouter] });
+const meta = preview.meta({ args: { flows: builtIn }, component: FlowsView, decorators: [withQuery, withRouter] });
 
 export const Flows = meta.story({});
 

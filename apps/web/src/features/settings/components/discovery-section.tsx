@@ -1,11 +1,10 @@
 import { Button, toast } from "@szum-tech/design-system";
 import type { ProjectDiscovery } from "@szumworks/shared/schemas/improvement";
-import { useMutation, useQuery } from "@tanstack/react-query";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { queries, queryClient, unwrap } from "~/api/queries";
 import { TextField } from "~/components/ui/text-fields";
-import { configureDiscovery } from "~/features/autonomy/api/autonomy";
+import { useConfigureDiscovery, useDiscovery } from "~/features/autonomy";
+import { useProjectList } from "~/features/projects";
 
 import { SettingsLoading } from "./settings-loading";
 import { SettingsSection } from "./settings-section";
@@ -81,16 +80,9 @@ export function DiscoverySettingsView({ projects, names, saving, onSave }: Disco
 
 export function DiscoverySection() {
   const { t } = useTranslation("settings");
-  const { data, error } = useQuery({ ...queries.discovery(), refetchOnMount: "always" });
-  const { data: projects } = useQuery({ ...queries.projects(), refetchOnMount: "always" });
-  const save = useMutation({
-    mutationFn: ({ notesFolder, projectId }: { notesFolder: string; projectId: string }) =>
-      unwrap(configureDiscovery(projectId, { notesFolder })),
-    onSuccess() {
-      toast.success(t("discovery.saved"));
-      return queryClient.invalidateQueries({ queryKey: queries.discovery().queryKey });
-    }
-  });
+  const { data, error } = useDiscovery();
+  const { data: projects } = useProjectList();
+  const save = useConfigureDiscovery({ onSaved: () => void toast.success(t("discovery.saved")) });
 
   return data && projects ? (
     <DiscoverySettingsView

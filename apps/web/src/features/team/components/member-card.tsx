@@ -4,7 +4,7 @@ import { BaseKind } from "@szumworks/shared/types/team";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
-import { initials } from "../constants/labels";
+import { initials } from "../utils/initials";
 import { MemberStatus } from "../utils/member-state";
 
 const STATUS_VARIANTS = {

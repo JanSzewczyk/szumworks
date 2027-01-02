@@ -1,10 +1,8 @@
 import { Button, toast } from "@szum-tech/design-system";
 import type { Improvement } from "@szumworks/shared/schemas/improvement";
-import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { queries, queryClient, unwrap } from "~/api/queries";
 import { ConfirmButton } from "~/components/ui/confirm-button";
-import { answerImprovement } from "~/features/autonomy/api/autonomy";
+import { useAnswerImprovement } from "~/features/autonomy";
 
 type ProposalAnswerProps = {
   pending: boolean;
@@ -33,15 +31,8 @@ function ProposalAnswer({ pending, onAnswer }: ProposalAnswerProps) {
 /** Answers a proposal for the board and for the task's panel. */
 function useProposalAnswer(id: string, onAnswered?: () => void) {
   const { t } = useTranslation("tasks");
-  const answer = useMutation({
-    mutationFn: (isAccepted: boolean) => unwrap(answerImprovement(id, isAccepted)),
-    onError: (error) => toast.error(error.message),
-    onSettled: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: queries.tasks().queryKey }),
-        queryClient.invalidateQueries({ queryKey: queries.improvements().queryKey })
-      ]),
-    onSuccess(_, isAccepted) {
+  const answer = useAnswerImprovement(id, {
+    onAnswered(isAccepted) {
       toast.success(isAccepted ? t("proposal.accepted") : t("proposal.rejected"));
       /** Closed first: a rejected card is gone, and the open panel would report it as missing. */
       onAnswered?.();

@@ -16,13 +16,11 @@ import {
 import { cn } from "@szum-tech/design-system/utils";
 import type { FileChange, Run } from "@szumworks/shared/schemas/run";
 import { ChangeKind } from "@szumworks/shared/types/run";
-import { useQuery } from "@tanstack/react-query";
 import { CircleAlertIcon } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 
-import { queries } from "~/api/queries";
-
+import { useRunDiff } from "../queries/use-run-diff";
 import { fileTree, folderPaths, type PatchLine, patchLines, type TreeNode } from "../utils/diff-view";
 
 const CHANGE_VARIANTS = {
@@ -113,14 +111,15 @@ function FileDiff({ file }: FileDiffProps) {
 type ChangesTabProps = {
   run: Run;
   /** Where the diff comes from; runs of trials have their own. */
-  query?: typeof queries.runDiff;
+  /** A run of a trial is read from another address. */
+  isTrial?: boolean;
 };
 
 /** What the run changed against the commit it started from. */
-export function ChangesTab({ run, query = queries.runDiff }: ChangesTabProps) {
+export function ChangesTab({ run, isTrial }: ChangesTabProps) {
   const { t } = useTranslation(["runs", "app"]);
   const [selected, setSelected] = React.useState<string>();
-  const { data: changes, error, refetch } = useQuery(query(run));
+  const { data: changes, error, refetch } = useRunDiff(run, isTrial);
 
   if (error) {
     return (

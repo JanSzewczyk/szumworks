@@ -5,9 +5,6 @@ import { RunFlow } from "@szumworks/shared/types/flow";
 import { RunStatus } from "@szumworks/shared/types/run";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-
-import { stopRun } from "../api/runs";
-
 import { AfterMerge } from "../components/after-merge";
 import { ChangesTab } from "../components/changes-tab";
 import { DocumentsTab } from "../components/documents-tab";
@@ -18,7 +15,9 @@ import { RunStatus as RunStatusBadge } from "../components/run-status";
 import { SaveCase } from "../components/save-case";
 import { StepsTab } from "../components/steps-tab";
 import { STOPPABLE } from "../constants/labels";
-import { useRunAction, useRunLog } from "../hooks/use-run";
+import { useRunAction } from "../mutations/use-run-action";
+import { useRun } from "../queries/use-run";
+import { useRunLog } from "../queries/use-run-log";
 import { isChange } from "../utils/run-view";
 
 /** Where there is something to look at: the result once it is ready, the work until then. */
@@ -48,15 +47,16 @@ function canBeCase({ run: { flow, status } }: RunDetails): boolean {
 }
 
 type RunPageProps = {
-  details: RunDetails;
+  runId: string;
 };
 
-export function RunPage({ details }: RunPageProps) {
+export function RunPage({ runId }: RunPageProps) {
+  const details = useRun(runId);
   const { t } = useTranslation("runs");
   const { documents, run, steps } = details;
   const isFeature = run.flow === RunFlow.FEATURE;
   const log = useRunLog(run.id);
-  const stop = useRunAction();
+  const stop = useRunAction(run.id);
   const hasChange = isChange(run);
   /** A slice shows what it was approved with. */
   const hasDocuments = !isFeature && documents.length > 0;
@@ -72,7 +72,7 @@ export function RunPage({ details }: RunPageProps) {
           </div>
           {canBeCase(details) ? <SaveCase runId={run.id} /> : null}
           {STOPPABLE.has(run.status) ? (
-            <Button loading={stop.isPending} onClick={() => stop.mutate(() => stopRun(run.id))} variant="outline">
+            <Button loading={stop.isPending} onClick={() => stop.mutate({ type: "stop" })} variant="outline">
               {t("stop")}
             </Button>
           ) : null}

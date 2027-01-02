@@ -21,21 +21,19 @@ import { TaskKind, TaskState } from "@szumworks/shared/types/task";
 import { MemberRole } from "@szumworks/shared/types/team";
 import { inputOf } from "@szumworks/shared/utils/task";
 import { taskPrompt } from "@szumworks/shared/utils/task-prompt";
-import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { PlayIcon } from "lucide-react";
 import * as React from "react";
 import { type Control, Controller, useForm, useFormState, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-
-import { queries, queryClient, unwrap } from "~/api/queries";
 import { ConfirmButton } from "~/components/ui/confirm-button";
 import { FormTextAreaField, FormTextField } from "~/components/ui/form-fields";
 import { SelectField } from "~/components/ui/select-field";
-import { CardSection } from "~/features/board/components/card-section";
-import { startRun } from "~/features/runs/api/runs";
-import { createTask, removeTask, updateTask } from "../api/tasks";
+import { CardSection, useTaskCard } from "~/features/board";
 import { LINE_ORDER, PRIORITY_ORDER } from "../constants/labels";
+import { useRemoveTask } from "../mutations/use-remove-task";
+import { useSaveTask } from "../mutations/use-save-task";
+import { useStartTask } from "../mutations/use-start-task";
 import { newTask, type TaskFields, taskResolver, toFields, toTaskInput } from "../schemas/task-values";
 import { copyPrompt } from "../utils/copy-prompt";
 import { slicesOf } from "../utils/slices";
@@ -143,14 +141,11 @@ type TaskExtrasProps = {
 /** What only a saved task has: its card on GitHub and its removal. */
 function TaskExtras({ taskId, card, onRemoved }: TaskExtrasProps) {
   const { t } = useTranslation("tasks");
-  const remove = useMutation({
-    mutationFn: () => unwrap(removeTask(taskId)),
-    onError: (error) => toast.error(error.message),
-    onSuccess() {
+  const remove = useRemoveTask({
+    onRemoved() {
       toast.success(t("removed"));
       /** Closed first: reloading while the panel is open would report the task as missing. */
       onRemoved();
-      return queryClient.invalidateQueries({ queryKey: queries.tasks().queryKey });
     }
   });
 
@@ -160,7 +155,7 @@ function TaskExtras({ taskId, card, onRemoved }: TaskExtrasProps) {
       <ConfirmButton
         description={t("removeHint")}
         label={t("remove")}
-        onConfirm={() => remove.mutate()}
+        onConfirm={() => remove.mutate(taskId)}
         title={t("removeTitle")}
       />
     </>
@@ -210,8 +205,7 @@ function TaskForm({ task, improvement, tasks, projects, members, run, projectId,
   const values = useWatch({ control }) as TaskFields;
   /** The version the form was filled from. */
   const [seen, setSeen] = React.useState(task?.updatedAt ?? "");
-  /** The panel works without it, so a failure only leaves the section out. */
-  const { data: card } = useQuery({ ...queries.taskCard(task?.id ?? ""), enabled: Boolean(task) });
+  const card = useTaskCard(task?.id);
 
   const project = projects.find((item) => item.id === values.projectId);
   const developers = members.filter(
@@ -228,30 +222,24 @@ function TaskForm({ task, improvement, tasks, projects, members, run, projectId,
   /** What is copied and judged is the form as it is, saved or not. */
   const input = toTaskInput(values, project);
 
-  const save = useMutation({
-    mutationFn: (next: TaskInput) => unwrap(task ? updateTask(task.id, next, seen) : createTask(next)),
-    onError: (error) => toast.error(error.message),
-    onSuccess() {
+  const save = useSaveTask({
+    onSaved() {
       toast.success(t("saved"));
       onClose();
-      return queryClient.invalidateQueries({ queryKey: queries.tasks().queryKey });
-    }
+    },
+    seen,
+    task
   });
 
-  /** Runs what is on the screen, so unsaved changes are saved first. */
-  const start = useMutation({
-    async mutationFn({ id, next }: { id: string; next: TaskInput }) {
-      if (isDirty) {
-        const saved = await unwrap(updateTask(id, next, seen));
-        /** The panel stays open when the run is refused, and may be saved again. */
-        setSeen(saved.updatedAt);
-        reset(toFields(inputOf(saved)));
-      }
-      return unwrap(startRun(id));
+  const start = useStartTask({
+    isDirty,
+    onSaved(saved) {
+      /** The panel stays open when the run is refused, and may be saved again. */
+      setSeen(saved.updatedAt);
+      reset(toFields(inputOf(saved)));
     },
-    onError: (error) => toast.error(error.message),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: queries.tasks().queryKey }),
-    onSuccess: ({ id }) => navigate({ params: { runId: id }, to: "/runs/$runId" })
+    onStarted: ({ id }) => navigate({ params: { runId: id }, to: "/runs/$runId" }),
+    seen
   });
 
   return (

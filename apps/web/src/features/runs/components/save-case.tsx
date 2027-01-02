@@ -20,16 +20,14 @@ import {
 } from "@szum-tech/design-system";
 import type { CaseDraft, CaseInput } from "@szumworks/shared/schemas/evaluation";
 import { CaseSet } from "@szumworks/shared/types/evaluation";
-import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { queries, queryClient, unwrap } from "~/api/queries";
 import { SaveError } from "~/components/ui/save-error";
 import { SelectField } from "~/components/ui/select-field";
 import { TextAreaField } from "~/components/ui/text-fields";
-import { saveCase } from "~/features/evaluations/api/evaluations";
+import { useCaseDraft, useSaveCase } from "~/features/evaluations";
 
 type CaseValues = {
   description: string;
@@ -125,17 +123,12 @@ type CaseBodyProps = {
 
 function CaseBody({ runId, onSaved }: CaseBodyProps) {
   const { t } = useTranslation("runs");
-  const { data: draft, error } = useQuery({ ...queries.caseDraft(runId), refetchOnMount: true });
+  const { data: draft, error } = useCaseDraft(runId);
 
-  const save = useMutation({
-    mutationFn: (input: CaseInput) => unwrap(saveCase(input)),
-    onSuccess() {
+  const save = useSaveCase(runId, {
+    onSaved() {
       toast.success(t("case.saved"));
       onSaved();
-      return Promise.all([
-        queryClient.invalidateQueries({ queryKey: queries.evaluations().queryKey }),
-        queryClient.invalidateQueries({ queryKey: queries.caseDraft(runId).queryKey })
-      ]);
     }
   });
 

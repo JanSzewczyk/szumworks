@@ -1,17 +1,15 @@
 import { Button, toast } from "@szum-tech/design-system";
 import { formatDateTime } from "@szumworks/shared/i18n/language";
-import type { EditedFlow, FlowContent, FlowVersion } from "@szumworks/shared/schemas/flow";
+import type { FlowContent, FlowVersion } from "@szumworks/shared/schemas/flow";
 import type { RunFlow } from "@szumworks/shared/types/flow";
 import { isEditableFlow } from "@szumworks/shared/utils/flow";
-import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { PencilIcon } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { queries, queryClient, unwrap } from "~/api/queries";
 import { SaveError } from "~/components/ui/save-error";
 import { SelectField } from "~/components/ui/select-field";
-import { restoreFlow, saveFlow } from "../api/flows";
+import { useChangeFlow } from "../mutations/use-change-flow";
 
 import { FlowEditor } from "./flow-editor";
 import { FlowTable } from "./flow-table";
@@ -30,13 +28,11 @@ export function FlowView({ flow, versions }: FlowViewProps) {
   const [current] = versions;
   const shown = versions.find(({ version }) => version === shownVersion) ?? current;
 
-  const change = useMutation({
-    mutationFn: ({ request }: { request(): ReturnType<typeof saveFlow>; done: string }) => unwrap(request()),
-    onSuccess(_: EditedFlow, { done }) {
-      toast.success(done, { description: t("proposed") });
+  const change = useChangeFlow(flow, {
+    onChanged({ type }) {
+      toast.success(type === "save" ? t("saved") : t("restored"), { description: t("proposed") });
       setIsEditing(false);
       setShownVersion(null);
-      return queryClient.invalidateQueries({ queryKey: queries.flows().queryKey });
     }
   });
 
@@ -51,7 +47,7 @@ export function FlowView({ flow, versions }: FlowViewProps) {
 
   function save(content: FlowContent): void {
     const basedOn = current?.version ?? 0;
-    change.mutate({ done: t("saved"), request: () => saveFlow(flow, { basedOn, content }) });
+    change.mutate({ basedOn, content, type: "save" });
   }
 
   if (isEditing) {
@@ -99,7 +95,7 @@ export function FlowView({ flow, versions }: FlowViewProps) {
             ) : (
               <Button
                 loading={change.isPending}
-                onClick={() => change.mutate({ done: t("restored"), request: () => restoreFlow(flow, shown.version) })}
+                onClick={() => change.mutate({ type: "restore", version: shown.version })}
                 variant="outline"
               >
                 {t("restore")}

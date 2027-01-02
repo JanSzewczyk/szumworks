@@ -12,15 +12,12 @@ import {
   toast
 } from "@szum-tech/design-system";
 import type { Outcome, OutcomeInput } from "@szumworks/shared/schemas/run";
-import { useMutation } from "@tanstack/react-query";
 import * as React from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-
-import { queries, queryClient, unwrap } from "~/api/queries";
 import { SaveError } from "~/components/ui/save-error";
 import { TextAreaField } from "~/components/ui/text-fields";
-import { markOutcome } from "~/features/statistics/api/statistics";
+import { useMarkOutcome } from "~/features/statistics";
 
 import { CI_VARIANTS } from "../constants/labels";
 
@@ -109,13 +106,7 @@ export function AfterMergeForm({ outcome, pending, onSave }: AfterMergeFormProps
 export function AfterMerge({ runId, outcome }: { runId: string; outcome: Outcome }) {
   const { t } = useTranslation(["runs", "common"]);
 
-  const save = useMutation({
-    mutationFn: (input: OutcomeInput) => unwrap(markOutcome(runId, input)),
-    onSuccess() {
-      toast.success(t("after.saved"));
-      return queryClient.invalidateQueries({ queryKey: queries.run(runId).queryKey });
-    }
-  });
+  const save = useMarkOutcome(runId, { onSaved: () => void toast.success(t("after.saved")) });
 
   return (
     <Card>

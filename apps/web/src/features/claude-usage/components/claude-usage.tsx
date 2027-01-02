@@ -7,23 +7,19 @@ import {
   PopoverTitle,
   PopoverTrigger,
   Progress,
-  Skeleton,
-  toast
+  Skeleton
 } from "@szum-tech/design-system";
 import { cn } from "@szum-tech/design-system/utils";
 import { formatClockTime, formatDateTime } from "@szumworks/shared/i18n/language";
 import type { ClaudeExtraUsage, ClaudeLimit, ClaudeUsage as Usage } from "@szumworks/shared/schemas/claude-usage";
 import { ClaudeUsageStatus } from "@szumworks/shared/types/claude-usage";
-import { useMutation, useQuery } from "@tanstack/react-query";
 import { GaugeIcon, RefreshCwIcon } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { live, queries, queryClient, unwrap } from "~/api/queries";
-import { getClaudeUsage } from "../api/claude-usage";
+import { useRefreshClaudeUsage } from "../mutations/use-refresh-claude-usage";
+import { useClaudeUsage } from "../queries/use-claude-usage";
 
 import { formatMoney, headlineLimits, limitLabel, shortLimitLabel, timeLeft } from "../utils/usage-text";
-
-const REFRESH_MS = 5 * 60_000;
 
 /** Claude's own reading of a limit. A severity it does not know looks normal. */
 const BAR_BY_SEVERITY: Record<string, string> = {
@@ -153,12 +149,8 @@ function UsageDetails({ usage }: UsageDetailsProps) {
 export function ClaudeUsage() {
   const { t } = useTranslation("claudeUsage");
   const titleId = React.useId();
-  const { data: usage, status } = useQuery({ ...queries.claudeUsage(), ...live(REFRESH_MS) });
-  const refresh = useMutation({
-    mutationFn: () => unwrap(getClaudeUsage({ refresh: true })),
-    onError: (error) => toast.error(error.message),
-    onSuccess: (fresh) => queryClient.setQueryData(queries.claudeUsage().queryKey, fresh)
-  });
+  const { data: usage, status } = useClaudeUsage();
+  const refresh = useRefreshClaudeUsage();
 
   if (status === "pending") return <Skeleton className="h-4 w-24 md:w-52" />;
 

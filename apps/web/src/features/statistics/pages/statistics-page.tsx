@@ -26,6 +26,7 @@ import {
   ReviewersView,
   StopsView
 } from "../components/views";
+import { useStatistics } from "../queries/use-statistics";
 import { STATISTICS_VIEWS, type StatisticsView } from "../utils/statistics-view";
 
 /** A select cannot hold an empty value. */
@@ -100,14 +101,14 @@ function Filters({ filter, options, onChange }: FiltersProps) {
 }
 
 type StatisticsPageProps = {
-  statistics: Statistics;
   filter: StatisticsFilter;
   view: StatisticsView;
   onFilterChange(filter: StatisticsFilter): void;
   onViewChange(view: StatisticsView): void;
 };
 
-export function StatisticsPage({ statistics, filter, view, onFilterChange, onViewChange }: StatisticsPageProps) {
+export function StatisticsPage({ filter, view, onFilterChange, onViewChange }: StatisticsPageProps) {
+  const statistics = useStatistics(filter);
   const { t } = useTranslation("statistics");
   const isEmpty = statistics.total === 0 && Object.keys(filter).length === 0;
 

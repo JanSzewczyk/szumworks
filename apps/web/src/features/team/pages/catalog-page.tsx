@@ -14,7 +14,7 @@ import {
   TableHeader,
   TableRow
 } from "@szum-tech/design-system";
-import type { AgentCatalog, CatalogEntry, NameFinding } from "@szumworks/shared/schemas/agent-catalog";
+import type { CatalogEntry, NameFinding } from "@szumworks/shared/schemas/agent-catalog";
 import type { Project } from "@szumworks/shared/schemas/project";
 import type { Member } from "@szumworks/shared/schemas/team";
 import { CatalogKind } from "@szumworks/shared/types/agent-catalog";
@@ -22,9 +22,12 @@ import { Link } from "@tanstack/react-router";
 import { SearchXIcon } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-
 import { SelectField } from "~/components/ui/select-field";
 import { TextField } from "~/components/ui/text-fields";
+import { useProjects } from "~/features/projects";
+import { useAgentCatalog } from "../queries/use-agent-catalog";
+import { useNameCheck } from "../queries/use-name-check";
+import { useTeams } from "../queries/use-teams";
 
 type FindingsProps = {
   findings: Array<NameFinding>;
@@ -101,15 +104,12 @@ function Users({ entry, members, projects }: UsersProps) {
   );
 }
 
-type CatalogPageProps = {
-  catalog: AgentCatalog;
-  findings: Array<NameFinding>;
-  projects: Array<Project>;
-  members: Array<Member>;
-};
-
-export function CatalogPage({ catalog, findings, projects, members }: CatalogPageProps) {
+export function CatalogPage() {
   const { t } = useTranslation("catalog");
+  const catalog = useAgentCatalog();
+  const findings = useNameCheck();
+  const projects = useProjects();
+  const members = useTeams(projects);
   const [kind, setKind] = React.useState<string>(CatalogKind.AGENT);
   const [search, setSearch] = React.useState("");
   const needle = search.trim().toLowerCase();

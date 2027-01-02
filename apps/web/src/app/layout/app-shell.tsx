@@ -29,8 +29,8 @@ import {
   WorkflowIcon
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { ClaudeUsage } from "~/features/claude-usage/components/claude-usage";
-import { ProfileButton } from "~/features/settings/components/profile-button";
+import { ClaudeUsage } from "~/features/claude-usage";
+import { ProfileButton } from "~/features/settings";
 import { useTheme } from "~/lib/theme";
 import { AppBreadcrumbs } from "./app-breadcrumbs";
 import { AppLogo } from "./app-logo";
