@@ -1,13 +1,14 @@
-import { Badge, Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@szum-tech/design-system";
+import { Badge, Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@szum-tech/design-system";
 import { cn } from "@szum-tech/design-system/utils";
 import { type FlowStep, type RunFlow, StepActor, StepGate } from "@szumworks/shared/types/flow";
 import { isVerdictStep } from "@szumworks/shared/utils/flow";
 import { Handle, type Node, type NodeProps, Position } from "@xyflow/react";
-import { BotIcon, CogIcon, RepeatIcon, UserIcon, UsersIcon } from "lucide-react";
+import { RepeatIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { GraphItem } from "../utils/flow-graph";
 import { wayBackText, whoText } from "../utils/step-text";
+import { StepIcon } from "./step-icon";
 
 export type StepNode = Node<{ flow: RunFlow; step: FlowStep }, "step">;
 /** `middleX`: the middle of the steps, for a frame that is wider than they are. */
@@ -31,12 +32,6 @@ function Handles({ middleX }: { middleX?: number }) {
       />
     ));
   });
-}
-
-function ActorIcon({ actor, isParallel }: Pick<FlowStep, "actor" | "isParallel">) {
-  if (actor === StepActor.USER) return <UserIcon />;
-  if (actor === StepActor.ENGINE) return <CogIcon />;
-  return isParallel ? <UsersIcon /> : <BotIcon />;
 }
 
 export function StepCard({ data: { flow, step }, selected }: NodeProps<StepNode>) {
@@ -67,16 +62,10 @@ export function StepCard({ data: { flow, step }, selected }: NodeProps<StepNode>
       variant="outline"
     >
       <Handles />
-      <ItemMedia
-        className={cn(
-          "bg-muted text-muted-foreground size-8 rounded",
-          "group-has-data-[slot=item-description]/item:translate-y-0 group-has-data-[slot=item-description]/item:self-center",
-          isUser && "bg-primary text-primary-foreground"
-        )}
-        variant="icon"
-      >
-        <ActorIcon actor={step.actor} isParallel={step.isParallel} />
-      </ItemMedia>
+      <StepIcon
+        className="group-has-data-[slot=item-description]/item:translate-y-0 group-has-data-[slot=item-description]/item:self-center"
+        step={step}
+      />
       <ItemContent className="min-w-0">
         <ItemTitle className="line-clamp-2 leading-tight">{t(`runs:steps.${step.kind}`)}</ItemTitle>
         <ItemDescription>{summary()}</ItemDescription>

@@ -5,15 +5,14 @@ import { MarkerType, ReactFlow } from "@xyflow/react";
 import { useTranslation } from "react-i18next";
 
 import { flowName } from "~/utils/flow-name";
-import { flowGraph, type GraphItem, type GraphLine } from "../utils/flow-graph";
+import { flowGraph, GRAPH_PADDING, type GraphItem, type GraphLine } from "../utils/flow-graph";
 import { Line, type LineEdge } from "./flow-line";
 import { Frame, type FrameNode, Mark, type MarkNode, StepCard, type StepNode } from "./flow-nodes";
 
 const nodeTypes = { frame: Frame, mark: Mark, step: StepCard };
 const edgeTypes = { line: Line };
 
-const PADDING = 24;
-const VIEWPORT = { x: PADDING, y: PADDING, zoom: 1 };
+const VIEWPORT = { x: GRAPH_PADDING, y: GRAPH_PADDING, zoom: 1 };
 
 /** The library describes every node in English, also the ones with nothing to do in them. */
 const PLAIN = { "aria-describedby": undefined, "aria-roledescription": undefined };
@@ -91,7 +90,7 @@ export function FlowGraph({ flow, steps, atOnce, selected, onSelect }: FlowGraph
       <div
         className="mx-auto"
         /* szum-ds-ignore no-inline-style -- the size comes from the layout */
-        style={{ height: height + 2 * PADDING, width: width + 2 * PADDING }}
+        style={{ height: height + 2 * GRAPH_PADDING, width: width + 2 * GRAPH_PADDING }}
       >
         <ReactFlow
           aria-label={t("graph", { flow: flowName(flow) })}

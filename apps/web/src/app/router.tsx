@@ -19,7 +19,14 @@ import {
   TrialRunPage
 } from "~/features/evaluations";
 import { factoryQueryOptions, routinesQueryOptions } from "~/features/factory";
-import { FlowsPage, flowsQueryOptions } from "~/features/flows";
+import {
+  FlowEditPage,
+  FlowPage,
+  type FlowSearch,
+  FlowsPage,
+  flowsQueryOptions,
+  parseFlowSearch
+} from "~/features/flows";
 import {
   activityQueryOptions,
   gateRunsQueryOptions,
@@ -284,6 +291,44 @@ const flowsRoute = createRoute({
   path: "/flows"
 });
 
+const flowRoute = createRoute({
+  component: function FlowRoute() {
+    const { t } = useTranslation("app");
+    const navigate = flowRoute.useNavigate();
+    const { flowId } = flowRoute.useParams();
+    const { step, view } = flowRoute.useSearch();
+
+    function show(next: FlowSearch): void {
+      void navigate({ replace: true, resetScroll: false, search: (search) => ({ ...search, ...next }) });
+    }
+
+    return (
+      <FlowPage
+        fallback={<PageNotFound data={t("noFlow")} />}
+        flowId={flowId}
+        key={flowId}
+        onStepChange={(next) => show({ step: next })}
+        onViewChange={(next) => show({ view: next })}
+        step={step}
+        view={view}
+      />
+    );
+  },
+  getParentRoute: () => rootRoute,
+  loader: () => load(flowsQueryOptions()),
+  path: "/flows/$flowId",
+  validateSearch: parseFlowSearch
+});
+
+const flowEditRoute = createRoute({
+  component: function FlowEditRoute() {
+    return <FlowEditPage fallback={<PageNotFound />} flowId={flowEditRoute.useParams().flowId} />;
+  },
+  getParentRoute: () => rootRoute,
+  loader: () => load(flowsQueryOptions()),
+  path: "/flows/$flowId/edit"
+});
+
 const projectsRoute = createRoute({
   component: ProjectsPage,
   getParentRoute: () => rootRoute,
@@ -467,6 +512,8 @@ export const router = createRouter({
     runRoute,
     scheduleRoute,
     flowsRoute,
+    flowRoute,
+    flowEditRoute,
     statisticsRoute,
     evaluationsRoute,
     newEvaluationRoute,

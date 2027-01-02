@@ -82,7 +82,7 @@ A task of the kind Feature goes from an idea to pull requests. “Start the prep
 
 Each slice is a task in Ready with its own run and pull request; they go one at a time in the order of the plan, and the next starts once the one before is merged. “Add the feature crew” on the team page adds the missing members; with the `sdd` plugin they use its agents.
 
-The documents are written in the format of the `sdd` plugin and arrive in `specs/<name>/` with the slice's pull request. A feature that waits for you takes no place in the limits. The Flows page lists the steps and gates of every flow.
+The documents are written in the format of the `sdd` plugin and arrive in `specs/<name>/` with the slice's pull request. A feature that waits for you takes no place in the limits. The Flows page leads to the steps and gates of every flow, as a graph or a list.
 
 ## Factory
 
@@ -134,7 +134,7 @@ Runs the factory starts by itself at night (22 to 7, a setting) run their comman
 
 ## Flows
 
-On the Flows page you change the steps, the roles, whether a verdict can send a change back, and the number of fix rounds. Your approval, the gate, the check of the changed files and publishing cannot be removed or moved. Every version is kept and can be restored, and a run keeps the version it started with.
+Each flow has a page with its graph; “Edit” there opens the page on which you change the steps, the roles, whether a verdict can send a change back, and the number of fix rounds. Your approval, the gate, the check of the changed files and publishing cannot be removed or moved. Every version is kept and can be restored, and a run keeps the version it started with.
 
 ## Statistics
 

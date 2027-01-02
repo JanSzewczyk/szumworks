@@ -17,7 +17,7 @@ A flow is a list of steps: kind, actor (`member`, `engine`, `user`), role, gate,
 
 ### Editing
 
-On the Flows page the user changes steps, roles, whether a verdict sends a change back, and the fix rounds (at most 10).
+On the edit page of a flow the user changes steps, roles, whether a verdict sends a change back, and the fix rounds (at most 10).
 
 - Optional: `plan-review`, `qa`, `research`, `review`, `tests`, `verify`.
 - Fixed: approvals, gate, check of changed files, publishing.

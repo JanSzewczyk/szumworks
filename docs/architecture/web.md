@@ -16,9 +16,11 @@ Slices: `autonomy`, `board`, `claude-usage`, `dashboard`, `evaluations`, `factor
 
 ## Routes
 
-[router.tsx](../../apps/web/src/app/router.tsx): `/`, `/dashboard`, `/tasks`, `/runs`, `/runs/$runId`, `/schedule`, `/statistics`, `/evaluations`, `/evaluations/new`, `/evaluations/$evaluationId`, `/evaluations/runs/$runId`, `/flows`, `/projects`, `/projects/new` (the project list with the add-project dialog open), `/projects/$projectId`, `/team`, `/team/$projectId`, `/team/$projectId/new`, `/team/$projectId/$memberId`, `/team/catalog`, `/team/templates/$templateId`, `/settings`.
+[router.tsx](../../apps/web/src/app/router.tsx): `/`, `/dashboard`, `/tasks`, `/runs`, `/runs/$runId`, `/schedule`, `/statistics`, `/evaluations`, `/evaluations/new`, `/evaluations/$evaluationId`, `/evaluations/runs/$runId`, `/flows`, `/flows/$flowId`, `/flows/$flowId/edit`, `/projects`, `/projects/new` (the project list with the add-project dialog open), `/projects/$projectId`, `/team`, `/team/$projectId`, `/team/$projectId/new`, `/team/$projectId/$memberId`, `/team/catalog`, `/team/templates/$templateId`, `/settings`.
 
 `?projectId=` narrows `/tasks`, `/runs` and `/statistics` to one project; `?task=` on `/tasks` opens a task, or a new one with `task=new`.
+
+A flow's page keeps its state in the address: `?view=graph|list` and `?step=<kind>`. Without `view` a window narrower than 1024 px opens the list, a wider one the graph. The graph and its stylesheet are loaded only when a graph is drawn.
 
 ## Data
 

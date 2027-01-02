@@ -7,6 +7,7 @@
     "offline": "No connection to the app"
   },
   "menu": "Show or hide the menu",
+  "noFlow": "There is no such flow",
   "noMember": "There is no such team member",
   "noPage": "There is no such page",
   "noProject": "There is no such project",

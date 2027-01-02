@@ -15,6 +15,7 @@
   "advice": "Advice for you",
   "backTo": "Back to: {{step}}",
   "blocking": "Can send the change back",
+  "changed": "Changed",
   "close": "Close",
   "columns": {
     "back": "When it does not pass",
@@ -48,6 +49,9 @@
   },
   "down": "Move down: {{step}}",
   "edit": "Edit",
+  "editHint": "A change applies to runs that start after it.",
+  "editPage": "Edit",
+  "editTitle": "Edit: {{flow}}",
   "ends": {
     "coverage": "Proposals in Ideas",
     "dead-code": "A proposed removal in Ideas",
@@ -86,7 +90,7 @@
     "tasks": "Work on tasks",
     "upkeep": "Recurring work"
   },
-  "hint": "The engine takes every run through exactly these steps. A change applies to runs that start after it.",
+  "hint": "The engine takes every run through exactly these steps.",
   "lines": {
     "fails": "does not pass",
     "sentBack": "sent back"
@@ -106,7 +110,6 @@
   "rounds": "Rounds of fixes",
   "roundsFactory": "As in the factory limits",
   "roundsIs": "Rounds of fixes: {{rounds}}",
-  "roundsIs_factory": "Rounds of fixes: as in the factory limits",
   "save": "Save flow",
   "saved": "Flow saved",
   "starts": {
@@ -115,6 +118,8 @@
     "routine": "Schedule",
     "task": "A ready task from the board"
   },
+  "stepCount_one": "{{count}} step",
+  "stepCount_other": "{{count}} steps",
   "stops": "The run stops",
   "title": "Flows",
   "toEvaluations": "Evaluations",
@@ -127,6 +132,10 @@
   "versionBuiltIn_current": "{{version}}, built in (current)",
   "versionOption": "{{version}}, {{date}}",
   "versionOption_current": "{{version}}, {{date}} (current)",
+  "views": {
+    "graph": "Graph",
+    "list": "List"
+  },
   "waits": "The run waits for you",
   "when": {
     "always": "In every round",

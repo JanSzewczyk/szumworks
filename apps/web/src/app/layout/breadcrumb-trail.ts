@@ -1,6 +1,8 @@
 import type { LinkProps } from "@tanstack/react-router";
 import i18next from "i18next";
 
+import { flowName, isRunFlow } from "~/utils/flow-name";
+
 export type Crumb = {
   label: string;
   /** Missing on the page the user is on. */
@@ -8,7 +10,7 @@ export type Crumb = {
 };
 
 /** The ids in the address that change the trail. */
-export type TrailParams = { projectId?: string; templateId?: string };
+export type TrailParams = { flowId?: string; projectId?: string; templateId?: string };
 
 /** Names the addresses only hold ids for; `undefined` until the page has loaded them. */
 export type TrailNames = {
@@ -27,6 +29,8 @@ function named(label: string | undefined, link?: Crumb["link"]): Array<Crumb> {
 /** The way to a page, by the path of its route. */
 export function breadcrumbTrail(path: string, params: TrailParams, names: TrailNames): Array<Crumb> {
   const team: Crumb = { label: i18next.t("nav:team"), link: { to: "/team" } };
+  const { flowId = "" } = params;
+  const flow = isRunFlow(flowId) ? flowName(flowId) : undefined;
   const project: Crumb["link"] = { params: { projectId: params.projectId ?? "" }, to: "/team/$projectId" };
 
   switch (path) {
@@ -61,6 +65,14 @@ export function breadcrumbTrail(path: string, params: TrailParams, names: TrailN
       return [{ label: i18next.t("nav:schedule") }];
     case "/flows":
       return [{ label: i18next.t("nav:flows") }];
+    case "/flows/$flowId":
+      return [{ label: i18next.t("nav:flows"), link: { to: "/flows" } }, ...named(flow)];
+    case "/flows/$flowId/edit":
+      return [
+        { label: i18next.t("nav:flows"), link: { to: "/flows" } },
+        ...named(flow, { params: { flowId }, to: "/flows/$flowId" }),
+        { label: i18next.t("flows:editPage") }
+      ];
     case "/settings":
       return [{ label: i18next.t("nav:settings") }];
     case "/projects":
