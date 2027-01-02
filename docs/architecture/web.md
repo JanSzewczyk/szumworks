@@ -20,7 +20,9 @@ Slices: `autonomy`, `board`, `claude-usage`, `dashboard`, `evaluations`, `factor
 
 `?projectId=` narrows `/tasks`, `/runs` and `/statistics` to one project; `?task=` on `/tasks` opens a task, or a new one with `task=new`.
 
-A flow's page keeps its state in the address: `?view=graph|list` and `?step=<kind>`. Without `view` a window narrower than 1024 px opens the list, a wider one the graph. The graph and its stylesheet are loaded only when a graph is drawn.
+A flow's page and its edit page keep their state in the address: `?view=graph|list` and `?step=<kind>`. Without `view` a window narrower than 1024 px opens the list, a wider one the graph. The graph and its stylesheet are loaded only when a graph is drawn.
+
+On the edit page the graph and the list change one draft, which lives above the tabs and only in memory. `stepPlaces` (`features/flows/utils/flow-edit.ts`) finds where a step can be added by trying every position against `flowProblem`; it is given the steps to offer. Positions that look the same on the graph are one place.
 
 ## Data
 
