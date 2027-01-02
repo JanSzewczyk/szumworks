@@ -25,6 +25,7 @@ import {
   type Fact,
   type Facts,
   isApproved,
+  isAutomatic,
   isChange,
   isSettled,
   isWithoutFixes,
@@ -69,7 +70,12 @@ function groupsOf<T>(items: ReadonlyArray<T>, keyOf: (item: T) => string): Array
 function withoutFixes(facts: ReadonlyArray<Fact>): Share {
   const ended = new Set<RunStatus>([RunStatus.CLOSED, RunStatus.DISCARDED, RunStatus.MERGED]);
   const shown = facts.filter(
-    (fact) => isChange(fact) && ended.has(fact.run.status) && wasShown(fact) && isWithoutFixes(fact) !== null
+    (fact) =>
+      isChange(fact) &&
+      !isAutomatic(fact) &&
+      ended.has(fact.run.status) &&
+      wasShown(fact) &&
+      isWithoutFixes(fact) !== null
   );
   return share(shown, (fact) => isWithoutFixes(fact) === true);
 }
@@ -275,7 +281,9 @@ function placeOf(group: [Fact, ...Array<Fact>]) {
 
 /** The approvals of a feature's documents take attention too, so its run counts beside its slices. */
 function attentionOf(facts: ReadonlyArray<Fact>): Array<Attention> {
-  const decided = facts.filter((fact) => fact.decisions.some(({ kind }) => kind !== DecisionKind.MERGE));
+  const decided = facts.filter((fact) =>
+    fact.decisions.some((item) => item.kind !== DecisionKind.MERGE && !item.isAutomatic)
+  );
   return byPlace(decided).map((group) => ({
     ...placeOf(group),
     reviewMs: mean(group, (fact) => fact.decisions.reduce((sum, { reviewMs }) => sum + reviewMs, 0)),

@@ -19,7 +19,16 @@ export const PullState = { CLOSED: "closed", MERGED: "merged", OPEN: "open" } as
 
 export type PullState = (typeof PullState)[keyof typeof PullState];
 
-export type PullRequest = { url: string; state: PullState; ci: CiState; headCommit: string };
+export type PullRequest = {
+  url: string;
+  state: PullState;
+  ci: CiState;
+  headCommit: string;
+  /** Branch it goes into, or `null` when GitHub did not say. */
+  base: string | null;
+  /** Whether GitHub itself has nothing against the merge: no conflict, no missing check, no missing review. */
+  isClean: boolean;
+};
 
 type MergedPull = { headCommit: string; mergeCommit: string; mergedAt: Date };
 
@@ -31,8 +40,11 @@ export type CodeHost = {
   /** Opens a pull request, or returns the open one of the same branch. */
   openPullRequest(request: NewPullRequest): Promise<Result<PullRequest>>;
   pullRequest(url: string): Promise<Result<PullRequest>>;
-  /** Merges only when the pull request still ends with this commit. */
-  merge(repository: string, url: string, commit: string): Promise<Result<true>>;
+  /**
+   * Merges only when the pull request still ends with this commit. `mayMerge` is asked last, with nothing between its
+   * answer and the merge.
+   */
+  merge(repository: string, url: string, commit: string, mayMerge?: () => boolean): Promise<Result<true>>;
   /** What a merged pull request has become, or `null` while it is not merged. */
   merged(url: string): Promise<Result<MergedPull | null>>;
   /** Checks of any commit, such as one of the main branch. */
@@ -47,14 +59,16 @@ const Check = z.object({
 });
 
 const PullRequestAnswer = z.object({
+  baseRefName: z.string().nullish(),
   createdAt: z.string(),
   headRefOid: z.string(),
+  mergeStateStatus: z.string().nullish(),
   state: z.enum(["OPEN", "CLOSED", "MERGED"]),
   statusCheckRollup: z.array(Check).nullish(),
   url: z.string()
 });
 
-const FIELDS = "createdAt,headRefOid,state,statusCheckRollup,url";
+const FIELDS = "baseRefName,createdAt,headRefOid,mergeStateStatus,state,statusCheckRollup,url";
 
 const MergedAnswer = z.object({
   headRefOid: z.string(),
@@ -105,12 +119,22 @@ export function createCodeHost({ gh, now = () => Date.now() }: { gh: Gh; now?():
     }
   }
 
-  function toPullRequest({ createdAt, headRefOid, state, statusCheckRollup, url }: z.infer<typeof PullRequestAnswer>) {
+  function toPullRequest({
+    baseRefName,
+    createdAt,
+    headRefOid,
+    mergeStateStatus,
+    state,
+    statusCheckRollup,
+    url
+  }: z.infer<typeof PullRequestAnswer>): PullRequest {
     const ci = ciOf(statusCheckRollup ?? []);
     const isFresh = now() - Date.parse(createdAt) < CI_GRACE_MS;
     return {
+      base: baseRefName ?? null,
       ci: ci === CiState.NONE && isFresh ? CiState.PENDING : ci,
       headCommit: headRefOid,
+      isClean: mergeStateStatus === "CLEAN",
       state: PullState[state],
       url
     };
@@ -147,7 +171,7 @@ export function createCodeHost({ gh, now = () => Date.now() }: { gh: Gh; now?():
       await gh(["api", "--method", "DELETE", `repos/${repository}/git/refs/heads/${branch}`]);
     },
 
-    async merge(repository, url, commit) {
+    async merge(repository, url, commit, mayMerge = () => true) {
       const [error, methods] = await ask(["api", `repos/${repository}`], MERGE_METHODS);
       if (error) return [error, null];
       const method =
@@ -155,6 +179,7 @@ export function createCodeHost({ gh, now = () => Date.now() }: { gh: Gh; now?():
         (methods.allow_merge_commit && "--merge") ||
         (methods.allow_rebase_merge && "--rebase") ||
         "--squash";
+      if (!mayMerge()) return [new ServiceError(ServiceErrorCode.VALIDATION, i18next.t("autonomy:stopped")), null];
       const [mergeError] = await gh(["pr", "merge", url, method, "--match-head-commit", commit]);
       return mergeError ? [classify(mergeError), null] : [null, true];
     },

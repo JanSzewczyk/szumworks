@@ -17,6 +17,7 @@ import {
   NOTHING_SPENT
 } from "#adapters/agent-runner";
 import type { CodeHost, PullRequest } from "#adapters/code-host";
+import { type AutonomyService, createAutonomy } from "#autonomy/autonomy";
 import { createTaskRepository, type TaskRepository } from "#board/repository";
 import { type CatalogRepository, createCatalogRepository } from "#catalog/repository";
 import { createEngine, type Engine } from "#engine/engine";
@@ -27,6 +28,7 @@ import { createRoutineRepository, type RoutineRepository } from "#foreman/reposi
 import { createFactorySettings, type FactorySettings } from "#foreman/settings";
 import type { Gh } from "#scheduler/github";
 import { createSpecRepository, type SpecRepository } from "#specs/repository";
+import { createOutcomes } from "#statistics/outcomes";
 import { openStorage, type Storage } from "#system/storage";
 import { createTeamRepository, type TeamRepository } from "#team/repository";
 
@@ -50,6 +52,8 @@ type World = {
   missing: Array<string>;
   factory: FactorySettings;
   flows: FlowRepository;
+  autonomy: AutonomyService;
+  outcomes: ReturnType<typeof createOutcomes>;
   routines: RoutineRepository;
   specs: SpecRepository;
   foreman: Foreman;
@@ -57,6 +61,8 @@ type World = {
   gh: Record<string, unknown>;
   github: {
     isDown: boolean;
+    base: string;
+    isClean: boolean;
     ci: CiState;
     state: PullRequest["state"];
     merged: Array<string>;
@@ -140,12 +146,14 @@ export function fakeGithub(): CodeHost {
     if (world.github.isDown) return [new ServiceError(ServiceErrorCode.UNAVAILABLE, "could not resolve host"), null];
     const branch = Object.keys(world.github.pulls).find((name) => world.github.pulls[name] === url) ?? "";
     const headCommit = world.github.edited ?? world.github.heads[branch] ?? "";
-    return [null, { ci: world.github.ci, headCommit, state: world.github.state, url }];
+    const { base, ci, isClean, state } = world.github;
+    return [null, { base, ci, headCommit, isClean, state, url }];
   }
   return {
     commitCi: () => Promise.resolve([null, world.github.mainCi]),
     deleteBranch: () => Promise.resolve(),
-    merge(_repository, _url, commit) {
+    merge(_repository, _url, commit, mayMerge = () => true) {
+      if (!mayMerge()) return Promise.resolve([new ServiceError(ServiceErrorCode.VALIDATION, "stopped"), null]);
       world.github.merged.push(commit);
       world.github.state = "merged";
       return Promise.resolve([null, true]);
@@ -179,11 +187,30 @@ export function fakeGithub(): CodeHost {
 
 /** An engine with its foreman, as after a start of the server. */
 export function newEngine(): Engine {
+  const codeHost = fakeGithub();
+  const { database } = world.storage;
+  function now(): Date {
+    return new Date(world.time);
+  }
+  const { factory, projects, routines, runs, tasks, team } = world;
+  world.autonomy = createAutonomy({
+    codeHost,
+    database,
+    factory,
+    gh: fakeGh,
+    now,
+    projects,
+    refresh: (runIds) => world.outcomes.refresh(runIds),
+    runs,
+    tasks
+  });
+  world.outcomes = createOutcomes({ codeHost, database, now, onKnown: world.autonomy.learned, projects, runs });
   const engine = createEngine({
     agents: fakeAgents(),
+    autonomy: world.autonomy,
     catalog: () => CATALOG,
     claudeDir: path.join(world.tmp, "claude"),
-    codeHost: fakeGithub(),
+    codeHost,
     dataDir: path.join(world.tmp, "data"),
     factory: world.factory,
     flows: world.flows,
@@ -200,10 +227,6 @@ export function newEngine(): Engine {
     transcriptsDir: world.storage.transcriptsDir,
     worktreesDir: world.storage.worktreesDir
   });
-  const { factory, projects, routines, runs, tasks, team } = world;
-  function now(): Date {
-    return new Date(world.time);
-  }
   world.foreman = createForeman({ engine, factory, memberFits: team.fits, now, projects, routines, runs, tasks });
   return engine;
 }
@@ -409,9 +432,11 @@ export function startWorld(): void {
       tester: [() => result()]
     };
     world.github = {
+      base: "main",
       ci: CiState.PENDING,
       edited: null,
       heads: {},
+      isClean: true,
       isDown: false,
       mainCi: CiState.PASSED,
       mergeCommit: null,

@@ -109,10 +109,16 @@ export function wasShown(fact: Fact): boolean {
 /** Where the user has a finished change in front of them. Anything else is about a document or a run that got stuck. */
 const SHOWN = new Set<RunStepKind>([RunStepKind.DECISION, RunStepKind.PUBLISH]);
 
+/** Approved by the server under level 2. It says nothing about what the user thinks of the change. */
+export function isAutomatic({ decisions }: Fact): boolean {
+  return decisions.some((decision) => decision.isAutomatic);
+}
+
 /** What the user decided about the change itself. Old decisions name no step. */
 export function changeDecisions({ decisions, steps }: Fact): Array<DecisionRow> {
   const kinds = new Map(steps.map((step) => [step.id, step.kind]));
-  return decisions.filter(({ stepId }) => {
+  return decisions.filter(({ isAutomatic: isServers, stepId }) => {
+    if (isServers) return false;
     const kind = stepId === null ? undefined : kinds.get(stepId);
     return kind === undefined || SHOWN.has(kind);
   });
@@ -127,7 +133,7 @@ function lastVerdicts(steps: ReadonlyArray<StepRow>): Array<StepRow> {
 }
 
 /**
- * Whether the change was merged exactly as the user first saw it. This is what automatic merging may one day be
+ * Whether the change was merged exactly as the user first saw it. This is what automatic merging is
  * allowed by, so everything that says otherwise counts: a change sent back at any time, also after publishing, an
  * objection left open, commits someone added to the pull request by hand.
  *
@@ -143,7 +149,9 @@ export function isWithoutFixes(fact: Fact): boolean | null {
 }
 
 export function classOf({ run }: Fact): ChangeClass {
-  if (run.flow === RunFlow.DEPENDENCIES) return ChangeClass.DEPENDENCIES;
+  if (run.isToolPatch) return ChangeClass.DEV_TOOLS;
+  /** An update of the tools that turned out to hold more than that. */
+  if (run.flow === RunFlow.DEPENDENCIES || run.flow === RunFlow.DEV_TOOLS) return ChangeClass.DEPENDENCIES;
   const classes = {
     [LineKind.DISCOVERY]: ChangeClass.DISCOVERY,
     [LineKind.FEATURES]: ChangeClass.FEATURES,

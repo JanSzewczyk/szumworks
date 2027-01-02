@@ -24,7 +24,18 @@ const FETCH_TIMEOUT_MS = 60_000;
 
 type OutcomeRow = typeof runOutcomes.$inferSelect;
 type Merged = { run: typeof runTable.$inferSelect; outcome: OutcomeRow | null };
-type Commit = { at: Date; hash: string; text: string };
+type Commit = { at: Date; authoredAt: string; hash: string; text: string };
+
+const COMMIT_FORMAT = "--format=%H%x00%cI%x00%at%x00%B%x01";
+
+function commitsFrom(output: string): Array<Commit> {
+  return output
+    .split("\x01")
+    .map((entry) => entry.trim().split("\0"))
+    .flatMap(([hash, at, authoredAt = "", text = ""]) =>
+      hash && at ? [{ at: new Date(at), authoredAt, hash, text: text.trim() }] : []
+    );
+}
 
 /** The commit that takes a change back: git names the commit, GitHub's button the pull request. */
 function revertOf(
@@ -50,13 +61,27 @@ async function commitsSince(project: Project, since: Date): Promise<Array<Commit
   await git(project.path, ["fetch", "--quiet", "--no-tags", "origin", project.mainBranch], FETCH_TIMEOUT_MS);
   const [branchError, revision] = await resolveBranch(project.path, project.mainBranch);
   if (branchError) return [];
-  const format = "--format=%H%x00%cI%x00%B%x01";
-  const [error, output] = await git(project.path, ["log", revision.commit, `--since=${since.toISOString()}`, format]);
-  if (error) return [];
-  return output
-    .split("\x01")
-    .map((entry) => entry.trim().split("\0"))
-    .flatMap(([hash, at, text]) => (hash && at ? [{ at: new Date(at), hash, text: text ?? "" }] : []));
+  const range = [revision.commit, `--since=${since.toISOString()}`];
+  const [error, output] = await git(project.path, ["log", ...range, COMMIT_FORMAT]);
+  return error ? [] : commitsFrom(output);
+}
+
+/**
+ * The commits of a change as they are in the main branch. A merge by rebase makes a new one of each, and GitHub names
+ * only the last; they keep their message and the time they were written.
+ */
+async function ownCommits(
+  project: Project,
+  { baseCommit, publishedCommit }: Merged["run"],
+  commits: ReadonlyArray<Commit>
+): Promise<Array<string>> {
+  if (publishedCommit === null) return [];
+  const [error, output] = await git(project.path, ["log", `${baseCommit}..${publishedCommit}`, COMMIT_FORMAT]);
+  const published = error ? [] : commitsFrom(output);
+  const copies = commits.filter((commit) =>
+    published.some(({ authoredAt, text }) => authoredAt === commit.authoredAt && text === commit.text)
+  );
+  return [publishedCommit, ...published.map(({ hash }) => hash), ...copies.map(({ hash }) => hash)];
 }
 
 /**
@@ -67,12 +92,15 @@ export function createOutcomes({
   codeHost,
   database: { orm },
   now = () => new Date(),
+  onKnown = () => undefined,
   projects,
   runs
 }: {
   codeHost: CodeHost;
   database: AppDatabase;
   now?(): Date;
+  /** Something was found out about a merged change, or the user said it. */
+  onKnown?(runId: string): void;
   projects: CatalogRepository;
   runs: RunRepository;
 }) {
@@ -82,13 +110,16 @@ export function createOutcomes({
   /** Recent changes, and older ones nobody has looked at yet. */
   function due(): Array<Merged> {
     const from = now().getTime() - WATCHED_DAYS * DAY_MS;
+    return allMerged().filter(({ outcome, run }) => !outcome?.checkedAt || (run.finishedAt?.getTime() ?? 0) >= from);
+  }
+
+  function allMerged(): Array<Merged> {
     return orm
       .select({ outcome: runOutcomes, run: runTable })
       .from(runTable)
       .leftJoin(runOutcomes, eq(runOutcomes.runId, runTable.id))
       .where(and(eq(runTable.status, RunStatus.MERGED), isNotNull(runTable.prUrl)))
-      .all()
-      .filter(({ outcome, run }) => !outcome?.checkedAt || (run.finishedAt?.getTime() ?? 0) >= from);
+      .all();
   }
 
   async function check({ outcome, run }: Merged, project: Project, commits: ReadonlyArray<Commit>): Promise<void> {
@@ -114,7 +145,7 @@ export function createOutcomes({
     }
     /** Found once. After that the user may say it was not so. */
     if (!(outcome?.revertedAt || outcome?.revertCommit)) {
-      const own = [mergeCommit, run.publishedCommit].filter((commit) => commit !== null);
+      const own = [...(mergeCommit ? [mergeCommit] : []), ...(await ownCommits(project, run, commits))];
       const revert = revertOf(commits, { commits: own, pull: pullReference(run.prUrl) });
       if (revert) {
         values.revertCommit = revert.hash;
@@ -122,10 +153,10 @@ export function createOutcomes({
       }
     }
     runs.saveOutcome(run.id, { ...values, checkedAt: now() });
+    onKnown(run.id);
   }
 
-  async function look(): Promise<void> {
-    const merged = due();
+  async function look(merged: ReadonlyArray<Merged>): Promise<void> {
     for (const projectId of new Set(merged.map(({ run }) => run.projectId))) {
       const [error, project] = projects.find(projectId);
       if (error) continue;
@@ -137,7 +168,7 @@ export function createOutcomes({
   }
 
   function tick(): Promise<void> {
-    looking ??= look()
+    looking ??= look(due())
       .catch((error: unknown) => log.error("Look at merged changes failed", { error }))
       .finally(() => {
         looking = null;
@@ -164,8 +195,15 @@ export function createOutcomes({
         bugNote: hasBug ? bugNote : "",
         revertedAt: isReverted ? date(before?.revertedAt) : null
       });
+      onKnown(runId);
       const saved = runs.outcome(runId);
       return saved ? [null, saved] : [new ServiceError(ServiceErrorCode.NOT_FOUND, i18next.t("errors:noRun")), null];
+    },
+
+    /** Looks at these now, however old they are. What the next automatic merge may lean on has to be known. */
+    async refresh(runIds: ReadonlyArray<string>): Promise<void> {
+      await looking;
+      await look(allMerged().filter(({ run }) => runIds.includes(run.id)));
     },
 
     start(): void {

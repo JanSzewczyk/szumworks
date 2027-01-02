@@ -521,6 +521,51 @@ test("knows GitHub's own revert by the pull request's number", async () => {
   expect(details(id).outcome?.revertedAt).not.toBeNull();
 });
 
+test("finds the revert of any commit of a pull request merged by rebase, and of no other", async () => {
+  world.script.developer = [writes("app/a.txt", "good morning\n"), writes("app/c.txt", "softer\n")];
+  const id = await run();
+  await decide(id, "approve");
+  await decide(id, "send-back", "Softer");
+  await decide(id, "approve");
+  const published = world.github.heads[details(id).run.branch] ?? "";
+  sh(world.repo, "commit", "--quiet", "--allow-empty", "-m", "someone else's");
+  sh(world.repo, "fetch", "--quiet", "origin");
+  sh(world.repo, "cherry-pick", `${details(id).run.baseCommit}..${published}`);
+  const [last, first, foreign] = sh(world.repo, "log", "-3", "--format=%H").split("\n");
+  sh(world.repo, "push", "--quiet", "origin", "HEAD:main");
+  world.github.mergeCommit = last ?? "";
+  world.github.state = "merged";
+  await world.engine.tick();
+  await watch().tick();
+  expect(details(id).outcome).toMatchObject({ mergeCommit: last, revertedAt: null });
+
+  sh(world.repo, "commit", "--quiet", "--allow-empty", "-m", `Revert\n\nThis reverts commit ${foreign}.`);
+  sh(world.repo, "push", "--quiet", "origin", "HEAD:main");
+  await watch().tick();
+  expect(details(id).outcome?.revertedAt).toBeNull();
+
+  sh(world.repo, "revert", "--no-edit", first ?? "");
+  sh(world.repo, "push", "--quiet", "origin", "HEAD:main");
+  await watch().tick();
+  expect(details(id).outcome?.revertCommit).toBe(sh(world.repo, "rev-parse", "HEAD"));
+});
+
+test("a change the factory merged alone says nothing about what the user approves", () => {
+  const id = clean();
+  const other = clean();
+  world.runs.addDecision(other, {
+    isAutomatic: true,
+    kind: "approve",
+    reason: "",
+    reviewMs: 0,
+    stepId: null,
+    waitingMs: 0
+  });
+  world.runs.update(other, { isToolPatch: true });
+  const { attention } = measure();
+  expect(attention.flatMap(({ withoutFixes }) => withoutFixes.runs)).toEqual([id]);
+});
+
 test("a pull request changed by hand before its merge is not approved without fixes", async () => {
   const id = await run();
   await decide(id, "approve");

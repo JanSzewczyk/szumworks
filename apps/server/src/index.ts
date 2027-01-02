@@ -11,6 +11,8 @@ import { Hono } from "hono";
 import { createClaudeAgent } from "#adapters/claude-agent";
 import { createCodeHost } from "#adapters/code-host";
 import { createProcessRegistry } from "#adapters/processes";
+import { createAutonomy } from "#autonomy/autonomy";
+import { autonomyRoutes } from "#autonomy/routes";
 import { ghGraphql } from "#board/client";
 import { createGithubBoard } from "#board/github-board";
 import { createTaskRepository } from "#board/repository";
@@ -108,8 +110,26 @@ const specs = createSpecRepository(storage.database);
 const codeHost = createCodeHost({ gh });
 const agents = createClaudeAgent({ processes });
 const flows = createFlowRepository(storage.database);
+const autonomy = createAutonomy({
+  codeHost,
+  database: storage.database,
+  factory,
+  gh,
+  projects: repository,
+  refresh: (runIds) => outcomes.refresh(runIds),
+  runs,
+  tasks
+});
+const outcomes = createOutcomes({
+  codeHost,
+  database: storage.database,
+  onKnown: autonomy.learned,
+  projects: repository,
+  runs
+});
 const engine = createEngine({
   agents,
+  autonomy,
   catalog: agentCatalog,
   claudeDir: env.SZUMWORKS_CLAUDE_DIR,
   codeHost,
@@ -128,7 +148,6 @@ const engine = createEngine({
   transcriptsDir: storage.transcriptsDir,
   worktreesDir: storage.worktreesDir
 });
-const outcomes = createOutcomes({ codeHost, database: storage.database, projects: repository, runs });
 const [evaluationsError, evaluations] = await openEvaluations({
   agents,
   catalog: agentCatalog,
@@ -193,6 +212,7 @@ const routes = new Hono()
   .route("/", evaluationRoutes({ evaluations }))
   .route("/", factoryRoutes({ foreman }))
   .route("/", flowRoutes({ flows }))
+  .route("/", autonomyRoutes({ autonomy }))
   .route("/", checkRoutes({ scheduler }))
   .route("/", languageRoutes({ language }))
   .route(

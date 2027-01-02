@@ -96,3 +96,23 @@ test.each([
 
   expect((await host().pullRequest(URL))[0]?.isRetryable).toBe(isRetryable);
 });
+
+test.each([
+  ["CLEAN", true],
+  ["BLOCKED", false],
+  ["BEHIND", false],
+  ["UNSTABLE", false],
+  ["UNKNOWN", false],
+  [undefined, false]
+])("GitHub's state %s of a pull request", async (mergeStateStatus, isClean) => {
+  answers["pr view"] = [null, pull({ baseRefName: "main", mergeStateStatus })];
+  const [, found] = await host().pullRequest(URL);
+  expect(found).toMatchObject({ base: "main", isClean });
+});
+
+test("a merge that is no longer allowed is not asked for", async () => {
+  answers = { "api repos/acme/shop": [null, JSON.stringify({ allow_squash_merge: true })], "pr merge": [null, ""] };
+  const [error] = await host().merge("acme/shop", URL, "abc", () => false);
+  expect(error?.code).toBe("validation");
+  expect(calls.filter(([command]) => command === "pr")).toEqual([]);
+});
