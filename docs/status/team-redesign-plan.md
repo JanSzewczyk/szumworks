@@ -308,7 +308,7 @@ Data:
 - Move today's project team, new member and member pages to the new routes, without a visual change. Link them from the
   project page: a button in its header.
 - The sidebar marks "Projects" on these pages, as their address and breadcrumbs say, also after a click on "Team", which
-  leads to the first project until step 10.
+  led to the first project until step 10.
 - The foreman card stays here until step 7, the guard card until step 9: their switches move to the new pages.
 
 ## 3. Global list and agent page
@@ -316,9 +316,11 @@ Data:
 - Tabs "Agents" and "Work" in a search param; they come with step 13.
 - Two groups in one column layout: "Built-in" and "Agents". Row: role icon, name, base (or the start of the description),
   role, model, projects, state.
-- Search by name, role and base. Filter: all / from Claude (`agent`, `skill`) / own (`none`, `command`).
+- Search by name, role and the line under the name (the base or the description). Filter: all / from Claude (`agent`, `skill`) / own (`none`, `command`).
 - State is a `Badge` with an icon or a `Spinner`, and nothing when there is nothing to say: working, waits for you, base
   missing. Templates have no state of their own: derive it from the members (`useTeams`) and open runs by `templateId`.
+  Base missing goes before waits for you, and that before working.
+- Agents with the same role stand together, in the order of the roles in the form.
 - The icon comes from the role. No icon or color field: in `MemberSettings` it would create a new version of every member.
 - Model: a template may leave it out; then show the default from `GET` member defaults.
 - Members without a template (`templateId` null) are not on this list. They keep working in their project; "Save as agent" on
@@ -327,6 +329,7 @@ Data:
   dialog with the project, scope and, for a developer, "default" (no board yet). It creates a member without overrides.
 - Until steps 16 and 17, "Edit" and "Add agent" open today's `/team/templates/$templateId`.
 - "Base missing" exists only on `Member` (`baseMissing`). For an agent without projects compare its base with the catalog.
+  A member that overrides the base says nothing about the agent's.
 - Removed: `no-projects.tsx`, the template list on the project team page, the project `Select`.
 
 ## 4. Adding and editing an agent

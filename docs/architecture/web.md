@@ -20,7 +20,7 @@ Slices: `autonomy`, `board`, `claude-usage`, `dashboard`, `evaluations`, `factor
 
 [router.tsx](../../apps/web/src/app/router.tsx): `/`, `/dashboard`, `/tasks`, `/runs`, `/runs/$runId`, `/schedule`, `/statistics`, `/evaluations`, `/evaluations/new`, `/evaluations/$evaluationId`, `/evaluations/runs/$runId`, `/flows`, `/flows/$flowId`, `/flows/$flowId/edit`, `/projects`, `/projects/new` (the project list with the add-project dialog open), `/projects/$projectId`, `/projects/$projectId/team`, `/projects/$projectId/team/new`, `/projects/$projectId/team/$memberId`, `/team`, `/team/foreman`, `/team/guard`, `/team/catalog`, `/team/templates/$templateId`, `/settings`.
 
-`/team` leads to the team of the first project, or asks for a project when there is none. The former addresses `/team/$projectId`, `/team/$projectId/new` and `/team/$projectId/$memberId` lead to the same pages under the project; `/team/foreman`, `/team/guard` and `/team/catalog` go before the first of them.
+`/team` lists the two built-in agents and all others; it needs no project. The former addresses `/team/$projectId`, `/team/$projectId/new` and `/team/$projectId/$memberId` lead to the same pages under the project; `/team/foreman`, `/team/guard` and `/team/catalog` go before the first of them.
 
 `/team/foreman` and `/team/guard` keep their state in the address: `?tab=overview|config`, and `&project=<id>` opens the dialog of a project over the configuration. They share the header, the tabs, the table of projects and the dialog (`components/ui/built-in-*.tsx`). `useChangesForm` sends only what changed and keeps what was refused.
 

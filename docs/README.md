@@ -15,7 +15,7 @@ The source of truth for what Szumworks is, how it behaves and how it is built.
 | --- | --- | --- |
 | Product | [Overview](product/overview.md) | What the app is, its principles, screens |
 | | [Glossary](product/glossary.md) | What each term means |
-| | [Projects and team](product/projects-and-team.md) | Repositories, modules, gate, members |
+| | [Projects and team](product/projects-and-team.md) | Repositories, modules, gate, agents, members |
 | | [Tasks and board](product/tasks-and-board.md) | Tasks, Guard checks, GitHub board |
 | | [Runs](product/runs.md) | From Run to a merged pull request |
 | | [Features](product/features.md) | Specification, research, plan, slices |

@@ -117,6 +117,15 @@ Links from the overview to tasks and runs ("All runs" next to the activity chart
 - Off: nothing new starts and the Guard checks stop; runs under way finish and wait for the decision. The lines keep their setting.
 - Removal deletes the settings, team, tasks, Guard settings and gate history; the repository on disk and the runs stay. It is refused while a run is open. A running gate is waited for, by the app for up to 2 hours.
 
+## Agents
+
+An agent is defined once for the whole app; a member is that agent in one project, with what differs there. `/team` lists the foreman, the guard and every agent, also with no project. A row opens the page of its own.
+
+- The line of the foreman counts runs under way, those that wait for the user, and work in the queue and on hold. The line of the guard counts checks under way and in the queue, or names the next one.
+- An agent shows its base, or its description when it has none, and the model it gets, also when that is the default.
+- Its state comes from the members made from it. Shown is the first that holds: the base is missing, it waits for the user, it works. A member with a base of its own does not count for the first; an agent no member takes its base from is compared with the catalog.
+- The search looks in the name, the role, and the base or the description. "From Claude" are the agents built on a subagent or a skill, "Own" the others.
+
 ## Members
 
 | Field | Notes |
@@ -129,13 +138,13 @@ Links from the overview to tasks and runs ("All runs" next to the activity chart
 | Limits | Cost, turns and minutes per step. Defaults: 5 USD, 60 turns, 30 min, `sonnet` |
 | Default developer | Takes a module's tasks when the task names no one |
 
-- A value comes from the defaults, then the template, then the project; the form shows which.
+- A value comes from the defaults, then the agent, then the project; the form shows which.
 - Every change adds a version. Restoring an earlier one creates a newer version.
 - A member whose base is gone from the catalog is marked.
 
 ### Proposed team
 
-One member per role and agent the scan chose, covering every module it was chosen for and named after their technologies. No model is called. A template with the same role and agent is reused with the name it has, whatever the technology, and an agent that is gone from the catalog is left out. Projects added before the scan chose agents have none: "Scan again" finds them. A project that has members gets no proposal.
+One member per role and agent the scan chose, covering every module it was chosen for and named after their technologies. No model is called. An agent of the app with the same role and base is reused with the name it has, whatever the technology, and a base that is gone from the catalog is left out. Projects added before the scan chose agents have none: "Scan again" finds them. A project that has members gets no proposal.
 
 ### Roles and permissions
 
@@ -156,12 +165,12 @@ Permissions can only be removed from a role, never added.
 - **Feature crew:** architect, plan reviewer, researchers and verifier; built on agents of the `sdd` plugin when installed.
 - **Triage** and **improvement hunter:** specialists.
 
-Their templates are built in:
+Their agents are built in:
 
 - They exist from the first start, in the app's language at that moment. The verifier appears once the plugin is there.
-- A template from before, with the role and the Polish or English name of one, becomes the built-in one and keeps its settings. Of several, the one built on an agent is taken, then the one in use, then the oldest; the others stay ordinary templates.
+- An agent from before, with the role and the Polish or English name of one, becomes the built-in one and keeps its settings. Of several, the one built on a subagent is taken, then the one in use, then the oldest; the others stay ordinary agents.
 - They can be edited, also renamed, but not removed.
-- When the plugin is installed later, its agent becomes the base of a built-in template with no base and the original description. Members that use it get a new version. This happens at the next start or when one of the additions is used.
+- When the plugin is installed later, its subagent becomes the base of a built-in agent with no base and the original description. Members that use it get a new version. This happens at the next start or when one of the additions is used.
 - When the plugin is removed, the base stays and is marked as gone; the verifier is then not added to a project.
 
 ## Agent catalog

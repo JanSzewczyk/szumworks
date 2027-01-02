@@ -63,11 +63,11 @@
   },
   "limits": {
     "cost": "Cost limit (USD)",
-    "hint": "Apply when neither the template nor the project says otherwise.",
+    "hint": "Apply when neither the agent nor the project says otherwise.",
     "minutes": "Time limit (min)",
     "save": "Save defaults",
     "saved": "Defaults saved",
-    "title": "Member defaults",
+    "title": "Agent defaults",
     "turns": "Turn limit"
   },
   "sources": {

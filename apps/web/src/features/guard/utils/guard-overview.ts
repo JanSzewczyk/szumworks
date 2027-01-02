@@ -30,6 +30,7 @@ export type GuardOverview = {
   /** The most important first. */
   problems: Array<FoundProblem>;
   queued: number;
+  running: number;
   nextRunAt: string | null;
 };
 
@@ -75,6 +76,7 @@ export function guardOverview(projects: Array<Project>, checks: Array<Check>): G
       )
       .toSorted((a, b) => RANK[CHECK_PRIORITIES[a.check.kind]] - RANK[CHECK_PRIORITIES[b.check.kind]]),
     /** Also those started by hand: they take a place in the same queue. */
-    queued: checks.filter((check) => check.running && check.runningSince === null).length
+    queued: checks.filter((check) => check.running && check.runningSince === null).length,
+    running: checks.filter((check) => check.running && check.runningSince !== null).length
   };
 }

@@ -57,7 +57,7 @@ test("puts the problems with the highest priority first and leaves out old resul
   ]);
 });
 
-test("counts only checks that wait for their turn as queued", () => {
+test("tells the checks that wait for their turn from those under way", () => {
   const checks = [
     check("ci", { running: true, runningSince: EARLIER }),
     check("security", { running: true }),
@@ -65,7 +65,7 @@ test("counts only checks that wait for their turn as queued", () => {
     check("gate")
   ];
 
-  expect(guardOverview([project("store")], checks).queued).toBe(2);
+  expect(guardOverview([project("store")], checks)).toMatchObject({ queued: 2, running: 1 });
 });
 
 test("plans the earliest check that is not under way", () => {

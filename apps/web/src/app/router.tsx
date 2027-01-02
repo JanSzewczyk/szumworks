@@ -57,12 +57,12 @@ import {
 } from "~/features/statistics";
 import { TasksPage, tasksQueryOptions } from "~/features/tasks";
 import {
+  AgentsPage,
   CatalogPage,
   catalogQueryOptions,
   MemberPage,
   memberDefaultsQueryOptions,
   NewMemberPage,
-  NoProjects,
   nameCheckQueryOptions,
   TeamPage,
   TemplatePage,
@@ -401,11 +401,20 @@ const projectRoute = createRoute({
 });
 
 const teamRoute = createRoute({
-  component: NoProjects,
+  component: AgentsPage,
   getParentRoute: () => rootRoute,
   loader: async () => {
-    const [first] = await load(projectsQueryOptions());
-    if (first) throw redirect({ params: { projectId: first.id }, to: "/projects/$projectId/team" });
+    const [projects] = await Promise.all([
+      load(projectsQueryOptions()),
+      load(templatesQueryOptions()),
+      load(catalogQueryOptions()),
+      load(memberDefaultsQueryOptions()),
+      load(factoryQueryOptions()),
+      load(routinesQueryOptions()),
+      load(runsQueryOptions()),
+      load(checksQueryOptions())
+    ]);
+    await Promise.all(projects.map((project) => load(teamQueryOptions(project.id))));
   },
   path: "/team"
 });
@@ -418,12 +427,7 @@ const projectTeamRoute = createRoute({
   },
   getParentRoute: () => rootRoute,
   loader: ({ params }) =>
-    Promise.all([
-      load(projectsQueryOptions()),
-      load(teamQueryOptions(params.projectId)),
-      load(templatesQueryOptions()),
-      load(runsQueryOptions())
-    ]),
+    Promise.all([load(projectsQueryOptions()), load(teamQueryOptions(params.projectId)), load(runsQueryOptions())]),
   path: "/projects/$projectId/team"
 });
 
