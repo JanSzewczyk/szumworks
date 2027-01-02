@@ -84,7 +84,7 @@ numbered sections below.
 | 14 | Server: saved order, `PUT /api/work/order`, used by the foreman and the guard | 8 | [59](https://github.com/JanSzewczyk/szumworks/pull/59) |
 | 15 | Reordering by dragging, pins, "Restore order" | 8 | [60](https://github.com/JanSzewczyk/szumworks/pull/60) |
 | 16 | Editing and deleting an agent | 4 | [61](https://github.com/JanSzewczyk/szumworks/pull/61) |
-| 17 | Dialog "Add agent" | 4 | |
+| 17 | Dialog "Add agent" | 4 | [62](https://github.com/JanSzewczyk/szumworks/pull/62) |
 | 18 | Tab "Team" on the project page | 7 | |
 
 - Nothing may be missing between two steps: a setting is removed from its old place in the step that adds it to the new one,
