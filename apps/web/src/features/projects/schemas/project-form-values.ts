@@ -16,6 +16,9 @@ export type ProjectValues = Omit<ProjectInput, "gateCommands" | "env" | "modules
   modules: Array<ModuleValues>;
 };
 
+/** What an edit does to the project as it is when it is saved. */
+export type ProjectChange = (current: ProjectInput) => ProjectInput;
+
 function lines(text: string): Array<string> {
   return text
     .split("\n")

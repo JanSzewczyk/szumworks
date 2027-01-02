@@ -5,10 +5,11 @@ import { Trash2Icon } from "lucide-react";
 import { type Control, Controller, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
-import { FormTextAreaField, FormTextField } from "~/components/ui/form-fields";
+import { FormTextField } from "~/components/ui/form-fields";
 import { SelectField } from "~/components/ui/select-field";
 
 import type { ProjectValues } from "../schemas/project-form-values";
+import { CommandsField } from "./list-fields";
 
 type ModuleFieldsProps = {
   control: Control<ProjectValues, unknown, ProjectInput>;
@@ -59,10 +60,11 @@ export function ModuleFields({ control, index, profiles, onRemove }: ModuleField
               )}
             />
           </div>
-          <FormTextAreaField
+          <CommandsField
             control={control}
             description={t("module.gateHint")}
-            label={t("module.gate")}
+            inputLabel={(number) => t("module.command", { name: name || t("module.new"), number })}
+            legend={t("module.gate")}
             name={`modules.${index}.gateCommands`}
           />
           <FormTextField

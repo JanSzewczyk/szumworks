@@ -63,16 +63,56 @@
     "title": "Wymaga uwagi"
   },
   "checking": "Sprawdzany",
+  "commands": {
+    "add": "Dodaj polecenie",
+    "remove": "Usuń polecenie {{number}}"
+  },
+  "config": {
+    "autoMerge": "Automatyczne scalanie",
+    "autonomy": "Samodzielność",
+    "change": "Zmień",
+    "dependsOn": "Zależy od: {{modules}}",
+    "fromOrigin": "w wersji z origin",
+    "merging": {
+      "held": "Wstrzymane dla wszystkich projektów",
+      "off": "Wyłączone",
+      "on": "Włączone"
+    },
+    "noCommands": "Brak poleceń",
+    "none": "Brak",
+    "notes": "Folder notatek",
+    "openSettings": "Otwórz Ustawienia",
+    "prepare": "Przygotowanie",
+    "repository": "Repozytorium",
+    "start": "Uruchomienie aplikacji",
+    "startUrl": "Adres aplikacji",
+    "unread": "Nie udało się odczytać: {{message}}"
+  },
+  "edit": {
+    "autonomyElsewhere": "Automatyczne scalanie włączysz w Ustawieniach, w grupie Samodzielność.",
+    "lines": "Zmień linie",
+    "linesHint": "Jaką pracę Szumworks podejmuje i jak daleko idzie sam.",
+    "linesTitle": "Linie pracy w {{name}}",
+    "modules": "Zmień moduły",
+    "modulesHint": "Nowe polecenia zadziałają przy następnym uruchomieniu bramki.",
+    "modulesTitle": "Moduły projektu {{name}}",
+    "repository": "Zmień repozytorium",
+    "repositoryHint": "Skąd Szumworks bierze kod i jak przygotowuje kopię do pracy.",
+    "repositoryTitle": "Repozytorium projektu {{name}}"
+  },
   "emptyHint": "Wskaż folder z repozytorium albo sklonuj je z GitHuba.",
   "form": {
     "addModule": "Dodaj moduł",
+    "description": "Opis",
+    "descriptionHint": "Widać go na początku przeglądu projektu.",
     "enabled": "Projekt włączony",
     "env": "Zmienne dla poleceń",
-    "envHint": "NAZWA=wartość, po jednej w linii. Nie wpisuj tu sekretów: trafiają do bazy.",
+    "envHint": "Nie wpisuj tu sekretów: wartości trafiają do bazy.",
     "gate": "Bramka całego repozytorium",
     "gateHint": "Jedno polecenie w linii. Zostaw puste, gdy wystarczą bramki modułów.",
     "mainBranch": "Gałąź główna",
     "mainBranchHint": "Bramka działa na tej gałęzi: w wersji z origin, a bez niej lokalnej.",
+    "name": "Nazwa projektu",
     "prepare": "Polecenie przygotowania",
     "prepareHint": "Uruchamiane raz w korzeniu świeżej kopii, np. instalacja zależności.",
     "start": "Polecenie uruchomienia aplikacji",
@@ -130,10 +170,15 @@
     "view": "Zobacz bramkę"
   },
   "lines": {
-    "autonomy": "Samodzielność: {{line}}",
-    "levels": {
-      "0": "Poziom 0: czyta i raportuje",
-      "1": "Poziom 1: przygotowuje zmianę"
+    "about": {
+      "discovery": "Szukanie tego, co warto poprawić",
+      "features": "Zadania, które dodajesz na tablicy",
+      "maintenance": "Zależności, testy, martwy kod i zgłoszenia"
+    },
+    "modes": {
+      "0": "Czyta i raportuje",
+      "1": "Przygotowuje zmianę",
+      "off": "Wyłączona"
     },
     "title": "Linie pracy"
   },
@@ -150,9 +195,10 @@
     "switchOn": "Włącz projekt"
   },
   "module": {
+    "command": "Polecenie {{number}}, {{name}}",
     "dependsOn": "Zależy od modułów",
-    "gate": "Bramka modułu",
-    "gateHint": "Jedno polecenie w linii, uruchamiane w folderze modułu.",
+    "gate": "Polecenia bramki",
+    "gateHint": "Uruchamiane po kolei w folderze modułu.",
     "implementer": "Według capabilities.yml zadania robi {{name}}.",
     "new": "Nowy moduł",
     "pathHint": "Względem repozytorium, np. apps/api. Kropka to całe repozytorium.",
@@ -188,20 +234,57 @@
   },
   "page": {
     "noRepository": "Nie ma repozytorium w {{path}}",
-    "noRepositoryHint": "Wskaż nowy folder w polu „Folder” w zakładce „Konfiguracja” i zapisz. Ustawienia projektu zostaną zachowane.",
+    "noRepositoryHint": "Wskaż nowy folder w zakładce „Konfiguracja”, przyciskiem „Zmień” w karcie „Repozytorium”. Ustawienia projektu zostaną zachowane.",
     "remove": "Usuń projekt",
     "removeHint": "Znikną ustawienia projektu, jego zespół, zadania, ustawienia Strażnika i historia bramki. Repozytorium na dysku zostanie bez zmian.",
     "removeTitle": "Usunąć {{name}} z Szumworks?",
     "rescan": "Skanuj ponownie",
-    "rescanned": "Formularz pokazuje nowy skan. Zapisz, aby go przyjąć.",
-    "runGate": "Uruchom bramkę na próbę",
-    "settings": "Ustawienia projektu"
+    "runGate": "Uruchom bramkę na próbę"
   },
   "remove": {
     "blocked": "Projekt ma otwarty przebieg. Najpierw go zakończ albo odrzuć.",
     "pending": "Usuwam",
     "viewRuns": "Zobacz przebiegi",
     "waits": "Trwa bramka. Projekt zniknie, gdy się skończy."
+  },
+  "rescan": {
+    "accept_few": "Przyjmij {{count}} zmiany",
+    "accept_many": "Przyjmij {{count}} zmian",
+    "accept_one": "Przyjmij {{count}} zmianę",
+    "accept_other": "Przyjmij {{count}} zmiany",
+    "becomes": "zmieni się na",
+    "close": "Zamknij",
+    "failed": "Skan się nie udał",
+    "failedHint": "Konfiguracja się nie zmieniła.",
+    "found_few": "Skan znalazł {{count}} różnice",
+    "found_many": "Skan znalazł {{count}} różnic",
+    "found_one": "Skan znalazł {{count}} różnicę",
+    "found_other": "Skan znalazł {{count}} różnicy",
+    "foundHint": "Skan {{ref}} ({{commit}}) porównany z obecną konfiguracją. Reszta się nie zmieniła.",
+    "same": "Skan nie znalazł różnic",
+    "sameHint": "Skan {{ref}} ({{commit}}) zgadza się z obecną konfiguracją.",
+    "scanning": "Skanuję repozytorium",
+    "scanningHint": "Szukam modułów i poleceń bramki.",
+    "titles": {
+      "commandAdded": "Nowe polecenie",
+      "commandChanged": "Inne polecenie",
+      "commandMissing": "Polecenie, którego skan nie znalazł",
+      "dependsOn": "Inne zależności",
+      "env": "Nowa zmienna",
+      "implementer": "Inny wykonawca zadań",
+      "moduleAdded": "Nowy moduł",
+      "moduleMissing": "Moduł, którego skan nie znalazł",
+      "prepareAdded": "Nowe polecenie przygotowania",
+      "prepareChanged": "Inne polecenie przygotowania",
+      "prepareMissing": "Przygotowanie, którego skan nie znalazł",
+      "profile": "Inny profil",
+      "technology": "Inna technologia"
+    },
+    "where": {
+      "gate": "{{module}}, bramka",
+      "prepare": "Przygotowanie",
+      "repositoryGate": "Całe repozytorium, bramka"
+    }
   },
   "state": "Stan",
   "status": {
@@ -223,5 +306,13 @@
     "checks": "Włączone kontrole",
     "checksValue": "{{enabled}} z {{total}}",
     "openTasks": "Otwarte zadania"
+  },
+  "variables": {
+    "add": "Dodaj zmienną",
+    "name": "Nazwa zmiennej {{number}}",
+    "namePlaceholder": "NAZWA",
+    "remove": "Usuń zmienną {{number}}",
+    "value": "Wartość zmiennej {{number}}",
+    "valuePlaceholder": "wartość"
   }
 }

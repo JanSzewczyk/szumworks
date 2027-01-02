@@ -163,6 +163,8 @@ export function ProjectOverview({
   return (
     <div className="grid gap-x-12 gap-y-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="flex min-w-0 flex-col gap-8">
+        {project.description ? <p className="break-words whitespace-pre-line">{project.description}</p> : null}
+
         {project.enabled ? null : (
           <Item variant="outline">
             <ItemMedia variant="icon">

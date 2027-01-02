@@ -1,9 +1,8 @@
-import { Alert, AlertDescription, AlertTitle, Button, Tabs, TabsContent, toast } from "@szum-tech/design-system";
-import { type Project, ProjectInputSchema } from "@szumworks/shared/schemas/project";
+import { Alert, AlertDescription, AlertTitle, Tabs, TabsContent, toast } from "@szum-tech/design-system";
 import { FolderState, GateStatus, LineKind } from "@szumworks/shared/types/project";
 import { isRunOpen } from "@szumworks/shared/utils/run-status";
 import { useNavigate } from "@tanstack/react-router";
-import { CircleAlertIcon, ScanSearchIcon } from "lucide-react";
+import { CircleAlertIcon } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { useSetService } from "~/features/factory";
@@ -11,12 +10,14 @@ import { useRuns } from "~/features/runs";
 import { ScheduleTab, useWatchedChecks } from "~/features/schedule";
 import { useTasks } from "~/features/tasks";
 import { attention, working } from "~/utils/attention";
+import { AutonomyCard } from "../components/autonomy-card";
+import { ConfigTab } from "../components/config-tab";
 import { GateTab } from "../components/gate-tab";
-import { ProjectForm } from "../components/project-form";
 import { ProjectHeader } from "../components/project-header";
 import { ProjectOverview } from "../components/project-overview";
 import { ProjectTabs } from "../components/project-tabs";
 import { RemoveProjectDialog } from "../components/remove-project-dialog";
+import { RescanDialog } from "../components/rescan-dialog";
 import { useRemoveProject } from "../mutations/use-remove-project";
 import { useRunGate } from "../mutations/use-run-gate";
 import { useScanRepository } from "../mutations/use-scan-repository";
@@ -25,7 +26,6 @@ import { useGateRuns } from "../queries/use-gate-runs";
 import { useProfiles } from "../queries/use-profiles";
 import { useWatchedProject } from "../queries/use-project";
 import { type ProjectTab, parseProjectTab } from "../utils/project-tab";
-import { rescanInput } from "../utils/rescan";
 import { scheduleMark } from "../utils/schedule-mark";
 
 type ProjectPageProps = {
@@ -45,55 +45,25 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
   const navigate = useNavigate();
   const [error, setError] = React.useState<string | null>(null);
   const [removing, setRemoving] = React.useState(false);
+  const [rescanning, setRescanning] = React.useState(false);
   const menuRef = React.useRef<HTMLButtonElement>(null);
-  /**
-   * What the form starts from. A new revision remounts it with these values, so that it does not depend on when the
-   * router hands over the reloaded project.
-   */
-  const [form, setForm] = React.useState(() => ({
-    input: ProjectInputSchema.parse(project),
-    revision: 0,
-    scanned: false
-  }));
-
-  /** Otherwise the form would keep the old values and the next save would write them back. */
-  function resetForm(saved: Project): void {
-    setForm((current) => ({
-      input: ProjectInputSchema.parse(saved),
-      revision: current.revision + 1,
-      scanned: false
-    }));
-  }
+  /** What opened the rescan, where focus goes back to. */
+  const rescanOpener = React.useRef<HTMLElement | null>(null);
 
   function fail(failure: Error): void {
     setError(failure.message);
   }
 
   const gate = useRunGate(project.id, { onError: fail, onMutate: () => setError(null) });
-
-  /** A fresh proposal replaces the form's modules and their commands; see `rescanInput` for what stays. */
-  const rescan = useScanRepository({
-    onError: fail,
-    onMutate: () => setError(null),
-    onSuccess(scan) {
-      const input = rescanInput(project, scan.input);
-      setForm((current) => ({ input, revision: current.revision + 1, scanned: true }));
-    }
-  });
-
-  const save = useUpdateProject(project.id, {
-    onSaved(saved) {
-      resetForm(saved);
-      toast.success(t("common:savedChanges"));
-    }
-  });
-
-  const serve = useSetService(project.id, { onSaved: resetForm });
+  const scan = useScanRepository();
+  const save = useUpdateProject(project.id, { onSaved: () => void toast.success(t("common:savedChanges")) });
+  const serve = useSetService(project.id);
   const remove = useRemoveProject(project.id, { onRemoved: () => navigate({ to: "/projects" }) });
 
-  function scanAgain(): void {
-    onTabChange("config");
-    rescan.mutate({ branch: project.mainBranch, path: project.path });
+  function scanAgain(opener: HTMLElement | null): void {
+    rescanOpener.current = opener;
+    setRescanning(true);
+    scan.mutate({ branch: project.mainBranch, path: project.path });
   }
 
   /** The switch of the project only: its lines stay as they are. */
@@ -122,7 +92,7 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
           remove.reset();
           setRemoving(true);
         }}
-        onRescan={scanAgain}
+        onRescan={() => scanAgain(menuRef.current)}
         onSwitch={switchProject}
         project={project}
         switching={serve.isPending}
@@ -164,31 +134,32 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
         <TabsContent value="schedule">
           <ScheduleTab checks={ownChecks} project={project} />
         </TabsContent>
-        {/* Stays mounted, so that switching tabs does not drop what was typed into the form. */}
-        <TabsContent className="flex flex-col gap-4 data-[state=inactive]:hidden" forceMount value="config">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <h2 className="text-heading-h2">{t("page.settings")}</h2>
-            <Button
-              disabled={missing}
-              loading={rescan.isPending}
-              onClick={scanAgain}
-              startIcon={<ScanSearchIcon />}
-              variant="outline"
-            >
-              {t("page.rescan")}
-            </Button>
-          </div>
-          {form.scanned ? <p className="text-mute">{t("page.rescanned")}</p> : null}
-          <ProjectForm
-            initial={form.input}
-            key={form.revision}
-            onSubmit={save.mutateAsync}
+        <TabsContent value="config">
+          <ConfigTab
+            autonomy={<AutonomyCard projectId={project.id} />}
+            onRescan={scanAgain}
+            onSave={save.mutateAsync}
             profiles={profiles}
-            submitLabel={t("common:saveChanges")}
-            submitVariant="outline"
+            project={project}
           />
         </TabsContent>
       </Tabs>
+
+      {rescanning ? (
+        <RescanDialog
+          error={scan.error?.message ?? null}
+          onClose={() => {
+            setRescanning(false);
+            /** A scan still under way is dropped with its result. */
+            scan.reset();
+          }}
+          onSave={save.mutateAsync}
+          profiles={profiles}
+          project={project}
+          returnFocusRef={rescanOpener}
+          scan={scan.data}
+        />
+      ) : null}
 
       <RemoveProjectDialog
         blocked={ownRuns.some((run) => isRunOpen(run.status))}
