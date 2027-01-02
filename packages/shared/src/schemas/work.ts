@@ -44,5 +44,3 @@ export const WorkListSchema = z.array(WorkItemSchema);
 
 /** The keys of the work that goes first, from the top. An empty list restores the automatic order. */
 export const WorkOrderSchema = z.strictObject({ keys: z.array(z.string()) });
-
-export type WorkOrder = z.infer<typeof WorkOrderSchema>;
