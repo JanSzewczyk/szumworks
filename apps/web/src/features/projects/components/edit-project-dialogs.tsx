@@ -1,0 +1,186 @@
+import {
+  Button,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger
+} from "@szum-tech/design-system";
+import type { Profile } from "@szumworks/shared/schemas/profile";
+import { type Project, type ProjectInput, ProjectInputSchema } from "@szumworks/shared/schemas/project";
+import * as React from "react";
+import { type Control, Controller, useForm, useFormState } from "react-hook-form";
+import { useTranslation } from "react-i18next";
+
+import { SaveError } from "~/components/ui/save-error";
+import { type ProjectChange, type ProjectValues, projectResolver, toValues } from "../schemas/project-form-values";
+import { LineFields } from "./line-fields";
+import { ModuleListFields } from "./module-list-fields";
+import { RepositoryFields } from "./repository-fields";
+
+const REPOSITORY_KEYS = [
+  "name",
+  "description",
+  "path",
+  "mainBranch",
+  "prepareCommand",
+  "startCommand",
+  "startUrl",
+  "gateCommands",
+  "env"
+] as const;
+
+type EditProps = {
+  project: Project;
+  /** Rejects when saving failed, and the dialog shows why. */
+  onSave(change: ProjectChange): Promise<unknown>;
+};
+
+type FormProps = EditProps & {
+  /** The fields this dialog edits; everything else stays as the project has it. */
+  keys: ReadonlyArray<keyof ProjectInput>;
+  onSaving(saving: boolean): void;
+  onSaved(): void;
+  children(control: Control<ProjectValues, unknown, ProjectInput>): React.ReactNode;
+};
+
+/** Mounted with the dialog, so each opening starts from the project and nothing reloaded later resets the typing. */
+function EditForm({ project, keys, onSave, onSaving, onSaved, children }: FormProps) {
+  const { t } = useTranslation("common");
+  const { control, handleSubmit, setError, trigger } = useForm<ProjectValues, unknown, ProjectInput>({
+    defaultValues: toValues(ProjectInputSchema.parse(project)),
+    resolver: projectResolver
+  });
+  const { errors, isSubmitting } = useFormState({ control });
+
+  async function submit(input: ProjectInput): Promise<void> {
+    const edited = Object.fromEntries(keys.map((key) => [key, input[key]]));
+    onSaving(true);
+    try {
+      await onSave((current) => ({ ...current, ...edited }));
+      onSaved();
+    } catch (error) {
+      setError("root.server", { message: error instanceof Error ? error.message : String(error) });
+    } finally {
+      onSaving(false);
+    }
+  }
+
+  return (
+    <form
+      className="flex min-w-0 flex-col gap-4"
+      noValidate
+      /** An error of the module list is not one field's, so editing a field would leave it there. */
+      onChange={() => (errors.modules?.root ? void trigger("modules") : undefined)}
+      onSubmit={(event) => void handleSubmit(submit)(event)}
+    >
+      <div className="-mx-4 flex max-h-[60vh] flex-col gap-4 overflow-y-auto px-4 py-1">{children(control)}</div>
+      <SaveError messages={[errors.root?.server?.message]} title={t("notSaved")} />
+      <DialogFooter className="sm:justify-between">
+        <DialogClose asChild>
+          <Button disabled={isSubmitting} variant="ghost">
+            {t("cancel")}
+          </Button>
+        </DialogClose>
+        <Button loading={isSubmitting} type="submit">
+          {t("saveChanges")}
+        </Button>
+      </DialogFooter>
+    </form>
+  );
+}
+
+type EditDialogProps = EditProps &
+  Pick<FormProps, "children" | "keys"> & {
+    triggerLabel: string;
+    title: string;
+    description: string;
+    width: "2xl" | "3xl" | "4xl";
+  };
+
+function EditDialog({ triggerLabel, title, description, width, ...form }: EditDialogProps) {
+  const { t } = useTranslation("projects");
+  const [open, setOpen] = React.useState(false);
+  const [saving, setSaving] = React.useState(false);
+
+  return (
+    <Dialog onOpenChange={(next) => (saving ? undefined : setOpen(next))} open={open}>
+      <DialogTrigger asChild>
+        <Button aria-label={triggerLabel} size="sm" variant="outline">
+          {t("config.change")}
+        </Button>
+      </DialogTrigger>
+      {/* A click beside the dialog would drop what was typed. */}
+      <DialogContent onInteractOutside={(event) => event.preventDefault()} width={width}>
+        <DialogHeader>
+          <DialogTitle className="text-heading-h3">{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
+        <EditForm {...form} onSaved={() => setOpen(false)} onSaving={setSaving} />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function RepositoryDialog(props: EditProps) {
+  const { t } = useTranslation("projects");
+
+  return (
+    <EditDialog
+      {...props}
+      description={t("edit.repositoryHint")}
+      keys={REPOSITORY_KEYS}
+      title={t("edit.repositoryTitle", { name: props.project.name })}
+      triggerLabel={t("edit.repository")}
+      width="2xl"
+    >
+      {(control) => <RepositoryFields control={control} />}
+    </EditDialog>
+  );
+}
+
+export function ModulesDialog({ profiles, ...props }: EditProps & { profiles: Array<Profile> }) {
+  const { t } = useTranslation("projects");
+
+  return (
+    <EditDialog
+      {...props}
+      description={t("edit.modulesHint")}
+      keys={["modules"]}
+      title={t("edit.modulesTitle", { name: props.project.name })}
+      triggerLabel={t("edit.modules")}
+      width="3xl"
+    >
+      {(control) => <ModuleListFields control={control} profiles={profiles} />}
+    </EditDialog>
+  );
+}
+
+export function LinesDialog(props: EditProps) {
+  const { t } = useTranslation("projects");
+
+  return (
+    <EditDialog
+      {...props}
+      description={t("edit.linesHint")}
+      keys={["lines"]}
+      title={t("edit.linesTitle", { name: props.project.name })}
+      triggerLabel={t("edit.lines")}
+      width="4xl"
+    >
+      {(control) => (
+        <>
+          <Controller
+            control={control}
+            name="lines"
+            render={({ field }) => <LineFields lines={field.value} onChange={field.onChange} />}
+          />
+          <p className="text-mute">{t("edit.autonomyElsewhere")}</p>
+        </>
+      )}
+    </EditDialog>
+  );
+}

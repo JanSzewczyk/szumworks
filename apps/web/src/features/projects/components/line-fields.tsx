@@ -1,16 +1,21 @@
-import { Field, FieldLabel, FieldLegend, FieldSet, Switch } from "@szum-tech/design-system";
-import { MAX_AUTONOMY_LEVEL } from "@szumworks/shared/constants/project";
+import { ToggleGroup, ToggleGroupItem } from "@szum-tech/design-system";
+import { useIsMobile } from "@szum-tech/design-system/hooks";
+import { cn } from "@szum-tech/design-system/utils";
 import type { ProjectInput } from "@szumworks/shared/schemas/project";
-import { LineKind } from "@szumworks/shared/types/project";
-import * as React from "react";
 import { useTranslation } from "react-i18next";
 
-import { SelectField } from "~/components/ui/select-field";
+import { LINE_ORDER } from "../constants/lines";
+import { type LineMode, lineMode, withLineMode } from "../utils/line-mode";
 
-/** Every level there is now, from reading only to the highest one allowed. */
-const LEVELS = [0, MAX_AUTONOMY_LEVEL] as const;
+const MODES: ReadonlyArray<LineMode> = ["off", "0", "1"];
 
-const ORDER: Array<LineKind> = [LineKind.MAINTENANCE, LineKind.FEATURES, LineKind.DISCOVERY];
+/** The group's own mark of the chosen one is too faint to read a line's state at a glance. */
+const ITEM = "text-muted-foreground px-3";
+const CHOSEN: Record<LineMode, string> = {
+  "0": "data-[state=on]:bg-primary data-[state=on]:text-primary-foreground",
+  "1": "data-[state=on]:bg-primary data-[state=on]:text-primary-foreground",
+  off: "data-[state=on]:bg-accent data-[state=on]:text-foreground"
+};
 
 type LineFieldsProps = {
   lines: ProjectInput["lines"];
@@ -19,30 +24,40 @@ type LineFieldsProps = {
 
 export function LineFields({ lines, onChange }: LineFieldsProps) {
   const { t } = useTranslation(["projects", "tasks"]);
-  const id = React.useId();
-  const levels = LEVELS.map((level) => ({ label: t(`lines.levels.${level}`), value: String(level) }));
+  /** Three names side by side do not fit a phone. */
+  const isMobile = useIsMobile();
 
   return (
-    <FieldSet>
-      <FieldLegend>{t("lines.title")}</FieldLegend>
-      {ORDER.map((kind) => (
-        <div className="grid items-end gap-4 md:grid-cols-2" key={kind}>
-          <Field orientation="horizontal">
-            <Switch
-              checked={lines[kind].enabled}
-              id={`${id}-${kind}`}
-              onCheckedChange={(enabled) => onChange({ ...lines, [kind]: { ...lines[kind], enabled } })}
-            />
-            <FieldLabel htmlFor={`${id}-${kind}`}>{t(`tasks:lines.${kind}`)}</FieldLabel>
-          </Field>
-          <SelectField
-            label={t("lines.autonomy", { line: t(`tasks:lines.${kind}`) })}
-            onValueChange={(level) => onChange({ ...lines, [kind]: { ...lines[kind], level: Number(level) } })}
-            options={levels}
-            value={String(lines[kind].level)}
-          />
-        </div>
+    <ul className="flex flex-col">
+      {LINE_ORDER.map((kind) => (
+        <li
+          className="border-border flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4 not-first:border-t first:pt-0"
+          key={kind}
+        >
+          <div className="flex min-w-0 flex-1 basis-52 flex-col">
+            <span className="text-body-default font-medium">{t(`tasks:lines.${kind}`)}</span>
+            <span className="text-mute">{t(`lines.about.${kind}`)}</span>
+          </div>
+          <ToggleGroup
+            aria-label={t(`tasks:lines.${kind}`)}
+            className="max-md:w-full"
+            onValueChange={(mode: LineMode | "") => {
+              /** Clicking the chosen one would leave none chosen. */
+              if (mode) onChange({ ...lines, [kind]: withLineMode(lines[kind], mode) });
+            }}
+            orientation={isMobile ? "vertical" : "horizontal"}
+            type="single"
+            value={lineMode(lines[kind])}
+            variant="outline"
+          >
+            {MODES.map((mode) => (
+              <ToggleGroupItem className={cn(ITEM, CHOSEN[mode])} key={mode} value={mode}>
+                {t(`lines.modes.${mode}`)}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </li>
       ))}
-    </FieldSet>
+    </ul>
   );
 }

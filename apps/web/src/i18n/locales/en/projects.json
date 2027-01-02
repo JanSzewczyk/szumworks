@@ -63,16 +63,56 @@
     "title": "Needs attention"
   },
   "checking": "Checking",
+  "commands": {
+    "add": "Add command",
+    "remove": "Remove command {{number}}"
+  },
+  "config": {
+    "autoMerge": "Automatic merging",
+    "autonomy": "Autonomy",
+    "change": "Change",
+    "dependsOn": "Depends on: {{modules}}",
+    "fromOrigin": "as on origin",
+    "merging": {
+      "held": "Held for all projects",
+      "off": "Off",
+      "on": "On"
+    },
+    "noCommands": "No commands",
+    "none": "None",
+    "notes": "Notes folder",
+    "openSettings": "Open Settings",
+    "prepare": "Preparation",
+    "repository": "Repository",
+    "start": "App start",
+    "startUrl": "App address",
+    "unread": "Could not be read: {{message}}"
+  },
+  "edit": {
+    "autonomyElsewhere": "Automatic merging is switched on in Settings, in the Autonomy group.",
+    "lines": "Change lines",
+    "linesHint": "What work Szumworks takes on and how far it goes by itself.",
+    "linesTitle": "Lines of work in {{name}}",
+    "modules": "Change modules",
+    "modulesHint": "New commands take effect on the next gate run.",
+    "modulesTitle": "Modules of {{name}}",
+    "repository": "Change repository",
+    "repositoryHint": "Where Szumworks takes the code from and how it prepares a copy for work.",
+    "repositoryTitle": "Repository of {{name}}"
+  },
   "emptyHint": "Point to a folder with a repository, or clone one from GitHub.",
   "form": {
     "addModule": "Add module",
+    "description": "Description",
+    "descriptionHint": "Shown at the top of the project overview.",
     "enabled": "Project enabled",
     "env": "Variables for commands",
-    "envHint": "NAME=value, one per line. Do not put secrets here: they are stored in the database.",
+    "envHint": "Do not put secrets here: the values are stored in the database.",
     "gate": "Gate of the whole repository",
     "gateHint": "One command per line. Leave empty when the module gates are enough.",
     "mainBranch": "Main branch",
     "mainBranchHint": "The gate runs on this branch: the one from origin, or the local one without it.",
+    "name": "Project name",
     "prepare": "Preparation command",
     "prepareHint": "Run once in the root of a fresh copy, e.g. installing dependencies.",
     "start": "Command that starts the app",
@@ -128,10 +168,15 @@
     "view": "View gate"
   },
   "lines": {
-    "autonomy": "Autonomy: {{line}}",
-    "levels": {
-      "0": "Level 0: reads and reports",
-      "1": "Level 1: prepares the change"
+    "about": {
+      "discovery": "Looking for what is worth improving",
+      "features": "Tasks you add to the board",
+      "maintenance": "Dependencies, tests, dead code and triage"
+    },
+    "modes": {
+      "0": "Reads and reports",
+      "1": "Prepares the change",
+      "off": "Off"
     },
     "title": "Lines of work"
   },
@@ -148,9 +193,10 @@
     "switchOn": "Switch project on"
   },
   "module": {
+    "command": "Command {{number}}, {{name}}",
     "dependsOn": "Depends on modules",
-    "gate": "Module gate",
-    "gateHint": "One command per line, run in the module's folder.",
+    "gate": "Gate commands",
+    "gateHint": "Run one after another in the module's folder.",
     "implementer": "According to capabilities.yml, {{name}} does the tasks.",
     "new": "New module",
     "pathHint": "Relative to the repository, e.g. apps/api. A dot is the whole repository.",
@@ -186,20 +232,53 @@
   },
   "page": {
     "noRepository": "There is no repository in {{path}}",
-    "noRepositoryHint": "Enter the new folder in the “Folder” field on the Configuration tab and save. The project settings are kept.",
+    "noRepositoryHint": "Point to the new folder on the Configuration tab, with “Change” in the “Repository” card. The project settings are kept.",
     "remove": "Remove project",
     "removeHint": "The project settings, its team, tasks, Guard settings and gate history are removed. The repository on disk stays as it is.",
     "removeTitle": "Remove {{name}} from Szumworks?",
     "rescan": "Scan again",
-    "rescanned": "The form shows the new scan. Save to accept it.",
-    "runGate": "Run the gate",
-    "settings": "Project settings"
+    "runGate": "Run the gate"
   },
   "remove": {
     "blocked": "The project has an open run. Finish or discard it first.",
     "pending": "Removing",
     "viewRuns": "View runs",
     "waits": "The gate is running. The project disappears when it ends."
+  },
+  "rescan": {
+    "accept_one": "Accept {{count}} change",
+    "accept_other": "Accept {{count}} changes",
+    "becomes": "becomes",
+    "close": "Close",
+    "failed": "The scan failed",
+    "failedHint": "The configuration has not changed.",
+    "found_one": "The scan found {{count}} difference",
+    "found_other": "The scan found {{count}} differences",
+    "foundHint": "The scan of {{ref}} ({{commit}}) compared with the current configuration. The rest has not changed.",
+    "same": "The scan found no differences",
+    "sameHint": "The scan of {{ref}} ({{commit}}) matches the current configuration.",
+    "scanning": "Reading the repository",
+    "scanningHint": "Looking for modules and gate commands.",
+    "titles": {
+      "commandAdded": "New command",
+      "commandChanged": "Different command",
+      "commandMissing": "Command the scan did not find",
+      "dependsOn": "Different dependencies",
+      "env": "New variable",
+      "implementer": "Different implementer",
+      "moduleAdded": "New module",
+      "moduleMissing": "Module the scan did not find",
+      "prepareAdded": "New preparation command",
+      "prepareChanged": "Different preparation command",
+      "prepareMissing": "Preparation the scan did not find",
+      "profile": "Different profile",
+      "technology": "Different technology"
+    },
+    "where": {
+      "gate": "{{module}}, gate",
+      "prepare": "Preparation",
+      "repositoryGate": "Whole repository, gate"
+    }
   },
   "state": "Status",
   "status": {
@@ -221,5 +300,13 @@
     "checks": "Enabled checks",
     "checksValue": "{{enabled}} of {{total}}",
     "openTasks": "Open tasks"
+  },
+  "variables": {
+    "add": "Add variable",
+    "name": "Variable name {{number}}",
+    "namePlaceholder": "NAME",
+    "remove": "Remove variable {{number}}",
+    "value": "Variable value {{number}}",
+    "valuePlaceholder": "value"
   }
 }

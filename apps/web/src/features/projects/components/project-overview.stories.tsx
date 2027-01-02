@@ -140,3 +140,9 @@ SwitchedOff.test("Offers to switch the project on", async ({ args, canvas, userE
 });
 
 export const Phone = Runs.extend({ globals: { viewport: { value: "mobile1" } } });
+
+export const Described = meta.story({ args: { project: project({ description: "The shop of Acme." }) } });
+
+Described.test("Starts with the project's description", async ({ canvas }) => {
+  await expect(canvas.getByText("The shop of Acme.")).toBeVisible();
+});
