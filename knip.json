@@ -1,7 +1,13 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
-    ".": {},
+    ".": {
+      "ignoreDependencies": [
+        "@semantic-release/changelog",
+        "@semantic-release/git",
+        "conventional-changelog-conventionalcommits"
+      ]
+    },
     "apps/server": {},
     "apps/web": {
       "entry": ["src/main.tsx", "i18next.config.ts"]
