@@ -31,7 +31,7 @@ function labelTransform(line: GraphLine, { sourceX, sourceY, targetX, targetY }:
   return `translate(${line.turnX + 12}px, ${y}px) translateY(-50%)`;
 }
 
-function Line({ data, markerEnd, sourceX, sourceY, targetX, targetY }: EdgeProps<LineEdge>) {
+export function Line({ data, markerEnd, sourceX, sourceY, targetX, targetY }: EdgeProps<LineEdge>) {
   const { t } = useTranslation("flows");
   if (!data) return null;
   const { line } = data;
@@ -61,5 +61,3 @@ function Line({ data, markerEnd, sourceX, sourceY, targetX, targetY }: EdgeProps
     </>
   );
 }
-
-export const edgeTypes = { line: Line };

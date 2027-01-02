@@ -6,8 +6,11 @@ import { useTranslation } from "react-i18next";
 
 import { flowName } from "~/utils/flow-name";
 import { flowGraph, type GraphItem, type GraphLine } from "../utils/flow-graph";
-import { edgeTypes, type LineEdge } from "./flow-line";
-import { type FrameNode, type MarkNode, nodeTypes, type StepNode } from "./flow-nodes";
+import { Line, type LineEdge } from "./flow-line";
+import { Frame, type FrameNode, Mark, type MarkNode, StepCard, type StepNode } from "./flow-nodes";
+
+const nodeTypes = { frame: Frame, mark: Mark, step: StepCard };
+const edgeTypes = { line: Line };
 
 const PADDING = 24;
 const VIEWPORT = { x: PADDING, y: PADDING, zoom: 1 };

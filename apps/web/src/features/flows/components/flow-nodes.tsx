@@ -39,7 +39,7 @@ function ActorIcon({ actor, isParallel }: Pick<FlowStep, "actor" | "isParallel">
   return isParallel ? <UsersIcon /> : <BotIcon />;
 }
 
-function StepCard({ data: { flow, step }, selected }: NodeProps<StepNode>) {
+export function StepCard({ data: { flow, step }, selected }: NodeProps<StepNode>) {
   const { t } = useTranslation(["flows", "runs"]);
   const isUser = step.actor === StepActor.USER;
   /** What the lines show. */
@@ -91,7 +91,7 @@ function StepCard({ data: { flow, step }, selected }: NodeProps<StepNode>) {
   );
 }
 
-function Frame({ data: { frame, middleX } }: NodeProps<FrameNode>) {
+export function Frame({ data: { frame, middleX } }: NodeProps<FrameNode>) {
   const { t } = useTranslation("flows");
   return (
     <div className="border-muted-foreground/60 bg-muted/40 size-full rounded border border-dashed px-5 py-2.5">
@@ -101,7 +101,7 @@ function Frame({ data: { frame, middleX } }: NodeProps<FrameNode>) {
   );
 }
 
-function Mark({ data: { flow, mark } }: NodeProps<MarkNode>) {
+export function Mark({ data: { flow, mark } }: NodeProps<MarkNode>) {
   const { t } = useTranslation("flows");
   const isMain = mark === "start" || mark === "end";
 
@@ -133,5 +133,3 @@ function Mark({ data: { flow, mark } }: NodeProps<MarkNode>) {
     </div>
   );
 }
-
-export const nodeTypes = { frame: Frame, mark: Mark, step: StepCard };
