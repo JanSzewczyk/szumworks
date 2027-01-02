@@ -139,29 +139,19 @@
     "remove": "Remove command {{number}}"
   },
   "config": {
-    "autoMerge": "Automatic merging",
-    "autonomy": "Autonomy",
     "change": "Change",
     "dependsOn": "Depends on: {{modules}}",
     "fromGitHub": "From GitHub",
     "fromOrigin": "as on origin",
-    "merging": {
-      "held": "Held for all projects",
-      "off": "Off",
-      "on": "On"
-    },
     "noCommands": "No commands",
     "none": "None",
-    "notes": "Notes folder",
-    "openSettings": "Open Settings",
     "prepare": "Preparation",
     "repository": "Repository",
     "start": "App start",
-    "startUrl": "App address",
-    "unread": "Could not be read: {{message}}"
+    "startUrl": "App address"
   },
   "edit": {
-    "autonomyElsewhere": "Automatic merging is switched on in Settings, in the Autonomy group.",
+    "autonomyElsewhere": "Automatic merging is switched on separately, in its own card next to the lines.",
     "lines": "Change levels of lines",
     "linesHint": "How far Szumworks goes by itself in each line.",
     "linesTitle": "Levels of lines in {{name}}",
@@ -279,6 +269,16 @@
     "label": "Gate progress",
     "view": "View gate"
   },
+  "improvements": {
+    "about": "Switch it on in the configuration of the Foreman. The hunter only reads, and adds at most 3 proposals at a time.",
+    "done": "Proposals of the last 30 days: {{total}}, done: {{done}}.",
+    "failed": "The settings could not be read",
+    "notes": "Notes folder",
+    "notesHint": "Full path to the notes about this project. They are only read. Left empty, the hunter sees none.",
+    "save": "Save folder",
+    "saved": "Folder saved",
+    "title": "Looking for improvements"
+  },
   "latest": {
     "check": "Check: {{check}}",
     "commit": "Commit on {{branch}}",
@@ -337,6 +337,24 @@
     "labelFor": "More actions: {{name}}",
     "switchOff": "Switch project off",
     "switchOn": "Switch project on"
+  },
+  "merging": {
+    "about": "Only patch versions of development tools. Every other merge is yours.",
+    "cause": "See the run",
+    "enabled": "Merge automatically",
+    "failed": "The conditions could not be checked",
+    "heldForAll": "Automatic merging is switched off for all projects.",
+    "lowered": {
+      "bug": "Switched off on {{date}}, because a bug was found in a merged change.",
+      "ci-red": "Switched off on {{date}}, because CI on the main branch failed after a merge.",
+      "reverted": "Switched off on {{date}}, because a merged change was reverted."
+    },
+    "met": "Met",
+    "notMet": "Not met",
+    "openSettings": "Open Settings",
+    "required": "Approvals in a row without fixes",
+    "save": "Save number",
+    "title": "Automatic merging"
   },
   "module": {
     "agents": "Agents: {{names}}",
