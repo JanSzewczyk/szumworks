@@ -18,13 +18,7 @@ import {
   NewEvaluationPage,
   TrialRunPage
 } from "~/features/evaluations";
-import {
-  ForemanPage,
-  type ForemanTab,
-  factoryQueryOptions,
-  parseForemanTab,
-  routinesQueryOptions
-} from "~/features/factory";
+import { ForemanPage, factoryQueryOptions, parseForemanSearch, routinesQueryOptions } from "~/features/factory";
 import {
   FlowEditPage,
   FlowPage,
@@ -427,7 +421,6 @@ const projectTeamRoute = createRoute({
       load(teamQueryOptions(params.projectId)),
       load(templatesQueryOptions()),
       load(checksQueryOptions()),
-      load(factoryQueryOptions()),
       load(runsQueryOptions())
     ]),
   path: "/projects/$projectId/team"
@@ -490,12 +483,24 @@ const oldMemberRoute = createRoute({
 });
 
 const foremanRoute = createRoute({
+  /** Here and not in the loader, which does not know the search: the dialog needs the team of its project. */
+  beforeLoad: async ({ search }) => {
+    if (search.project === undefined) return;
+    const projects = await load(projectsQueryOptions());
+    if (!projects.some(({ id }) => id === search.project)) {
+      throw redirect({ replace: true, search: { tab: "config" }, to: "/team/foreman" });
+    }
+    await load(teamQueryOptions(search.project));
+  },
   component: function ForemanRoute() {
     const navigate = foremanRoute.useNavigate();
+    const { project, tab } = foremanRoute.useSearch();
     return (
       <ForemanPage
+        onProjectClose={() => void navigate({ replace: true, resetScroll: false, search: { tab: "config" } })}
         onTabChange={(tab) => void navigate({ replace: true, search: { tab } })}
-        tab={foremanRoute.useSearch().tab ?? "overview"}
+        projectId={project}
+        tab={tab ?? "overview"}
       />
     );
   },
@@ -509,8 +514,7 @@ const foremanRoute = createRoute({
       load(tasksQueryOptions())
     ]),
   path: "/team/foreman",
-  validateSearch: (search: Record<string, unknown>): { tab?: ForemanTab } =>
-    search.tab === undefined ? {} : { tab: parseForemanTab(search.tab) }
+  validateSearch: parseForemanSearch
 });
 
 const catalogRoute = createRoute({

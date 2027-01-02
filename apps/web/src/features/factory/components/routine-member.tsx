@@ -34,7 +34,17 @@ export function RoutineMember({
 }: RoutineMemberProps) {
   const { t } = useTranslation("schedule");
   const roles = new Set(ROUTINE_ROLES[routine.kind]);
-  if (roles.size === 0) return <span className="text-mute">{t("noModel")}</span>;
+  if (roles.size === 0) {
+    return onChange ? (
+      <Select aria-label={t("memberLabel", { label })} className="w-full" disabled value={AUTOMATIC}>
+        <SelectContent>
+          <SelectItem value={AUTOMATIC}>{t("noAgent")}</SelectItem>
+        </SelectContent>
+      </Select>
+    ) : (
+      <span className="text-mute">{t("noModel")}</span>
+    );
+  }
 
   const fitting = members.filter((member) => member.enabled && roles.has(member.settings.role));
   /** Whoever was chosen stays on the list, or the reason for a refusal would not be seen and could not be changed. */
@@ -45,14 +55,21 @@ export function RoutineMember({
 
   if (fitting.length === 0 && assigned === null && routine.kind === RoutineKind.DISCOVERY) {
     return (
-      <Button disabled={pending} onClick={onAddHunter} size="sm" variant="outline">
+      <Button
+        className="justify-self-start"
+        disabled={pending}
+        onClick={onAddHunter}
+        size="sm"
+        type="button"
+        variant="outline"
+      >
         {t("addHunter")}
       </Button>
     );
   }
   if (fitting.length === 0 && assigned === null) {
     return (
-      <Button asChild className="text-primary-text px-0" size="sm" variant="link">
+      <Button asChild className="text-primary-text justify-self-start px-0" size="sm" variant="link">
         <Link params={{ projectId: routine.projectId }} to="/projects/$projectId/team">
           {t("addMember")}
         </Link>
@@ -67,8 +84,9 @@ export function RoutineMember({
   return (
     <Select
       aria-label={t("memberLabel", { label })}
-      className="w-48"
-      disabled={disabled}
+      className="w-full"
+      /** Whoever cannot do it any more has to be replaced before anything else here can be saved. */
+      disabled={disabled && assigned === null}
       onValueChange={(value) => onChange(value === AUTOMATIC ? null : value)}
       value={routine.memberId ?? AUTOMATIC}
     >

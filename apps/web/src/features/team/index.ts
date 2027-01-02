@@ -15,4 +15,5 @@ export { TeamPage } from "./pages/team-page";
 export { TemplatePage } from "./pages/template-page";
 export { useAgentCatalog } from "./queries/use-agent-catalog";
 export { useMemberDefaults } from "./queries/use-member-defaults";
+export { useTeam } from "./queries/use-team";
 export { useTeams } from "./queries/use-teams";

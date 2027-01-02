@@ -1,6 +1,7 @@
 import { type Project, type ProjectInput, ProjectInputSchema } from "@szumworks/shared/schemas/project";
 import { expect, fn, mocked, screen, waitFor } from "storybook/test";
 import preview from "#.storybook/preview";
+import { withRouter } from "#.storybook/with-router";
 
 import type { ProjectChange } from "../schemas/project-form-values";
 import { project } from "../test/story-data";
@@ -17,8 +18,8 @@ const PROJECT = project({
 });
 
 /** What the server would store: the change applied to the project as it is. */
-function saved(change: unknown): ProjectInput {
-  return (change as ProjectChange)(ProjectInputSchema.parse(PROJECT));
+function saved(change: unknown, current: Project = PROJECT): ProjectInput {
+  return (change as ProjectChange)(ProjectInputSchema.parse(current));
 }
 
 const meta = preview.meta({
@@ -29,7 +30,8 @@ const meta = preview.meta({
     onSave: fn(() => Promise.resolve()),
     project: PROJECT
   },
-  component: ConfigTab
+  component: ConfigTab,
+  decorators: [withRouter]
 });
 
 export const Configured = meta.story({});
@@ -41,6 +43,14 @@ Configured.test("Shows the settings and what each line does", async ({ canvas })
   await expect(canvas.getByText("Prepares the change")).toBeVisible();
   await expect(canvas.getByText("Reads and reports")).toBeVisible();
   await expect(canvas.getByText("Off")).toBeVisible();
+  await expect(canvas.getByText("When on, reads and reports")).toBeVisible();
+});
+
+Configured.test("Leads to the foreman to switch a line", async ({ canvas }) => {
+  await expect(canvas.getByRole("link", { name: "Switch on or off the lines of store" })).toHaveAttribute(
+    "href",
+    "/team/foreman?project=store&tab=config"
+  );
 });
 
 Configured.test("Saves the repository fields over the project", async ({ args, canvas, userEvent }) => {
@@ -77,19 +87,24 @@ Configured.test("Edits the commands of a module", async ({ args, canvas, userEve
   ]);
 });
 
-Configured.test("Switches a line off and keeps its level", async ({ args, canvas, userEvent }) => {
-  await userEvent.click(canvas.getByRole("button", { name: "Change lines" }));
+Configured.test("Changes the level of a line and never its switch", async ({ args, canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Change levels of lines" }));
   await screen.findByRole("dialog");
-  /** Every line has one; maintenance is the first. */
-  const [off] = screen.getAllByRole("radio", { name: "Off" }) as [HTMLElement];
+  /** Every line has one; discovery, which is off, is the last. */
+  const changes = screen.getAllByRole("radio", { name: "Prepares the change" });
+  await expect(screen.queryByRole("radio", { name: "Off" })).not.toBeInTheDocument();
 
-  await userEvent.click(off);
+  await userEvent.click(changes.at(-1) as HTMLElement);
   /** Clicking the chosen one again leaves it chosen. */
-  await userEvent.click(off);
+  await userEvent.click(changes.at(-1) as HTMLElement);
   await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
 
   await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-  await expect(saved(mocked(args.onSave).mock.lastCall?.[0]).lines.maintenance).toEqual({ enabled: false, level: 1 });
+  const change = mocked(args.onSave).mock.lastCall?.[0];
+  await expect(saved(change).lines.discovery).toEqual({ enabled: false, level: 1 });
+  /** Switched on at the foreman's while the dialog was open. */
+  const meanwhile = { ...PROJECT, lines: { ...PROJECT.lines, discovery: { enabled: true, level: 0 } } };
+  await expect(saved(change, meanwhile).lines.discovery).toEqual({ enabled: true, level: 1 });
 });
 
 Configured.test("Drops what was typed when cancelled", async ({ args, canvas, userEvent }) => {

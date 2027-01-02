@@ -1,11 +1,11 @@
 import { Alert, AlertDescription, AlertTitle, Button, Tabs, TabsContent, toast } from "@szum-tech/design-system";
-import { FolderState, GateStatus, LineKind } from "@szumworks/shared/types/project";
+import { FolderState, GateStatus } from "@szumworks/shared/types/project";
 import { isRunOpen } from "@szumworks/shared/utils/run-status";
 import { useNavigate } from "@tanstack/react-router";
 import { CircleAlertIcon } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { useSetService } from "~/features/factory";
+import { useSwitchProject } from "~/features/factory";
 import { useRuns } from "~/features/runs";
 import { ScheduleTab, useWatchedChecks } from "~/features/schedule";
 import { useTasks } from "~/features/tasks";
@@ -64,7 +64,7 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
   const scan = useScanRepository();
   const { start, stop } = useLastSignal();
   const save = useUpdateProject(project.id, { onSaved: () => void toast.success(t("common:savedChanges")) });
-  const serve = useSetService(project.id);
+  const serve = useSwitchProject();
   const remove = useRemoveProject(project.id, { onRemoved: () => navigate({ to: "/projects" }) });
 
   function scanAgain(opener: HTMLElement | null): void {
@@ -76,18 +76,6 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
   function pointFolder(opener: HTMLElement): void {
     pointOpener.current = opener;
     setPointing(true);
-  }
-
-  /** The switch of the project only: its lines stay as they are. */
-  function switchProject(enabled: boolean): void {
-    serve.mutate({
-      enabled,
-      lines: {
-        [LineKind.DISCOVERY]: project.lines[LineKind.DISCOVERY].enabled,
-        [LineKind.FEATURES]: project.lines[LineKind.FEATURES].enabled,
-        [LineKind.MAINTENANCE]: project.lines[LineKind.MAINTENANCE].enabled
-      }
-    });
   }
 
   const ownRuns = runs.filter((run) => run.projectId === project.id);
@@ -106,7 +94,7 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
           setRemoving(true);
         }}
         onRescan={() => scanAgain(menuRef.current)}
-        onSwitch={switchProject}
+        onSwitch={(enabled) => serve.mutate({ enabled, project })}
         project={project}
         switching={serve.isPending}
       />
@@ -143,7 +131,7 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
             details={details.data}
             latestRun={latestRun}
             onPointFolder={pointFolder}
-            onSwitchOn={() => switchProject(true)}
+            onSwitchOn={() => serve.mutate({ enabled: true, project })}
             project={project}
             reasons={attention({ checks, projects: [project], runs, tasks })[0]?.reasons ?? []}
             switching={serve.isPending}

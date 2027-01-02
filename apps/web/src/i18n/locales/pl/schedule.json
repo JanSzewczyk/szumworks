@@ -2,6 +2,8 @@
   "addHunter": "Dodaj łowcę ulepszeń",
   "addMember": "Dodaj członka zespołu",
   "byRole": "Według roli",
+  "change": "Zmień",
+  "changeRoutines": "Zmień prace cykliczne projektu {{name}}",
   "check": "Kontrola",
   "checks": {
     "ci": "Czerwone CI na głównej gałęzi",
@@ -20,9 +22,9 @@
   "dialog": {
     "checks": "Kontrole",
     "done": "Gotowe",
-    "open": "Zmień harmonogram",
+    "open": "Zmień kontrole projektu {{name}}",
     "saved": "Zmiany zapisują się od razu.",
-    "title": "Harmonogram projektu {{name}}"
+    "title": "Kontrole projektu {{name}}"
   },
   "disabled": "Wyłączona",
   "emptyHint": "Kontrole pojawią się po dodaniu projektu.",
@@ -52,6 +54,7 @@
   "next": "następny {{time}}",
   "nextCheck": "Następna",
   "nextRoutine": "Następny",
+  "noAgent": "Bez agenta",
   "noModel": "Szumworks, bez modelu",
   "off": "wyłączona",
   "openTask": "Otwórz zadanie",

@@ -25,7 +25,7 @@
     "configure": "Configuration",
     "configureForeman": "Configuration of the Foreman",
     "foreman": "Foreman",
-    "foremanHint": "Limits, unattended work",
+    "foremanHint": "Limits, projects, unattended work",
     "title": "Built-in agents"
   },
   "data": {
@@ -39,7 +39,7 @@
   },
   "discovery": {
     "done": "Proposals of the last 30 days: {{total}}, done: {{done}}.",
-    "hint": "Switch it on in the Schedule. The hunter only reads, and adds at most 3 proposals at a time.",
+    "hint": "Switch it on in the configuration of the Foreman. The hunter only reads, and adds at most 3 proposals at a time.",
     "notes": "Notes folder: {{project}}",
     "notesHint": "Full path to the notes about this project. They are only read. Left empty, the hunter sees none.",
     "save": "Save folder",

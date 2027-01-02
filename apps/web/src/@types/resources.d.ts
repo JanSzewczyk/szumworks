@@ -399,6 +399,19 @@ export default interface Resources {
       "saved": "Limity zapisane",
       "title": "Limity"
     },
+    "projects": {
+      "change": "Zmień",
+      "changeIn": "Zmień: {{name}}",
+      "dialogHint": "Brygadzista w tym projekcie",
+      "enabled": "Włączony",
+      "enabledIn": "Brygadzista w projekcie {{name}}",
+      "hint": "Wyłączony projekt zatrzymuje też Strażnika.",
+      "lines": "Linie pracy",
+      "noLines": "Żadna",
+      "noRoutines": "Żadna",
+      "routines": "Prace cykliczne",
+      "routinesOf": "{{enabled}} z {{total}}"
+    },
     "tabs": {
       "config": "Konfiguracja",
       "overview": "Przegląd"
@@ -761,9 +774,9 @@ export default interface Resources {
     },
     "edit": {
       "autonomyElsewhere": "Automatyczne scalanie włączysz w Ustawieniach, w grupie Samodzielność.",
-      "lines": "Zmień linie",
-      "linesHint": "Jaką pracę Szumworks podejmuje i jak daleko idzie sam.",
-      "linesTitle": "Linie pracy w {{name}}",
+      "lines": "Zmień poziomy linii",
+      "linesHint": "Jak daleko Szumworks idzie sam w każdej linii.",
+      "linesTitle": "Poziomy linii pracy w {{name}}",
       "modules": "Zmień moduły",
       "modulesHint": "Nowe polecenia zadziałają przy następnym uruchomieniu bramki.",
       "modulesTitle": "Moduły projektu {{name}}",
@@ -900,7 +913,13 @@ export default interface Resources {
         "1": "Przygotowuje zmianę",
         "off": "Wyłączona"
       },
-      "title": "Linie pracy"
+      "switch": "Włącz lub wyłącz",
+      "switchIn": "Włącz lub wyłącz linie projektu {{name}}",
+      "title": "Linie pracy",
+      "whenOn": {
+        "0": "Po włączeniu czyta i raportuje",
+        "1": "Po włączeniu przygotowuje zmianę"
+      }
     },
     "list": {
       "actions": "Akcje",
@@ -1372,6 +1391,8 @@ export default interface Resources {
     "addHunter": "Dodaj łowcę ulepszeń",
     "addMember": "Dodaj członka zespołu",
     "byRole": "Według roli",
+    "change": "Zmień",
+    "changeRoutines": "Zmień prace cykliczne projektu {{name}}",
     "check": "Kontrola",
     "checks": {
       "ci": "Czerwone CI na głównej gałęzi",
@@ -1390,9 +1411,9 @@ export default interface Resources {
     "dialog": {
       "checks": "Kontrole",
       "done": "Gotowe",
-      "open": "Zmień harmonogram",
+      "open": "Zmień kontrole projektu {{name}}",
       "saved": "Zmiany zapisują się od razu.",
-      "title": "Harmonogram projektu {{name}}"
+      "title": "Kontrole projektu {{name}}"
     },
     "disabled": "Wyłączona",
     "emptyHint": "Kontrole pojawią się po dodaniu projektu.",
@@ -1422,6 +1443,7 @@ export default interface Resources {
     "next": "następny {{time}}",
     "nextCheck": "Następna",
     "nextRoutine": "Następny",
+    "noAgent": "Bez agenta",
     "noModel": "Szumworks, bez modelu",
     "off": "wyłączona",
     "openTask": "Otwórz zadanie",
@@ -1497,7 +1519,7 @@ export default interface Resources {
       "configure": "Konfiguracja",
       "configureForeman": "Konfiguracja Brygadzisty",
       "foreman": "Brygadzista",
-      "foremanHint": "Limity, praca bez nadzoru",
+      "foremanHint": "Limity, projekty, praca bez nadzoru",
       "title": "Wbudowani agenci"
     },
     "data": {
@@ -1511,7 +1533,7 @@ export default interface Resources {
     },
     "discovery": {
       "done": "Propozycje z ostatnich 30 dni: {{total}}, zrobione: {{done}}.",
-      "hint": "Włączasz je w Harmonogramie. Łowca tylko czyta i dodaje najwyżej 3 propozycje naraz.",
+      "hint": "Włączasz je w konfiguracji Brygadzisty. Łowca tylko czyta i dodaje najwyżej 3 propozycje naraz.",
       "notes": "Folder notatek: {{project}}",
       "notesHint": "Pełna ścieżka do notatek o tym projekcie. Są tylko czytane. Puste pole oznacza, że łowca nie widzi żadnych.",
       "save": "Zapisz folder",
@@ -1761,17 +1783,6 @@ export default interface Resources {
     "enabled": "Włączony",
     "firstProject": "Najpierw dodaj projekt",
     "firstProjectHint": "Zespół składa się dla projektu, na podstawie jego modułów.",
-    "foreman": {
-      "changeLimits": "Limity fabryki",
-      "enabled": "Projekt włączony",
-      "factoryOff": "Fabryka jest wyłączona, więc nic nie ruszy samo. Włączysz ją na stronie <foremanLink>Brygadzisty</foremanLink>.",
-      "hint": "Wbudowany, nie używa modelu. Uruchamia gotowe zadania i prace cykliczne.",
-      "initials": "BR",
-      "limits": "W tym projekcie: przebiegi naraz {{runs}}, zmiany do Twojej decyzji {{reviews}}.",
-      "projectOff": "Projekt jest wyłączony: nic nowego nie ruszy, kontrole Strażnika też stoją. Trwające przebiegi kończą pracę i czekają na Twoją decyzję.",
-      "reportsOnly": "{{line}} (tylko raporty)",
-      "title": "Brygadzista"
-    },
     "goneModule": "{{path}} (nie ma go już w projekcie)",
     "guard": {
       "enabled": "Strażnik włączony",

@@ -28,7 +28,6 @@ export function ScheduleTab({ project, checks }: ScheduleTabProps) {
       members={members}
       onAddHunter={routine.addHunter}
       onConfigureCheck={(target, settings) => check.mutate({ check: target, settings, type: "configure" })}
-      onConfigureRoutine={routine.configure}
       onRunCheck={(target) => check.mutate({ check: target, type: "run" })}
       onRunRoutine={routine.run}
       pending={routine.pending}

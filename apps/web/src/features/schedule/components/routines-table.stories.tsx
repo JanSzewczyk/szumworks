@@ -1,5 +1,5 @@
 import { ROUTINE_KINDS } from "@szumworks/shared/constants/routine";
-import { expect, fn, screen } from "storybook/test";
+import { expect, fn } from "storybook/test";
 import preview from "#.storybook/preview";
 import { withRouter } from "#.storybook/with-router";
 
@@ -10,7 +10,6 @@ const meta = preview.meta({
   args: {
     members: [member("dev", "Developer", "developer"), member("test", "Tester", "tester")],
     onAddHunter: fn(),
-    onConfigure: fn(),
     onRun: fn(),
     pending: false,
     project: { name: "store" },
@@ -22,19 +21,10 @@ const meta = preview.meta({
 
 export const AllOff = meta.story({});
 
-AllOff.test("Switches one on with its usual frequency", async ({ args, canvas, userEvent }) => {
-  await userEvent.click(canvas.getByRole("switch", { name: "Enabled: Dependency updates, store" }));
-  await expect(args.onConfigure).toHaveBeenCalledWith(expect.objectContaining({ kind: "dependencies" }), {
-    enabled: true,
-    intervalDays: 7,
-    memberId: null
-  });
-});
-
-AllOff.test("Offers only members whose role fits", async ({ canvas, userEvent }) => {
-  await userEvent.click(canvas.getByRole("combobox", { name: "Who: Test gaps, store" }));
-  const names = (await screen.findAllByRole("option")).map((option) => option.textContent);
-  await expect(names).toEqual(["By role", "Tester"]);
+AllOff.test("Shows the settings without changing them", async ({ canvas }) => {
+  await expect(canvas.getAllByText("Off")).toHaveLength(ROUTINE_KINDS.length);
+  await expect(canvas.queryByRole("switch")).not.toBeInTheDocument();
+  await expect(canvas.queryByRole("combobox")).not.toBeInTheDocument();
 });
 
 AllOff.test("Leads to the team when nobody can do it", async ({ canvas }) => {
@@ -66,10 +56,6 @@ export const MemberSwitchedOff = meta.story({
   }
 });
 
-MemberSwitchedOff.test("Shows who was chosen and lets the user choose again", async ({ args, canvas, userEvent }) => {
-  const select = canvas.getByRole("combobox", { name: "Who: Dependency updates, store" });
-  await expect(select).toHaveTextContent("Developer (cannot do this)");
-  await userEvent.click(select);
-  await userEvent.click(await screen.findByRole("option", { name: "By role" }));
-  await expect(args.onConfigure).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ memberId: null }));
+MemberSwitchedOff.test("Shows who was chosen and that they cannot do it", async ({ canvas }) => {
+  await expect(canvas.getByText("Developer (cannot do this)")).toBeVisible();
 });

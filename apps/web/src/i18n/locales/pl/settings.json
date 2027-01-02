@@ -25,7 +25,7 @@
     "configure": "Konfiguracja",
     "configureForeman": "Konfiguracja Brygadzisty",
     "foreman": "Brygadzista",
-    "foremanHint": "Limity, praca bez nadzoru",
+    "foremanHint": "Limity, projekty, praca bez nadzoru",
     "title": "Wbudowani agenci"
   },
   "data": {
@@ -39,7 +39,7 @@
   },
   "discovery": {
     "done": "Propozycje z ostatnich 30 dni: {{total}}, zrobione: {{done}}.",
-    "hint": "Włączasz je w Harmonogramie. Łowca tylko czyta i dodaje najwyżej 3 propozycje naraz.",
+    "hint": "Włączasz je w konfiguracji Brygadzisty. Łowca tylko czyta i dodaje najwyżej 3 propozycje naraz.",
     "notes": "Folder notatek: {{project}}",
     "notesHint": "Pełna ścieżka do notatek o tym projekcie. Są tylko czytane. Puste pole oznacza, że łowca nie widzi żadnych.",
     "save": "Zapisz folder",

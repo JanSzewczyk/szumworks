@@ -176,9 +176,9 @@
   },
   "edit": {
     "autonomyElsewhere": "Automatyczne scalanie włączysz w Ustawieniach, w grupie Samodzielność.",
-    "lines": "Zmień linie",
-    "linesHint": "Jaką pracę Szumworks podejmuje i jak daleko idzie sam.",
-    "linesTitle": "Linie pracy w {{name}}",
+    "lines": "Zmień poziomy linii",
+    "linesHint": "Jak daleko Szumworks idzie sam w każdej linii.",
+    "linesTitle": "Poziomy linii pracy w {{name}}",
     "modules": "Zmień moduły",
     "modulesHint": "Nowe polecenia zadziałają przy następnym uruchomieniu bramki.",
     "modulesTitle": "Moduły projektu {{name}}",
@@ -315,7 +315,13 @@
       "1": "Przygotowuje zmianę",
       "off": "Wyłączona"
     },
-    "title": "Linie pracy"
+    "switch": "Włącz lub wyłącz",
+    "switchIn": "Włącz lub wyłącz linie projektu {{name}}",
+    "title": "Linie pracy",
+    "whenOn": {
+      "0": "Po włączeniu czyta i raportuje",
+      "1": "Po włączeniu przygotowuje zmianę"
+    }
   },
   "list": {
     "actions": "Akcje",

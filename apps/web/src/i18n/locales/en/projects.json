@@ -162,9 +162,9 @@
   },
   "edit": {
     "autonomyElsewhere": "Automatic merging is switched on in Settings, in the Autonomy group.",
-    "lines": "Change lines",
-    "linesHint": "What work Szumworks takes on and how far it goes by itself.",
-    "linesTitle": "Lines of work in {{name}}",
+    "lines": "Change levels of lines",
+    "linesHint": "How far Szumworks goes by itself in each line.",
+    "linesTitle": "Levels of lines in {{name}}",
     "modules": "Change modules",
     "modulesHint": "New commands take effect on the next gate run.",
     "modulesTitle": "Modules of {{name}}",
@@ -297,7 +297,13 @@
       "1": "Prepares the change",
       "off": "Off"
     },
-    "title": "Lines of work"
+    "switch": "Switch on or off",
+    "switchIn": "Switch on or off the lines of {{name}}",
+    "title": "Lines of work",
+    "whenOn": {
+      "0": "When on, reads and reports",
+      "1": "When on, prepares the change"
+    }
   },
   "list": {
     "actions": "Actions",

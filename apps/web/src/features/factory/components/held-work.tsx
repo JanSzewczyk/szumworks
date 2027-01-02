@@ -42,7 +42,7 @@ function SolutionLink({ reason, facts, projectId, ...props }: SolutionLinkProps)
       return facts.isReportOnly ? (
         <Link {...props} {...ofProject} search={{ tab: "config" }} />
       ) : (
-        <Link {...props} params={{ projectId }} to="/projects/$projectId/team" />
+        <Link {...props} search={{ project: projectId, tab: "config" }} to="/team/foreman" />
       );
     case HoldReason.PROJECT_OFF:
       return <Link {...props} {...ofProject} />;
