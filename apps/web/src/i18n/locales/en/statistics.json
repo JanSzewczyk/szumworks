@@ -36,7 +36,6 @@
   "reason": "Reason",
   "reverted": "Reverted",
   "reviewTime": "Your review time",
-  "rounds": "Fix rounds",
   "roundsPerChange": "Fix rounds per change",
   "runsCount": "Runs",
   "share": "{{percent}} ({{hits}} of {{total}})",

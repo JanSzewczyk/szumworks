@@ -1,6 +1,7 @@
 import {
   Alert,
   AlertDescription,
+  AlertTitle,
   Button,
   Checkbox,
   Dialog,
@@ -141,6 +142,7 @@ function CaseBody({ runId, onSaved }: CaseBodyProps) {
   if (error) {
     return (
       <Alert variant="destructive">
+        <AlertTitle>{t("case.failed")}</AlertTitle>
         <AlertDescription>{error.message}</AlertDescription>
       </Alert>
     );
