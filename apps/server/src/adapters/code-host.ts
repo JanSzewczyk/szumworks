@@ -21,7 +21,7 @@ export type PullState = (typeof PullState)[keyof typeof PullState];
 
 export type PullRequest = { url: string; state: PullState; ci: CiState; headCommit: string };
 
-export type MergedPull = { headCommit: string; mergeCommit: string; mergedAt: Date };
+type MergedPull = { headCommit: string; mergeCommit: string; mergedAt: Date };
 
 type NewPullRequest = { repository: string; branch: string; base: string; title: string; body: string };
 

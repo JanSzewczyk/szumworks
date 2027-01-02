@@ -15,7 +15,7 @@ export type EvaluationRow = typeof evaluations.$inferSelect;
 export type TrialRow = typeof evalTrials.$inferSelect;
 
 /** What a trial that has not been made looks like. */
-export const UNTRIED = {
+const UNTRIED = {
   costUsd: 0,
   durationMs: 0,
   gate: null,
@@ -36,7 +36,7 @@ function mean(values: ReadonlyArray<number>): number | null {
 }
 
 /** The one place where trials become the numbers of a variant. */
-export function resultOf(trials: ReadonlyArray<TrialRow>): VariantResult {
+function resultOf(trials: ReadonlyArray<TrialRow>): VariantResult {
   const counted = trials.filter((trial) => COUNTED.has(trial.outcome));
   return {
     costUsd: mean(counted.map((trial) => trial.costUsd)),
@@ -48,7 +48,7 @@ export function resultOf(trials: ReadonlyArray<TrialRow>): VariantResult {
 }
 
 /** Only trials the judge had a say in: where tests decided, there is nothing of its to compare. */
-export function agreementOf(trials: ReadonlyArray<TrialRow>): Evaluation["agreement"] {
+function agreementOf(trials: ReadonlyArray<TrialRow>): Evaluation["agreement"] {
   const both = trials.filter((trial) => trial.judgement !== null && trial.userVerdict !== null);
   const agreed = both.filter(
     (trial) => trial.judgement?.criteria.every((item) => item.met) === trial.userVerdict
@@ -87,8 +87,6 @@ export function toEvaluation(row: EvaluationRow, trials: ReadonlyArray<TrialRow>
     )
   };
 }
-
-export type EvaluationRepository = ReturnType<typeof createEvaluationRepository>;
 
 export function createEvaluationRepository({ orm }: AppDatabase) {
   function trials(evaluationId: string): Array<TrialRow> {

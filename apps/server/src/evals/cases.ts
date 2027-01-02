@@ -46,13 +46,11 @@ const FLOWS = new Set<RunFlow>([RunFlow.MODULES, RunFlow.TASK]);
 
 type Verdict = Pick<CaseRow, "state" | "stateDetail">;
 
-export type Cases = ReturnType<typeof createCases>;
-
 function refusal(message: string, code: ServiceErrorCode = ServiceErrorCode.VALIDATION): [ServiceError, null] {
   return [new ServiceError(code, message), null];
 }
 
-export function toCase({ project, ...row }: CaseRow): EvalCase {
+function toCase({ project, ...row }: CaseRow): EvalCase {
   const { feature, modulePaths, solutionCommit, ...rest } = row;
   return { ...rest, createdAt: row.createdAt.toISOString(), projectName: project.name };
 }
