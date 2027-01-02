@@ -9,14 +9,16 @@ import {
   ItemMedia,
   ItemTitle,
   Progress,
+  Skeleton,
   Spinner
 } from "@szum-tech/design-system";
 import { formatDateTime } from "@szumworks/shared/i18n/language";
+import type { ProjectActivity, RepositoryDetails } from "@szumworks/shared/schemas/activity";
 import type { Check } from "@szumworks/shared/schemas/check";
 import type { GateRun, Project } from "@szumworks/shared/schemas/project";
 import type { RunSummary } from "@szumworks/shared/schemas/run";
 import type { Task } from "@szumworks/shared/schemas/task";
-import { GateStatus, ProjectStatus, StepStatus } from "@szumworks/shared/types/project";
+import { FolderState, GateStatus, ProjectStatus, StepStatus } from "@szumworks/shared/types/project";
 import { RunStatus } from "@szumworks/shared/types/run";
 import { Link } from "@tanstack/react-router";
 import { CircleXIcon, HandIcon, PowerOffIcon, TriangleAlertIcon } from "lucide-react";
@@ -24,10 +26,16 @@ import * as React from "react";
 import { Trans, useTranslation } from "react-i18next";
 
 import { type Reason, ReasonKind } from "~/utils/attention";
+import { formatNumber } from "~/utils/format";
+import { totals, weekRows } from "../utils/activity";
 import { gateProgress } from "../utils/gate-progress";
 import type { ProjectTab } from "../utils/project-tab";
+import { RecentEvents } from "./recent-events";
 
 const SHOWN_TASKS = 5;
+
+/** The chart library is heavy, so it comes only when a chart is drawn. */
+const ActivityChart = React.lazy(() => import("./activity-chart"));
 
 const ICONS = {
   error: <CircleXIcon aria-hidden="true" className="text-error" />,
@@ -133,6 +141,18 @@ function Section({ title, action, children }: SectionProps) {
   );
 }
 
+/** The tag of the newest release; a dash until GitHub answers. */
+function Release({ details }: { details: RepositoryDetails | undefined }) {
+  const { t } = useTranslation("projects");
+  if (!details) return "–";
+  if (!details.release) return t("tiles.noRelease");
+  return (
+    <a className="hover:underline" href={details.release.url} rel="noreferrer" target="_blank">
+      {details.release.tag}
+    </a>
+  );
+}
+
 type ProjectOverviewProps = {
   project: Project;
   latestRun: GateRun | null;
@@ -141,6 +161,11 @@ type ProjectOverviewProps = {
   working: Array<RunSummary>;
   tasks: Array<Task>;
   checks: Array<Check>;
+  /** Absent for a project added since the activity was read. */
+  activity: ProjectActivity | undefined;
+  weeks: Array<string>;
+  /** What GitHub says; absent while it is asked and when it cannot be. */
+  details: RepositoryDetails | undefined;
   switching: boolean;
   onSwitchOn(): void;
   /** Opens the folder browser for a project whose folder is gone; `opener` gets the focus back. */
@@ -154,6 +179,9 @@ export function ProjectOverview({
   working,
   tasks,
   checks,
+  activity,
+  weeks,
+  details,
   switching,
   onSwitchOn,
   onPointFolder
@@ -162,11 +190,16 @@ export function ProjectOverview({
   const wording = useWording(project, latestRun);
   const openTasks = tasks.filter((task) => task.state !== "done");
   const gate = latestRun?.status === GateStatus.RUNNING ? gateProgress(latestRun.steps) : null;
+  /** Without the folder there is no history to show. */
+  const present = project.folderState === FolderState.OK;
+  const description = project.description || details?.description;
+  const rows = weekRows(weeks, activity);
+  const events = present ? (activity?.events ?? []) : [];
 
   return (
     <div className="grid gap-x-12 gap-y-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="flex min-w-0 flex-col gap-8">
-        {project.description ? <p className="break-words whitespace-pre-line">{project.description}</p> : null}
+        {description ? <p className="max-w-3xl break-words whitespace-pre-line">{description}</p> : null}
 
         {project.enabled ? null : (
           <Item variant="outline">
@@ -270,6 +303,12 @@ export function ProjectOverview({
         ) : null}
 
         <dl className="grid grid-cols-2 gap-x-8 gap-y-6 lg:grid-cols-4">
+          {present ? (
+            <div className="flex flex-col gap-1">
+              <dt className="text-mute">{t("tiles.commits")}</dt>
+              <dd className="text-heading-h2">{activity?.commits ? formatNumber(totals(rows).commits) : "–"}</dd>
+            </div>
+          ) : null}
           <div className="flex flex-col gap-1">
             <dt className="text-mute">{t("tiles.openTasks")}</dt>
             <dd className="text-heading-h2">
@@ -294,37 +333,61 @@ export function ProjectOverview({
               </Link>
             </dd>
           </div>
+          <div className="flex min-w-0 flex-col gap-1">
+            <dt className="text-mute">{t("tiles.release")}</dt>
+            <dd className="text-heading-h2 break-words">
+              <Release details={details} />
+            </dd>
+          </div>
         </dl>
+
+        {present ? (
+          <Section
+            action={<span className="text-mute me-auto">{t("activity.length")}</span>}
+            title={t("activity.title")}
+          >
+            <React.Suspense fallback={<Skeleton className="h-52 w-full" />}>
+              <ActivityChart rows={rows} />
+            </React.Suspense>
+          </Section>
+        ) : null}
       </div>
 
-      {openTasks.length > 0 ? (
+      {events.length > 0 || openTasks.length > 0 ? (
         <div className="flex min-w-0 flex-col gap-8">
-          <Section
-            action={
-              <Button asChild size="xs" variant="ghost">
-                <Link to="/tasks">{t("openTasks.board")}</Link>
-              </Button>
-            }
-            title={t("openTasks.title")}
-          >
-            <ul className="flex flex-col">
-              {openTasks.slice(0, SHOWN_TASKS).map((task) => (
-                <li
-                  className="border-border flex items-baseline justify-between gap-4 py-2 not-first:border-t"
-                  key={task.id}
-                >
-                  <Link
-                    className="text-body-sm min-w-0 wrap-anywhere hover:underline"
-                    search={{ task: task.id }}
-                    to="/tasks"
+          {events.length > 0 ? (
+            <Section title={t("events.title")}>
+              <RecentEvents events={events} />
+            </Section>
+          ) : null}
+          {openTasks.length > 0 ? (
+            <Section
+              action={
+                <Button asChild size="xs" variant="ghost">
+                  <Link to="/tasks">{t("openTasks.board")}</Link>
+                </Button>
+              }
+              title={t("openTasks.title")}
+            >
+              <ul className="flex flex-col">
+                {openTasks.slice(0, SHOWN_TASKS).map((task) => (
+                  <li
+                    className="border-border flex items-baseline justify-between gap-4 py-2 not-first:border-t"
+                    key={task.id}
                   >
-                    {task.title}
-                  </Link>
-                  <span className="text-small shrink-0">{t(`tasks:states.${task.state}`)}</span>
-                </li>
-              ))}
-            </ul>
-          </Section>
+                    <Link
+                      className="text-body-sm min-w-0 wrap-anywhere hover:underline"
+                      search={{ task: task.id }}
+                      to="/tasks"
+                    >
+                      {task.title}
+                    </Link>
+                    <span className="text-small shrink-0">{t(`tasks:states.${task.state}`)}</span>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          ) : null}
         </div>
       ) : null}
     </div>

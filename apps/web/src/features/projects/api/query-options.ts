@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { unwrap } from "~/lib/query-client";
+import { getActivityOverview, getRepositoryDetails } from "./activity";
 import { getProjectsFolder, listFolders } from "./folders";
 import { getProject, listGateRuns, listProfiles, listProjects } from "./projects";
 
@@ -27,4 +28,19 @@ export function foldersQueryOptions(path: string) {
 
 export function projectsFolderQueryOptions() {
   return queryOptions({ queryFn: () => unwrap(getProjectsFolder()), queryKey: ["projects-folder"], staleTime: 0 });
+}
+
+/** Under the projects' key, so whatever changes a project asks for its activity again. */
+export function activityQueryOptions() {
+  return queryOptions({ queryFn: () => unwrap(getActivityOverview()), queryKey: ["projects", "overview"] });
+}
+
+/** What GitHub says: slow and seldom new, so apart from the projects and kept for a while. */
+export function repositoryDetailsQueryOptions(id: string, remoteUrl: string | null) {
+  return queryOptions({
+    queryFn: () => unwrap(getRepositoryDetails(id)),
+    queryKey: ["repository-details", id, remoteUrl],
+    refetchOnMount: true,
+    staleTime: 5 * 60_000
+  });
 }

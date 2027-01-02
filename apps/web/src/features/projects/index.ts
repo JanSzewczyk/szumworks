@@ -1,4 +1,5 @@
 export {
+  activityQueryOptions,
   gateRunsQueryOptions,
   profilesQueryOptions,
   projectQueryOptions,

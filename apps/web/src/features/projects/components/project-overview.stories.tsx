@@ -5,7 +5,7 @@ import preview from "#.storybook/preview";
 import { withRouter } from "#.storybook/with-router";
 
 import { type Reason, ReasonKind } from "~/utils/attention";
-import { gateRun, project } from "../test/story-data";
+import { activity, gateRun, project, WEEKS } from "../test/story-data";
 import { ProjectOverview } from "./project-overview";
 
 function reason(kind: Reason["kind"], subject: string, values: Partial<Reason> = {}): Reason {
@@ -29,9 +29,13 @@ const TASKS = [
 
 const CHECKS = [{ enabled: true }, { enabled: true }, { enabled: false }] as Array<Check>;
 
+const RELEASE = { tag: "v1.18.3", url: "https://github.com/acme/store/releases/tag/v1.18.3" };
+
 const meta = preview.meta({
   args: {
+    activity: activity(),
     checks: CHECKS,
+    details: { description: "What GitHub says", homepage: null, release: RELEASE },
     latestRun: gateRun("passed", ["passed", "passed", "passed"]),
     onPointFolder: fn(),
     onSwitchOn: fn(),
@@ -39,6 +43,7 @@ const meta = preview.meta({
     reasons: [],
     switching: false,
     tasks: TASKS,
+    weeks: WEEKS,
     working: []
   },
   component: ProjectOverview,
@@ -46,6 +51,14 @@ const meta = preview.meta({
 });
 
 export const NothingWaits = meta.story({});
+
+NothingWaits.test("Shows the history and what GitHub says", async ({ canvas }) => {
+  await expect(canvas.getByText("What GitHub says")).toBeVisible();
+  await expect(canvas.getByText("66")).toBeVisible();
+  await expect(canvas.getByRole("link", { name: "v1.18.3" })).toHaveAttribute("href", RELEASE.url);
+  await expect(canvas.getByRole("heading", { name: "Recent events" })).toBeVisible();
+  await expect(canvas.getByRole("heading", { name: "Activity" })).toBeVisible();
+});
 
 NothingWaits.test("Shows the counts and the open tasks only", async ({ canvas }) => {
   await expect(canvas.queryByRole("heading", { name: "Needs attention" })).not.toBeInTheDocument();
@@ -67,7 +80,7 @@ export const NeedsAttention = meta.story({
 
 NeedsAttention.test("Says what is wrong and leads to it", async ({ canvas }) => {
   await expect(canvas.getByText("The gate fails")).toBeVisible();
-  await expect(canvas.getByText("npm run test")).toBeVisible();
+  await expect(canvas.getByText("npm run test", { selector: "code" })).toBeVisible();
   await expect(canvas.getByRole("link", { name: "View gate" })).toBeVisible();
   await expect(canvas.getByRole("link", { name: "Open task" })).toBeVisible();
 });
@@ -147,4 +160,33 @@ export const Described = meta.story({ args: { project: project({ description: "T
 
 Described.test("Starts with the project's description", async ({ canvas }) => {
   await expect(canvas.getByText("The shop of Acme.")).toBeVisible();
+});
+
+export const OwnDescription = meta.story({ args: { project: project({ description: "My own words" }) } });
+
+OwnDescription.test("Prefers the user's description to GitHub's", async ({ canvas }) => {
+  await expect(canvas.getByText("My own words")).toBeVisible();
+  await expect(canvas.queryByText("What GitHub says")).not.toBeInTheDocument();
+});
+
+export const GitHubSilent = meta.story({ args: { details: undefined } });
+
+GitHubSilent.test("Shows a dash where GitHub has not answered", async ({ canvas }) => {
+  await expect(canvas.getByText("–")).toBeVisible();
+});
+
+export const NoRelease = meta.story({
+  args: { details: { description: null, homepage: null, release: null } }
+});
+
+NoRelease.test("Says there is no release", async ({ canvas }) => {
+  await expect(canvas.getByText("None")).toBeVisible();
+});
+
+export const NoHistory = meta.story({ args: { project: project({ folderState: "missing" }) } });
+
+NoHistory.test("Shows no history without the folder", async ({ canvas }) => {
+  await expect(canvas.queryByText("Commits, 3 months")).not.toBeInTheDocument();
+  await expect(canvas.queryByRole("heading", { name: "Activity" })).not.toBeInTheDocument();
+  await expect(canvas.queryByRole("heading", { name: "Recent events" })).not.toBeInTheDocument();
 });

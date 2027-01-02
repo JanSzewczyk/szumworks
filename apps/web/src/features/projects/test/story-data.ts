@@ -1,3 +1,4 @@
+import type { ActivityOverview, ProjectActivity, ProjectEvent } from "@szumworks/shared/schemas/activity";
 import type { GateRun, GateRunSummary, GateStep, Project } from "@szumworks/shared/schemas/project";
 
 import { gateStep } from "~/test/gate-step";
@@ -63,4 +64,47 @@ export function gateRunSummary(values: Partial<GateRunSummary> = {}): GateRunSum
     status: "passed",
     ...values
   };
+}
+
+/** Local noon, so "today" and "yesterday" are the same in every time zone. */
+export const NOW = new Date(2027, 0, 2, 12);
+
+export const WEEKS = Array.from({ length: 13 }, (_, index) => new Date(2026, 9, 5 + index * 7).toISOString());
+
+function weekly(values: Array<number>): Array<number> {
+  return [...new Array<number>(WEEKS.length - values.length).fill(0), ...values];
+}
+
+export const EVENTS: Array<ProjectEvent> = [
+  {
+    at: new Date(2027, 0, 2, 11, 22).toISOString(),
+    failedCommand: "npm run test",
+    kind: "gate",
+    status: "failed"
+  },
+  { at: new Date(2027, 0, 2, 9, 38).toISOString(), commit: "41f78d7", kind: "commit", subject: "drop the plugin" },
+  {
+    at: new Date(2027, 0, 1, 21, 33).toISOString(),
+    checkKind: "names",
+    kind: "check",
+    message: "1 problem",
+    outcome: "problem"
+  },
+  { at: new Date(2026, 11, 26, 10).toISOString(), kind: "task", taskId: "security", title: "Security alerts: 32" }
+];
+
+export function activity(values: Partial<ProjectActivity> = {}): ProjectActivity {
+  return {
+    checks: weekly([9, 22, 16]),
+    commits: weekly([17, 34, 15]),
+    events: EVENTS,
+    gateStartedAt: null,
+    projectId: "store",
+    tasks: weekly([3, 6, 4]),
+    ...values
+  };
+}
+
+export function overview(projects: Array<ProjectActivity> = [activity()]): ActivityOverview {
+  return { projects, weeks: WEEKS };
 }

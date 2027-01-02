@@ -403,6 +403,18 @@ export default interface Resources {
     "team": "Zespół"
   },
   "projects": {
+    "activity": {
+      "length": "3 miesiące",
+      "period": "Ostatnie 3 miesiące",
+      "series": {
+        "checks": "Kontrole",
+        "commits": "Commity",
+        "tasks": "Zadania"
+      },
+      "summary": "Ostatnie 3 miesiące. Commity: {{commits}}, zadania: {{tasks}}, kontrole: {{checks}}",
+      "title": "Aktywność",
+      "weekOf": "Tydzień od {{date}}"
+    },
     "add": {
       "allOff": "Wszystkie wyłączone",
       "back": "Wstecz",
@@ -574,6 +586,16 @@ export default interface Resources {
       "repositoryTitle": "Repozytorium projektu {{name}}"
     },
     "emptyHint": "Wskaż folder z repozytorium albo sklonuj je z GitHuba.",
+    "events": {
+      "checkProblem": "wykryto problem",
+      "checkUnknown": "nie udało się sprawdzić",
+      "commit": "Commit",
+      "gateFailed": "Bramka nie przeszła",
+      "gateInterrupted": "Bramka przerwana",
+      "gatePassed": "Bramka przeszła",
+      "task": "Zadanie",
+      "title": "Ostatnie działania"
+    },
     "folders": {
       "added": "już dodane",
       "browse": "Przeglądaj foldery",
@@ -662,6 +684,14 @@ export default interface Resources {
       "label": "Postęp bramki",
       "view": "Zobacz bramkę"
     },
+    "latest": {
+      "check": "Kontrola: {{check}}",
+      "commit": "Commit na {{branch}}",
+      "nothing": "Jeszcze nic",
+      "running": "Bramka trwa",
+      "since": "od {{duration}}",
+      "task": "Nowe zadanie"
+    },
     "lines": {
       "about": {
         "discovery": "Szukanie tego, co warto poprawić",
@@ -674,6 +704,11 @@ export default interface Resources {
         "off": "Wyłączona"
       },
       "title": "Linie pracy"
+    },
+    "list": {
+      "actions": "Akcje",
+      "activity": "Aktywność z 3 miesięcy",
+      "latest": "Ostatnio"
     },
     "mainFolder": {
       "added_few": "{{count}} dodane",
@@ -696,12 +731,14 @@ export default interface Resources {
     "marks": {
       "failed": "Nie przeszła",
       "interrupted": "Przerwana",
+      "passed": "Przeszła",
       "problem": "Problem",
       "running": "Trwa",
       "unchecked": "Nie udało się sprawdzić"
     },
     "menu": {
       "label": "Więcej działań",
+      "labelFor": "Więcej działań: {{name}}",
       "switchOff": "Wyłącz projekt",
       "switchOn": "Włącz projekt"
     },
@@ -796,7 +833,10 @@ export default interface Resources {
     "tiles": {
       "checks": "Włączone kontrole",
       "checksValue": "{{enabled}} z {{total}}",
-      "openTasks": "Otwarte zadania"
+      "commits": "Commity, 3 mies.",
+      "noRelease": "Brak",
+      "openTasks": "Otwarte zadania",
+      "release": "Ostatnie wydanie"
     },
     "variables": {
       "add": "Dodaj zmienną",
@@ -805,6 +845,11 @@ export default interface Resources {
       "remove": "Usuń zmienną {{number}}",
       "value": "Wartość zmiennej {{number}}",
       "valuePlaceholder": "wartość"
+    },
+    "when": {
+      "today": "dziś o {{time}}",
+      "yesterday": "wczoraj o {{time}}",
+      "yesterdayShort": "wczoraj"
     }
   },
   "runs": {

@@ -1,4 +1,16 @@
 {
+  "activity": {
+    "length": "3 months",
+    "period": "Last 3 months",
+    "series": {
+      "checks": "Checks",
+      "commits": "Commits",
+      "tasks": "Tasks"
+    },
+    "summary": "Last 3 months. Commits: {{commits}}, tasks: {{tasks}}, checks: {{checks}}",
+    "title": "Activity",
+    "weekOf": "Week of {{date}}"
+  },
   "add": {
     "allOff": "All off",
     "back": "Back",
@@ -156,6 +168,16 @@
     "repositoryTitle": "Repository of {{name}}"
   },
   "emptyHint": "Point to a folder with a repository, or clone one from GitHub.",
+  "events": {
+    "checkProblem": "found a problem",
+    "checkUnknown": "could not run",
+    "commit": "Commit",
+    "gateFailed": "Gate failed",
+    "gateInterrupted": "Gate interrupted",
+    "gatePassed": "Gate passed",
+    "task": "Task",
+    "title": "Recent events"
+  },
   "folders": {
     "added": "Already added",
     "browse": "Browse folders",
@@ -240,6 +262,14 @@
     "label": "Gate progress",
     "view": "View gate"
   },
+  "latest": {
+    "check": "Check: {{check}}",
+    "commit": "Commit on {{branch}}",
+    "nothing": "Nothing yet",
+    "running": "Gate running",
+    "since": "for {{duration}}",
+    "task": "New task"
+  },
   "lines": {
     "about": {
       "discovery": "Looking for what is worth improving",
@@ -252,6 +282,11 @@
       "off": "Off"
     },
     "title": "Lines of work"
+  },
+  "list": {
+    "actions": "Actions",
+    "activity": "Activity in 3 months",
+    "latest": "Latest"
   },
   "mainFolder": {
     "added_one": "{{count}} added",
@@ -270,12 +305,14 @@
   "marks": {
     "failed": "Failed",
     "interrupted": "Interrupted",
+    "passed": "Passed",
     "problem": "Problem",
     "running": "Running",
     "unchecked": "Could not check"
   },
   "menu": {
     "label": "More actions",
+    "labelFor": "More actions: {{name}}",
     "switchOff": "Switch project off",
     "switchOn": "Switch project on"
   },
@@ -366,7 +403,10 @@
   "tiles": {
     "checks": "Enabled checks",
     "checksValue": "{{enabled}} of {{total}}",
-    "openTasks": "Open tasks"
+    "commits": "Commits, 3 months",
+    "noRelease": "None",
+    "openTasks": "Open tasks",
+    "release": "Latest release"
   },
   "variables": {
     "add": "Add variable",
@@ -375,5 +415,10 @@
     "remove": "Remove variable {{number}}",
     "value": "Variable value {{number}}",
     "valuePlaceholder": "value"
+  },
+  "when": {
+    "today": "today at {{time}}",
+    "yesterday": "yesterday at {{time}}",
+    "yesterdayShort": "yesterday"
   }
 }

@@ -20,11 +20,14 @@ import { createGithubBoard } from "#board/github-board";
 import { createTaskRepository } from "#board/repository";
 import { taskRoutes } from "#board/routes";
 import { type BoardSync, createBoardSync } from "#board/sync";
+import { createActivity } from "#catalog/activity";
+import { activityRoutes } from "#catalog/activity-routes";
 import { readAgentCatalog } from "#catalog/agents";
 import { folderRoutes } from "#catalog/folder-routes";
 import { createFolders } from "#catalog/folders";
 import { createGateRunner } from "#catalog/gate";
 import { createCatalogRepository } from "#catalog/repository";
+import { createRepositoryDetails } from "#catalog/repository-details";
 import { catalogRoutes } from "#catalog/routes";
 import { createContainers } from "#container/containers";
 import { containerRoutes } from "#container/routes";
@@ -238,6 +241,14 @@ const routes = new Hono()
       },
       repository,
       team
+    })
+  )
+  .route(
+    "/",
+    activityRoutes({
+      activity: createActivity({ database: storage.database, repository }),
+      details: createRepositoryDetails({ gh }),
+      repository
     })
   )
   .route("/", folderRoutes({ folders: createFolders({ database: storage.database, projects: repository }) }))
