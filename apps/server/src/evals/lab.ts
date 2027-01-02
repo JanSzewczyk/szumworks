@@ -26,6 +26,7 @@ import {
 } from "#db/schema";
 import { createEngine } from "#engine/engine";
 import { createRunRepository, type RunRow } from "#engine/repository";
+import type { VariantFlow } from "#evals/records";
 import { createRoutineRepository } from "#foreman/repository";
 import { createSpecRepository } from "#specs/repository";
 import { openStorage, type Storage } from "#system/storage";
@@ -88,6 +89,7 @@ function createLab(storage: Storage, options: LabOptions) {
   const runRepository = createRunRepository(database, now);
   const taskRepository = createTaskRepository(database, now);
   let team: ReadonlyArray<Member> = [];
+  let flows: ReadonlyArray<VariantFlow> = [];
 
   const engine = createEngine({
     ...rest,
@@ -102,6 +104,7 @@ function createLab(storage: Storage, options: LabOptions) {
         maxRunsPerProject: Number.MAX_SAFE_INTEGER
       })
     },
+    flows: { current: (flow) => flows.find((item) => item.flow === flow)?.flowPlan ?? null },
     gh: refused,
     now,
     ...(processes ? { processes } : {}),
@@ -141,18 +144,21 @@ function createLab(storage: Storage, options: LabOptions) {
     /** Makes the lab look the way the project did when the work of the case began. */
     enter({
       evalCase,
+      flows: own,
       members,
       project,
       repo,
       trialId
     }: {
       evalCase: CaseRow;
+      flows: ReadonlyArray<VariantFlow>;
       members: ReadonlyArray<Member>;
       project: Project;
       repo: string;
       trialId: string;
     }): void {
       team = members;
+      flows = own;
       const at = now();
       const { folderState: _, modules: parts, ...fields } = project;
       const row = {

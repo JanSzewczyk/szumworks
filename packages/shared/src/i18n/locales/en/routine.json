@@ -6,6 +6,12 @@
       "updated": "Dependencies are at their latest compatible versions, and every one left behind has a reason"
     }
   },
+  "devTools": {
+    "criteria": {
+      "files": "Only package.json and package-lock.json have changed",
+      "only": "The change raises only patch versions of development tools"
+    }
+  },
   "fromCheck": "Source: the check “{{title}}”.",
   "fromIssue": "Source: {{url}}",
   "nothingNew": "There are no new issues or check results.",
@@ -13,6 +19,8 @@
     "coverage": "Test gaps",
     "dead-code": "Dead code",
     "dependencies": "Update dependencies",
+    "dev-tools": "Patches of development tools",
+    "discovery": "Search for improvements",
     "repository": "Repository settings",
     "triage": "Issue triage"
   }

@@ -2,7 +2,7 @@ import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, write
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { RunFlow } from "@szumworks/shared/flow";
+import { FLOWS, RunFlow } from "@szumworks/shared/flow";
 import { DEFAULT_LINES } from "@szumworks/shared/project";
 import { RunSummarySchema } from "@szumworks/shared/run";
 import Database from "better-sqlite3";
@@ -208,7 +208,13 @@ test("the migration of stage 5 keeps tasks and runs as they were, and an open ru
   ]);
   expect(listed[0]?.task).toMatchObject({ kind: "task", parentId: null, parts: [] });
   const steps = runs.steps("r");
-  const rules = { affectedBy: () => [], flow: RunFlow.TASK, maxFixRounds: 2, modules: ["app"], partsOf: () => [] };
+  const rules = {
+    affectedBy: () => [],
+    flow: FLOWS[RunFlow.TASK],
+    maxFixRounds: 2,
+    modules: ["app"],
+    partsOf: () => []
+  };
   expect(nextSteps(steps, rules)).toEqual([{ kind: "decision", modulePath: null, part: null, round: 0 }]);
   sqlite.close();
 });

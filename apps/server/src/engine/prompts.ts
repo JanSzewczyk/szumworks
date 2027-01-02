@@ -203,19 +203,33 @@ export function placeText({
 const PROOFS =
   "Prove each criterion in `proofs`: a test with its file and its title exactly as written there, or a command you ran in this step exactly as you ran it, whose output shows the behaviour. Run such a command without a pipe, `;` or `||`, because they hide a failure. The server looks for each proof itself and throws away what it does not find, so a criterion without one counts as unproven.";
 
-export function buildPrompt({ task, questions, place = "" }: WorkContext): string {
+export function buildPrompt({ task, questions, place = "" }: WorkContext, { hasTests }: { hasTests: boolean }): string {
   return [
     taskText(task),
     ...(place ? [place] : []),
     ...answersText(questions),
+    ...(hasTests
+      ? [
+          "The tests of this task are already written and committed, and they fail until it is done. Make them pass and do not weaken them; if one contradicts the criteria, say so in `notes`."
+        ]
+      : []),
     "Implement this task. Before you finish, run the checks that concern your change."
   ].join("\n\n");
 }
 
 export function testsPrompt(
   { task, baseCommit, place = "", questions }: WorkContext,
-  changedFiles: ReadonlyArray<string>
+  /** `null` when the tests come first and there is no change yet. */
+  changedFiles: ReadonlyArray<string> | null
 ): string {
+  if (changedFiles === null) {
+    return [
+      taskText(task),
+      ...(place ? [place] : []),
+      ...answersText(questions),
+      "Nothing of this task is implemented yet. Write the tests that will prove it: at least one for each acceptance criterion, including what goes wrong. They have to fail now for the right reason, because the behaviour is missing, and not because of a mistake in them. Do not write the product code. In `criteria` name the test of each criterion and mark it as not met."
+    ].join("\n\n");
+  }
   return [
     taskText(task),
     ...(place ? [place] : []),

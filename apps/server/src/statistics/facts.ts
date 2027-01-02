@@ -162,10 +162,10 @@ export function workMs({ run, steps }: Fact): number {
   const parallel = new Map<string, number>();
   let total = 0;
   for (const { durationMs, kind, round } of steps) {
-    if (flowStep(run.flow, kind)?.isParallel) {
+    if (flowStep(run, kind)?.isParallel) {
       const key = `${kind}:${round}`;
       parallel.set(key, Math.max(parallel.get(key) ?? 0, durationMs ?? 0));
-    } else if (flowStep(run.flow, kind)?.actor !== "user") {
+    } else if (flowStep(run, kind)?.actor !== "user") {
       total += durationMs ?? 0;
     }
   }

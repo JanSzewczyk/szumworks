@@ -1,4 +1,4 @@
-import { flowStep, RunStepKind, StepGate } from "@szumworks/shared/flow";
+import { isVerdictStep, RunStepKind } from "@szumworks/shared/flow";
 import { StepStatus } from "@szumworks/shared/project";
 import { DecisionKind, FindingSeverity, type RunEvidence, RunStepStatus } from "@szumworks/shared/run";
 import type { Result } from "@szumworks/shared/service-error";
@@ -50,7 +50,7 @@ export function createSliceDocuments({
       const isLast = slices.every((item) => item.id === run.taskId || item.state === TaskState.DONE);
       const feature = tasks.find(parentId);
       /** Fixes that changed nothing start a round without a verdict, so the last one given still holds. */
-      const verdicts = history.filter((step) => flowStep(run.flow, step.kind)?.gate === StepGate.REVIEW && step.result);
+      const verdicts = history.filter((step) => isVerdictStep(run.flow, step.kind) && step.result);
       const round = verdicts.at(-1)?.round;
       const judged = verdicts.filter((step) => step.round === round).flatMap((step) => step.result?.criteria ?? []);
       const criteria = run.task.criteria.flatMap((criterion, index) => {

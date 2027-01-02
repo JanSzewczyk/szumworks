@@ -3,9 +3,9 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import path from "node:path";
 import { getLogger } from "@logtape/logtape";
 import { HoldReason } from "@szumworks/shared/factory";
-import { flowStep, makesChange, RunFlow, RunStepKind, StepActor } from "@szumworks/shared/flow";
-import { FolderState, LineKind, type Project } from "@szumworks/shared/project";
-import { RoutineKind } from "@szumworks/shared/routine";
+import { type FlowPlan, flowStep, makesChange, RunFlow, RunStepKind, StepActor, stepsOf } from "@szumworks/shared/flow";
+import { FolderState, type LineKind, type Project } from "@szumworks/shared/project";
+import { lineOfRoutine, RoutineKind } from "@szumworks/shared/routine";
 import {
   type AnswerInput,
   CiState,
@@ -36,6 +36,7 @@ import { emptyConfig, type Staff } from "#engine/members";
 import { lastOf, type NewRun, type RunRow, type StepRow, toStep } from "#engine/repository";
 import { createStepRunner, type StepEnd, type StepOptions } from "#engine/steps";
 import { openWorktree, parsePatch, readPatch, removeWorktree, worktreeFolder } from "#engine/worktree";
+import type { FlowRepository } from "#flows/repository";
 import type { FactorySettings } from "#foreman/settings";
 import { repositorySlug } from "#scheduler/github";
 import { criteriaOf, DocumentName, withHeader } from "#specs/documents";
@@ -90,7 +91,12 @@ const RETRYABLE = new Set<RunStatus>([
 
 const DISCARDABLE = new Set<RunStatus>([RunStatus.BLOCKED, RunStatus.STOPPED, RunStatus.WAITING_DECISION]);
 
-export type EngineOptions = StepOptions & { factory: Pick<FactorySettings, "limits">; tickMs?: number };
+export type EngineOptions = StepOptions & {
+  factory: Pick<FactorySettings, "limits">;
+  /** The flow a new run gets, or `null` for the built-in one. */
+  flows: Pick<FlowRepository, "current">;
+  tickMs?: number;
+};
 
 export type StartOptions = {
   /**
@@ -128,20 +134,25 @@ function flowOf({ kind, modulePaths }: Pick<Task, "kind" | "modulePaths">): RunF
   return kind === TaskKind.SLICE || modulePaths.length > 1 ? RunFlow.MODULES : RunFlow.TASK;
 }
 
+function criteriaFor(kind: RoutineKind): Array<string> {
+  const behaviour = i18next.t("routine:dependencies.criteria.behaviour");
+  return kind === RoutineKind.DEV_TOOLS
+    ? [i18next.t("routine:devTools.criteria.only"), i18next.t("routine:devTools.criteria.files"), behaviour]
+    : [
+        i18next.t("routine:dependencies.criteria.updated"),
+        i18next.t("routine:dependencies.criteria.majors"),
+        behaviour
+      ];
+}
+
 /** What a run of a routine is called, and for a change what it has to meet. */
 function routineTask(kind: RoutineKind, memberId: string | null): RunTask {
   const isChange = makesChange(kind);
   return {
-    criteria: isChange
-      ? [
-          i18next.t("routine:dependencies.criteria.updated"),
-          i18next.t("routine:dependencies.criteria.majors"),
-          i18next.t("routine:dependencies.criteria.behaviour")
-        ]
-      : [],
+    criteria: isChange ? criteriaFor(kind) : [],
     description: "",
     kind: TaskKind.TASK,
-    line: LineKind.MAINTENANCE,
+    line: lineOfRoutine(kind),
     localOnly: false,
     memberId,
     parentId: null,
@@ -242,8 +253,8 @@ export function createEngine(options: EngineOptions) {
   function rulesOf(run: RunRow): FlowRules<StepRow> {
     return {
       affectedBy: (objections) => steps.affectedBy(run, objections),
-      flow: run.flow,
-      maxFixRounds: factory.limits().maxFixRounds,
+      flow: stepsOf(run),
+      maxFixRounds: run.flowPlan?.maxFixRounds ?? factory.limits().maxFixRounds,
       modules: run.modulePaths,
       partsOf: (kind) => steps.partsOf(run, kind)
     };
@@ -306,7 +317,7 @@ export function createEngine(options: EngineOptions) {
         return;
       }
       const [first] = planned;
-      if (first && flowStep(run.flow, first.kind)?.actor === StepActor.USER) {
+      if (first && flowStep(run, first.kind)?.actor === StepActor.USER) {
         openStep(run, history, first, RunStepStatus.WAITING);
         setStatus(run, RunStatus.WAITING_DECISION);
         return;
@@ -527,17 +538,14 @@ export function createEngine(options: EngineOptions) {
   }
 
   /** Who would do it. The server audits a repository by itself. */
-  function crewFor({
-    flow,
-    modulePath,
-    modulePaths,
-    project,
-    task: { memberId }
-  }: Order): Result<Pick<Staff, "config" | "plugins">> {
+  function crewFor(
+    { flow, modulePath, modulePaths, project, task: { memberId } }: Order,
+    flowPlan: FlowPlan | null
+  ): Result<Pick<Staff, "config" | "plugins">> {
     if (flow === RunFlow.REPOSITORY) return [null, { config: emptyConfig(agents.version), plugins: [] }];
     return isRoutine(flow) && !makesChange(flow)
       ? steps.reporterFor(project, flow, memberId)
-      : steps.teamFor(project, { flow, memberId, modulePath, modulePaths });
+      : steps.teamFor(project, { flow, flowPlan, memberId, modulePath, modulePaths });
   }
 
   function refusalOf({ flow, project: { id }, recheck, task }: Order): ServiceError | null {
@@ -560,7 +568,9 @@ export function createEngine(options: EngineOptions) {
     const { flow, modulePath, modulePaths, onCreated, project, task, taskId } = order;
     const refused = refusalOf(order);
     if (refused) return [refused, null];
-    const [crewError, crew] = crewFor(order);
+    /** Read once. An edit made from here on is for the runs after this one. */
+    const flowPlan = options.flows.current(flow);
+    const [crewError, crew] = crewFor(order, flowPlan);
     if (crewError) return [crewError, null];
     const [branchError, revision] = await resolveBranch(project.path, project.mainBranch);
     if (branchError) return [branchError, null];
@@ -572,6 +582,7 @@ export function createEngine(options: EngineOptions) {
       baseRef: revision.ref,
       configVersionId: runs.saveConfig(crew.config),
       flow,
+      flowPlan,
       modulePath,
       modulePaths,
       projectId: project.id,

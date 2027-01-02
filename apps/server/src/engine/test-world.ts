@@ -21,6 +21,7 @@ import { createTaskRepository, type TaskRepository } from "#board/repository";
 import { type CatalogRepository, createCatalogRepository } from "#catalog/repository";
 import { createEngine, type Engine } from "#engine/engine";
 import { createRunRepository, type RunRepository } from "#engine/repository";
+import { createFlowRepository, type FlowRepository } from "#flows/repository";
 import { createForeman, type Foreman } from "#foreman/foreman";
 import { createRoutineRepository, type RoutineRepository } from "#foreman/repository";
 import { createFactorySettings, type FactorySettings } from "#foreman/settings";
@@ -48,6 +49,7 @@ type World = {
   requests: Array<{ role: string; request: AgentRequest }>;
   missing: Array<string>;
   factory: FactorySettings;
+  flows: FlowRepository;
   routines: RoutineRepository;
   specs: SpecRepository;
   foreman: Foreman;
@@ -184,6 +186,7 @@ export function newEngine(): Engine {
     codeHost: fakeGithub(),
     dataDir: path.join(world.tmp, "data"),
     factory: world.factory,
+    flows: world.flows,
     gh: fakeGh,
     now: () => new Date(world.time),
     port: 4999,
@@ -341,6 +344,7 @@ export function startWorld(): void {
     world.team = createTeamRepository(world.storage.database);
     world.runs = createRunRepository(world.storage.database, () => new Date(world.time));
     world.factory = createFactorySettings(world.storage.database);
+    world.flows = createFlowRepository(world.storage.database, () => new Date(world.time));
     world.routines = createRoutineRepository(world.storage.database, {
       now: () => new Date(world.time),
       tasks: world.tasks

@@ -1,5 +1,5 @@
 import { HoldReason } from "@szumworks/shared/factory";
-import { RunFlow, RunStepKind } from "@szumworks/shared/flow";
+import { FlowContentSchema, FlowPlanSchema, RunFlow, RunStepKind } from "@szumworks/shared/flow";
 import { GateStepSchema, LineKind } from "@szumworks/shared/project";
 import { SlicePartSchema, TaskKind } from "@szumworks/shared/task";
 import { MemberModel, MemberRole } from "@szumworks/shared/team";
@@ -63,6 +63,8 @@ export const FailureCode = {
   AGENT_BLOCKED: "agent-blocked",
   AGENT_FAILED: "agent-failed",
   BASELINE_RED: "baseline-red",
+  /** The run works in a container and Docker is not there. It never goes on outside. */
+  CONTAINER_MISSING: "container-missing",
   COST_LIMIT: "cost-limit",
   GITHUB_FAILED: "github-failed",
   INTERNAL: "internal",
@@ -240,6 +242,8 @@ export type DecisionKind = (typeof DecisionKind)[keyof typeof DecisionKind];
 
 export const RunDecisionSchema = z.object({
   at: z.iso.datetime(),
+  /** Made by the server under level 2 and not by the user. */
+  isAutomatic: z.boolean(),
   kind: z.enum(DecisionKind),
   reason: z.string(),
   /** From opening the run to deciding. */
@@ -318,9 +322,15 @@ export const RunSchema = z.object({
   failure: FailureSchema.nullable(),
   finishedAt: z.iso.datetime().nullable(),
   flow: z.enum(RunFlow),
+  /** The flow as it was when the run started, or `null` for the built-in one. */
+  flowPlan: FlowPlanSchema.nullable(),
   /** Last commit of the change. */
   headCommit: z.string(),
   id: z.string(),
+  /** Started without the user, so its commands run in a container. It stays so until the end. */
+  isContained: z.boolean(),
+  /** Whether it only raises patch versions of development tools, read from the diff. `null` until it was read. */
+  isToolPatch: z.boolean().nullable(),
   /** Module the run may change, or `null` for the whole project. */
   modulePath: z.string().nullable(),
   /** Every module of the run, in the order they are worked on. Empty for the whole project. */
@@ -459,6 +469,8 @@ export type DecisionInput = z.infer<typeof DecisionInputSchema>;
 
 /** What a run was made with. Two runs with the same id of it are comparable. */
 export const ConfigVersionSchema = z.object({
+  /** Flows the user has changed. One that is not here is as the app came with it. */
+  flows: z.array(FlowContentSchema.extend({ flow: z.enum(RunFlow) })).optional(),
   members: z.array(
     z.object({
       /** Text of the agent or skill the member is built on. */

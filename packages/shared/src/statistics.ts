@@ -43,6 +43,8 @@ export function rateOf({ hits, runs }: Share): number | null {
  */
 export const ChangeClass = {
   DEPENDENCIES: RunFlow.DEPENDENCIES,
+  /** What level 2 is given to, told from the diff and not from the routine that made it. */
+  DEV_TOOLS: RunFlow.DEV_TOOLS,
   DISCOVERY: LineKind.DISCOVERY,
   FEATURES: LineKind.FEATURES,
   MAINTENANCE: LineKind.MAINTENANCE

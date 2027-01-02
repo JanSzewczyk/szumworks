@@ -7,10 +7,11 @@ import {
   type CaseInput,
   type CaseSet,
   CaseState,
+  EVALUATED_FLOWS,
   type EvalCase,
   EvaluationStatus
 } from "@szumworks/shared/evaluation";
-import { RunFlow } from "@szumworks/shared/flow";
+import type { RunFlow } from "@szumworks/shared/flow";
 import { type GateStep, type Project, StepStatus } from "@szumworks/shared/project";
 import { EvidenceKind, type RunDetails, RunStatus } from "@szumworks/shared/run";
 import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
@@ -42,7 +43,7 @@ const ENDED = new Set<RunStatus>([
   RunStatus.STOPPED
 ]);
 
-const FLOWS = new Set<RunFlow>([RunFlow.MODULES, RunFlow.TASK]);
+const FLOWS = new Set<RunFlow>(EVALUATED_FLOWS);
 
 type Verdict = Pick<CaseRow, "state" | "stateDetail">;
 

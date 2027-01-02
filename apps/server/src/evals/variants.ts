@@ -2,11 +2,12 @@ import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { configChanges } from "@szumworks/shared/config-change";
 import { type VariantInput, VariantKind } from "@szumworks/shared/evaluation";
+import { builtInContent, type FlowContent, type FlowPlan, isSameContent } from "@szumworks/shared/flow";
 import type { ConfigVersion } from "@szumworks/shared/run";
 import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
 import { type Member, type MemberInput, MemberRole, type MemberSettings } from "@szumworks/shared/team";
 import i18next from "i18next";
-import type { MemberSwitch, VariantRecord } from "#evals/records";
+import type { FlowSwitch, MemberSwitch, VariantFlow, VariantRecord } from "#evals/records";
 import { inputWith, memberInput, type Snapshot } from "#team/versions";
 
 function refusal(message: string): [ServiceError, null] {
@@ -27,7 +28,7 @@ function teamWith(
   input: VariantInput,
   snapshotOf: (memberId: string, version: number) => Result<Snapshot>
 ): Result<Array<Member>> {
-  if (input.kind === VariantKind.CURRENT) return [null, [...members]];
+  if (input.kind === VariantKind.CURRENT || input.kind === VariantKind.FLOW) return [null, [...members]];
   if (input.kind === VariantKind.NO_TESTER) {
     if (!members.some(isTester)) return refusal(i18next.t("errors:noTesterToLeaveOut"));
     return [null, members.map((member) => (isTester(member) ? { ...member, enabled: false } : member))];
@@ -49,17 +50,44 @@ function teamWith(
   return [null, members.map((item) => (item === member ? changed(member, { scope: member.scope, settings }) : item))];
 }
 
+function flowsWith(
+  flows: ReadonlyArray<VariantFlow>,
+  input: VariantInput,
+  planOf: (flow: VariantFlow["flow"], version: number) => Result<FlowPlan | null>
+): Result<Array<VariantFlow>> {
+  if (input.kind !== VariantKind.FLOW) return [null, [...flows]];
+  const [error, flowPlan] = planOf(input.flow, input.version);
+  if (error) return [error, null];
+  return [null, flows.map((item) => (item.flow === input.flow ? { ...item, flowPlan } : item))];
+}
+
+function contentOf({ flow, flowPlan }: VariantFlow) {
+  return flowPlan ?? builtInContent(flow);
+}
+
+/** By what the flows say: the same content saved as two versions is one way of working. */
+function areSameFlows(a: ReadonlyArray<VariantFlow>, b: ReadonlyArray<VariantFlow>): boolean {
+  return a.every((item) => {
+    const other = b.find(({ flow }) => flow === item.flow);
+    return other !== undefined && isSameContent(contentOf(item), contentOf(other));
+  });
+}
+
 /** Every variant with its whole team, as it stays for the length of the evaluation. */
 export function prepareVariants(
   inputs: ReadonlyArray<VariantInput>,
   {
     configOf,
+    flows,
     members,
+    planOf,
     saveConfig,
     snapshotOf
   }: {
-    configOf(members: Array<Member>): ConfigVersion;
+    configOf(members: Array<Member>, flows: ReadonlyArray<VariantFlow>): ConfigVersion;
+    flows: ReadonlyArray<VariantFlow>;
     members: ReadonlyArray<Member>;
+    planOf(flow: VariantFlow["flow"], version: number): Result<FlowPlan | null>;
     saveConfig(config: ConfigVersion): string;
     snapshotOf(memberId: string, version: number): Result<Snapshot>;
   }
@@ -68,16 +96,22 @@ export function prepareVariants(
   for (const input of inputs) {
     const [error, team] = teamWith(members, input, snapshotOf);
     if (error) return [error, null];
-    if (variants.some((variant) => isDeepStrictEqual(variant.members, team))) {
-      return refusal(i18next.t("errors:variantRepeated"));
-    }
-    if (input.kind !== VariantKind.CURRENT && isDeepStrictEqual(members, team)) {
+    const [flowError, own] = flowsWith(flows, input, planOf);
+    if (flowError) return [flowError, null];
+    const isKnown = variants.some(
+      (variant) => isDeepStrictEqual(variant.members, team) && areSameFlows(variant.flows ?? [], own)
+    );
+    if (input.kind !== VariantKind.CURRENT && isDeepStrictEqual(members, team) && areSameFlows(flows, own)) {
       return refusal(i18next.t("errors:variantUnchanged"));
     }
-    const config = configOf(team);
+    if (isKnown) {
+      return refusal(i18next.t("errors:variantRepeated"));
+    }
+    const config = configOf(team, own);
     variants.push({
-      changes: configChanges(configOf([...members]), config),
+      changes: configChanges(configOf([...members], flows), config),
       configVersionId: saveConfig(config),
+      flows: own,
       input,
       memberName:
         "memberId" in input ? (members.find((item) => item.id === input.memberId)?.settings.name ?? "") : null,
@@ -120,6 +154,28 @@ export function switchesTo(
     switches.push({ after, before: memberInput(now), memberId: member.id });
   }
   return [null, switches];
+}
+
+/** The same for the flows, which are shared by all projects. */
+export function flowSwitchesTo(
+  variant: VariantRecord,
+  { current, frozen }: { current: ReadonlyArray<VariantFlow>; frozen: ReadonlyArray<VariantFlow> }
+): Result<Array<FlowSwitch>> {
+  const switches: Array<FlowSwitch> = [];
+  for (const item of variant.flows ?? []) {
+    const before = frozen.find(({ flow }) => flow === item.flow);
+    if (!before || isSameContent(contentOf(before), contentOf(item))) continue;
+    const now = current.find(({ flow }) => flow === item.flow);
+    if (!(now && isSameContent(contentOf(now), contentOf(before)))) {
+      return refusal(i18next.t("errors:flowChangedSince"));
+    }
+    switches.push({ after: bare(contentOf(item)), before: bare(contentOf(before)), flow: item.flow });
+  }
+  return [null, switches];
+}
+
+function bare({ maxFixRounds, steps }: FlowContent): FlowContent {
+  return { maxFixRounds, steps };
 }
 
 /** Through JSON, which is how one of the two has been saved: a key set to `undefined` is no key. */

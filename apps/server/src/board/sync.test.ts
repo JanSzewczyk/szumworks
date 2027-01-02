@@ -534,6 +534,7 @@ test("the column of a task with an open run follows the run, and other fields st
     baseRef: "main",
     configVersionId,
     flow: "task",
+    flowPlan: null,
     modulePath: null,
     modulePaths: [],
     projectId,

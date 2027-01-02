@@ -97,7 +97,9 @@ test("every routine is off in a new project", () => {
   const routines = ok(world.foreman.listRoutines());
 
   expect(routines.map(({ enabled, intervalDays, kind }) => [kind, enabled, intervalDays])).toEqual([
+    ["discovery", false, 7],
     ["dependencies", false, 7],
+    ["dev-tools", false, 7],
     ["coverage", false, 14],
     ["dead-code", false, 30],
     ["repository", false, 91],

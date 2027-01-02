@@ -33,6 +33,23 @@ export function dependenciesPrompt(task: string, answers: ReadonlyArray<string>)
   ]);
 }
 
+/** One class of change and nothing beside it: only then can trust in it be earned change by change. */
+export function devToolsPrompt(task: string, answers: ReadonlyArray<string>): string {
+  return join([
+    task,
+    ...answers,
+    `Raise the development tools of this project to their newest patch versions, and change nothing else:
+
+- Only packages listed in \`devDependencies\`, and only within the same major and minor version: 5.4.1 may become 5.4.9, never 5.5.0. Leave pre-releases alone.
+- Only \`package.json\` and \`package-lock.json\` may change. No source, no configuration, no CI, no new and no removed package.
+- Find the versions with \`npm outdated\`, write them into the manifest keeping the style of its ranges, and run \`npm install --ignore-scripts\`. Then read the diff of the lock file. When an update also moves a package the app itself depends on, or another minor version, take that update back.
+- Run the checks of the project. Take back a tool whose new version breaks them and name it in \`findings\` with the error.
+- Git is read-only here; the server commits. The server reads the whole diff itself, and anything beyond this makes the change an ordinary one.
+- When no patch version is waiting, change nothing, finish with the status \`done\` and say so in \`notes\`.
+- In \`notes\` list what was raised (package, from, to) and what was left and why.`
+  ]);
+}
+
 export function coveragePrompt({ existing, limit }: { existing: ReadonlyArray<string>; limit: number }): string {
   return join([
     `Find the most important gaps in this project's tests with the \`coverage-gaps\` skill. Measure, rank and read the code as it says, then stop: write no tests and change no files. Skip its questions and its offer to go on.`,

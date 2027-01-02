@@ -1,4 +1,4 @@
-import { RunFlow } from "@szumworks/shared/flow";
+import { FLOWS, RunFlow } from "@szumworks/shared/flow";
 import { FailureCode, RunStepStatus } from "@szumworks/shared/run";
 import { expect, test } from "vitest";
 import { nextSteps, type PastStep } from "#engine/flow";
@@ -10,7 +10,13 @@ function step(kind: PastStep["kind"], status: PastStep["status"] = "passed", rou
 }
 
 function planned(steps: Array<PastStep>, flow: RunFlow = RunFlow.TASK, maxFixRounds = 2) {
-  const next = nextSteps(steps, { affectedBy: () => [], flow, maxFixRounds, modules: [], partsOf: () => [] });
+  const next = nextSteps(steps, {
+    affectedBy: () => [],
+    flow: FLOWS[flow],
+    maxFixRounds,
+    modules: [],
+    partsOf: () => []
+  });
   if (!next) return null;
   expect(next).toHaveLength(1);
   const [{ kind, round } = { kind: null, round: 0 }] = next;
@@ -128,7 +134,7 @@ function inModule(modulePath: string, values: Partial<PastStep>): PastStep {
 function plannedOf(steps: Array<PastStep>, affected: Array<string> = [], flow: RunFlow = RunFlow.MODULES) {
   return nextSteps(steps, {
     affectedBy: () => affected,
-    flow,
+    flow: FLOWS[flow],
     maxFixRounds: 2,
     modules: flow === RunFlow.MODULES ? ["api", "web"] : [],
     partsOf: () => ["a", "b"]

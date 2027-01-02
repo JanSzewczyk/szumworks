@@ -107,6 +107,7 @@ export class HoldError extends ServiceError {
 export function holdError(reason: HoldReason, limits: FactoryLimits): HoldError {
   const messages: Record<HoldReason, () => string> = {
     [HoldReason.BUDGET]: () => i18next.t("errors:limitBudget"),
+    [HoldReason.CONTAINER]: () => i18next.t("errors:container"),
     [HoldReason.FACTORY_OFF]: () => i18next.t("errors:factoryOff"),
     [HoldReason.GATE_NOT_GREEN]: () => i18next.t("errors:projectGateNotGreen"),
     [HoldReason.LINE_OFF]: () => i18next.t("errors:lineOff"),
