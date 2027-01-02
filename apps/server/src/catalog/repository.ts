@@ -9,8 +9,8 @@ import {
 } from "@szumworks/shared/lib/service-error";
 import type { Service } from "@szumworks/shared/schemas/factory";
 import { type Profile, ProfileListSchema } from "@szumworks/shared/schemas/profile";
-import type { GateRun, Project, ProjectInput } from "@szumworks/shared/schemas/project";
-import { FolderState, ProjectStatus } from "@szumworks/shared/types/project";
+import type { GateRun, GateRunSummary, Project, ProjectInput } from "@szumworks/shared/schemas/project";
+import { FolderState, ProjectStatus, StepStatus } from "@szumworks/shared/types/project";
 import { asc, desc, eq } from "drizzle-orm";
 import i18next from "i18next";
 import { defaultProfiles } from "#catalog/profiles";
@@ -19,6 +19,7 @@ import { hasOpenRun } from "#db/open-runs";
 import { gateRuns, modules, projects, runs, settings } from "#db/schema";
 
 const PROFILES_KEY = "technology-profiles";
+const HISTORY_LIMIT = 20;
 
 type ProjectRow = typeof projects.$inferSelect;
 type RunRow = typeof gateRuns.$inferSelect;
@@ -29,6 +30,11 @@ function toRun(row: RunRow): GateRun {
     finishedAt: row.finishedAt?.toISOString() ?? null,
     startedAt: row.startedAt.toISOString()
   };
+}
+
+function toSummary(row: RunRow): GateRunSummary {
+  const { steps, ...run } = toRun(row);
+  return { ...run, failedCommand: steps.find((step) => step.status === StepStatus.FAILED)?.command ?? null };
 }
 
 function notFound(): ServiceError {
@@ -108,6 +114,22 @@ export function createCatalogRepository({ orm }: AppDatabase) {
       return find(id);
     },
     find,
+
+    /** The newest runs of a project, the latest one included. */
+    history(projectId: string): Result<Array<GateRunSummary>> {
+      try {
+        const rows = orm
+          .select()
+          .from(gateRuns)
+          .where(eq(gateRuns.projectId, projectId))
+          .orderBy(desc(gateRuns.startedAt))
+          .limit(HISTORY_LIMIT)
+          .all();
+        return [null, rows.map(toSummary)];
+      } catch (error) {
+        return [toServiceError(error, "Read gate runs"), null];
+      }
+    },
 
     latestRun(projectId: string): Result<GateRun | null> {
       try {

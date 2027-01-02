@@ -88,6 +88,17 @@
       "passed": "All commands passed",
       "running": "Running command {{current}} of {{total}}"
     },
+    "history": {
+      "commandFailed": "<command>{{command}}</command> failed",
+      "commit": "Commit",
+      "duration": "Duration",
+      "failed": "Failed",
+      "interrupted": "Interrupted",
+      "passed": "Passed",
+      "result": "Result",
+      "title": "Previous runs",
+      "when": "When"
+    },
     "lead": {
       "finished": "{{ref}} {{commit}}, {{time}}, {{duration}}",
       "interrupted": "{{ref}} {{commit}}, {{time}}. Interrupted midway; the remaining commands were skipped.",

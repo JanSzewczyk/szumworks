@@ -13,11 +13,11 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { ApiPath } from "@szumworks/shared/constants/api";
-import type { GateRun, Project, ProjectInput, ScanResult } from "@szumworks/shared/schemas/project";
+import type { GateRun, GateRunSummary, Project, ProjectInput, ScanResult } from "@szumworks/shared/schemas/project";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { commandEnv, runCommand } from "#catalog/command";
 import { createGateRunner, type GateRunner } from "#catalog/gate";
-import { createCatalogRepository } from "#catalog/repository";
+import { type CatalogRepository, createCatalogRepository } from "#catalog/repository";
 import { catalogRoutes } from "#catalog/routes";
 import { createApp } from "#http/app";
 import { openStorage, type Storage } from "#system/storage";
@@ -29,6 +29,7 @@ let repo: string;
 let home: string;
 let storage: Storage;
 let gate: GateRunner;
+let repository: CatalogRepository;
 let app: ReturnType<typeof createApp>;
 
 function git(...args: Array<string>): string {
@@ -65,7 +66,7 @@ beforeEach(async () => {
   const [error, opened] = await openStorage(home);
   if (error) throw error;
   storage = opened;
-  const repository = createCatalogRepository(storage.database);
+  repository = createCatalogRepository(storage.database);
   gate = createGateRunner({ repository, worktreesDir: storage.worktreesDir });
   app = createApp({
     ports: [4310],
@@ -260,4 +261,49 @@ test("a run says nothing about a gate edited while it ran", async () => {
   await gate.wait(project.id);
 
   expect(await status(project)).toBe("unchecked");
+});
+
+/** A finished run stored as the gate stores it, `minute` minutes into the hour. */
+function saveRun(projectId: string, minute: number, steps: GateRun["steps"] = []): string {
+  const id = `${projectId}-${minute}`;
+  const at = new Date(Date.UTC(2026, 2, 2, 10, minute)).toISOString();
+  const status = steps.some((step) => step.status === "failed") ? "failed" : "passed";
+  repository.saveRun({
+    commit: "41f78d7",
+    finishedAt: at,
+    id,
+    projectId,
+    ref: "origin/main",
+    startedAt: at,
+    status,
+    steps
+  });
+  return id;
+}
+
+function step(command: string, status: GateRun["steps"][number]["status"]): GateRun["steps"][number] {
+  return { command, cwd: ".", durationMs: 10, exitCode: 0, module: null, output: "secret output", status };
+}
+
+test("lists the newest 20 runs of the project without their steps", async () => {
+  const project = await addProject();
+  const [error, other] = repository.create({ ...project, path: path.join(tmp, "other") }, null);
+  expect(error).toBeNull();
+  saveRun(other?.id ?? "", 59);
+  for (let minute = 0; minute < 20; minute++) saveRun(project.id, minute);
+  saveRun(project.id, 20, [step("npm ci", "passed"), step("npm run test", "failed"), step("npm run build", "failed")]);
+
+  const { data } = await call<Array<GateRunSummary>>("GET", `${ApiPath.PROJECTS}/${project.id}/gate-runs`);
+
+  expect(data.map((run) => run.id)).toEqual(Array.from({ length: 20 }, (_, index) => `${project.id}-${20 - index}`));
+  expect(data[0]).toMatchObject({ failedCommand: "npm run test", status: "failed" });
+  expect(data[1]).toMatchObject({ failedCommand: null, status: "passed" });
+  expect(data[0]).not.toHaveProperty("steps");
+  expect(JSON.stringify(data)).not.toContain("secret output");
+});
+
+test("has no run history for a project that does not exist", async () => {
+  const response = await call("GET", `${ApiPath.PROJECTS}/missing/gate-runs`);
+
+  expect(response.status).toBe(404);
 });

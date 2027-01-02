@@ -88,6 +88,17 @@
       "passed": "Wszystkie polecenia przeszły",
       "running": "Trwa polecenie {{current}} z {{total}}"
     },
+    "history": {
+      "commandFailed": "Nie przeszło <command>{{command}}</command>",
+      "commit": "Commit",
+      "duration": "Czas",
+      "failed": "Nie przeszła",
+      "interrupted": "Przerwana",
+      "passed": "Przeszła",
+      "result": "Wynik",
+      "title": "Poprzednie uruchomienia",
+      "when": "Kiedy"
+    },
     "lead": {
       "finished": "{{ref}} {{commit}}, {{time}}, {{duration}}",
       "interrupted": "{{ref}} {{commit}}, {{time}}. Przerwana w trakcie, pozostałe polecenia pominięto.",

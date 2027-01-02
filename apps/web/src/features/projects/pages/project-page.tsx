@@ -21,6 +21,7 @@ import { useRemoveProject } from "../mutations/use-remove-project";
 import { useRunGate } from "../mutations/use-run-gate";
 import { useScanRepository } from "../mutations/use-scan-repository";
 import { useUpdateProject } from "../mutations/use-update-project";
+import { useGateRuns } from "../queries/use-gate-runs";
 import { useProfiles } from "../queries/use-profiles";
 import { useWatchedProject } from "../queries/use-project";
 import { type ProjectTab, parseProjectTab } from "../utils/project-tab";
@@ -36,6 +37,7 @@ type ProjectPageProps = {
 export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
   const { t } = useTranslation(["projects", "common"]);
   const { project, latestRun } = useWatchedProject(projectId);
+  const gateRuns = useGateRuns(projectId);
   const profiles = useProfiles();
   const tasks = useTasks();
   const checks = useWatchedChecks();
@@ -157,7 +159,7 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
           />
         </TabsContent>
         <TabsContent value="gate">
-          <GateTab onRun={() => gate.mutate()} project={project} run={latestRun} />
+          <GateTab history={gateRuns} onRun={() => gate.mutate()} project={project} run={latestRun} />
         </TabsContent>
         <TabsContent value="schedule">
           <ScheduleTab checks={ownChecks} project={project} />

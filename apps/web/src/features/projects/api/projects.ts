@@ -3,7 +3,9 @@ import type { Result } from "@szumworks/shared/lib/service-error";
 import { type Profile, ProfileListSchema } from "@szumworks/shared/schemas/profile";
 import {
   type GateRun,
+  GateRunListSchema,
   GateRunSchema,
+  type GateRunSummary,
   type Project,
   type ProjectDetails,
   ProjectDetailsSchema,
@@ -60,6 +62,10 @@ export function removeProject(id: string): Promise<Result<unknown>> {
     method: "DELETE",
     timeoutMs: REMOVE_TIMEOUT_MS
   });
+}
+
+export function listGateRuns(id: string, signal?: AbortSignal): Promise<Result<Array<GateRunSummary>>> {
+  return request("Gate runs", `${projectPath(id)}/gate-runs`, (body) => GateRunListSchema.parse(body), { signal });
 }
 
 export function startGateRun(id: string): Promise<Result<GateRun>> {
