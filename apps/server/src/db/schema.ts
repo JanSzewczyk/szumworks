@@ -29,7 +29,7 @@ import type {
   RunStepStatus
 } from "@szumworks/shared/types/run";
 import type { TaskKind, TaskPriority, TaskState } from "@szumworks/shared/types/task";
-import type { MemberModel, MemberRole } from "@szumworks/shared/types/team";
+import type { BuiltinAgent, MemberModel, MemberRole } from "@szumworks/shared/types/team";
 import { index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 import type { CardSnapshot } from "#board/card";
@@ -96,6 +96,8 @@ export const gateRuns = sqliteTable(
 );
 
 export const memberTemplates = sqliteTable("member_templates", {
+  /** Which of the agents that are always there it is; `null` for one the user made. */
+  builtin: text().$type<BuiltinAgent>().unique(),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
   id: text().primaryKey(),
   settings: text({ mode: "json" }).$type<TemplateInput>().notNull(),
