@@ -5,25 +5,25 @@ import { builtInContent, flowProblem, isOptionalStep, isVerdictStep, stepsOf } f
 import { expect, test } from "vitest";
 
 import { changeStep, removeStep } from "./flow-edit";
-import { type FlowGraph, flowGraph, type GraphItem, type GraphLine } from "./flow-graph";
+import { type FlowGraphModel, flowGraph, type GraphItem, type GraphLine } from "./flow-graph";
 
 const { BUILD, DECISION, FIXES, GATE, QA, RESEARCH, REVIEW, TESTS, VERIFY } = RunStepKind;
 
-function item(graph: FlowGraph, id: string): GraphItem {
+function item(graph: FlowGraphModel, id: string): GraphItem {
   const found = graph.items.find((other) => other.id === id);
   if (!found) throw new Error(`No item ${id}`);
   return found;
 }
 
-function returns(graph: FlowGraph): Array<Extract<GraphLine, { kind: "return" }>> {
+function returns(graph: FlowGraphModel): Array<Extract<GraphLine, { kind: "return" }>> {
   return graph.lines.filter((line) => line.kind === "return");
 }
 
-function idsOf(graph: FlowGraph, kind: GraphLine["kind"]): Array<string> {
+function idsOf(graph: FlowGraphModel, kind: GraphLine["kind"]): Array<string> {
   return graph.lines.filter((line) => line.kind === kind).map(({ id }) => id);
 }
 
-function frames(graph: FlowGraph): Array<string> {
+function frames(graph: FlowGraphModel): Array<string> {
   return graph.items.filter(({ type }) => type === "frame").map(({ id }) => id);
 }
 
@@ -40,7 +40,7 @@ function overlap(a: GraphItem, b: GraphItem): boolean {
   return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 }
 
-function overlaps({ items }: FlowGraph): Array<string> {
+function overlaps({ items }: FlowGraphModel): Array<string> {
   return items.flatMap((a, index) =>
     items
       .slice(index + 1)
@@ -50,7 +50,7 @@ function overlaps({ items }: FlowGraph): Array<string> {
 }
 
 /** Items that the ways back run through, other than what they join and the frame around the step they lead to. */
-function crossed(graph: FlowGraph): Array<string> {
+function crossed(graph: FlowGraphModel): Array<string> {
   return returns(graph).flatMap(({ id, source, target, turnX }) => {
     if (turnX === null) return [];
     const from = item(graph, source);
@@ -69,7 +69,7 @@ function crossed(graph: FlowGraph): Array<string> {
 }
 
 /** The steps in the order the forward lines lead through them; steps of one frame without lines come together. */
-function wayForward(graph: FlowGraph): Array<string> {
+function wayForward(graph: FlowGraphModel): Array<string> {
   const way: Array<string> = [];
   let at = "start";
   while (at !== "end") {
@@ -88,7 +88,7 @@ function wayForward(graph: FlowGraph): Array<string> {
   return way.filter((id) => id !== "end");
 }
 
-function expectSound(graph: FlowGraph, steps: ReadonlyArray<FlowStep>): void {
+function expectSound(graph: FlowGraphModel, steps: ReadonlyArray<FlowStep>): void {
   const ids = graph.items.map(({ id }) => id);
   const lineIds = graph.lines.map(({ id }) => id);
   expect(new Set(ids).size).toBe(ids.length);
@@ -105,7 +105,7 @@ function expectSound(graph: FlowGraph, steps: ReadonlyArray<FlowStep>): void {
 }
 
 /** Gates from which nothing leads to where the flow says, neither from the step nor from a frame around it. */
-function withoutWayBack(graph: FlowGraph, steps: ReadonlyArray<FlowStep>): Array<RunStepKind> {
+function withoutWayBack(graph: FlowGraphModel, steps: ReadonlyArray<FlowStep>): Array<RunStepKind> {
   return steps
     .filter(({ gate, kind, returnsTo }) => {
       if (gate === null || returnsTo === kind) return false;

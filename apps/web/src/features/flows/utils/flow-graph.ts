@@ -62,7 +62,7 @@ export type GraphLine = LineEnds &
   );
 
 /** Everything lies between 0 and the size. */
-export type FlowGraph = {
+export type FlowGraphModel = {
   /** Frames come before the steps in them. */
   items: Array<GraphItem>;
   lines: Array<GraphLine>;
@@ -146,7 +146,7 @@ function laneOf(blocks: ReadonlyArray<Block>, afterRepair: FlowStep | undefined)
 export function flowGraph(
   steps: ReadonlyArray<FlowStep>,
   atOnce: ReadonlyArray<ReadonlyArray<RunStepKind>> = []
-): FlowGraph {
+): FlowGraphModel {
   const blocks = blocksOf(steps, atOnce);
   const repairAt = steps.findIndex((step) => step.isRepair);
   const repair = steps[repairAt];
