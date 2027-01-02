@@ -111,10 +111,13 @@ export type StartOptions = {
    * a click is a decision, and only the limits hold for it.
    */
   guard?(project: Project): HoldReason | null;
+  /** Nobody is there to watch, so its commands run in containers from the first to the last. */
+  isContained?: boolean;
 };
 
 type Order = {
   flow: RunFlow;
+  isContained: boolean;
   modulePath: string | null;
   modulePaths: Array<string>;
   project: Project;
@@ -672,7 +675,7 @@ export function createEngine(options: EngineOptions) {
    * and anything may have changed in it.
    */
   async function begin(order: Order): Promise<Result<Run>> {
-    const { flow, modulePath, modulePaths, onCreated, project, task, taskId } = order;
+    const { flow, isContained, modulePath, modulePaths, onCreated, project, task, taskId } = order;
     const refused = refusalOf(order);
     if (refused) return [refused, null];
     /** Read once. An edit made from here on is for the runs after this one. */
@@ -690,6 +693,7 @@ export function createEngine(options: EngineOptions) {
       configVersionId: runs.saveConfig(crew.config),
       flow,
       flowPlan,
+      isContained,
       modulePath,
       modulePaths,
       projectId: project.id,
@@ -748,6 +752,7 @@ export function createEngine(options: EngineOptions) {
     const flow = flowOf(task);
     return {
       flow,
+      isContained: startOptions.isContained ?? false,
       modulePath: flow === RunFlow.TASK ? (modulePaths[0] ?? null) : null,
       modulePaths: flow === RunFlow.FEATURE ? [] : inOrder(modulePaths, project.modules),
       project,
@@ -977,6 +982,7 @@ export function createEngine(options: EngineOptions) {
       return exclusively(`${projectId}:${kind}`, () =>
         begin({
           flow: kind,
+          isContained: startOptions.isContained ?? false,
           modulePath: null,
           modulePaths: [],
           onCreated,

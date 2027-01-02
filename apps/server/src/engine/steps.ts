@@ -18,7 +18,7 @@ import {
   RunStepStatus
 } from "@szumworks/shared/run";
 import type { Result, ServiceError } from "@szumworks/shared/service-error";
-import { redactSecrets } from "@szumworks/shared/task-prompt";
+import { redactSecrets, shareableEnv } from "@szumworks/shared/task-prompt";
 import { Permission } from "@szumworks/shared/team";
 import i18next from "i18next";
 import { z } from "zod";
@@ -35,13 +35,14 @@ import { sandboxWrapper, secretFolders } from "#adapters/command-sandbox";
 import type { ProcessRegistry } from "#adapters/processes";
 import { readToolPatches } from "#autonomy/tool-patch";
 import type { TaskRepository } from "#board/repository";
-import { runCommand } from "#catalog/command";
+import { type CommandResult, runCommand } from "#catalog/command";
 import { gateSteps, prepareSteps, runSteps } from "#catalog/gate";
 import { git, resolveBranch } from "#catalog/git";
 import type { CatalogRepository } from "#catalog/repository";
+import { type Box, ContainerError, type Containers } from "#container/containers";
 import type { Evidence } from "#discovery/evidence";
 import type { DiscoveryRepository } from "#discovery/repository";
-import { createAccess, mayChange, toolsFor } from "#engine/access";
+import { createAccess, mayChange, PUBLISHING_REFUSED, publishes, toolsFor } from "#engine/access";
 import { type RunningApp, startApp } from "#engine/app-browser";
 import { auditRepository } from "#engine/audit";
 import { withPositions } from "#engine/criteria";
@@ -114,6 +115,11 @@ const GITHUB_RETRY_MS = 2 * 60_000;
 /** A session that continues after an answer still gets a moment to finish. */
 const SHORTEST_PART_MS = 60_000;
 
+/** What a member of a contained run calls its shell. */
+const RUN_TOOL = "run";
+const TOOL_COMMAND_MS = 15 * 60_000;
+const MAX_CHANGES = 100_000;
+
 const MAX_EVENT_TEXT = 4000;
 const MAX_DETAIL = 2000;
 
@@ -135,6 +141,8 @@ export type StepOptions = {
   catalog(): AgentCatalog;
   claudeDir: string;
   codeHost: CodeHost;
+  /** Needed for runs marked as contained. Without it such a run does not go on. */
+  containers?: Pick<Containers, "open">;
   dataDir: string;
   /** Reads GitHub for the routines, because their members cannot. */
   gh: Gh;
@@ -248,6 +256,9 @@ export function createStepRunner(options: StepOptions) {
   const documents = createSliceDocuments({ runs, specs, tasks });
   /** Steps that run at the same time share the checkout, which is made once. */
   const checkouts = new Map<string, ReturnType<typeof checkout>>();
+  const boxes = new Map<string, Box>();
+  /** Steps whose session wanted a command while Docker was gone. */
+  const lostContainers = new Map<string, ContainerError>();
 
   function projectOf(run: RunRow): Project {
     const [error, project] = projects.find(run.projectId);
@@ -315,6 +326,43 @@ export function createStepRunner(options: StepOptions) {
     );
   }
 
+  /** The place for commands of a contained step, made with the first one and closed with the step. */
+  function boxFor({ run, step }: Pick<StepContext, "run" | "step">, { folder }: Worktree): Box {
+    const known = boxes.get(step.id);
+    if (known) return known;
+    if (!options.containers) throw new ContainerError("");
+    const box = options.containers.open({ folder, runId: run.id });
+    boxes.set(step.id, box);
+    return box;
+  }
+
+  /** Runs one command where the run's commands belong. There is no way from a container back to this computer. */
+  function execute(
+    context: Pick<StepContext, "run" | "signal" | "step">,
+    project: Project,
+    tree: Worktree,
+    command: string,
+    {
+      cwd,
+      env,
+      files = [],
+      timeoutMs
+    }: { cwd: string; env: Record<string, string>; files?: Array<string>; timeoutMs: number }
+  ): Promise<CommandResult> {
+    const { run, signal } = context;
+    if (run.isContained) {
+      return boxFor(context, tree).run(command, { cwd, env, files, processes, signal, timeoutMs });
+    }
+    return runCommand(command, {
+      cwd,
+      env: { ...gateEnv(process.env, env, emptyDir) },
+      processes,
+      signal,
+      timeoutMs,
+      wrapper: wrapperFor(project, tree.folder)
+    });
+  }
+
   /** Runs commands of the project, saving and reporting each as it ends. */
   async function runCommands(
     { run, signal, step }: Pick<StepContext, "run" | "signal" | "step">,
@@ -344,13 +392,13 @@ export function createStepRunner(options: StepOptions) {
     }
     await runSteps(steps, {
       commit: run.headCommit,
-      env: gateEnv(process.env, project.env, emptyDir),
+      env: project.env,
+      execute: (command, { cwd, timeoutMs }) =>
+        execute({ run, signal, step }, project, tree, command, { cwd, env: project.env, timeoutMs }),
       folder: tree.folder,
       onChange: report,
       prepared,
-      processes,
-      signal,
-      wrapper: wrapperFor(project, tree.folder)
+      signal
     });
     report();
   }
@@ -376,7 +424,12 @@ export function createStepRunner(options: StepOptions) {
     if (error) return blocked(FailureCode.WORKTREE_FAILED, error.message);
     /** A flow that only reads needs nothing installed. */
     const steps = installsNothing(run.flow) ? [] : prepareSteps(project);
-    await runCommands(context, project, tree, steps, true);
+    try {
+      await runCommands(context, project, tree, steps, true);
+    } catch (runError) {
+      await removeWorktree(project.path, folder, run.branch);
+      throw runError;
+    }
     if (context.signal.aborted) {
       /** Left as it is, it would look ready the next time. */
       await removeWorktree(project.path, folder, run.branch);
@@ -568,7 +621,7 @@ export function createStepRunner(options: StepOptions) {
       } else if (event.type === "refused") {
         runs.addEvent({ ...common, kind: RunEventKind.REFUSED, text: clean(event.reason), tool: event.tool });
       } else if (event.type === "tool-start") {
-        const isCommand = event.tool === "Bash";
+        const isCommand = event.tool === "Bash" || event.tool === appTool(RUN_TOOL);
         const summary = clean(summaryOf(event.input));
         const id = runs.addEvent(
           isCommand
@@ -599,17 +652,15 @@ export function createStepRunner(options: StepOptions) {
     tree: Worktree,
     { command, prompt, worker }: { command: string; prompt: string; worker: Worker }
   ): Promise<Ended> {
-    const folder = mkdtempSync(path.join(tmpdir(), "szumworks-"));
+    const folder = realpathSync(mkdtempSync(path.join(tmpdir(), "szumworks-")));
     try {
       const file = path.join(folder, "task.md");
       writeFileSync(file, prompt, { mode: 0o600 });
-      const { durationMs, exitCode, output } = await runCommand(command, {
+      const { durationMs, exitCode, output } = await execute({ run, signal, step }, project, tree, command, {
         cwd: path.join(tree.folder, moduleOf({ run, step }) ?? "."),
-        env: { ...gateEnv(process.env, project.env, emptyDir), SZUMWORKS_STEP: step.kind, SZUMWORKS_TASK_FILE: file },
-        processes,
-        signal,
-        timeoutMs: worker.limits.timeoutMinutes * 60_000,
-        wrapper: wrapperFor(project, tree.folder)
+        env: { ...project.env, SZUMWORKS_STEP: step.kind, SZUMWORKS_TASK_FILE: file },
+        files: [file],
+        timeoutMs: worker.limits.timeoutMinutes * 60_000
       });
       const notes = redactSecrets(output, project.env).trim().slice(-MAX_EVENT_TEXT);
       runs.addEvent({
@@ -671,6 +722,53 @@ export function createStepRunner(options: StepOptions) {
     }
   }
 
+  /** What stands in for a shell in a contained run. Who may not run commands can still read the change. */
+  function containerTools(
+    context: StepContext,
+    project: Project,
+    tree: Worktree,
+    { permissions }: Worker
+  ): Array<AgentTool> {
+    const { run } = context;
+    const command: AgentTool = {
+      description:
+        "Runs one shell command in a new container that holds only this checkout, and returns its output. Programs do not go on after it.",
+      input: {
+        command: z.string().min(1),
+        folder: z.string().optional().describe("Folder of the checkout to run it in, the root by default.")
+      },
+      name: RUN_TOOL,
+      async run(input) {
+        const line = String(input.command);
+        if (publishes(line)) return { isError: true, text: PUBLISHING_REFUSED };
+        const cwd = path.join(tree.folder, path.posix.normalize(`/${String(input.folder ?? ".")}`));
+        const env = shareableEnv(project.env);
+        try {
+          const ended = await execute(context, project, tree, line, { cwd, env, timeoutMs: TOOL_COMMAND_MS });
+          const output = ended.output.trim();
+          if (ended.exitCode === 0) return { text: output || "Done, without output." };
+          return { isError: true, text: `Exit code ${ended.exitCode ?? 1}\n${output}` };
+        } catch (error) {
+          if (!(error instanceof ContainerError)) throw error;
+          lostContainers.set(context.step.id, error);
+          return { isError: true, text: "No command can run now. Finish with the status `blocked`." };
+        }
+      }
+    };
+    const changes: AgentTool = {
+      description: "Returns what this run has changed so far, or only the change of one file.",
+      input: { file: z.string().optional().describe("Path in the checkout. Without it, a list of all changed files.") },
+      name: "changes",
+      async run({ file }) {
+        const what = file === undefined ? ["--stat=160"] : ["--", `:(literal)${String(file)}`];
+        const safe = ["diff", "--no-color", "--no-ext-diff", "--no-textconv", run.baseCommit];
+        const [error, output] = await tree.git([...safe, ...what]);
+        return error ? { isError: true, text: error.message } : { text: output.slice(0, MAX_CHANGES) || "No changes." };
+      }
+    };
+    return permissions.includes(Permission.RUN_COMMANDS) ? [command, changes] : [changes];
+  }
+
   async function runSession<T extends AgentResult>(
     context: StepContext,
     project: Project,
@@ -680,8 +778,13 @@ export function createStepRunner(options: StepOptions) {
     /** The sandbox keeps the user's own npm cache read-only, and without one npm fails. */
     const npmCache = realpathSync(mkdtempSync(path.join(tmpdir(), "szumworks-npm-")));
     try {
-      return await converse(context, project, tree, { ...work, npmCache });
+      const ended = await converse(context, project, tree, { ...work, npmCache });
+      /** Work whose commands could not run is not taken for finished, whatever the session says. */
+      const lost = lostContainers.get(context.step.id);
+      if (lost && !context.signal.aborted) throw lost;
+      return ended;
     } finally {
+      lostContainers.delete(context.step.id);
       rmSync(npmCache, { force: true, recursive: true });
     }
   }
@@ -691,7 +794,7 @@ export function createStepRunner(options: StepOptions) {
     project: Project,
     tree: Worktree,
     {
-      appTools = [],
+      appTools: givenTools = [],
       npmCache,
       prompt: firstPrompt,
       schema,
@@ -710,12 +813,19 @@ export function createStepRunner(options: StepOptions) {
     const rules = await readProjectRules(tree, run.baseCommit, modulePath === null ? run.modulePaths : [modulePath]);
     const closed = documents.folderOf(run);
     const isReport = step.kind === RunStepKind.REPORT;
-    const instructions = instructionsFor(worker, { folders, isReport, language: i18next.language, project, rules });
+    const { isContained } = run;
+    const language = i18next.language;
+    const instructions = instructionsFor(worker, { folders, isContained, isReport, language, project, rules });
+    /** The session itself stays on this computer, where the user is signed in, and has no shell here. */
+    const permissions = isContained
+      ? worker.permissions.filter((item) => item !== Permission.RUN_COMMANDS)
+      : worker.permissions;
+    const appTools = isContained ? [...givenTools, ...containerTools(context, project, tree, worker)] : givenTools;
     const access = createAccess({
       appTools: appTools.map((tool) => appTool(tool.name)),
       closed: closed === null ? [] : [closed],
       folders,
-      permissions: worker.permissions,
+      permissions,
       readable: worker.readable,
       worktree: tree.folder
     });
@@ -758,7 +868,7 @@ export function createStepRunner(options: StepOptions) {
         },
         signal,
         skills: worker.skills,
-        tools: toolsFor(worker.permissions),
+        tools: toolsFor(permissions),
         transcriptFile: path.join(transcriptsDir, transcriptPath)
       });
       const hasWorked = outcome.spent.turns > spent.turns;
@@ -966,6 +1076,11 @@ export function createStepRunner(options: StepOptions) {
     onEvidence?: (evidence: Evidence) => void
   ): Promise<RunningApp | { reason: string }> {
     const { run, signal, step } = context;
+    if (run.isContained) {
+      const reason = i18next.t("errors:noAppInContainer");
+      tell(context, reason);
+      return { reason };
+    }
     const folder = path.dirname(screenFile(transcriptsDir, run.id, ""));
     function nextScreen(): { id: string; file: string } {
       const own = existsSync(folder) ? readdirSync(folder).filter((name) => name.startsWith(`${step.position}-`)) : [];
@@ -1131,6 +1246,18 @@ export function createStepRunner(options: StepOptions) {
   }
 
   async function perform(context: StepContext): Promise<StepEnd> {
+    try {
+      return await performStep(context);
+    } catch (error) {
+      if (error instanceof ContainerError) return blocked(FailureCode.CONTAINER_MISSING, error.message);
+      throw error;
+    } finally {
+      await boxes.get(context.step.id)?.close();
+      boxes.delete(context.step.id);
+    }
+  }
+
+  async function performStep(context: StepContext): Promise<StepEnd> {
     const project = projectOf(context.run);
     const { kind } = context.step;
     const { flow } = context.run;

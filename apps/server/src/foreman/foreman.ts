@@ -15,8 +15,9 @@ import { type Task, TaskKind, TaskPriority, TaskState } from "@szumworks/shared/
 import i18next from "i18next";
 import type { TaskRepository } from "#board/repository";
 import type { CatalogRepository } from "#catalog/repository";
+import type { Containers } from "#container/containers";
 import { countActive, HoldError, startOfDay } from "#engine/admission";
-import type { Engine } from "#engine/engine";
+import type { Engine, StartOptions } from "#engine/engine";
 import type { RunRepository } from "#engine/repository";
 import type { RoutineRepository } from "#foreman/repository";
 import type { FactorySettings } from "#foreman/settings";
@@ -46,6 +47,7 @@ export type Foreman = ReturnType<typeof createForeman>;
  * work may begin is the engine's decision, the same one that holds for the user's button.
  */
 export function createForeman(options: {
+  containers: Pick<Containers, "check" | "isNeeded" | "isReady">;
   engine: Engine;
   factory: FactorySettings;
   projects: CatalogRepository;
@@ -57,7 +59,7 @@ export function createForeman(options: {
   now?(): Date;
   tickMs?: number;
 }) {
-  const { engine, factory, memberFits, projects, routines, runs, tasks } = options;
+  const { containers, engine, factory, memberFits, projects, routines, runs, tasks } = options;
   const { now = () => new Date(), tickMs = TICK_MS } = options;
   const refusals = new Map<string, Refused>();
   let timer: NodeJS.Timeout | undefined;
@@ -71,6 +73,21 @@ export function createForeman(options: {
     if (!project.enabled) return HoldReason.PROJECT_OFF;
     if (!enabled || (makesChange(flow) && level < 1)) return HoldReason.LINE_OFF;
     return project.status === ProjectStatus.READY ? null : HoldReason.GATE_NOT_GREEN;
+  }
+
+  /** Work at night waits for Docker. It never goes on without the container it was meant for. */
+  function containerHold(): HoldReason | null {
+    return containers.isNeeded() && !containers.isReady() ? HoldReason.CONTAINER : null;
+  }
+
+  /** How the foreman starts something now. Both are settled together, so a change of the hour comes to neither. */
+  function unattended(line: LineKind, flow: RunFlow): StartOptions {
+    const isContained = containers.isNeeded();
+    return {
+      guard: (project) =>
+        switchHold(project, line, flow) ?? (isContained && !containers.isReady() ? HoldReason.CONTAINER : null),
+      isContained
+    };
   }
 
   /**
@@ -108,7 +125,7 @@ export function createForeman(options: {
   ): Promise<Result<Run>> {
     return engine.startRoutine(
       { kind, memberId, onCreated: (run) => routines.started(projectId, kind, run.id), projectId },
-      isManual ? {} : { guard: (project) => switchHold(project, lineOfRoutine(kind), kind) }
+      isManual ? {} : unattended(lineOfRoutine(kind), kind)
     );
   }
 
@@ -131,13 +148,14 @@ export function createForeman(options: {
     for (const task of queue()) {
       if (stopped || !factory.isEnabled()) return;
       if (refusedRecently(task.id, task.updatedAt)) continue;
-      const [error] = await engine.start(task.id, { guard: (project) => switchHold(project, task.line, RunFlow.TASK) });
+      const [error] = await engine.start(task.id, unattended(task.line, RunFlow.TASK));
       if (error) remember(task.id, task.updatedAt, error);
     }
   }
 
   async function work(): Promise<void> {
     if (stopped || !factory.isEnabled()) return;
+    if (containers.isNeeded()) await containers.check();
     await startRoutines();
     await startTasks();
   }
@@ -159,6 +177,7 @@ export function createForeman(options: {
       const refused = refusedRecently(id, task.updatedAt);
       const reason =
         switchHold(project, task.line, RunFlow.TASK) ??
+        containerHold() ??
         engine.holdOfTask(task) ??
         (refused ? HoldReason.REFUSED : null);
       const detail = reason === HoldReason.REFUSED ? (refused?.detail ?? "") : "";

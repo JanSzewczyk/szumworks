@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync,
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type { AgentCatalog } from "@szumworks/shared/agent-catalog";
+import { DEFAULT_CONTAINER_SETTINGS } from "@szumworks/shared/container";
 import { DEFAULT_LINES, ProjectStatus } from "@szumworks/shared/project";
 import { type AgentResult, CiState, type RunDetails } from "@szumworks/shared/run";
 import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
@@ -20,6 +21,8 @@ import type { CodeHost, PullRequest } from "#adapters/code-host";
 import { type AutonomyService, createAutonomy } from "#autonomy/autonomy";
 import { createTaskRepository, type TaskRepository } from "#board/repository";
 import { type CatalogRepository, createCatalogRepository } from "#catalog/repository";
+import { type Containers, createContainers } from "#container/containers";
+import type { Docker } from "#container/docker";
 import { createDiscoveryRepository, type DiscoveryRepository } from "#discovery/repository";
 import { createEngine, type Engine } from "#engine/engine";
 import { createRunRepository, type RunRepository } from "#engine/repository";
@@ -55,6 +58,9 @@ type World = {
   flows: FlowRepository;
   autonomy: AutonomyService;
   outcomes: ReturnType<typeof createOutcomes>;
+  containers: Containers;
+  /** The stand-in for Docker of a test, or none. */
+  docker: Docker | null;
   discovery: DiscoveryRepository;
   routines: RoutineRepository;
   specs: SpecRepository;
@@ -213,6 +219,7 @@ export function newEngine(): Engine {
     catalog: () => CATALOG,
     claudeDir: path.join(world.tmp, "claude"),
     codeHost,
+    containers: world.containers,
     dataDir: path.join(world.tmp, "data"),
     discovery: world.discovery,
     factory: world.factory,
@@ -230,7 +237,17 @@ export function newEngine(): Engine {
     transcriptsDir: world.storage.transcriptsDir,
     worktreesDir: world.storage.worktreesDir
   });
-  world.foreman = createForeman({ engine, factory, memberFits: team.fits, now, projects, routines, runs, tasks });
+  world.foreman = createForeman({
+    containers: world.containers,
+    engine,
+    factory,
+    memberFits: team.fits,
+    now,
+    projects,
+    routines,
+    runs,
+    tasks
+  });
   return engine;
 }
 
@@ -382,6 +399,16 @@ export function startWorld(): void {
       routines: world.routines,
       tasks: world.tasks
     });
+    world.docker = null;
+    world.containers = createContainers({
+      connect: () => (world.docker ? Promise.resolve(world.docker) : Promise.reject(new Error("No Docker in tests"))),
+      database: world.storage.database,
+      dataDir: path.join(world.tmp, "data"),
+      emptyDir: world.tmp,
+      now: () => new Date(world.time)
+    });
+    /** Tests run at any hour; the ones about the night switch it on. */
+    ok(world.containers.configure({ ...DEFAULT_CONTAINER_SETTINGS, isEnabled: false }));
     world.specs = createSpecRepository(world.storage.database, () => new Date(world.time));
     world.gh = {};
     const project = ok(

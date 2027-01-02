@@ -110,6 +110,8 @@ export type NewRun = {
   configVersionId: string;
   flow: RunFlow;
   flowPlan: FlowPlan | null;
+  /** Its commands run in containers, now and whenever it goes on. */
+  isContained?: boolean;
   modulePath: string | null;
   modulePaths: Array<string>;
   projectId: string;
