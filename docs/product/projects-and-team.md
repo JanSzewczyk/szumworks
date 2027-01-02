@@ -137,7 +137,7 @@ An agent is defined once for the whole app; a member is that agent in one projec
 | Working | Runs that take a place, with their step, and checks under way | How long the step or the check takes. A run that waits for an answer or for the limit of Claude has none |
 | In the queue | What starts by itself: runs that wait for a place again, checks, recurring work whose time has come, ready tasks | |
 | On hold | Ready tasks that need a change, with the reason | A link to where it can be changed, where the app can help |
-| Planned | The five earliest checks, with their hour. One whose hour has passed starts soon | "To the queue" starts the check now |
+| Planned | The five earliest checks, with their hour. One whose hour has passed starts soon | "To the queue" puts the check in the queue without waiting for its hour |
 
 - Why a row waits in the queue shows on hover and focus.
 - With the factory off the foreman's tasks and recurring work have the state "Factory off". The checks go on, and so does a run that has already begun.
