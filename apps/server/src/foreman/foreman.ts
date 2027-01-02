@@ -181,7 +181,7 @@ export function createForeman(options: {
     return queue().flatMap((task): Array<WaitingTask> => {
       const [error, project] = projects.find(task.projectId);
       if (error) return [];
-      const { id, projectId, title } = task;
+      const { id, priority, projectId, title } = task;
       const refused = refusedRecently(id, task.updatedAt);
       const reason =
         switchHold(project, task.line, RunFlow.TASK) ??
@@ -189,7 +189,7 @@ export function createForeman(options: {
         engine.holdOfTask(task) ??
         (refused ? HoldReason.REFUSED : null);
       const detail = reason === HoldReason.REFUSED ? (refused?.detail ?? "") : "";
-      return [{ detail, projectId, reason, taskId: id, title }];
+      return [{ detail, priority, projectId, reason, taskId: id, title }];
     });
   }
 

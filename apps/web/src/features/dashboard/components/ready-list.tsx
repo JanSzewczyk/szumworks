@@ -1,8 +1,10 @@
-import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@szum-tech/design-system";
+import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from "@szum-tech/design-system";
 import type { WaitingTask } from "@szumworks/shared/schemas/factory";
 import { HoldReason } from "@szumworks/shared/types/factory";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+
+import { PriorityIcon } from "~/features/tasks";
 
 type ReadyListProps = {
   /** In the order the foreman takes them. */
@@ -25,6 +27,9 @@ export function ReadyList({ waiting, projectNames }: ReadyListProps) {
       <ItemGroup>
         {waiting.map((task) => (
           <Item key={task.taskId} role="listitem" variant="outline">
+            <ItemMedia>
+              <PriorityIcon priority={task.priority} />
+            </ItemMedia>
             <ItemContent>
               <ItemTitle>
                 <Link className="text-primary-text wrap-anywhere" search={{ task: task.taskId }} to="/tasks">

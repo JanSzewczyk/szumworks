@@ -1,8 +1,8 @@
+import { CHECK_PRIORITIES } from "@szumworks/shared/constants/check";
 import type { AgentCatalog } from "@szumworks/shared/schemas/agent-catalog";
 import type { Project } from "@szumworks/shared/schemas/project";
 import { CheckKind, CheckOutcome } from "@szumworks/shared/types/check";
 import { GateStatus } from "@szumworks/shared/types/project";
-import { TaskPriority } from "@szumworks/shared/types/task";
 import i18next from "i18next";
 import { z } from "zod";
 
@@ -77,7 +77,7 @@ export function createProbes(options: {
     return problem({
       criteria: [i18next.t("checks:dependabot.criterion")],
       description: pulls.map((pull) => `- #${pull.number} ${pull.title} ${pull.url}`).join("\n"),
-      priority: TaskPriority.MEDIUM,
+      priority: CHECK_PRIORITIES[CheckKind.DEPENDABOT],
       title: i18next.t("checks:dependabot.title", { total: count(pulls.length) })
     });
   }
@@ -112,7 +112,7 @@ export function createProbes(options: {
       return problem({
         criteria: [i18next.t("checks:security.criterion")],
         description: lines.join("\n"),
-        priority: TaskPriority.HIGH,
+        priority: CHECK_PRIORITIES[CheckKind.SECURITY],
         title: i18next.t("checks:security.title", { total: count(lines.length) })
       });
     }
@@ -155,7 +155,7 @@ export function createProbes(options: {
           return `- ${name} (${place})${proposal}`;
         })
         .join("\n"),
-      priority: TaskPriority.LOW,
+      priority: CHECK_PRIORITIES[CheckKind.NAMES],
       title: i18next.t("checks:names.title", { total: findings.length })
     });
   }

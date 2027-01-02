@@ -1,5 +1,6 @@
 import { HoldReason } from "@szumworks/shared/types/factory";
 import { LineKind } from "@szumworks/shared/types/project";
+import { TaskPriority } from "@szumworks/shared/types/task";
 import i18next from "i18next";
 import { z } from "zod";
 
@@ -43,6 +44,7 @@ export type Service = z.infer<typeof ServiceSchema>;
 /** A task in the Ready column that the foreman has not started. */
 export const WaitingTaskSchema = z.object({
   detail: z.string(),
+  priority: z.enum(TaskPriority),
   projectId: z.string(),
   reason: z.enum(HoldReason).nullable(),
   taskId: z.string(),

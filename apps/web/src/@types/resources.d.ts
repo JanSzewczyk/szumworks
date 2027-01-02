@@ -1611,6 +1611,12 @@ export default interface Resources {
       "medium": "Średni"
     },
     "priority": "Priorytet",
+    "priorityNames": {
+      "high": "Wysoki priorytet",
+      "low": "Niski priorytet",
+      "medium": "Średni priorytet",
+      "routine": "Praca cykliczna"
+    },
     "proposal": {
       "accept": "Przyjmij",
       "accepted": "Propozycja przyjęta",
