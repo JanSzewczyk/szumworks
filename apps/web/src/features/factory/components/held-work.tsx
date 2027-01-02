@@ -30,22 +30,22 @@ type SolutionLinkProps = {
 
 /** Leads to where the reason can be dealt with. */
 function SolutionLink({ reason, facts, projectId, ...props }: SolutionLinkProps) {
-  const ofProject = { params: { projectId }, to: "/projects/$projectId" } as const;
+  const params = { projectId };
   const [change, ...others] = facts.changes;
 
   switch (reason) {
     case HoldReason.BUDGET:
       return <Link {...props} search={{ tab: "config" }} to="/team/foreman" />;
     case HoldReason.GATE_NOT_GREEN:
-      return <Link {...props} {...ofProject} search={{ tab: "gate" }} />;
+      return <Link {...props} params={params} to="/projects/$projectId/gate" />;
     case HoldReason.LINE_OFF:
       return facts.isReportOnly ? (
-        <Link {...props} {...ofProject} search={{ tab: "config" }} />
+        <Link {...props} params={params} to="/projects/$projectId/config" />
       ) : (
         <Link {...props} search={{ project: projectId, tab: "config" }} to="/team/foreman" />
       );
     case HoldReason.PROJECT_OFF:
-      return <Link {...props} {...ofProject} />;
+      return <Link {...props} params={params} to="/projects/$projectId" />;
     default:
       return change && others.length === 0 ? (
         <Link {...props} params={{ runId: change.id }} to="/runs/$runId" />
