@@ -26,7 +26,7 @@ Settings → Factory.
 
 ## Recurring work
 
-Set per project on the Schedule page; all off by default. `discovery` belongs to the discovery line, the others to the maintenance line; the Foreman's switches and the limits apply. A time missed during sleep is caught up once.
+Set per project on the Schedule page or the project's [Schedule tab](projects-and-team.md#project-page); all off by default. `discovery` belongs to the discovery line, the others to the maintenance line; the Foreman's switches and the limits apply. A time missed during sleep is caught up once.
 
 | Routine | Default | Who | Skill | Result |
 | --- | --- | --- | --- | --- |
