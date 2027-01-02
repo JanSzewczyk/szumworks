@@ -3,14 +3,15 @@ import { cn } from "@szum-tech/design-system/utils";
 import { type FlowStep, type RunFlow, type RunStepKind, StepActor, StepGate } from "@szumworks/shared/types/flow";
 import { isVerdictStep } from "@szumworks/shared/utils/flow";
 import { Handle, type Node, type NodeProps, Position } from "@xyflow/react";
-import { PlusIcon, RepeatIcon } from "lucide-react";
+import { LockIcon, PlusIcon, RepeatIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { GraphItem } from "../utils/flow-graph";
 import { wayBackText, whoText } from "../utils/step-text";
 import { StepIcon } from "./step-icon";
 
-export type StepNode = Node<{ flow: RunFlow; step: FlowStep }, "step">;
+/** `isLocked`: the step is edited and has to stay where it is. */
+export type StepNode = Node<{ flow: RunFlow; isLocked: boolean; step: FlowStep }, "step">;
 /** `middleX`: the middle of the steps, for a frame that is wider than they are. */
 export type FrameNode = Node<{ frame: Extract<GraphItem, { type: "frame" }>["frame"]; middleX: number }, "frame">;
 export type MarkNode = Node<{ flow: RunFlow; mark: Extract<GraphItem, { type: "mark" }>["mark"] }, "mark">;
@@ -37,11 +38,16 @@ function Handles({ middleX }: { middleX?: number }) {
   });
 }
 
-export function StepCard({ data: { flow, step }, selected }: NodeProps<StepNode>) {
+export function StepCard({ data: { flow, isLocked, step }, selected }: NodeProps<StepNode>) {
   const { t } = useTranslation(["flows", "runs"]);
   const isUser = step.actor === StepActor.USER;
-  /** What the lines show. */
-  const ways = [wayBackText(step), step.endsUnchanged ? t("unchanged") : null].filter((way) => way !== null);
+  const isRepeated = step.returnsTo === step.kind;
+  /** What the lines and the lock show. */
+  const shown = [
+    wayBackText(step),
+    step.endsUnchanged ? t("unchanged") : null,
+    isLocked ? t("alwaysStays") : null
+  ].filter((text) => text !== null);
 
   function summary(): string {
     if (step.gate === StepGate.USER) return t("waits");
@@ -72,11 +78,12 @@ export function StepCard({ data: { flow, step }, selected }: NodeProps<StepNode>
       <ItemContent className="min-w-0">
         <ItemTitle className="line-clamp-2 leading-tight">{t(`runs:steps.${step.kind}`)}</ItemTitle>
         <ItemDescription>{summary()}</ItemDescription>
-        {ways.length > 0 ? <span className="sr-only">{ways.join(", ")}</span> : null}
+        {shown.length > 0 ? <span className="sr-only">{shown.join(", ")}</span> : null}
       </ItemContent>
-      {step.returnsTo === step.kind ? (
-        <ItemActions>
-          <RepeatIcon aria-hidden className="size-4" />
+      {isRepeated || isLocked ? (
+        <ItemActions className="flex-col">
+          {isRepeated ? <RepeatIcon aria-hidden className="size-4" /> : null}
+          {isLocked ? <LockIcon aria-hidden className="text-muted-foreground size-4" /> : null}
         </ItemActions>
       ) : null}
     </Item>
