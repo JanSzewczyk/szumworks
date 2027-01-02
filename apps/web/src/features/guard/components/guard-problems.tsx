@@ -12,10 +12,10 @@ type GuardProblemsProps = {
 
 /** What the checks found, each with the task that deals with it. */
 export function GuardProblems({ problems }: GuardProblemsProps) {
-  const { t } = useTranslation(["guard", "schedule"]);
+  const { t } = useTranslation(["guard", "checks", "schedule"]);
 
   function itemOf({ check, projectName }: FoundProblem): WorkItem {
-    const title = t(`schedule:checks.${check.kind}`);
+    const title = t(`checks:titles.${check.kind}`);
     return {
       key: `${check.projectId}:${check.kind}`,
       priority: CHECK_PRIORITIES[check.kind],

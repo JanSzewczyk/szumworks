@@ -66,6 +66,8 @@ import { languageRoutes } from "#system/language-routes";
 import { openStorage } from "#system/storage";
 import { createTeamRepository } from "#team/repository";
 import { teamRoutes } from "#team/routes";
+import { workRoutes } from "#work/routes";
+import { createWork } from "#work/work";
 
 /** Loopback only: agents and repository data must not be reachable from the network. */
 const HOSTNAME = "127.0.0.1";
@@ -275,6 +277,7 @@ const routes = new Hono()
   .route("/", discoveryRoutes({ discovery }))
   .route("/", containerRoutes({ containers }))
   .route("/", checkRoutes({ scheduler }))
+  .route("/", workRoutes({ work: createWork({ engine, foreman, projects: repository, routines, scheduler, tasks }) }))
   .route("/", languageRoutes({ language }))
   .route(
     "/",

@@ -62,14 +62,14 @@ function ProblemLink({ check }: Pick<CheckItemProps, "check">) {
 }
 
 function CheckItem({ check, projectName, onRun }: CheckItemProps) {
-  const { t } = useTranslation("schedule");
+  const { t } = useTranslation(["schedule", "checks"]);
   const interval = CHECK_INTERVALS.find((minutes) => minutes === check.intervalMinutes);
   const frequency = interval ? t(`intervals.${interval}`) : "–";
 
   return (
     <TableRow className={ROW}>
       <TableCell className={NAME}>
-        {t(`checks.${check.kind}`)}
+        {t(`checks:titles.${check.kind}`)}
         {check.outcome === CheckOutcome.UNKNOWN ? <div className="text-mute wrap-anywhere">{check.message}</div> : null}
       </TableCell>
       <TableCell className={cn(CELL, !check.enabled && "text-muted-foreground")}>
@@ -83,7 +83,7 @@ function CheckItem({ check, projectName, onRun }: CheckItemProps) {
         <div className="flex items-center justify-end gap-2">
           <ProblemLink check={check} />
           <Button
-            aria-label={t("runNowLabel", { label: `${t(`checks.${check.kind}`)}, ${projectName}` })}
+            aria-label={t("runNowLabel", { label: `${t(`checks:titles.${check.kind}`)}, ${projectName}` })}
             className={RUN}
             disabled={check.running}
             loading={check.runningSince !== null}

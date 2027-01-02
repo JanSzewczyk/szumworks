@@ -26,5 +26,12 @@
     "code": "code",
     "criterion": "Every alert on the list is fixed, or dismissed with a reason",
     "title": "Security alerts: {{total}}"
+  },
+  "titles": {
+    "ci": "Red CI on the main branch",
+    "dependabot": "Waiting Dependabot PRs",
+    "gate": "Gate on a fresh main branch",
+    "names": "Outdated agent names",
+    "security": "Security alerts"
   }
 }

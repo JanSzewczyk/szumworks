@@ -3,6 +3,7 @@ import type { Check } from "@szumworks/shared/schemas/check";
 import type { Project } from "@szumworks/shared/schemas/project";
 import { CheckOutcome } from "@szumworks/shared/types/check";
 import { TaskPriority } from "@szumworks/shared/types/task";
+import { isCheckQueued, isCheckWorking, plannedChecks } from "@szumworks/shared/utils/check";
 
 const RANK: Record<TaskPriority, number> = { [TaskPriority.HIGH]: 0, [TaskPriority.MEDIUM]: 1, [TaskPriority.LOW]: 2 };
 
@@ -54,7 +55,6 @@ export function guardOverview(projects: Array<Project>, checks: Array<Check>): G
       return { id, name, on: own.filter((check) => check.enabled), total: own.length };
     })
     .filter(({ on }) => on.length > 0);
-  const on = watched.flatMap((project) => project.on);
 
   return {
     guarded: watched.map((project) => ({
@@ -67,7 +67,7 @@ export function guardOverview(projects: Array<Project>, checks: Array<Check>): G
       total: project.total
     })),
     idle: watched.length === 0 ? idleReason(projects, checks) : null,
-    nextRunAt: sorted(on.filter((check) => !check.running).map((check) => check.nextRunAt))[0] ?? null,
+    nextRunAt: plannedChecks(projects, checks)[0]?.nextRunAt ?? null,
     problems: watched
       .flatMap((project) =>
         project.on
@@ -76,7 +76,7 @@ export function guardOverview(projects: Array<Project>, checks: Array<Check>): G
       )
       .toSorted((a, b) => RANK[CHECK_PRIORITIES[a.check.kind]] - RANK[CHECK_PRIORITIES[b.check.kind]]),
     /** Also those started by hand: they take a place in the same queue. */
-    queued: checks.filter((check) => check.running && check.runningSince === null).length,
-    running: checks.filter((check) => check.running && check.runningSince !== null).length
+    queued: checks.filter(isCheckQueued).length,
+    running: checks.filter(isCheckWorking).length
   };
 }

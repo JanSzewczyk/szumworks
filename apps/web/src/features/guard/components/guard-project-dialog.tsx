@@ -28,7 +28,7 @@ type GuardProjectDialogProps = {
 
 /** What the guard checks in one project, and how often. */
 export function GuardProjectDialog({ project, checks, onSave, onClose }: GuardProjectDialogProps) {
-  const { t } = useTranslation(["guard", "schedule"]);
+  const { t } = useTranslation(["guard", "checks", "schedule"]);
   const { control, errors, onSubmit, saving } = useChangesForm<GuardProjectValues, GuardSave>({
     fieldOf: ({ key }) => `checks.${key}.enabled`,
     onSave,
@@ -51,7 +51,7 @@ export function GuardProjectDialog({ project, checks, onSave, onClose }: GuardPr
         <FieldLegend>{t("checks")}</FieldLegend>
         <ul className="border-border flex flex-col border-t">
           {CHECK_KINDS.map((kind) => {
-            const label = t(`schedule:checks.${kind}`);
+            const label = t(`checks:titles.${kind}`);
             return (
               <IntervalRow
                 control={control}

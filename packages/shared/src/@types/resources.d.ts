@@ -135,6 +135,13 @@ export default interface Resources {
       "code": "kod",
       "criterion": "Każdy alert z listy jest naprawiony albo odrzucony z powodem",
       "title": "Alerty bezpieczeństwa: {{total}}"
+    },
+    "titles": {
+      "ci": "Czerwone CI na głównej gałęzi",
+      "dependabot": "Czekające PR-y Dependabota",
+      "gate": "Bramka na świeżej głównej gałęzi",
+      "names": "Nieaktualne nazwy agentów",
+      "security": "Alerty bezpieczeństwa"
     }
   },
   "errors": {
