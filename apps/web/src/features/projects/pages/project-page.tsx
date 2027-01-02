@@ -112,7 +112,7 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
         {missing && (tab !== "overview" || !project.enabled) ? (
           <Alert variant="destructive">
             <CircleAlertIcon />
-            <AlertTitle>{t("page.noRepository", { path: project.path })}</AlertTitle>
+            <AlertTitle className="min-w-0 wrap-anywhere">{t("page.noRepository", { path: project.path })}</AlertTitle>
             <AlertDescription>{t("page.noRepositoryHint")}</AlertDescription>
           </Alert>
         ) : null}
