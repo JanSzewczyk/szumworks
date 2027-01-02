@@ -15,7 +15,7 @@ Stacked PRs, one per row; each branch starts from the previous one, the first fr
 | 1 | 1, graph layout (and this plan) | `feature/flow-graph-layout` | [#29](https://github.com/JanSzewczyk/szumworks/pull/29) |
 | 2 | 2, graph components | `feature/flow-graph-view` | [#31](https://github.com/JanSzewczyk/szumworks/pull/31) |
 | 3 | 3, pages and routes | `feature/flow-pages` | [#34](https://github.com/JanSzewczyk/szumworks/pull/34) |
-| 4 | 4, editing on the graph | `feature/flow-graph-editing` | — |
+| 4 | 4, editing on the graph | `feature/flow-graph-editing` | [#35](https://github.com/JanSzewczyk/szumworks/pull/35) |
 
 Each stage has its tests or stories, `pl` + `en` texts, `npm run i18n:types`, the docs it changes and a passing
 `npm run check`. A stage fills in its "Built in" cell.
