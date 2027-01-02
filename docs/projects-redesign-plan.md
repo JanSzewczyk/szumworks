@@ -4,7 +4,7 @@ Mockups: https://claude.ai/artifact/NQcMJerQnDmgMm9rgeah2y
 Code baseline: `c77da50`. `main` has since moved `apps/web` and `shared` into domain folders: paths below name files,
 not locations; follow `CLAUDE.md`.
 
-Order: 0 and 3 are independent, start early. 1 before any UI work. 2 blocks chart colors in 7.
+Order: 0 and 3 are independent, start early. 1 before any UI work.
 Each code stage is its own PR with stories, `pl` + `en` texts, `npm run i18n:types` and `npm run check`.
 Run `npm install` first: dependencies changed on main.
 
@@ -23,9 +23,6 @@ Stacked PRs, one per row; each branch starts from the previous one, the first fr
 | 7 | 6, adding a project |
 | 8 | 7, list and activity |
 | 9 | 8, project filter |
-
-Stage 2 is a separate PR in the design system repository, outside the stack. Until it is released, the chart in PR 8
-uses the existing `chart-*` tokens.
 
 The open decisions at the end are settled as recommended.
 
@@ -56,10 +53,10 @@ Keep the fields the scan cannot know; add tests.
 
 Existing gate boards and the activity chart stay as they are.
 
-## 2. Design system (`@szum-tech/design-system`, separate repo)
+## 2. Design system (`@szum-tech/design-system`)
 
-- Three categorical chart tokens, light and dark. `chart-1..5` are all blue; the mockup colors were validated on dark
-  only.
+No change. Decided by the user: no new color tokens; the chart uses existing ones: commits `primary`, tasks
+`warning`, checks `success`.
 
 Statuses need no change: `Badge` with a `Spinner` or an icon marked `data-icon="inline-start"` (running `primary`,
 passed `success`, failed `error`, missing `warning`, not checked `secondary`). Stepper, Command, Dialog, AlertDialog,
@@ -137,7 +134,6 @@ Needs stage 3.
 
 | Decision | Recommendation |
 | --- | --- |
-| Chart tokens added to the design system | Yes |
 | "Tasks" in the chart means tasks created (there is no state history) | Yes |
 | Auto-merge and notes folder stay edited in Settings | Yes |
 | Global schedule page stays next to the project tab | Yes |
