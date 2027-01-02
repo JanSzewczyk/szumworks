@@ -20,6 +20,7 @@ import { useTranslation } from "react-i18next";
 
 type RemoveProjectDialogProps = {
   open: boolean;
+  projectId: string;
   name: string;
   /** An open run holds the project, and the server refuses to remove it. */
   blocked: boolean;
@@ -34,6 +35,7 @@ type RemoveProjectDialogProps = {
 
 export function RemoveProjectDialog({
   open,
+  projectId,
   name,
   blocked,
   gateRunning,
@@ -72,7 +74,9 @@ export function RemoveProjectDialog({
           <AlertDialogCancel disabled={pending}>{t("common:cancel")}</AlertDialogCancel>
           {blocked ? (
             <Button asChild variant="outline">
-              <Link to="/runs">{t("remove.viewRuns")}</Link>
+              <Link search={{ projectId }} to="/runs">
+                {t("remove.viewRuns")}
+              </Link>
             </Button>
           ) : null}
           <AlertDialogAction

@@ -152,6 +152,8 @@
   "moduleOrder": "Order of modules",
   "none": "Nothing has run yet",
   "noneHint": "Open a task in the Ready state and press “Run”.",
+  "noneOfProject": "This project has no runs",
+  "noneOfProjectHint": "Choose another project or show all of them.",
   "notes": {
     "earlier": "Notes on earlier versions",
     "none": "No notes on the current version of the change.",
@@ -223,6 +225,7 @@
     "title": "Report"
   },
   "reverted": "Changes to files this team member may not change were undone",
+  "showAll": "Show all runs",
   "startedAt": "Started",
   "starting": "The run is starting",
   "state": "State",

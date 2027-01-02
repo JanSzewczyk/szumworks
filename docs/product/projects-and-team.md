@@ -92,7 +92,9 @@ The repository, modules and lines cards each have an edit dialog. A save reads t
 
 The description is the one written in the configuration, or else GitHub's. The header links the repository and the homepage GitHub names. With the folder missing the overview has no commits, chart or events.
 
-The header menu scans again, switches the project off or on, and removes it.
+"Add task" in the header opens a new task on the board with the project chosen. The header menu scans again, switches the project off or on, and removes it.
+
+Links from the overview to tasks and runs ("All runs" next to the activity chart, absent with the folder missing) open those pages narrowed to the project.
 
 - Off: nothing new starts and the Guard checks stop; runs under way finish and wait for the decision. The lines keep their setting.
 - Removal deletes the settings, team, tasks, Guard settings and gate history; the repository on disk and the runs stay. It is refused while a run is open. A running gate is waited for, by the app for up to 2 hours.

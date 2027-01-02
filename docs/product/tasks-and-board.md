@@ -15,6 +15,8 @@ Fields: project, modules, line, kind (`task`, `feature`, `slice`), title, descri
 
 A task becomes `ready` only after a user decision: moving it in the app or on GitHub, accepting a proposal, or approving the plan it was cut from. A task without criteria cannot be ready, in progress or in review. While a run is open, it decides the column; a discarded run or a pull request closed without merge returns the task to `idea`. "Copy prompt" builds a description for a manual Claude Code session: goal, criteria, modules, gate and developer.
 
+The board filters by project, module, line and priority. The project is kept in the address (`?projectId=`).
+
 ## Guard
 
 All checks of a project are switched on the Team page; single checks and their frequencies on the Schedule page or the project's [Schedule tab](projects-and-team.md#project-page). It reads GitHub through `gh` and writes nothing there.

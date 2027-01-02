@@ -324,16 +324,19 @@ export function createRunRepository({ orm }: AppDatabase, now: () => Date = () =
         .run();
     },
 
-    list(): Array<RunSummary> {
+    /** With `projectId`, that project's own open and newest finished runs. */
+    list(projectId?: string): Array<RunSummary> {
+      const ofProject = projectId === undefined ? undefined : eq(runs.projectId, projectId);
       const open = orm
         .select()
         .from(runs)
-        .where(inArray(runs.status, OPEN_STATUSES))
+        .where(and(ofProject, inArray(runs.status, OPEN_STATUSES)))
         .orderBy(desc(runs.createdAt))
         .all();
       const finished = orm
         .select()
         .from(runs)
+        .where(ofProject)
         .orderBy(desc(runs.createdAt))
         .limit(LISTED_FINISHED + open.length)
         .all()

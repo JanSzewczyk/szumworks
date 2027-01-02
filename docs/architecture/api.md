@@ -38,7 +38,7 @@ Base: `http://127.0.0.1:4310`. No authentication; host and origin are checked ([
 | POST | `/api/tasks/:id/issue` | Turn into an issue |
 | GET, POST, DELETE | `/api/board` | State, create, forget |
 | POST | `/api/board/sync` | Synchronize now |
-| GET, POST | `/api/runs` | List, start |
+| GET, POST | `/api/runs` | List (every open run and the newest 100 finished ones; `?projectId=` counts one project's only), start |
 | GET | `/api/runs/:id` | Details |
 | GET | `/api/runs/:id/diff` | Changed files |
 | GET | `/api/runs/:id/events` | Log stream (SSE) |

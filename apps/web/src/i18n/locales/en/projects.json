@@ -2,6 +2,7 @@
   "activity": {
     "length": "3 months",
     "period": "Last 3 months",
+    "runs": "All runs",
     "series": {
       "checks": "Checks",
       "commits": "Commits",

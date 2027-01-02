@@ -84,6 +84,7 @@ function RowActions({ project, blocked, gateRunning }: RowActionsProps) {
         onRemove={() => remove.mutate()}
         open={removing}
         pending={remove.isPending}
+        projectId={project.id}
         returnFocusRef={menuRef}
       />
     </>

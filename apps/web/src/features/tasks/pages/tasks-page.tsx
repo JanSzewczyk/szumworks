@@ -110,9 +110,12 @@ type TasksPageProps = {
   /** "new", an id of a task, or nothing when the panel is closed. */
   openId: string | undefined;
   onOpenChange(openId: string | undefined): void;
+  /** The project the board is narrowed to, from the address. */
+  projectId: string | undefined;
+  onProjectChange(projectId: string | undefined): void;
 };
 
-export function TasksPage({ openId, onOpenChange }: TasksPageProps) {
+export function TasksPage({ openId, onOpenChange, projectId, onProjectChange }: TasksPageProps) {
   const { t } = useTranslation(["tasks", "common"]);
   /** Paused while the panel is open: a task removed elsewhere would close it and drop the unsaved text. */
   function isOpen(list: Array<Task>): boolean {
@@ -129,8 +132,12 @@ export function TasksPage({ openId, onOpenChange }: TasksPageProps) {
   /** Kept after the panel closes, to know where focus goes back to. */
   const opener = React.useRef("new");
 
-  const project = projects.find((item) => item.id === filters.projectId);
-  const shown = tasks.filter((task) => matches(task, filters));
+  /** A project that is gone narrows nothing. */
+  const project = projects.find((item) => item.id === projectId);
+  /** The chosen module counts only for a project that has it: the address can change under the page. */
+  const modulePath = project?.modules.some((module) => module.path === filters.modulePath) ? filters.modulePath : ALL;
+  const applied: TaskFilters = { ...filters, modulePath, projectId: project?.id ?? ALL };
+  const shown = tasks.filter((task) => matches(task, applied));
   const open = openId === "new" ? null : tasks.find((task) => task.id === openId);
   const missing = openId !== undefined && open === undefined;
 
@@ -191,12 +198,15 @@ export function TasksPage({ openId, onOpenChange }: TasksPageProps) {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <SelectField
           label={t("common:project")}
-          onValueChange={(projectId) => filter({ modulePath: ALL, projectId })}
+          onValueChange={(value) => {
+            filter({ modulePath: ALL });
+            onProjectChange(value === ALL ? undefined : value);
+          }}
           options={[
             { label: t("common:all"), value: ALL },
             ...projects.map((item) => ({ label: item.name, value: item.id }))
           ]}
-          value={filters.projectId}
+          value={applied.projectId}
         />
         <SelectField
           label={t("common:module")}
@@ -205,7 +215,7 @@ export function TasksPage({ openId, onOpenChange }: TasksPageProps) {
             { label: t("common:all"), value: ALL },
             ...(project?.modules.map((module) => ({ label: module.name, value: module.path })) ?? [])
           ]}
-          value={filters.modulePath}
+          value={applied.modulePath}
         />
         <SelectField
           label={t("line")}
@@ -244,7 +254,13 @@ export function TasksPage({ openId, onOpenChange }: TasksPageProps) {
             <EmptyDescription>{t("noMatchHint")}</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
-            <Button onClick={() => setFilters(NO_FILTERS)} variant="outline">
+            <Button
+              onClick={() => {
+                setFilters(NO_FILTERS);
+                onProjectChange(undefined);
+              }}
+              variant="outline"
+            >
               {t("clearFilters")}
             </Button>
           </EmptyContent>

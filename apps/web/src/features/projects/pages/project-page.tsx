@@ -203,6 +203,7 @@ export function ProjectPage({ projectId, tab, onTabChange }: ProjectPageProps) {
         onRemove={() => remove.mutate()}
         open={removing}
         pending={remove.isPending}
+        projectId={project.id}
         returnFocusRef={menuRef}
       />
     </>

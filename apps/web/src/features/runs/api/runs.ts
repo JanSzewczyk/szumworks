@@ -32,8 +32,9 @@ function act(path: string, body: unknown = {}): Promise<Result<Run>> {
   return request("Run", path, (data) => RunSchema.parse(data), { body, method: "POST", timeoutMs: SLOW_MS });
 }
 
-export function listRuns(): Promise<Result<Array<RunSummary>>> {
-  return request("Runs", ApiPath.RUNS, (body) => RunListSchema.parse(body));
+export function listRuns(projectId?: string): Promise<Result<Array<RunSummary>>> {
+  const path = projectId === undefined ? ApiPath.RUNS : `${ApiPath.RUNS}?${new URLSearchParams({ projectId })}`;
+  return request("Runs", path, (body) => RunListSchema.parse(body));
 }
 
 /** Where the runs of trials of evaluations are read from. */

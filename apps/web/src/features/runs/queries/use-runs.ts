@@ -7,9 +7,9 @@ import { runsQueryOptions } from "../api/query-options";
 const RUN_OPEN_MS = 3000;
 
 /** A list of runs moves on its own while any of them is open. */
-export function useRuns(): Array<RunSummary> {
+export function useRuns(projectId?: string): Array<RunSummary> {
   return useSuspenseQuery({
-    ...runsQueryOptions(),
+    ...runsQueryOptions(projectId),
     refetchInterval: (query) => (query.state.data?.some((run) => isRunOpen(run.status)) ? RUN_OPEN_MS : REFRESH_MS),
     refetchOnWindowFocus: true
   }).data;
