@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { getLogger } from "@logtape/logtape";
 import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/lib/service-error";
@@ -10,7 +10,7 @@ import i18next from "i18next";
 
 import type { ProcessRegistry } from "#adapters/processes";
 import { type CommandOptions, type CommandResult, commandEnv, runCommand } from "#catalog/command";
-import { git, resolveBranch } from "#catalog/git";
+import { git, removeCheckout, resolveBranch } from "#catalog/git";
 import type { CatalogRepository } from "#catalog/repository";
 
 const log = getLogger(["app", "catalog", "gate"]);
@@ -87,13 +87,6 @@ export function createGateRunner(options: {
   const active = new Map<string, { controller: AbortController; finished: Promise<void> }>();
   let stopped = false;
 
-  async function removeWorktree(projectPath: string, folder: string): Promise<void> {
-    const [error] = await git(projectPath, ["worktree", "remove", "--force", folder]);
-    if (!error) return;
-    log.warn("Remove worktree failed", { error, folder });
-    rmSync(folder, { force: true, recursive: true });
-  }
-
   async function execute(project: Project, run: GateRun, signal: AbortSignal): Promise<void> {
     const folder = path.join(worktreesDir, `${project.id}${SEPARATOR}${run.id}`);
     try {
@@ -124,7 +117,7 @@ export function createGateRunner(options: {
             timeoutMs: stepTimeoutMs
           });
         } finally {
-          await removeWorktree(project.path, folder);
+          await removeCheckout(project.path, folder);
         }
       }
       const passed = run.steps.every((item) => item.status === StepStatus.PASSED);
@@ -162,8 +155,7 @@ export function createGateRunner(options: {
         if (!projectId) continue;
         const folder = path.join(worktreesDir, name);
         const [error, project] = repository.find(projectId);
-        if (error) rmSync(folder, { force: true, recursive: true });
-        else await removeWorktree(project.path, folder);
+        await removeCheckout(error ? null : project.path, folder);
       }
     },
     /** Starts a run in the background and returns it; the caller polls for its progress. */

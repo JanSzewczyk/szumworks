@@ -29,6 +29,7 @@ import { createGateRunner } from "#catalog/gate";
 import { createCatalogRepository } from "#catalog/repository";
 import { createRepositoryDetails } from "#catalog/repository-details";
 import { catalogRoutes } from "#catalog/routes";
+import { createScanner } from "#catalog/scanner";
 import { createContainers } from "#container/containers";
 import { containerRoutes } from "#container/routes";
 import { createDiscoveryRepository } from "#discovery/repository";
@@ -127,6 +128,13 @@ const discovery = createDiscoveryRepository(storage.database, {
 const specs = createSpecRepository(storage.database);
 const codeHost = createCodeHost({ gh });
 const agents = createClaudeAgent({ processes });
+const scanner = createScanner({
+  agents,
+  claudeDir: env.SZUMWORKS_CLAUDE_DIR,
+  dataDir: env.SZUMWORKS_HOME,
+  transcriptsDir: storage.transcriptsDir,
+  worktreesDir: storage.worktreesDir
+});
 const flows = createFlowRepository(storage.database);
 const autonomy = createAutonomy({
   codeHost,
@@ -228,7 +236,8 @@ const routes = new Hono()
         /** Links the new repository to the board. */
         board?.request();
       },
-      repository
+      repository,
+      scanner
     })
   )
   .route(
@@ -286,6 +295,8 @@ const server = serve({ fetch: app.fetch, hostname: HOSTNAME, port: env.SZUMWORKS
     .catch((reapError: unknown) => log.error("Stop leftover processes failed", { error: reapError }))
     .then(() => gate.recover())
     .catch((recoverError: unknown) => log.error("Recover gate runs failed", { error: recoverError }))
+    .then(() => scanner.recover())
+    .catch((recoverError: unknown) => log.error("Remove leftover scans failed", { error: recoverError }))
     /** After recovery, so a scheduled gate never meets the leftovers of a crash. */
     .then(() => {
       scheduler.start();
@@ -320,7 +331,7 @@ async function shutdown(): Promise<void> {
   board?.stop();
   foreman.stop();
   outcomes.stop();
-  await Promise.all([gate.stop(), engine.close(), closeEvaluations()]);
+  await Promise.all([gate.stop(), scanner.stop(), engine.close(), closeEvaluations()]);
   await foreman.idle();
   await outcomes.idle();
   await scheduler.idle();
