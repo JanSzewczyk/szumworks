@@ -71,7 +71,7 @@ numbered sections below.
 | 1 | This plan. `usedIn` of an agent lists members with their project | 1 | [38](https://github.com/JanSzewczyk/szumworks/pull/38) |
 | 2 | Crew, triage and hunter are created as agents at server start | 1 | [39](https://github.com/JanSzewczyk/szumworks/pull/39) |
 | 3 | Project team under `/projects/$projectId/team`, without a visual change | 2 | [42](https://github.com/JanSzewczyk/szumworks/pull/42) |
-| 4 | `PriorityIcon` on the task list and the dashboard; priority in `WaitingTaskSchema`; priorities of checks in `shared` | 5 | |
+| 4 | `PriorityIcon` on the task list and the dashboard; priority in `WaitingTaskSchema`; priorities of checks in `shared` | 5 | [44](https://github.com/JanSzewczyk/szumworks/pull/44) |
 | 5 | Foreman page with the overview and the factory switch; the dashboard only shows the state | 5 | |
 | 6 | Foreman, tab "Configuration": limits and unattended work, moved from Settings | 5 | |
 | 7 | Foreman configuration: table of projects and the project dialog; recurring work read-only elsewhere | 5 | |
