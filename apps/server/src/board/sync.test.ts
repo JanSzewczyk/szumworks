@@ -163,6 +163,7 @@ beforeEach(async () => {
   project = ok(
     repository.create(
       {
+        description: "",
         enabled: true,
         env: {},
         gateCommands: [],

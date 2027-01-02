@@ -51,6 +51,7 @@ function moduleAt(modulePath: string, profileId: string): ProjectInput["modules"
 function addProject(name: string, modules: ProjectInput["modules"]): Project {
   const [error, project] = projects.create(
     {
+      description: "",
       enabled: true,
       env: {},
       gateCommands: [],

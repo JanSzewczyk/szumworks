@@ -419,6 +419,7 @@ export function startWorld(): void {
     const project = ok(
       world.projects.create(
         {
+          description: "",
           enabled: true,
           env: { API_TOKEN: "s3cret-value" },
           gateCommands: ["sh check.sh"],

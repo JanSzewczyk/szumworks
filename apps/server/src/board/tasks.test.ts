@@ -28,6 +28,7 @@ beforeEach(async () => {
   const project = ok(
     createCatalogRepository(storage.database).create(
       {
+        description: "",
         enabled: true,
         env: {},
         gateCommands: [],

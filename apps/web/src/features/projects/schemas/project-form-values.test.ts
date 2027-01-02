@@ -5,6 +5,7 @@ import { expect, test } from "vitest";
 import { toInput, toValues } from "./project-form-values";
 
 const INPUT: ProjectInput = {
+  description: "",
   enabled: true,
   env: { SKIP_ENV_VALIDATION: "true", URL: "http://x/?a=b" },
   gateCommands: ["npm run check"],

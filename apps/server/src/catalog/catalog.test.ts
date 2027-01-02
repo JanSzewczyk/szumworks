@@ -215,6 +215,16 @@ test("keeps a project whose folder moved, and lets it point at the new one", asy
   expect(repointed.data).toMatchObject({ folderState: "ok", path: moved });
 });
 
+test("keeps the user's description without making the gate result stale", async () => {
+  const project = await addProject();
+  await runGate(project);
+
+  await call("PUT", `${ApiPath.PROJECTS}/${project.id}`, { ...project, description: "  A demo shop " });
+
+  const details = await call<{ project: Project }>("GET", `${ApiPath.PROJECTS}/${project.id}`);
+  expect(details.data.project).toMatchObject({ description: "A demo shop", status: "ready" });
+});
+
 test("removing a project leaves its repository on disk", async () => {
   const project = await addProject();
 

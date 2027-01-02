@@ -65,6 +65,7 @@ test("the prompt for a task is written in the current language", async () => {
       updatedAt: now
     },
     {
+      description: "",
       enabled: true,
       env: { SECRET_KEY: "abcdef" },
       folderState: "ok",

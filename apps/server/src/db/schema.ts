@@ -43,6 +43,7 @@ export const settings = sqliteTable("settings", {
 
 export const projects = sqliteTable("projects", {
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  description: text().notNull().default(""),
   enabled: integer({ mode: "boolean" }).notNull(),
   env: text({ mode: "json" }).$type<ProjectInput["env"]>().notNull(),
   gateCommands: text("gate_commands", { mode: "json" }).$type<ProjectInput["gateCommands"]>().notNull(),
