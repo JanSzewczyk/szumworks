@@ -99,6 +99,8 @@ export function GateTab({ project, run, history, onRun }: GateTabProps) {
           </Button>
         </div>
         <GateSteps
+          /** What was opened or closed belongs to one run. */
+          key={run?.id ?? "never"}
           moduleName={(path) => project.modules.find((module) => module.path === path)?.name}
           openFailed
           prepareCommand={project.prepareCommand}
