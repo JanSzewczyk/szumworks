@@ -429,3 +429,35 @@ test("a slice approved with an open objection is not called ready in its documen
   expect(review).toContain("## Blockers\n\n- It greets nobody");
   expect(world.github.opened[0]).toContain("**Blokujące:** It greets nobody");
 });
+
+test("the proofs of a slice that skips a criterion stay with the criteria they are about", async () => {
+  useMonorepo();
+  world.script.architect = [
+    specified(["AC1", "AC2", "AC3"]),
+    plannedAs([
+      { acceptance: ["AC1", "AC3"], modules: ["apps/api"], title: "Greeting" },
+      { acceptance: ["AC2"], dependsOn: [1], modules: ["apps/api"], title: "Farewell" }
+    ]),
+    () => result()
+  ];
+  const [slice] = await prepare();
+  if (!slice) throw new Error("No slice");
+  world.script.developer = [changes("good")];
+  world.script.reviewer = [
+    () =>
+      result({
+        criteria: [
+          {
+            criterion: 3,
+            evidence: "seen",
+            met: true,
+            proofs: [{ kind: "test", name: "greets politely", ref: "apps/api/greeting.test.txt" }]
+          }
+        ]
+      })
+  ];
+  const id = await start(slice);
+
+  expect(details(id).run.task.criteria[1]).toContain("AC3");
+  expect(details(id).evidence.map((item) => [item.criterion, item.isValid])).toEqual([[2, true]]);
+});

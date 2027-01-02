@@ -73,9 +73,10 @@ export function found(openQuestions: Array<string> = [], values: Partial<AgentRe
 /** A verdict that every criterion is met, each with the proof given for it. */
 export function accepts(...proofs: Array<Proof>): Work {
   return ({ prompt }) => {
-    const count = new Set([...prompt.matchAll(/^(\d+)\. AC/gm)].map((match) => match[1])).size || proofs.length;
-    const criteria = Array.from({ length: count }, (_, index) => ({
-      criterion: index + 1,
+    const shown = [...new Set([...prompt.matchAll(/^(\d+)\. AC/gm)].map((match) => Number(match[1])))];
+    const numbers = shown.length > 0 ? shown : proofs.map((_, index) => index + 1);
+    const criteria = numbers.map((criterion, index) => ({
+      criterion,
       evidence: "seen",
       met: true,
       proofs: proofs.slice(index, index + 1)

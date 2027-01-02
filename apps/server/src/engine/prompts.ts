@@ -4,6 +4,7 @@ import { type GateStep, type Project, StepStatus } from "@szumworks/shared/proje
 import type { Finding, RunQuestion, RunTask } from "@szumworks/shared/run";
 import { redactSecrets, shareableEnv } from "@szumworks/shared/task-prompt";
 import { MemberRole } from "@szumworks/shared/team";
+import { criterionNumbers } from "#engine/criteria";
 import type { Worker } from "#engine/members";
 
 /** The instructions below are part of what a run was made with, so a change of them is a new configuration. */
@@ -98,10 +99,11 @@ export function instructionsFor(worker: Who, { isReport, project, folders, rules
 }
 
 export function taskText(task: RunTask): string {
+  const numbers = criterionNumbers(task.criteria);
   return [
     `# ${task.title}`,
     ...(task.description ? [task.description] : []),
-    `Acceptance criteria:\n${task.criteria.map((criterion, index) => `${index + 1}. ${criterion}`).join("\n")}`
+    `Acceptance criteria:\n${task.criteria.map((criterion, index) => `${numbers[index]}. ${criterion}`).join("\n")}`
   ].join("\n\n");
 }
 
@@ -306,6 +308,7 @@ export function fixesPrompt(
     env: Record<string, string>;
   }
 ): string {
+  const numbers = criterionNumbers(task.criteria);
   return [
     taskText(task),
     ...(place ? [place] : []),
@@ -313,7 +316,10 @@ export function fixesPrompt(
     `The task is already implemented; \`git diff ${baseCommit} HEAD\` shows the change. It was not accepted yet.`,
     ...part("What the user wants changed", note ?? ""),
     ...part("Checks that failed", gate ? gateText(gate, env) : ""),
-    ...part("Criteria not met", unmet.map((item) => `- ${item.criterion}: ${item.evidence}`).join("\n")),
+    ...part(
+      "Criteria not met",
+      unmet.map((item) => `- ${numbers[item.criterion - 1] ?? item.criterion}: ${item.evidence}`).join("\n")
+    ),
     ...part("Findings", findingsText(findings)),
     "Repair the causes. Do not weaken or delete a test to make it pass unless the test itself contradicts the acceptance criteria; say so in `notes` if it does. Do not change anything else."
   ].join("\n\n");

@@ -118,8 +118,8 @@ const ProofSchema = z.object({
 export type Proof = z.infer<typeof ProofSchema>;
 
 export const CriterionEvidenceSchema = z.object({
-  /** Number of the criterion in the task, from 1. */
-  criterion: z.number().int(),
+  /** From an agent the number it was shown; once saved, the place in the task's list, from 1. */
+  criterion: z.number().int().describe("The number in front of the criterion in the task's list."),
   evidence: z.string(),
   met: z.boolean(),
   /** Steps made before stage 5 have none. */
