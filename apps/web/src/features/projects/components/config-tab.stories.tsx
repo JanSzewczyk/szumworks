@@ -144,3 +144,25 @@ SeveralModules.test("Chooses what a module depends on", async ({ args, canvas, u
   const input = change(ProjectInputSchema.parse(project({ modules: MODULES })));
   await expect(input.modules.map((module) => module.dependsOn)).toEqual([["packages/ui"], []]);
 });
+
+const [WEB] = PROJECT.modules;
+
+export const ManyModules = meta.story({
+  args: {
+    project: project({
+      modules: WEB ? ["web", "api", "docs"].map((name) => ({ ...WEB, name, path: `apps/${name}` })) : []
+    })
+  }
+});
+
+ManyModules.test("Removes the first and the last module", async ({ args, canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Change modules" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Remove module web" }));
+  await userEvent.click(screen.getByRole("button", { name: "Remove module docs" }));
+
+  await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+
+  await waitFor(() => expect(args.onSave).toHaveBeenCalledOnce());
+  const result = saved(mocked(args.onSave).mock.lastCall?.[0]);
+  await expect(result.modules.map((module) => module.path)).toEqual(["apps/api"]);
+});

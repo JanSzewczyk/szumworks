@@ -135,7 +135,7 @@ Links from the overview to tasks and runs ("All runs" next to the activity chart
 
 ### Proposed team
 
-One member per role and agent the scan chose, covering every module it was chosen for and named after their technologies. No model is called. A template with the same role and agent is reused, and an agent that is gone from the catalog is left out. Projects added before the scan chose agents have none: "Scan again" finds them. A project that has members gets no proposal.
+One member per role and agent the scan chose, covering every module it was chosen for and named after their technologies. No model is called. A template with the same role and agent is reused with the name it has, whatever the technology, and an agent that is gone from the catalog is left out. Projects added before the scan chose agents have none: "Scan again" finds them. A project that has members gets no proposal.
 
 ### Roles and permissions
 

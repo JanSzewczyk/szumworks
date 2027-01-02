@@ -275,6 +275,33 @@ Contradictions.test("Shows them, and leaves out a variable without a value", asy
   await waitFor(() => expect(added(args.onAdd).env).toEqual({ SKIP_ENV_VALIDATION: "true" }));
 });
 
+/** Three modules, so that removing one moves the others. */
+export const ManyModules = meta.story({
+  args: {
+    onScan: fn(() => {
+      const [web] = INPUT.modules;
+      const modules = web ? ["web", "api", "docs"].map((name) => ({ ...web, name, path: `apps/${name}` })) : [];
+      return Promise.resolve({ ...SCAN, input: { ...INPUT, modules }, sources: [] });
+    })
+  }
+});
+
+ManyModules.test("Removes the first and the last module while the others are open", async ({ args, userEvent }) => {
+  await userEvent.click(await screen.findByRole("button", { name: /^blog/ }));
+  await userEvent.click(screen.getByRole("button", { name: "Scan" }));
+  for (const name of ["web", "api", "docs"]) {
+    await userEvent.click(await screen.findByRole("button", { name: `Change: ${name}` }));
+  }
+
+  await userEvent.click(screen.getByRole("button", { name: "Remove module web" }));
+  await expect(screen.getByRole("textbox", { name: "Command 1, api" })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Remove module docs" }));
+
+  await userEvent.click(screen.getByRole("button", { name: "Next" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Add and run the gate" }));
+  await waitFor(() => expect(added(args.onAdd).modules.map((module) => module.path)).toEqual(["apps/api"]));
+});
+
 export const AddFails = meta.story({
   args: { onAdd: fn(() => Promise.reject(new Error("A project with this folder is already added"))) }
 });
