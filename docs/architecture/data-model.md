@@ -20,6 +20,7 @@ SQLite (WAL, foreign keys on). Schema: [db/schema.ts](../../apps/server/src/db/s
 
 - Runs outlive tasks, members and projects: they hold plain ids and snapshots, so statistics stay complete.
 - A member's scope and module paths are plain values.
+- `settings` holds, by key, what has no table of its own, e.g. the technology profiles and the projects folder (`projects-folder`).
 - `cards` has no foreign key: a removed task must still be removed from the board.
 - `checks` holds the last run of a check, `check_runs` every run; the rows go with their project.
 - `run_costs` is what the daily budget reads.

@@ -16,7 +16,7 @@ Slices: `autonomy`, `board`, `claude-usage`, `dashboard`, `evaluations`, `factor
 
 ## Routes
 
-[router.tsx](../../apps/web/src/app/router.tsx): `/`, `/dashboard`, `/tasks`, `/runs`, `/runs/$runId`, `/schedule`, `/statistics`, `/evaluations`, `/evaluations/new`, `/evaluations/$evaluationId`, `/evaluations/runs/$runId`, `/flows`, `/projects`, `/projects/new`, `/projects/$projectId`, `/team`, `/team/$projectId`, `/team/$projectId/new`, `/team/$projectId/$memberId`, `/team/catalog`, `/team/templates/$templateId`, `/settings`.
+[router.tsx](../../apps/web/src/app/router.tsx): `/`, `/dashboard`, `/tasks`, `/runs`, `/runs/$runId`, `/schedule`, `/statistics`, `/evaluations`, `/evaluations/new`, `/evaluations/$evaluationId`, `/evaluations/runs/$runId`, `/flows`, `/projects`, `/projects/new` (the project list with the add-project dialog open), `/projects/$projectId`, `/team`, `/team/$projectId`, `/team/$projectId/new`, `/team/$projectId/$memberId`, `/team/catalog`, `/team/templates/$templateId`, `/settings`.
 
 ## Data
 

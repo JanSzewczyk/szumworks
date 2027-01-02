@@ -2,11 +2,13 @@
 
 ## Adding a project
 
-1. Give a local folder, or a GitHub URL and a folder to clone into.
-2. The server scans one commit and proposes modules, technologies and gate commands.
-3. The user corrects the form and saves.
-4. A team is proposed from the module technologies.
-5. A trial gate runs in a separate worktree; the user's checkout is not touched.
+A dialog in three steps (`/projects/new`, over the project list):
+
+1. **Repository.** One from the projects folder, one found by browsing, a typed path, or a GitHub URL with a folder to clone into.
+2. **Modules and gate.** The server scans one commit and proposes modules, technologies and gate commands; the user corrects them. Choosing another main branch scans again and keeps the name and the lines.
+3. **Lines of work.**
+
+Saving adds the project, proposes a team from the module technologies and starts a trial gate in a separate worktree; the user's checkout is not touched. A new project is on; its description is set later on the Configuration tab.
 
 Nothing is written into the project's repository at this point.
 
@@ -19,6 +21,14 @@ Nothing is written into the project's repository at this point.
 | Gate commands | npm scripts (`generate:check`, `type-check`, lint, tests) or a `make check` target |
 | Suggested implementer | `specs/capabilities.yml`, if present |
 | GitHub repository | The `origin` remote |
+
+### Projects folder
+
+Set in Settings → General, or from the first step when none is set. It must be inside the home folder.
+
+- The wizard offers the repositories directly in it that are not projects yet, the last changed first (the time of the last commit, checkout or pull).
+- A GitHub URL is cloned into it unless another folder is typed.
+- The folder browser (projects folder, a project's folder, "Point to folder" for a project whose folder is gone) shows folders inside the home folder only. A typed path may point anywhere, as before.
 
 ### Scanning again
 

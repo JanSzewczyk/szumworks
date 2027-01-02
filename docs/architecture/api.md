@@ -12,6 +12,8 @@ Base: `http://127.0.0.1:4310`. No authentication; host and origin are checked ([
 | GET, PUT, DELETE | `/api/projects/:id` | One project; removal is refused while a run is open and answers after a running gate |
 | POST | `/api/projects/scan` | Propose from a folder |
 | POST | `/api/projects/clone` | Clone, then scan |
+| GET | `/api/folders?path=` | Subfolders of a folder inside the home folder (`~` without `path`), without hidden ones; 403 outside it |
+| GET, PUT | `/api/projects-folder` | The projects folder, its repositories that are not projects and the number of those that are; PUT `{ path }`, inside the home folder |
 | GET, POST | `/api/projects/:id/gate-runs` | Newest 20 runs without steps; run the gate |
 | PUT | `/api/projects/:id/service` | Switches of the project and its lines |
 | GET | `/api/profiles` | Technology profiles |
