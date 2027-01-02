@@ -22,4 +22,4 @@ Add a row when a choice closes off alternatives.
 | QA browser owned by the server behind a proxy | The session itself has no network |
 | Board names in Polish in every language | They are read back from GitHub |
 | Feature documents in the `sdd` format, English headings | The plugin reads them |
-| React Flow (`@xyflow/react`) draws the flow graph: the one exception from "only the design system" | The design system has no graph component. React Flow brings focusable nodes and lines that can later hold buttons; the layout, the nodes and the colours stay ours |
+| React Flow (`@xyflow/react`) draws the flow graph: the one exception from "only the design system" | The design system has no graph component. React Flow brings focusable nodes; a place to add a step is a node too, so the keyboard meets it in the order of the flow. The layout, the nodes and the colours stay ours |
