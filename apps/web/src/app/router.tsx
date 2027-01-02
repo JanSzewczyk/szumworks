@@ -26,7 +26,7 @@ import {
   NewEvaluationPage,
   TrialRunPage
 } from "~/features/evaluations";
-import { ForemanPage, factoryQueryOptions, parseForemanSearch, routinesQueryOptions } from "~/features/factory";
+import { ForemanPage, factoryQueryOptions, routinesQueryOptions } from "~/features/factory";
 import {
   FlowEditPage,
   FlowPage,
@@ -82,6 +82,7 @@ import {
   templatesQueryOptions
 } from "~/features/team";
 import { queryClient } from "~/lib/query-client";
+import { parseBuiltInSearch } from "~/utils/built-in-tab";
 
 /**
  * Loaders always ask the server: forms start from what they get, and a cached copy would show old values and
@@ -461,7 +462,6 @@ const projectTeamRoute = createRoute({
       load(projectsQueryOptions()),
       load(teamQueryOptions(params.projectId)),
       load(templatesQueryOptions()),
-      load(checksQueryOptions()),
       load(runsQueryOptions())
     ]),
   path: "/projects/$projectId/team"
@@ -523,14 +523,17 @@ const oldMemberRoute = createRoute({
   path: "/team/$projectId/$memberId"
 });
 
+/** An address with a project that is not there leads to the page without the dialog. */
+async function requireDialogProject(projectId: string, to: "/team/foreman" | "/team/guard"): Promise<void> {
+  const projects = await load(projectsQueryOptions());
+  if (!projects.some(({ id }) => id === projectId)) throw redirect({ replace: true, search: { tab: "config" }, to });
+}
+
 const foremanRoute = createRoute({
   /** Here and not in the loader, which does not know the search: the dialog needs the team of its project. */
   beforeLoad: async ({ search }) => {
     if (search.project === undefined) return;
-    const projects = await load(projectsQueryOptions());
-    if (!projects.some(({ id }) => id === search.project)) {
-      throw redirect({ replace: true, search: { tab: "config" }, to: "/team/foreman" });
-    }
+    await requireDialogProject(search.project, "/team/foreman");
     await load(teamQueryOptions(search.project));
   },
   component: function ForemanRoute() {
@@ -555,14 +558,32 @@ const foremanRoute = createRoute({
       load(tasksQueryOptions())
     ]),
   path: "/team/foreman",
-  validateSearch: parseForemanSearch
+  validateSearch: parseBuiltInSearch
 });
 
 const guardRoute = createRoute({
-  component: GuardPage,
+  /** The dialog starts from what the server has now, not from what the page showed before. */
+  beforeLoad: async ({ search }) => {
+    if (search.project === undefined) return;
+    await requireDialogProject(search.project, "/team/guard");
+    await load(checksQueryOptions());
+  },
+  component: function GuardRoute() {
+    const navigate = guardRoute.useNavigate();
+    const { project, tab } = guardRoute.useSearch();
+    return (
+      <GuardPage
+        onProjectClose={() => void navigate({ replace: true, resetScroll: false, search: { tab: "config" } })}
+        onTabChange={(tab) => void navigate({ replace: true, search: { tab } })}
+        projectId={project}
+        tab={tab ?? "overview"}
+      />
+    );
+  },
   getParentRoute: () => rootRoute,
   loader: () => Promise.all([load(projectsQueryOptions()), load(checksQueryOptions())]),
-  path: "/team/guard"
+  path: "/team/guard",
+  validateSearch: parseBuiltInSearch
 });
 
 const catalogRoute = createRoute({

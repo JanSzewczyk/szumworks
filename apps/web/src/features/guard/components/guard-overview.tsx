@@ -34,7 +34,7 @@ function IdleLink({ idle, ...props }: IdleLinkProps) {
       );
     default:
       return (
-        <Link {...props} to="/team">
+        <Link {...props} search={{ tab: "config" }} to="/team/guard">
           {t("idle.switchGuard")}
         </Link>
       );

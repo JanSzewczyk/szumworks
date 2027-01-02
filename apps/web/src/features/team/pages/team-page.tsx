@@ -26,8 +26,6 @@ import { useTranslation } from "react-i18next";
 import { SelectField } from "~/components/ui/select-field";
 import { useProjects } from "~/features/projects";
 import { useRuns } from "~/features/runs";
-import { useChecks } from "~/features/schedule";
-import { GuardCard } from "../components/guard-card";
 import { MemberCard } from "../components/member-card";
 import { useAddFromTemplates } from "../mutations/use-add-from-templates";
 import { useProposeTeam } from "../mutations/use-propose-team";
@@ -104,7 +102,6 @@ export function TeamPage({ projectId, fallback }: TeamPageProps) {
   const projects = useProjects();
   const members = useTeam(projectId);
   const templates = useTemplates();
-  const checks = useChecks().filter((check) => check.projectId === projectId);
   const runs = useRuns();
   const propose = useProposeTeam(projectId, {
     onProposed(proposed) {
@@ -198,10 +195,6 @@ export function TeamPage({ projectId, fallback }: TeamPageProps) {
           </div>
         </>
       )}
-
-      <div className="grid items-start gap-4 lg:grid-cols-2">
-        <GuardCard checks={checks} projectId={project.id} />
-      </div>
 
       <Templates templates={templates} />
     </>

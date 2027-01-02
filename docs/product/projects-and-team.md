@@ -104,7 +104,7 @@ Each thing that needs attention has a link to where it is dealt with: the run, t
 
 A gate step under way shows its running time. A finished one opens its output: the exit code, the last 15 lines, "Show whole output" (the stored end, up to 20,000 characters) and "Copy". The output of a failed step is open at once.
 
-On the Schedule tab "Change" next to the checks opens a dialog that switches them and sets their frequencies; each change is saved at once. "Change" next to the recurring work leads to the project's [dialog of the Foreman](factory.md#projects). A running check shows for how long; one that waits is shown as "In the queue". The tab is marked while a check runs (not while it only waits), or when an enabled check found a problem or could not run.
+On the Schedule tab "Change" next to the checks leads to the project's [dialog of the Guard](tasks-and-board.md#guard-page), and next to the recurring work to its [dialog of the Foreman](factory.md#projects). A running check shows for how long; one that waits is shown as "In the queue". The tab is marked while a check runs (not while it only waits), or when an enabled check found a problem or could not run.
 
 Previous runs are taken from the newest 20, without the one shown above and those still running: when, result with the failed command, commit, duration (none for an interrupted run).
 

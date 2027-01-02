@@ -1,17 +1,21 @@
 {
   "checks": "Kontrole",
+  "dialogHint": "Strażnik w tym projekcie",
+  "enabledIn": "Strażnik w projekcie {{name}}",
   "guarded": "Projekty pod opieką",
   "hint": "Sprawdza repozytoria i zgłasza problemy jako zadania. Nie używa modelu.",
   "idle": {
     "checks-off": "W żadnym projekcie nie ma włączonych kontroli.",
     "no-projects": "Zacznie, gdy dodasz projekt i włączysz w nim kontrole.",
     "projects-off": "Projekty z włączonymi kontrolami są wyłączone.",
-    "switchGuard": "Włącz Strażnika w zespole",
+    "switchGuard": "Włącz Strażnika w projekcie",
     "switchProject": "Włącz projekt",
     "title": "Strażnik niczego nie sprawdza"
   },
   "last": "Ostatnio",
+  "mostOften": "Najczęściej",
   "next": "Następna planowana",
+  "noChecks": "Żadna",
   "noProblems": "Brak problemów",
   "openTaskOf": "Otwórz zadanie: {{check}}, {{project}}",
   "partOf": "{{part}} z {{total}}",

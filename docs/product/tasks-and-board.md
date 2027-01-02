@@ -21,7 +21,7 @@ The board filters by project, module, line and priority. The project is kept in 
 
 ## Guard
 
-All checks of a project are switched on the Team page; single checks and their frequencies on the Schedule page or the project's [Schedule tab](projects-and-team.md#project-page). It reads GitHub through `gh` and writes nothing there.
+All checks are off in a new project. They are switched on the [page of the Guard](#guard-page). It reads GitHub through `gh` and writes nothing there.
 
 | Check | Default | Priority | Finds |
 | --- | --- | --- | --- |
@@ -41,15 +41,21 @@ All checks of a project are switched on the Team page; single checks and their f
 
 ### Guard page
 
-`/team/guard`, the overview of all projects. It has no switch, because the Guard is switched per project.
+`/team/guard`. It has no switch for the whole app, because the Guard is switched per project.
 
-A project is guarded when it is on and at least one of its checks is. Only its enabled checks count: what the others found may be long gone.
+**Overview.** A project is guarded when it is on and at least one of its checks is. Only its enabled checks count: what the others found may be long gone.
 
 - Four numbers: guarded projects, problems, checks that wait in the queue (also those started by hand), the next planned check.
 - Problems by priority, each with its message and a button to its open task.
 - Last results: a row per guarded project with its enabled checks, the time of the latest one and the worst result. A row opens the project's [Schedule tab](projects-and-team.md#project-page).
 
 With no guarded project the page says why and leads to where that is changed.
+
+**Configuration** (`?tab=config`). A row per project: a switch that turns all its checks on or off at once and keeps their frequencies, how many are on, and how often the most frequent one runs. The switch is on when any check is.
+
+"Change" opens the dialog of the project (`?tab=config&project=<id>`), where each check is switched and gets its frequency. Saving sends only what changed, one request per check. When one is refused, the dialog stays open with the reason at that check, and only that one is sent again.
+
+The Schedule page and the project's [Schedule tab](projects-and-team.md#project-page) show the same settings, with "Run now" and a link to the dialog.
 
 ## GitHub board
 

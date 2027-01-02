@@ -5,4 +5,3 @@ export { useSwitchProject } from "./mutations/use-switch-project";
 export { ForemanPage } from "./pages/foreman-page";
 export { useFactory } from "./queries/use-factory";
 export { useRoutines } from "./queries/use-routines";
-export { parseForemanSearch } from "./utils/foreman-tab";

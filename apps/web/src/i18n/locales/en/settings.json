@@ -12,8 +12,11 @@
   "builtIn": {
     "configure": "Configuration",
     "configureForeman": "Configuration of the Foreman",
+    "configureGuard": "Configuration of the Guard",
     "foreman": "Foreman",
     "foremanHint": "Limits, projects, unattended work",
+    "guard": "Project Guard",
+    "guardHint": "Checks and their frequency in projects",
     "title": "Built-in agents"
   },
   "data": {

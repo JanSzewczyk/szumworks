@@ -24,7 +24,6 @@ const meta = preview.meta({
     factoryEnabled: true,
     members: [member("dev", "Developer", "developer"), member("test", "Tester", "tester")],
     onAddHunter: fn(),
-    onConfigureCheck: fn(),
     onRunCheck: fn(),
     onRunRoutine: fn(),
     pending: false,
@@ -67,6 +66,14 @@ Scheduled.test("Runs a check and a routine on demand", async ({ args, canvas, us
 Scheduled.test("Adds the hunter that looking for improvements needs", async ({ args, canvas, userEvent }) => {
   await userEvent.click(canvas.getByRole("button", { name: "Add an improvement hunter" }));
   await expect(args.onAddHunter).toHaveBeenCalledOnce();
+});
+
+Scheduled.test("Leads to the guard to change the checks", async ({ canvas }) => {
+  await expect(canvas.queryByRole("switch")).not.toBeInTheDocument();
+  await expect(canvas.getByRole("link", { name: "Change checks of store" })).toHaveAttribute(
+    "href",
+    "/team/guard?project=store&tab=config"
+  );
 });
 
 Scheduled.test("Leads to the foreman to change the recurring work", async ({ canvas }) => {
@@ -120,6 +127,12 @@ export const OutdatedName = meta.story({
 OutdatedName.test("Leads to the team", async ({ canvas }) => {
   await expect(canvas.getByRole("link", { name: "View team" })).toHaveAttribute("href", "/projects/store/team");
   await expect(canvas.queryByRole("link", { name: "Open task" })).not.toBeInTheDocument();
+});
+
+export const NeverRun = meta.story({ args: { checks: [check("security")], routines: [] } });
+
+NeverRun.test("Says that it has not run", async ({ canvas }) => {
+  await expect(canvas.getByText("Not run yet")).toBeVisible();
 });
 
 export const CouldNotCheck = meta.story({

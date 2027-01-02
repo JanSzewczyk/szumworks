@@ -1,4 +1,4 @@
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle, Table, TableBody } from "@szum-tech/design-system";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@szum-tech/design-system";
 import type { Project } from "@szumworks/shared/schemas/project";
 import type { Routine } from "@szumworks/shared/schemas/routine";
 import type { Member } from "@szumworks/shared/schemas/team";
@@ -8,11 +8,11 @@ import { useFactory, useRoutines } from "~/features/factory";
 import { useProjects } from "~/features/projects";
 import { useTeams } from "~/features/team";
 import { live, REFRESH_MS } from "~/lib/query-client";
-import { CheckRow } from "../components/check-row";
-import { ChangeRoutinesLink, RoutinesTable } from "../components/routines-table";
-import { ScheduleHeader } from "../components/schedule-header";
-import { useCheckAction } from "../mutations/use-check-action";
+import { ChangeLink } from "../components/change-link";
+import { ChecksTable } from "../components/checks-table";
+import { RoutinesTable } from "../components/routines-table";
 import { useRoutineActions } from "../mutations/use-routine-actions";
+import { useRunCheck } from "../mutations/use-run-check";
 import { useWatchedChecks } from "../queries/use-watched-checks";
 
 type RoutinesProps = {
@@ -43,7 +43,7 @@ export function SchedulePage() {
   const routines = useRoutines(live(REFRESH_MS));
   const { enabled: factoryEnabled } = useFactory(live(REFRESH_MS));
   const members = useTeams(projects);
-  const apply = useCheckAction();
+  const runCheck = useRunCheck();
 
   return (
     <>
@@ -60,25 +60,18 @@ export function SchedulePage() {
           <section className="flex flex-col gap-3" key={project.id}>
             <h2 className="text-heading-h3">{project.name}</h2>
             {project.enabled ? null : <p className="text-mute">{t("projectOff")}</p>}
-            <Table>
-              <ScheduleHeader columns={[t("check"), t("enabled"), t("frequency"), t("lastRun"), t("result")]} />
-              <TableBody>
-                {checks
-                  .filter((check) => check.projectId === project.id)
-                  .map((check) => (
-                    <CheckRow
-                      check={check}
-                      key={check.kind}
-                      onConfigure={(settings) => apply.mutate({ check, settings, type: "configure" })}
-                      onRun={() => apply.mutate({ check, type: "run" })}
-                      projectName={project.name}
-                    />
-                  ))}
-              </TableBody>
-            </Table>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h3 className="text-heading-h4">{t("checksTitle")}</h3>
+              <ChangeLink label={t("changeChecks", { name: project.name })} page="/team/guard" project={project} />
+            </div>
+            <ChecksTable
+              checks={checks.filter((check) => check.projectId === project.id)}
+              onRun={runCheck.mutate}
+              project={project}
+            />
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
               <h3 className="text-heading-h4">{t("routinesTitle")}</h3>
-              <ChangeRoutinesLink project={project} />
+              <ChangeLink label={t("changeRoutines", { name: project.name })} page="/team/foreman" project={project} />
             </div>
             {project.enabled && !factoryEnabled ? (
               <p className="text-mute">
