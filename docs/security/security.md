@@ -15,6 +15,7 @@ The app runs code written by a model on the user's computer, with the user's rep
 - `Host` must be `127.0.0.1` or `localhost` with the app's port (DNS rebinding).
 - On `/api/`, `Origin` must be local and `Sec-Fetch-Site` `same-origin` or `none`.
 - The UI cannot be framed.
+- Folder browsing (`/api/folders`) and the projects folder show only folder names inside the home folder: a path that leaves it by `..` or by a link is refused, links leading outside are not listed, hidden folders are not listed. It limits what the API lists, not what can be added: a typed path may be anywhere.
 
 ## Agent sessions
 
