@@ -1,4 +1,6 @@
 {
+  "checkResult": "Result of the check:",
+  "checkTaskChanged": "The task “{{title}}” changed during the analysis, so it was left as it is.",
   "dependencies": {
     "criteria": {
       "behaviour": "Only versions, the lock file and the code the new versions needed have changed",
@@ -15,6 +17,7 @@
   "fromCheck": "Source: the check “{{title}}”.",
   "fromIssue": "Source: {{url}}",
   "issuesGone": "The issues on GitHub cannot be read, so they were left out: {{reason}}",
+  "logGone": "The log of “{{workflow}}” could not be read: {{reason}}",
   "notesGone": "The folder of notes cannot be read, so the notes were left out.",
   "nothingNew": "There are no new issues or check results.",
   "proposal": {
