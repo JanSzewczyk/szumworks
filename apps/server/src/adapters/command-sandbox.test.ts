@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { sandboxWrapper } from "#adapters/command-sandbox";
+import { sandboxWrapper, secretFolders } from "#adapters/command-sandbox";
 import { runCommand } from "#catalog/command";
 
 let root: string;
@@ -46,6 +46,11 @@ function run(command: string) {
     wrapper: sandboxWrapper(paths, { home: at("home"), port })
   });
 }
+
+test("closes Claude's folder also when it was moved, with the session logs in it", () => {
+  expect(secretFolders("/home/u", "/data/claude")).toEqual(expect.arrayContaining(["/home/u/.claude", "/data/claude"]));
+  expect(secretFolders("/home/u", "")).not.toContain("");
+});
 
 test("outside macOS a command runs as it is", () => {
   const paths = { dataDir: "/data", project: "/project", worktree: "/data/worktrees/run" };
