@@ -8,6 +8,7 @@ import {
   SheetTitle,
   toast
 } from "@szum-tech/design-system";
+import type { TaskCard } from "@szumworks/shared/board";
 import { CheckKind } from "@szumworks/shared/check-kind";
 import { LineKind, type Project } from "@szumworks/shared/project";
 import type { RunSummary } from "@szumworks/shared/run";
@@ -18,7 +19,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { PlayIcon } from "lucide-react";
 import * as React from "react";
-import { Controller, useForm, useFormState, useWatch } from "react-hook-form";
+import { type Control, Controller, useForm, useFormState, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import { queries, queryClient, unwrap } from "~/api/queries";
@@ -38,6 +39,41 @@ import { newTask, type TaskFields, taskResolver, toFields, toTaskInput } from ".
 
 function moduleName(project: Project | undefined, path: string): string {
   return project?.modules.find((module) => module.path === path)?.name ?? path;
+}
+
+type TaskScopeProps = {
+  control: Control<TaskFields, unknown, TaskInput>;
+  isFeature: boolean;
+  project: Project | undefined;
+  /** The task when it is a slice: its scope comes from the plan and is only read. */
+  slice: Task | null;
+  tasks: Array<Task>;
+};
+
+function TaskScope({ control, isFeature, project, slice, tasks }: TaskScopeProps) {
+  const { t } = useTranslation("tasks");
+
+  if (slice) {
+    const feature = tasks.find((item) => item.id === slice.parentId);
+    return (
+      <SliceScope
+        feature={feature}
+        modules={slice.modulePaths.map((path) => moduleName(project, path))}
+        slice={slice}
+      />
+    );
+  }
+  return (
+    <>
+      <FormTextAreaField
+        control={control}
+        description={isFeature ? t("criteriaFeatureHint") : t("criteriaHint")}
+        label={t("criteria")}
+        name="criteria"
+      />
+      {project && project.modules.length > 1 ? <ModulesField control={control} modules={project.modules} /> : null}
+    </>
+  );
 }
 
 type TaskActionsProps = {
@@ -92,6 +128,56 @@ function TaskActions({
   );
 }
 
+type TaskExtrasProps = {
+  taskId: string;
+  card: TaskCard | undefined;
+  onRemoved(): void;
+};
+
+/** What only a saved task has: its card on GitHub and its removal. */
+function TaskExtras({ taskId, card, onRemoved }: TaskExtrasProps) {
+  const { t } = useTranslation("tasks");
+  const remove = useMutation({
+    mutationFn: () => unwrap(removeTask(taskId)),
+    onError: (error) => toast.error(error.message),
+    onSuccess() {
+      toast.success(t("removed"));
+      /** Closed first: reloading while the panel is open would report the task as missing. */
+      onRemoved();
+      return queryClient.invalidateQueries({ queryKey: queries.tasks().queryKey });
+    }
+  });
+
+  return (
+    <>
+      {card ? <CardSection card={card} taskId={taskId} /> : null}
+      <ConfirmButton
+        description={t("removeHint")}
+        label={t("remove")}
+        onConfirm={() => remove.mutate()}
+        title={t("removeTitle")}
+      />
+    </>
+  );
+}
+
+type CopiedTask = {
+  /** The form as it is, saved or not. */
+  input: TaskInput;
+  members: Array<Member>;
+  project: Project | undefined;
+  task: Task | null;
+};
+
+function copyTask({ input, members, project, task }: CopiedTask): void {
+  if (!project) return;
+  const now = new Date().toISOString();
+  const kept = { dependsOn: [], parentId: null, parts: [], position: 0 };
+  const draft = { ...kept, ...task, ...input, checkKind: null, createdAt: now, id: "", updatedAt: now };
+  const team = members.filter((member) => member.projectId === project.id);
+  void copyPrompt(taskPrompt(draft, project, team));
+}
+
 type TaskFormProps = {
   task: Task | null;
   /** All tasks, to find the slices of a feature and the feature of a slice. */
@@ -126,6 +212,8 @@ function TaskForm({ task, tasks, projects, members, run, projectId, onClose }: T
   const isFeature = values.kind === TaskKind.FEATURE;
   const slice = task?.kind === TaskKind.SLICE ? task : null;
   const slices = task ? slicesOf(task.id, tasks) : [];
+  /** Who found it, or what it was split into, belongs to its project and kind. */
+  const isFixed = Boolean(task?.checkKind) || slices.length > 0;
   const security = task?.checkKind === CheckKind.SECURITY;
   /** A public issue cannot be taken back. */
   const published = card?.kind === "issue";
@@ -158,31 +246,6 @@ function TaskForm({ task, tasks, projects, members, run, projectId, onClose }: T
     onSuccess: ({ id }) => navigate({ params: { runId: id }, to: "/runs/$runId" })
   });
 
-  const remove = useMutation({
-    mutationFn: (id: string) => unwrap(removeTask(id)),
-    onError: (error) => toast.error(error.message),
-    onSuccess() {
-      toast.success(t("removed"));
-      /** Closed first: reloading while the panel is open would report the task as missing. */
-      onClose();
-      return queryClient.invalidateQueries({ queryKey: queries.tasks().queryKey });
-    }
-  });
-
-  function copy(): void {
-    if (!project) return;
-    const now = new Date().toISOString();
-    const kept = { dependsOn: [], parentId: null, parts: [], position: 0 };
-    const draft = { ...kept, ...task, ...input, checkKind: null, createdAt: now, id: "", updatedAt: now };
-    void copyPrompt(
-      taskPrompt(
-        draft,
-        project,
-        members.filter((member) => member.projectId === project.id)
-      )
-    );
-  }
-
   return (
     <>
       <div className="flex flex-col gap-4 overflow-y-auto px-4">
@@ -191,7 +254,7 @@ function TaskForm({ task, tasks, projects, members, run, projectId, onClose }: T
           name="projectId"
           render={({ field }) => (
             <SelectField
-              disabled={Boolean(task?.checkKind) || slice !== null || slices.length > 0}
+              disabled={isFixed || slice !== null}
               label={t("common:project")}
               onValueChange={(value) => {
                 field.onChange(value);
@@ -206,7 +269,7 @@ function TaskForm({ task, tasks, projects, members, run, projectId, onClose }: T
         {slice ? null : (
           <KindField
             control={control}
-            disabled={Boolean(task?.checkKind) || slices.length > 0 || run !== undefined}
+            disabled={isFixed || run !== undefined}
             onChange={(kind) => {
               if (kind === TaskKind.FEATURE) setValue("line", LineKind.FEATURES);
               if (isSubmitted) void trigger("criteria");
@@ -215,24 +278,8 @@ function TaskForm({ task, tasks, projects, members, run, projectId, onClose }: T
         )}
         <FormTextField control={control} label={t("titleField")} name="title" />
         <FormTextAreaField control={control} label={t("goal")} name="description" />
-        {slice ? (
-          <SliceScope
-            feature={tasks.find((item) => item.id === slice.parentId)}
-            modules={slice.modulePaths.map((path) => moduleName(project, path))}
-            slice={slice}
-          />
-        ) : (
-          <FormTextAreaField
-            control={control}
-            description={isFeature ? t("criteriaFeatureHint") : t("criteriaHint")}
-            label={t("criteria")}
-            name="criteria"
-          />
-        )}
+        <TaskScope control={control} isFeature={isFeature} project={project} slice={slice} tasks={tasks} />
         <SlicesSection slices={slices} />
-        {project && project.modules.length > 1 && !slice ? (
-          <ModulesField control={control} modules={project.modules} />
-        ) : null}
         <Controller
           control={control}
           name="state"
@@ -286,15 +333,7 @@ function TaskForm({ task, tasks, projects, members, run, projectId, onClose }: T
             />
           )}
         />
-        {task && card ? <CardSection card={card} taskId={task.id} /> : null}
-        {task ? (
-          <ConfirmButton
-            description={t("removeHint")}
-            label={t("remove")}
-            onConfirm={() => remove.mutate(task.id)}
-            title={t("removeTitle")}
-          />
-        ) : null}
+        {task ? <TaskExtras card={card} onRemoved={onClose} taskId={task.id} /> : null}
       </div>
       <TaskActions
         canCopy={project !== undefined && input.title.trim() !== ""}
@@ -303,7 +342,7 @@ function TaskForm({ task, tasks, projects, members, run, projectId, onClose }: T
         isFeature={isFeature}
         isSaving={save.isPending}
         isStarting={start.isPending}
-        onCopy={copy}
+        onCopy={() => copyTask({ input, members, project, task })}
         onSave={() => void handleSubmit((next) => save.mutate(next))()}
         onStart={() => void handleSubmit((next) => (task ? start.mutate({ id: task.id, next }) : undefined))()}
         runId={run?.id}

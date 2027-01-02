@@ -80,6 +80,8 @@ test("the prompt for a task is written in the current language", async () => {
       path: "/demo",
       prepareCommand: "",
       remoteUrl: null,
+      startCommand: "",
+      startUrl: "",
       status: "unchecked"
     },
     []
