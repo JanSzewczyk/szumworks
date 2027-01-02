@@ -294,6 +294,9 @@ export function resolveTeam(sources: TeamSources, skill?: string): Result<Team> 
   const [developerChoiceError, developerMember] = choose(sources, [MemberRole.DEVELOPER], paths);
   if (developerChoiceError) return [developerChoiceError, null];
   if (!developerMember) return [invalid(i18next.t("errors:noDeveloper")), null];
+  function optional(member: Member | null): Result<Worker | null> {
+    return member ? toWorker(member, sources) : [null, null];
+  }
   const reviewRole = flowStep(flow, RunStepKind.REVIEW)?.role ?? null;
   const reviewerMember =
     reviewRole === null
@@ -308,9 +311,9 @@ export function resolveTeam(sources: TeamSources, skill?: string): Result<Team> 
   const [skillError, developer] =
     skill && known.command === null ? withSkill(known, skill, sources.claudeDir) : [null, known];
   if (skillError) return [skillError, null];
-  const [reviewerError, reviewer] = reviewerMember ? toWorker(reviewerMember, sources) : [null, null];
+  const [reviewerError, reviewer] = optional(reviewerMember);
   if (reviewerError) return [reviewerError, null];
-  const [testerError, tester] = testerMember ? toWorker(testerMember, sources) : [null, null];
+  const [testerError, tester] = optional(testerMember);
   if (testerError) return [testerError, null];
 
   const workers = [

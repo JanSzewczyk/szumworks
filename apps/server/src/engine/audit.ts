@@ -2,6 +2,7 @@ import { type AgentResult, AgentStatus, type Finding, FindingSeverity } from "@s
 import type { Result } from "@szumworks/shared/service-error";
 import i18next from "i18next";
 import { z } from "zod";
+import { readApi, readBranchRules } from "#autonomy/protection";
 import type { Gh } from "#scheduler/github";
 
 const SwitchSchema = z.object({ status: z.string() }).nullish();
@@ -22,21 +23,12 @@ const RepositorySchema = z.object({
     .nullish()
 });
 
-const RulesSchema = z.array(z.object({ type: z.string() }));
-const ProtectionSchema = z.object({
-  allow_deletions: z.object({ enabled: z.boolean() }).optional(),
-  allow_force_pushes: z.object({ enabled: z.boolean() }).optional(),
-  required_pull_request_reviews: z.unknown().optional(),
-  required_status_checks: z.unknown().optional()
-});
 const WorkflowSchema = z.object({
   can_approve_pull_request_reviews: z.boolean(),
   default_workflow_permissions: z.string()
 });
 const ReportingSchema = z.object({ enabled: z.boolean() });
 const ScanningSchema = z.object({ state: z.string() });
-
-type Answer<T> = { kind: "read"; value: T } | { kind: "absent" } | { kind: "unreadable" };
 
 const NOT_FOUND = /HTTP 404/i;
 
@@ -49,30 +41,22 @@ function finding(severity: FindingSeverity, text: string): Finding {
  * only, and no model takes part: agents never get to GitHub, and a list of settings needs no judgement.
  */
 export async function auditRepository(gh: Gh, slug: string): Promise<Result<AgentResult>> {
-  async function read<T>(path: string, schema: z.ZodType<T>): Promise<Answer<T>> {
-    const [error, output] = await gh(["api", path]);
-    if (error) return NOT_FOUND.test(error.message) ? { kind: "absent" } : { kind: "unreadable" };
-    try {
-      return { kind: "read", value: schema.parse(JSON.parse(output)) };
-    } catch {
-      return { kind: "unreadable" };
-    }
+  function read<T>(path: string, schema: z.ZodType<T>) {
+    return readApi(gh, path, schema);
   }
 
   const [repositoryError, output] = await gh(["api", `repos/${slug}`]);
   if (repositoryError) return [repositoryError, null];
   const repository = RepositorySchema.parse(JSON.parse(output));
   const branch = repository.default_branch;
-  const branchPath = encodeURIComponent(branch);
 
   /** An empty answer with no error means yes here. */
   const [alertsError] = await gh(["api", `repos/${slug}/vulnerability-alerts`]);
-  const rules = await read(`repos/${slug}/rules/branches/${branchPath}`, RulesSchema);
-  const protection = await read(`repos/${slug}/branches/${branchPath}/protection`, ProtectionSchema);
+  const { classic: protection, rules } = await readBranchRules(gh, slug, branch);
   const workflow = await read(`repos/${slug}/actions/permissions/workflow`, WorkflowSchema);
   const scanning = await read(`repos/${slug}/code-scanning/default-setup`, ScanningSchema);
-  const reporting: Answer<{ enabled: boolean }> = repository.private
-    ? { kind: "absent" }
+  const reporting = repository.private
+    ? ({ kind: "absent" } as const)
     : await read(`repos/${slug}/private-vulnerability-reporting`, ReportingSchema);
 
   const findings: Array<Finding> = [];

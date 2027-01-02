@@ -26,6 +26,50 @@ export default interface Resources {
     "workflowsApprove": "Workflow może zatwierdzać pull requesty.",
     "workflowsWrite": "Token workflow domyślnie może pisać do repozytorium. Ustaw tylko odczyt."
   },
+  "autonomy": {
+    "approvals": "Zatwierdzone pod rząd bez poprawek: {{approvals}} z {{required}}.",
+    "card": {
+      "criterion": "Przyczyna jest znana i główna gałąź jest zielona",
+      "next": "Projekt wrócił do poziomu 1. Automatyczne łączenie da się włączyć znowu po {{required}} kolejnych zmianach zatwierdzonych bez poprawek.",
+      "reasons": {
+        "bug": "Zmiana połączona automatycznie ({{commit}}) wprowadziła błąd.",
+        "ci-red": "Po automatycznym połączeniu zmiany ({{commit}}) CI głównej gałęzi jest czerwone.",
+        "reverted": "Zmiana połączona automatycznie ({{commit}}) została cofnięta."
+      },
+      "title": "Wyjaśnić nieudane automatyczne połączenie w projekcie {{project}}"
+    },
+    "gate": {
+      "green": "Bramka projektu jest zielona.",
+      "notGreen": "Bramka projektu nie jest zielona."
+    },
+    "mainCi": {
+      "failed": "CI gałęzi {{branch}} jest czerwone.",
+      "none": "Gałąź {{branch}} nie ma żadnych sprawdzeń CI.",
+      "passed": "CI gałęzi {{branch}} jest zielone.",
+      "pending": "CI gałęzi {{branch}} jeszcze trwa.",
+      "unknown": "Nie udało się odczytać CI gałęzi {{branch}}."
+    },
+    "missing": {
+      "change-gate": "Bramka nie jest zielona dokładnie na tej zmianie.",
+      "ci": "CI tej zmiany nie jest zielone.",
+      "class": "Zmiana zawiera coś więcej niż poprawkowe wersje narzędzi deweloperskich.",
+      "commit": "Pull request kończy się innym commitem niż sprawdzony.",
+      "main-moved": "Główna gałąź zmieniła się od czasu sprawdzenia tej zmiany.",
+      "review": "Nikt z zespołu nie ocenił tej zmiany."
+    },
+    "notMerged": "Ta zmiana czeka na Twoją decyzję. {{reason}}",
+    "previous": {
+      "good": "Poprzednie automatyczne połączenie nie narobiło szkód.",
+      "none": "Nie ma nierozliczonego automatycznego połączenia.",
+      "open": "Nie wiadomo jeszcze, czym skończyło się poprzednie automatyczne połączenie."
+    },
+    "protection": {
+      "off": "Gałąź {{branch}} nie wymaga żadnych sprawdzeń albo nie da się tego odczytać z GitHuba.",
+      "on": "Gałąź {{branch}} jest chroniona i wymaga: {{checks}}."
+    },
+    "refused": "Automatycznego łączenia nie można włączyć. {{reason}}",
+    "stopped": "Automatyczne łączenie zostało zatrzymane."
+  },
   "boardSync": {
     "addedOnGithub": "Dodane na GitHubie.",
     "backToIdeas": "Bez kryteriów akceptacji zadanie wraca do Pomysłów.",

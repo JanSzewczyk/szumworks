@@ -17,6 +17,7 @@ import {
   isRunOpen,
   type Run,
   type RunDetails,
+  RunEventKind,
   RunStatus,
   RunStepStatus,
   type RunSummary,
@@ -26,6 +27,7 @@ import { categorizeServiceError, type Result, ServiceError, ServiceErrorCode } f
 import { type Task, TaskKind, TaskPriority, TaskState } from "@szumworks/shared/task";
 import i18next from "i18next";
 import { type PullRequest, PullState } from "#adapters/code-host";
+import type { AutonomyService } from "#autonomy/autonomy";
 import { gateSteps } from "#catalog/gate";
 import { git, resolveBranch } from "#catalog/git";
 import { holdError, isIdea, isPublishing, limitReached, startOfDay } from "#engine/admission";
@@ -91,7 +93,12 @@ const RETRYABLE = new Set<RunStatus>([
 
 const DISCARDABLE = new Set<RunStatus>([RunStatus.BLOCKED, RunStatus.STOPPED, RunStatus.WAITING_DECISION]);
 
+/** What was missing for an automatic merge is looked at again after this time. */
+const JUDGE_AGAIN_MS = 10 * 60_000;
+
 export type EngineOptions = StepOptions & {
+  /** Level 2. Without it every change waits for the user, as in the trials of an evaluation. */
+  autonomy?: AutonomyService;
   factory: Pick<FactorySettings, "limits">;
   /** The flow a new run gets, or `null` for the built-in one. */
   flows: Pick<FlowRepository, "current">;
@@ -204,6 +211,10 @@ export function createEngine(options: EngineOptions) {
   const steps = createStepRunner(options);
   const active = new Map<string, { controller: AbortController; finished: Promise<void> }>();
   const starting = new Set<string>();
+  /** Changes the factory would merge if it could, with the reason it last gave. */
+  const judged = new Map<string, { reason: string | null; until: number }>();
+  /** Being merged at this moment; the user's button and the factory never do it together. */
+  const merging = new Set<string>();
   let isClosing = false;
   let timer: NodeJS.Timeout | undefined;
   let ticking: Promise<void> | null = null;
@@ -457,8 +468,100 @@ export function createEngine(options: EngineOptions) {
 
   /** A pull request that ends with another commit than the published one has been changed by hand. */
   function merged(run: RunRow, { headCommit }: PullRequest): Promise<RunRow> {
+    const isOwn = options.autonomy?.merged(run.id, headCommit) ?? false;
+    if (isOwn) addMergeDecision(run.id, true);
     runs.saveOutcome(run.id, { isEdited: headCommit !== run.publishedCommit });
     return finish(run, RunStatus.MERGED);
+  }
+
+  function addMergeDecision(runId: string, isAutomatic: boolean): void {
+    const last = runs.steps(runId).at(-1);
+    const waitingMs = Math.max(0, now().getTime() - (last?.finishedAt ?? now()).getTime());
+    runs.addDecision(runId, {
+      isAutomatic,
+      kind: DecisionKind.MERGE,
+      reason: "",
+      reviewMs: 0,
+      stepId: last?.id ?? null,
+      waitingMs
+    });
+  }
+
+  /** Says once in the log why a change the factory could have merged waits for the user, and looks again later. */
+  function leaveToUser(run: RunRow, reason: string | null): void {
+    const before = judged.get(run.id);
+    judged.set(run.id, { reason, until: now().getTime() + JUDGE_AGAIN_MS });
+    if (reason === null || before?.reason === reason) return;
+    const stepId = runs.steps(run.id).at(-1)?.id ?? null;
+    const text = i18next.t("autonomy:notMerged", { reason });
+    if (stepId) runs.addEvent({ kind: RunEventKind.MESSAGE, runId: run.id, stepId, text });
+  }
+
+  function isJudgedLater(run: RunRow): boolean {
+    return (judged.get(run.id)?.until ?? 0) > now().getTime();
+  }
+
+  /** The approval of level 2, given in place of the user's and marked as such. */
+  async function approveAlone(run: RunRow, autonomy: AutonomyService): Promise<void> {
+    if (!(run.isToolPatch && autonomy.isAllowed(run.projectId)) || isJudgedLater(run)) return;
+    const judgement = await autonomy.judge(run, null);
+    if ("missing" in judgement) {
+      leaveToUser(run, judgement.missing);
+      return;
+    }
+    /** The user may have decided, or switched it off, while GitHub was answering. */
+    const current = runs.find(run.id);
+    const history = runs.steps(run.id);
+    const last = history.at(-1);
+    const isSame = current?.status === RunStatus.WAITING_DECISION && current.headCommit === judgement.facts.commit;
+    if (!(isSame && last?.kind === RunStepKind.DECISION && autonomy.isAllowed(run.projectId))) return;
+    if (approvalRefusal(current, history) !== null) return;
+    runs.transaction(() => {
+      const decision = { isAutomatic: true, kind: DecisionKind.APPROVE, reason: "", reviewMs: 0, waitingMs: 0 };
+      runs.addDecision(run.id, { ...decision, stepId: last.id });
+      closeDecision(current, last, true);
+    });
+    goOn(current);
+  }
+
+  /** Everything is asked again, and the switches once more in the moment before the merge. */
+  async function mergeAlone(run: RunRow, pull: PullRequest, autonomy: AutonomyService): Promise<void> {
+    if (pull.ci === CiState.PENDING || merging.has(run.id) || isJudgedLater(run)) return;
+    if (!(autonomy.isAllowed(run.projectId) && autonomy.wasApprovedByServer(run.id))) return;
+    const judgement = await autonomy.judge(run, pull);
+    if ("missing" in judgement) {
+      leaveToUser(run, judgement.missing);
+      return;
+    }
+    const [, project] = projects.find(run.projectId);
+    const repository = repositorySlug(project?.remoteUrl ?? null);
+    const { facts } = judgement;
+    if (!(repository && pull.url) || merging.has(run.id)) return;
+    merging.add(run.id);
+    try {
+      const [error] = await codeHost.merge(repository, pull.url, facts.commit, () => {
+        const current = runs.find(run.id);
+        const isSame = current?.status === RunStatus.PUBLISHED && current.publishedCommit === facts.commit;
+        if (!(isSame && autonomy.isAllowed(run.projectId))) return false;
+        autonomy.asked(run, facts);
+        return true;
+      });
+      const current = runs.find(run.id);
+      if (error || current?.status !== RunStatus.PUBLISHED) {
+        if (error) leaveToUser(run, error.message);
+        return;
+      }
+      log.info("Change merged automatically", { commit: facts.commit, runId: run.id });
+      await merged(runs.update(run.id, { ci: pull.ci }), pull);
+      await cleanBranches(repository, run, project);
+    } finally {
+      merging.delete(run.id);
+    }
+  }
+
+  async function cleanBranches(repository: string, { branch }: RunRow, project: Project | null): Promise<void> {
+    await codeHost.deleteBranch(repository, branch);
+    if (project) await git(project.path, ["branch", "--delete", "--remotes", `origin/${branch}`]);
   }
 
   /** Follows a pull request, also when the user merges or closes it on GitHub. */
@@ -474,6 +577,7 @@ export function createEngine(options: EngineOptions) {
     if (current?.status !== RunStatus.PUBLISHED) return;
     if (pull.state === PullState.OPEN) {
       if (pull.ci !== current.ci) runs.update(run.id, { ci: pull.ci });
+      if (options.autonomy) await mergeAlone(current, pull, options.autonomy);
       return;
     }
     if (pull.state === PullState.MERGED) await merged(current, pull);
@@ -485,6 +589,9 @@ export function createEngine(options: EngineOptions) {
       if (run.resumeAt && run.resumeAt <= now()) goOn(run);
     }
     for (const run of runs.withStatus([RunStatus.PUBLISHED])) await follow(run);
+    if (options.autonomy) {
+      for (const run of runs.withStatus([RunStatus.WAITING_DECISION])) await approveAlone(run, options.autonomy);
+    }
     promote();
   }
 
@@ -786,6 +893,7 @@ export function createEngine(options: EngineOptions) {
     async merge(runId: string): Promise<Result<Run>> {
       const [error, run] = open(runId, new Set([RunStatus.PUBLISHED]));
       if (error) return [error, null];
+      if (merging.has(runId)) return refusal(i18next.t("errors:runCannot"), ServiceErrorCode.ALREADY_EXISTS);
       const [, project] = projects.find(run.projectId);
       const repository = repositorySlug(project?.remoteUrl ?? null);
       if (!(repository && run.prUrl && run.publishedCommit)) return refusal(i18next.t("errors:noGithubRepository"));
@@ -794,18 +902,16 @@ export function createEngine(options: EngineOptions) {
       if (pullError) return [pullError, null];
       if (pull.ci !== CiState.PASSED && pull.ci !== CiState.NONE) return refusal(i18next.t("errors:ciNotGreen"));
       if (pull.state === PullState.OPEN) {
+        /** Still open, so an earlier try of the factory came to nothing and this merge is the user's. */
+        options.autonomy?.forget(runId);
         const [mergeError] = await codeHost.merge(repository, run.prUrl, run.publishedCommit);
         if (mergeError) return [mergeError, null];
       }
       const current = runs.find(runId);
       if (current?.status !== RunStatus.PUBLISHED) return refusal(i18next.t("errors:runCannot"));
-      const publishedAt = runs.steps(runId).at(-1)?.finishedAt ?? now();
-      const waitingMs = Math.max(0, now().getTime() - publishedAt.getTime());
-      const stepId = runs.steps(runId).at(-1)?.id ?? null;
-      runs.addDecision(runId, { kind: DecisionKind.MERGE, reason: "", reviewMs: 0, stepId, waitingMs });
+      addMergeDecision(runId, false);
       const saved = await merged(runs.update(runId, { ci: pull.ci }), pull);
-      await codeHost.deleteBranch(repository, run.branch);
-      if (project) await git(project.path, ["branch", "--delete", "--remotes", `origin/${run.branch}`]);
+      await cleanBranches(repository, run, project);
       return [null, runs.toRun(saved)];
     },
 

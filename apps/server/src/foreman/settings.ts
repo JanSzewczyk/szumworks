@@ -6,9 +6,8 @@ import {
   FactorySwitchSchema
 } from "@szumworks/shared/factory";
 import { categorizeServiceError, type Result } from "@szumworks/shared/service-error";
-import { eq } from "drizzle-orm";
 import type { AppDatabase } from "#db/client";
-import { settings } from "#db/schema";
+import { createSettingsStore } from "#system/settings-store";
 
 const log = getLogger(["app", "foreman"]);
 
@@ -18,19 +17,8 @@ const LIMITS_KEY = "factory-limits";
 export type FactorySettings = ReturnType<typeof createFactorySettings>;
 
 /** The factory's switch and limits. Without a record, and with one that cannot be read, the factory is off. */
-export function createFactorySettings({ orm }: AppDatabase) {
-  function read(key: string): unknown {
-    return orm.select().from(settings).where(eq(settings.key, key)).get()?.value;
-  }
-
-  function write(key: string, value: unknown): void {
-    const updatedAt = new Date();
-    orm
-      .insert(settings)
-      .values({ key, updatedAt, value })
-      .onConflictDoUpdate({ set: { updatedAt, value }, target: settings.key })
-      .run();
-  }
+export function createFactorySettings(database: AppDatabase) {
+  const { read, write } = createSettingsStore(database);
 
   function isEnabled(): boolean {
     return FactorySwitchSchema.safeParse(read(SWITCH_KEY)).data?.enabled ?? false;

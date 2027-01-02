@@ -1,0 +1,44 @@
+{
+  "approvals": "Approved in a row without fixes: {{approvals}} of {{required}}.",
+  "card": {
+    "criterion": "The cause is known and the main branch is green",
+    "next": "The project is back at level 1. Automatic merging can be turned on again after {{required}} more changes approved without fixes.",
+    "reasons": {
+      "bug": "A change that was merged automatically ({{commit}}) introduced a bug.",
+      "ci-red": "CI of the main branch is red after a change was merged automatically ({{commit}}).",
+      "reverted": "A change that was merged automatically ({{commit}}) was reverted."
+    },
+    "title": "Explain the failed automatic merge in {{project}}"
+  },
+  "gate": {
+    "green": "The project's gate is green.",
+    "notGreen": "The project's gate is not green."
+  },
+  "mainCi": {
+    "failed": "CI of the branch {{branch}} is red.",
+    "none": "The branch {{branch}} has no CI checks.",
+    "passed": "CI of the branch {{branch}} is green.",
+    "pending": "CI of the branch {{branch}} is still running.",
+    "unknown": "CI of the branch {{branch}} could not be read."
+  },
+  "missing": {
+    "change-gate": "The gate is not green on exactly this change.",
+    "ci": "CI of this change is not green.",
+    "class": "The change holds more than patch versions of development tools.",
+    "commit": "The pull request ends with another commit than the one that was checked.",
+    "main-moved": "The main branch has changed since this change was checked.",
+    "review": "Nobody on the team has judged this change."
+  },
+  "notMerged": "This change waits for your decision. {{reason}}",
+  "previous": {
+    "good": "The previous automatic merge did no harm.",
+    "none": "No automatic merge is left to account for.",
+    "open": "What became of the previous automatic merge is not known yet."
+  },
+  "protection": {
+    "off": "The branch {{branch}} requires no checks, or GitHub did not say.",
+    "on": "The branch {{branch}} is protected and requires: {{checks}}."
+  },
+  "refused": "Automatic merging cannot be turned on. {{reason}}",
+  "stopped": "Automatic merging has been stopped."
+}

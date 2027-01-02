@@ -33,6 +33,7 @@ import {
 import type { CodeHost } from "#adapters/code-host";
 import { sandboxWrapper, secretFolders } from "#adapters/command-sandbox";
 import type { ProcessRegistry } from "#adapters/processes";
+import { readToolPatches } from "#autonomy/tool-patch";
 import type { TaskRepository } from "#board/repository";
 import { runCommand } from "#catalog/command";
 import { gateSteps, prepareSteps, runSteps } from "#catalog/gate";
@@ -425,6 +426,10 @@ export function createStepRunner(options: StepOptions) {
       return writeError
         ? blocked(FailureCode.WORKTREE_FAILED, writeError.message)
         : { kind: "passed", values: { endCommit: commit } };
+    }
+    if (isGreen && isWhole) {
+      const patches = await readToolPatches(tree.folder, run.baseCommit, run.headCommit);
+      runs.update(run.id, { isToolPatch: patches !== null });
     }
     if (isGreen) return { kind: "passed", values };
     const failed = failureOf(steps);
@@ -1040,7 +1045,8 @@ export function createStepRunner(options: StepOptions) {
       const [squashError, made] = await squash(tree, { base, head, message: title });
       if (squashError) return blocked(FailureCode.PUBLISH_FAILED, squashError.message);
       commit = made;
-      runs.update(run.id, { publishedCommit: commit });
+      const patches = await readToolPatches(tree.folder, run.baseCommit, commit);
+      runs.update(run.id, { isToolPatch: patches !== null, publishedCommit: commit });
     }
     const [pushError] = await codeHost.push(project.path, commit, run.branch);
     if (pushError) return awayOr(pushError);
