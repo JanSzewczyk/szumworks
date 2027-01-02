@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -485,7 +485,27 @@ export function createStepRunner(options: StepOptions) {
     context: StepContext,
     project: Project,
     tree: Worktree,
-    { prompt: firstPrompt, schema, worker }: { prompt: string; schema: z.ZodType<T>; worker: Worker }
+    work: { prompt: string; schema: z.ZodType<T>; worker: Worker }
+  ): Promise<Ended<T>> {
+    /** The sandbox keeps the user's own npm cache read-only, and without one npm fails. */
+    const npmCache = realpathSync(mkdtempSync(path.join(tmpdir(), "szumworks-npm-")));
+    try {
+      return await converse(context, project, tree, { ...work, npmCache });
+    } finally {
+      rmSync(npmCache, { force: true, recursive: true });
+    }
+  }
+
+  async function converse<T extends AgentResult>(
+    context: StepContext,
+    project: Project,
+    tree: Worktree,
+    {
+      npmCache,
+      prompt: firstPrompt,
+      schema,
+      worker
+    }: { npmCache: string; prompt: string; schema: z.ZodType<T>; worker: Worker }
   ): Promise<Ended<T>> {
     const { run, signal, step } = context;
     const folders = foldersOf(run);
@@ -512,7 +532,7 @@ export function createStepRunner(options: StepOptions) {
       const outcome = await agents.run({
         cwd: tree.folder,
         decide: access,
-        env: agentEnv(process.env, project.env, emptyDir),
+        env: { ...agentEnv(process.env, project.env, emptyDir), npm_config_cache: npmCache },
         instructions,
         limits: {
           maxCostUsd: worker.limits.maxCostUsd,
@@ -528,6 +548,7 @@ export function createStepRunner(options: StepOptions) {
         resume: sessionId === null ? null : { sessionId, spent },
         sandbox: {
           allowRead: [tree.folder, path.join(project.path, ".git"), ...worker.readable],
+          allowWrite: [npmCache],
           denyRead: [dataDir, project.path, ...secretFolders()],
           denyWrite: [".claude", ".env", ".env.local", ".git", ".github/workflows", ".mcp.json"].map((name) =>
             path.join(tree.folder, name)

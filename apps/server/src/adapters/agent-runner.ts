@@ -36,7 +36,13 @@ export type AgentRequest = {
   resume: { sessionId: string; spent: AgentSpend } | null;
   cwd: string;
   env: Record<string, string | undefined>;
-  sandbox: { denyRead: ReadonlyArray<string>; allowRead: ReadonlyArray<string>; denyWrite: ReadonlyArray<string> };
+  sandbox: {
+    allowRead: ReadonlyArray<string>;
+    /** Besides the working folder. */
+    allowWrite: ReadonlyArray<string>;
+    denyRead: ReadonlyArray<string>;
+    denyWrite: ReadonlyArray<string>;
+  };
   transcriptFile: string;
   signal: AbortSignal;
   onSession(sessionId: string): void;

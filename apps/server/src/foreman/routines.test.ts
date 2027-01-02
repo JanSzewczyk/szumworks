@@ -136,6 +136,9 @@ test("updates end in a change to approve, with a card only once there is one", a
   const [session] = world.requests;
   expect(session?.request.skills).toEqual(["code-quality:update-deps"]);
   expect(session?.request.prompt).toContain("Skip its branch, commits, pull request");
+  /** npm needs a cache it may write to, and the user's own is not one. */
+  expect(session?.request.sandbox.allowWrite).toEqual([session?.request.env.npm_config_cache]);
+  expect(existsSync(session?.request.env.npm_config_cache ?? "")).toBe(false);
 
   await decide(id, "approve");
   expect(details(id).run.status).toBe(RunStatus.PUBLISHED);

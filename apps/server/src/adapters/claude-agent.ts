@@ -248,6 +248,7 @@ export function createClaudeAgent({ processes }: { processes: ProcessRegistry })
           failIfUnavailable: true,
           filesystem: {
             allowRead: [...request.sandbox.allowRead],
+            allowWrite: [...request.sandbox.allowWrite],
             denyRead: [...request.sandbox.denyRead],
             denyWrite: [...request.sandbox.denyWrite]
           },
