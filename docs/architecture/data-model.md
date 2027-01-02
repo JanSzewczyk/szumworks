@@ -11,7 +11,7 @@ SQLite (WAL, foreign keys on). Schema: [db/schema.ts](../../apps/server/src/db/s
 | Team | `member_templates`, `members`, `member_versions`, `config_versions` |
 | Tasks and board | `tasks`, `task_history`, `cards` |
 | Features | `features`, `documents` |
-| Checks and routines | `checks`, `routines`, `routine_cards` |
+| Checks and routines | `checks`, `check_runs`, `routines`, `routine_cards` |
 | Runs | `runs`, `run_steps`, `run_events`, `run_costs`, `run_evidence`, `run_questions`, `run_decisions`, `run_outcomes`, `review_notes` |
 | Factory | `flow_versions`, `autonomy`, `automatic_merges`, `discovery`, `improvements` |
 | Evaluations | `eval_cases`, `evaluations`, `eval_trials` |
@@ -21,6 +21,7 @@ SQLite (WAL, foreign keys on). Schema: [db/schema.ts](../../apps/server/src/db/s
 - Runs outlive tasks, members and projects: they hold plain ids and snapshots, so statistics stay complete.
 - A member's scope and module paths are plain values.
 - `cards` has no foreign key: a removed task must still be removed from the board.
+- `checks` holds the last run of a check, `check_runs` every run; the rows go with their project.
 - `run_costs` is what the daily budget reads.
 - Trials live in a separate database inside `evals/`.
 

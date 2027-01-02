@@ -31,6 +31,7 @@ Switched on per project on the Team page; frequencies are on the Schedule page. 
 - A task the user has taken on keeps the user's text.
 - A check that cannot run changes nothing and is tried again after an hour.
 - Runs missed during sleep are caught up once.
+- Every run is recorded with its outcome (`ok`, `problem`, `unknown`) and kept for 91 days; older rows are removed when a check next runs.
 
 ## GitHub board
 
