@@ -1,120 +1,18 @@
-import {
-  Button,
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-  Select,
-  SelectContent,
-  SelectItem,
-  Status,
-  StatusIndicator,
-  StatusLabel,
-  Switch,
-  Table,
-  TableBody,
-  TableCell,
-  TableRow
-} from "@szum-tech/design-system";
-import { CHECK_INTERVALS } from "@szumworks/shared/constants/check";
-import type { Check, CheckSettings } from "@szumworks/shared/schemas/check";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle, Table, TableBody } from "@szum-tech/design-system";
 import type { Project } from "@szumworks/shared/schemas/project";
 import type { Routine } from "@szumworks/shared/schemas/routine";
 import type { Member } from "@szumworks/shared/schemas/team";
-import { CheckOutcome } from "@szumworks/shared/types/check";
-import { Link, useNavigate } from "@tanstack/react-router";
-import { PlayIcon } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useConfigureRoutine, useFactory, useRoutines, useRunRoutine } from "~/features/factory";
 import { useProjects } from "~/features/projects";
 import { useAddHunter, useTeams } from "~/features/team";
 import { live, REFRESH_MS } from "~/lib/query-client";
+import { CheckRow } from "../components/check-row";
 import { RoutinesTable } from "../components/routines-table";
 import { ScheduleHeader } from "../components/schedule-header";
 import { useCheckAction } from "../mutations/use-check-action";
 import { useWatchedChecks } from "../queries/use-watched-checks";
-import { checkState, formatTime } from "../utils/labels";
-
-type CheckRowProps = {
-  check: Check;
-  projectName: string;
-};
-
-function CheckRow({ check, projectName }: CheckRowProps) {
-  const { t } = useTranslation("schedule");
-  const label = `${t(`checks.${check.kind}`)}, ${projectName}`;
-  const state = checkState(check);
-
-  const apply = useCheckAction(check);
-
-  function configure(patch: Partial<CheckSettings>): void {
-    const { enabled, intervalMinutes } = check;
-    apply.mutate({ settings: { enabled, intervalMinutes, ...patch }, type: "configure" });
-  }
-
-  return (
-    <TableRow>
-      <TableCell className="whitespace-normal">
-        {t(`checks.${check.kind}`)}
-        {check.outcome === CheckOutcome.UNKNOWN ? (
-          <div className="text-mute whitespace-normal">{check.message}</div>
-        ) : null}
-        {check.taskId ? (
-          <Button asChild className="text-primary-text flex w-fit px-0" size="sm" variant="link">
-            <Link search={{ task: check.taskId }} to="/tasks">
-              {t("openTask")}
-            </Link>
-          </Button>
-        ) : null}
-      </TableCell>
-      <TableCell>
-        <Switch
-          aria-label={t("enabledLabel", { label })}
-          checked={check.enabled}
-          onCheckedChange={(enabled) => configure({ enabled })}
-        />
-      </TableCell>
-      <TableCell>
-        <Select
-          aria-label={t("frequencyLabel", { label })}
-          className="w-40"
-          onValueChange={(value) => configure({ intervalMinutes: Number(value) })}
-          value={String(check.intervalMinutes)}
-        >
-          <SelectContent>
-            {CHECK_INTERVALS.map((minutes) => (
-              <SelectItem key={minutes} value={String(minutes)}>
-                {t(`intervals.${minutes}`)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </TableCell>
-      <TableCell className="whitespace-nowrap">
-        <div>{formatTime(check.lastRunAt)}</div>
-        <div className="text-mute">{check.enabled ? t("next", { time: formatTime(check.nextRunAt) }) : t("off")}</div>
-      </TableCell>
-      <TableCell>
-        <Status variant={state.variant}>
-          <StatusIndicator />
-          <StatusLabel>{state.label}</StatusLabel>
-        </Status>
-      </TableCell>
-      <TableCell>
-        <Button
-          aria-label={t("runNowLabel", { label })}
-          disabled={check.running}
-          onClick={() => apply.mutate({ type: "run" })}
-          size="icon-sm"
-          title={t("runNow")}
-          variant="outline"
-        >
-          <PlayIcon />
-        </Button>
-      </TableCell>
-    </TableRow>
-  );
-}
 
 type RoutinesProps = {
   project: Project;
@@ -151,6 +49,7 @@ export function SchedulePage() {
   const routines = useRoutines(live(REFRESH_MS));
   const { enabled: factoryEnabled } = useFactory(live(REFRESH_MS));
   const members = useTeams(projects);
+  const apply = useCheckAction();
 
   return (
     <>
@@ -173,7 +72,13 @@ export function SchedulePage() {
                 {checks
                   .filter((check) => check.projectId === project.id)
                   .map((check) => (
-                    <CheckRow check={check} key={check.kind} projectName={project.name} />
+                    <CheckRow
+                      check={check}
+                      key={check.kind}
+                      onConfigure={(settings) => apply.mutate({ check, settings, type: "configure" })}
+                      onRun={() => apply.mutate({ check, type: "run" })}
+                      projectName={project.name}
+                    />
                   ))}
               </TableBody>
             </Table>

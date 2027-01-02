@@ -12,7 +12,7 @@ import {
 import type { Check } from "@szumworks/shared/schemas/check";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { checkState, useSetGuard } from "~/features/schedule";
+import { CheckStateBadge, useSetGuard } from "~/features/schedule";
 
 type GuardCardProps = {
   projectId: string;
@@ -43,11 +43,13 @@ export function GuardCard({ projectId, checks }: GuardCardProps) {
       <CardContent className="flex flex-col gap-2">
         <ul className="flex flex-col gap-1">
           {checks.map((check) => (
-            <li className="text-body-sm" key={check.kind}>
-              {t(`schedule:checks.${check.kind}`)}:{" "}
-              <span className="text-muted-foreground">
-                {check.enabled ? checkState(check).label : t("schedule:off")}
-              </span>
+            <li className="text-body-sm flex flex-wrap items-center gap-2" key={check.kind}>
+              {t(`schedule:checks.${check.kind}`)}
+              {check.enabled ? (
+                <CheckStateBadge check={check} />
+              ) : (
+                <span className="text-muted-foreground">{t("schedule:off")}</span>
+              )}
             </li>
           ))}
         </ul>
