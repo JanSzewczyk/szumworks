@@ -46,3 +46,9 @@ test("bold and code inside a line, and a lone mark left as it is", () => {
     ["text", " 2 * 3"]
   ]);
 });
+
+test("only a note on a line of its own is left out", () => {
+  const document = "Keep <!-- this --> visible\n<!-- never closed";
+
+  expect(documentBlocks(document).map(({ id, ...block }) => block)).toEqual([{ kind: "paragraph", text: document }]);
+});

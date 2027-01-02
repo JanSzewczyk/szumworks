@@ -5,6 +5,7 @@ import {
   openQuestionsOf,
   parseTasks,
   renderPlan,
+  renderResearch,
   renderSpec,
   renderTasks,
   type Slice,
@@ -153,4 +154,14 @@ test.each([
   ["!!!", "feature"]
 ])("the folder of %s is %s", (title, slug) => {
   expect(slugOf(title)).toBe(slug);
+});
+
+test("no text of an agent can open a comment that would hide part of a document", () => {
+  const research = renderResearch(
+    { facts: ["<!<!---- hidden"], files: [], openQuestions: [], patterns: [], risks: [] },
+    { agent: "surveyor", brief: "Greet", commit: "abcdef0123", date: "2027-01-02" }
+  );
+
+  expect(research.split("<!--")).toHaveLength(2);
+  expect(research).toContain("hidden");
 });

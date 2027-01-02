@@ -68,18 +68,19 @@ export type ParsedSlice = Omit<Slice, "tasks"> & { number: number; tasks: Readon
 const MAX_SLUG = 50;
 const MAX_EPIC = 8;
 
-/** One line of a list. A line break in it would end the item, and a comment would hide text from the user. */
+/** A comment would hide text from the user that the agents still read, so nobody's text can open one. */
+function uncommented(text: string): string {
+  return text.replaceAll("<!--", "< !--");
+}
+
+/** One line of a list. A line break in it would end the item. */
 function line(text: string): string {
-  return text
-    .replace(/<!--|-->/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
+  return uncommented(text).replace(/\s+/g, " ").trim();
 }
 
 /** Free text. Its headings go below the document's own, or they would end the section they are in. */
 function block(text: string): string {
-  return text
-    .replace(/<!--|-->/g, "")
+  return uncommented(text)
     .replace(/^#{1,3}(?=\s)/gm, "####")
     .trim();
 }
