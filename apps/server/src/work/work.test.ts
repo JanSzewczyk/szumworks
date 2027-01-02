@@ -215,7 +215,7 @@ test("a run that waits for room again goes first in the queue, with what it wait
   await world.foreman.look();
   addTask("Ready");
   plan("repository");
-  ok(world.foreman.saveLimits({ ...DEFAULT_FACTORY_LIMITS, maxRuns: 1 }));
+  ok(world.foreman.saveLimits({ ...DEFAULT_FACTORY_LIMITS, dailyBudgetUsd: 0.01 }));
   ok(await world.engine.decide(id, { kind: "send-back", openedAt: new Date(world.time).toISOString(), reason: "x" }));
   ok(world.foreman.switchTo(false));
 
@@ -228,7 +228,8 @@ test("a run that waits for room again goes first in the queue, with what it wait
   ]);
   expect(list[1]).toMatchObject({
     key: `run:${id}`,
-    reason: "runs",
+    /** A task with this reason would be on hold. */
+    reason: "budget",
     runId: id,
     runStatus: "waiting-slot",
     startedAt: null,
