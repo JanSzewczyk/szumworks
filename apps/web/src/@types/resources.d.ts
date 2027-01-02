@@ -326,8 +326,11 @@ export default interface Resources {
       "task": "Gotowe zadanie z tablicy, w jednym module albo w całym projekcie. Kończy się pull requestem.",
       "triage": "Według harmonogramu. Zgłoszenia i wyniki kontroli trafiają do Pomysłów."
     },
+    "addAfter": "Dodaj krok po: {{step}}",
     "addStep": "Dodaj krok",
+    "added": "Dodano krok: {{step}}, po kroku: {{before}}.",
     "advice": "Opinia dla Ciebie",
+    "afterStep": "Po kroku: {{step}}",
     "backTo": "Wraca do: {{step}}",
     "blocking": "Może cofnąć zmianę",
     "changed": "Zmieniony",
@@ -363,6 +366,7 @@ export default interface Resources {
       "verify": "Sprawdza zmianę ze specyfikacją i każdym kryterium."
     },
     "down": "Przesuń niżej: {{step}}",
+    "downShort": "Niżej",
     "edit": "Edytuj",
     "editHint": "Zmiana dotyczy przebiegów, które zaczną się po niej.",
     "editPage": "Edycja",
@@ -410,6 +414,7 @@ export default interface Resources {
       "fails": "nie przechodzi",
       "sentBack": "wraca do poprawy"
     },
+    "moved": "Przesunięto krok: {{step}}, teraz po kroku: {{before}}.",
     "names": {
       "feature": "Przygotowanie funkcji",
       "modules": "Zmiana w kilku modułach",
@@ -418,6 +423,8 @@ export default interface Resources {
     "notSaved": "Przepływ nie został zapisany",
     "proposed": "Zanim zaczniesz na nim polegać, sprawdź go na zestawie regresji.",
     "remove": "Usuń krok: {{step}}",
+    "removeShort": "Usuń krok",
+    "removed": "Usunięto krok: {{step}}.",
     "repeats": "Powtarza ten krok",
     "restore": "Przywróć tę wersję",
     "restored": "Wersja przywrócona",
@@ -433,6 +440,11 @@ export default interface Resources {
       "routine": "Harmonogram",
       "task": "Gotowe zadanie z tablicy"
     },
+    "stays": {
+      "checks": "Nie da się usunąć ani przenieść: tylko polecenia projektu dowodzą, że zmiana działa.",
+      "user": "Nie da się usunąć ani przenieść: bez Twojej decyzji nic nie idzie dalej.",
+      "work": "Nie da się usunąć ani przenieść: bez tego kroku przepływ nie działa."
+    },
     "stepCount_few": "{{count}} kroki",
     "stepCount_many": "{{count}} kroków",
     "stepCount_one": "{{count}} krok",
@@ -443,6 +455,7 @@ export default interface Resources {
     "together": "wszyscy naraz",
     "unchanged": "Bez zmian: koniec",
     "up": "Przesuń wyżej: {{step}}",
+    "upShort": "Wyżej",
     "user": "Ty",
     "version": "Wersja",
     "versionBuiltIn": "{{version}}, wbudowana",

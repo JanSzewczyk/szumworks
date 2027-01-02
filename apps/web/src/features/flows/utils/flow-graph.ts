@@ -73,6 +73,8 @@ export type FlowGraphModel = {
   height: number;
   /** The middle of the way forward. */
   columnX: number;
+  /** The middle of the way to each step in the column and to the end, `null`. A step added there would push it down. */
+  ways: Array<{ before: RunStepKind | null; y: number }>;
 };
 
 type Block = { frame: GraphFrame | null; group: ReadonlyArray<FlowStep> | undefined; steps: Array<FlowStep> };
@@ -158,6 +160,7 @@ export function flowGraph(
 
   const items: Array<GraphItem> = [];
   const lines: Array<GraphLine> = [];
+  const ways: FlowGraphModel["ways"] = [];
   /** What stands for a step outside its block: a frame whose steps are left together, or the step. */
   const exits = new Map<RunStepKind, GraphItem>();
   /** The same for lines that come in. Verdicts are heard one by one, so each of them can be reached. */
@@ -188,20 +191,20 @@ export function flowGraph(
         x,
         y: top
       });
-      goOnTo(frame);
+      goOnTo(frame, shown.steps[0]?.kind);
     }
     for (const [index, step] of shown.steps.entries()) {
       const item = add({ ...(boxes[index] as Box), id: step.kind, step, type: "step" });
       exits.set(step.kind, frame && block.frame !== "modules" ? frame : item);
       entries.set(step.kind, frame && block.frame === "parallel" ? frame : item);
       if (block.frame === "parallel") continue;
-      if (!frame || index > 0) goOnTo(item);
+      if (!frame || index > 0) goOnTo(item, step.kind);
       previous = item;
     }
     if (frame) previous = frame;
   }
   const columnRight = Math.max(...items.map(rightOf));
-  goOnTo(addMark("end", "end", 0, bottom + GAP));
+  goOnTo(addMark("end", "end", 0, bottom + GAP), null);
   bottom += GAP + MARK_HEIGHT;
 
   const beside = afterRepair && entries.get(afterRepair.kind);
@@ -237,6 +240,7 @@ export function flowGraph(
     lines: lines.map((line) =>
       line.kind === "return" && line.turnX !== null ? { ...line, turnX: line.turnX - left } : line
     ),
+    ways,
     width: right - left
   };
 
@@ -249,7 +253,8 @@ export function flowGraph(
     return add({ height: MARK_HEIGHT, id, mark, type: "mark", width: STEP.width, x, y });
   }
 
-  function goOnTo(item: GraphItem): void {
+  function goOnTo(item: GraphItem, before: RunStepKind | null = null): void {
+    ways.push({ before, y: item.y - GAP / 2 });
     lines.push({ ...ends(previous, item), kind: "forward", sourceSide: "bottom", targetSide: "top" });
   }
 

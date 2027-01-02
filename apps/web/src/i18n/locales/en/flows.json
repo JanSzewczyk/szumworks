@@ -11,8 +11,11 @@
     "task": "A ready task from the board, in one module or in the whole project. It ends with a pull request.",
     "triage": "On a schedule. Issues and check results go to Ideas."
   },
+  "addAfter": "Add a step after: {{step}}",
+  "added": "Step added: {{step}}, after: {{before}}.",
   "addStep": "Add a step",
   "advice": "Advice for you",
+  "afterStep": "After: {{step}}",
   "backTo": "Back to: {{step}}",
   "blocking": "Can send the change back",
   "changed": "Changed",
@@ -48,6 +51,7 @@
     "verify": "Checks the change against the specification and every criterion."
   },
   "down": "Move down: {{step}}",
+  "downShort": "Down",
   "edit": "Edit",
   "editHint": "A change applies to runs that start after it.",
   "editPage": "Edit",
@@ -95,6 +99,7 @@
     "fails": "does not pass",
     "sentBack": "sent back"
   },
+  "moved": "Step moved: {{step}}, now after: {{before}}.",
   "names": {
     "feature": "Preparing a feature",
     "modules": "A change across modules",
@@ -103,6 +108,8 @@
   "notSaved": "The flow was not saved",
   "proposed": "Try it on the regression set before you rely on it.",
   "remove": "Remove step: {{step}}",
+  "removed": "Step removed: {{step}}.",
+  "removeShort": "Remove step",
   "repeats": "Repeats this step",
   "restore": "Restore this version",
   "restored": "Version restored",
@@ -118,6 +125,11 @@
     "routine": "Schedule",
     "task": "A ready task from the board"
   },
+  "stays": {
+    "checks": "Cannot be removed or moved: only the project's own commands prove that the change works.",
+    "user": "Cannot be removed or moved: nothing goes on without your decision.",
+    "work": "Cannot be removed or moved: the flow does not work without it."
+  },
   "stepCount_one": "{{count}} step",
   "stepCount_other": "{{count}} steps",
   "stops": "The run stops",
@@ -126,6 +138,7 @@
   "together": "all at the same time",
   "unchanged": "No changes: the end",
   "up": "Move up: {{step}}",
+  "upShort": "Up",
   "user": "You",
   "version": "Version",
   "versionBuiltIn": "{{version}}, built in",

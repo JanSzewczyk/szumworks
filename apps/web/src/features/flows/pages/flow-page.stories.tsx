@@ -60,6 +60,7 @@ Graph.test(
     await userEvent.click(await canvas.findByRole("button", { name: /^Review/ }));
     await expect(args.onStepChange).toHaveBeenLastCalledWith("review");
     await expect(canvas.getByRole("heading", { name: "Review" })).toBeVisible();
+    await expect(canvas.queryByText(/^Cannot be removed/)).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Close" }));
     await expect(args.onStepChange).toHaveBeenLastCalledWith(undefined);
     await expect(canvas.queryByRole("heading", { name: "Review" })).not.toBeInTheDocument();
@@ -106,6 +107,10 @@ DetailsBelow.test("Scrolls to the details of the selected step", async ({ canvas
 });
 
 export const List = meta.story({ args: { view: "list" } });
+
+List.test("Opens the editor in the same view", async ({ canvas }) => {
+  await expect(canvas.getByRole("link", { name: "Edit" })).toHaveAttribute("href", "/flows/task/edit?view=list");
+});
 
 List.test("Shows the steps the engine executes, in its order", async ({ canvas }) => {
   const [, ...rows] = canvas.getAllByRole("row");

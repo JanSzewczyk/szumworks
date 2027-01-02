@@ -1,53 +1,80 @@
-import { Button, toast } from "@szum-tech/design-system";
-import { MAX_FLOW_ROUNDS } from "@szumworks/shared/constants/flow";
-import { formatDateTime } from "@szumworks/shared/i18n/language";
-import type { EditedFlow, FlowVersion } from "@szumworks/shared/schemas/flow";
+import { Button, Tabs, TabsContent, TabsList, TabsTrigger, toast } from "@szum-tech/design-system";
+import type { EditedFlow, FlowContent } from "@szumworks/shared/schemas/flow";
+import type { RunStepKind } from "@szumworks/shared/types/flow";
 import { isEditableFlow, isSameContent } from "@szumworks/shared/utils/flow";
 import { Link, useNavigate } from "@tanstack/react-router";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 
 import { SaveError } from "~/components/ui/save-error";
-import { SelectField } from "~/components/ui/select-field";
 import { flowName } from "~/utils/flow-name";
 
 import { FlowEditor } from "../components/flow-editor";
+import { FlowGraphView } from "../components/flow-graph-view";
 import { FlowList } from "../components/flow-list";
+import { FlowSettings } from "../components/flow-settings";
 import { useChangeFlow } from "../mutations/use-change-flow";
 import { useFlow } from "../queries/use-flow";
 import { currentVersion, stepsOfContent } from "../utils/edited-flow";
+import { type FlowView, parseFlowView } from "../utils/flow-search";
+import { useIsNarrow } from "../utils/use-is-narrow";
 
-/** A select cannot hold an empty value. */
-const FACTORY = "factory";
+type DraftEditorProps = {
+  edited: EditedFlow;
+  /** Ignored when the draft does not have it. */
+  step: RunStepKind | undefined;
+  /** Without one the width of the window decides. */
+  view: FlowView | undefined;
+  onStepChange(step: RunStepKind | undefined): void;
+  onViewChange(view: FlowView | undefined): void;
+};
 
-/** Holds the draft, whatever shows it. */
-function DraftEditor({ edited }: { edited: EditedFlow }) {
+/** Holds the draft, whatever shows it: the view that is not open does not exist. */
+function DraftEditor({ edited, step, view, onStepChange, onViewChange }: DraftEditorProps) {
   const { t } = useTranslation(["flows", "common"]);
   const navigate = useNavigate();
+  const isNarrow = useIsNarrow();
   const { flow, versions } = edited;
   const current = currentVersion(edited);
   /** Kept from the start: a version saved meanwhile somewhere else must not be overwritten unseen. */
   const [base] = React.useState(current);
   const [draft, setDraft] = React.useState(base.content);
   const [shown, setShown] = React.useState(base.version);
+  /** What has just changed, for those who do not see it. */
+  const [said, setSaid] = React.useState("");
   /** Another version, only to look at and restore. The draft waits. */
   const other = shown === base.version ? undefined : versions.find(({ version }) => version === shown);
-  const { maxFixRounds } = other?.content ?? draft;
+  const content = other?.content ?? draft;
 
   const change = useChangeFlow(flow, {
     onChanged({ type }) {
       toast.success(type === "save" ? t("saved") : t("restored"), { description: t("proposed") });
       /** Back must not open the editor again. */
-      void navigate({ params: { flowId: flow }, replace: true, to: "/flows/$flowId" });
+      void navigate({ params: { flowId: flow }, replace: true, search: { view }, to: "/flows/$flowId" });
     }
   });
 
-  function versionLabel({ createdAt, version }: FlowVersion): string {
-    const context = version === current.version ? "current" : undefined;
-    return createdAt === null
-      ? t("versionBuiltIn", { context, version })
-      : t("versionOption", { context, date: formatDateTime(createdAt, "short"), version });
+  function editDraft(next: FlowContent, text = ""): void {
+    setDraft(next);
+    setSaid(text);
   }
+
+  const settings = (
+    <FlowSettings
+      maxFixRounds={content.maxFixRounds}
+      onRoundsChange={other ? undefined : (maxFixRounds) => editDraft({ ...draft, maxFixRounds })}
+      onShow={
+        change.isPending
+          ? undefined
+          : (version) => {
+              change.reset();
+              setShown(version);
+            }
+      }
+      shown={shown}
+      versions={versions}
+    />
+  );
 
   return (
     <>
@@ -58,7 +85,7 @@ function DraftEditor({ edited }: { edited: EditedFlow }) {
         </div>
         <div className="flex gap-2">
           <Button asChild variant="outline">
-            <Link params={{ flowId: flow }} replace to="/flows/$flowId">
+            <Link params={{ flowId: flow }} replace search={{ view }} to="/flows/$flowId">
               {t("common:cancel")}
             </Link>
           </Button>
@@ -81,59 +108,49 @@ function DraftEditor({ edited }: { edited: EditedFlow }) {
         </div>
       </div>
       <SaveError messages={[change.error?.message]} title={t("notSaved")} />
-      {other ? (
-        <FlowList flow={flow} steps={stepsOfContent(flow, other.content)} />
-      ) : (
-        <FlowEditor draft={draft} flow={flow} onChange={setDraft} />
-      )}
-      <div className="flex flex-wrap items-end gap-4">
-        <div className="w-72 max-w-full">
-          <SelectField
-            disabled={other !== undefined}
-            label={t("rounds")}
-            onValueChange={(value) => setDraft({ ...draft, maxFixRounds: value === FACTORY ? null : Number(value) })}
-            options={[
-              { label: t("roundsFactory"), value: FACTORY },
-              ...Array.from({ length: MAX_FLOW_ROUNDS + 1 }, (_, rounds) => ({
-                label: String(rounds),
-                value: String(rounds)
-              }))
-            ]}
-            value={maxFixRounds === null ? FACTORY : String(maxFixRounds)}
+      <p className="sr-only" role="status">
+        {said}
+      </p>
+      <Tabs
+        className="gap-6"
+        onValueChange={(value) => onViewChange(parseFlowView(value))}
+        value={view ?? (isNarrow ? "list" : "graph")}
+      >
+        <TabsList>
+          <TabsTrigger value="graph">{t("views.graph")}</TabsTrigger>
+          <TabsTrigger value="list">{t("views.list")}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="graph">
+          <FlowGraphView
+            content={content}
+            flow={flow}
+            onChange={other ? undefined : editDraft}
+            onStepChange={onStepChange}
+            settings={settings}
+            step={step}
           />
-        </div>
-        {versions.length > 1 ? (
-          <>
-            <div className="w-72 max-w-full">
-              <SelectField
-                disabled={change.isPending}
-                label={t("version")}
-                onValueChange={(value) => {
-                  change.reset();
-                  setShown(Number(value));
-                }}
-                options={versions.map((item) => ({ label: versionLabel(item), value: String(item.version) }))}
-                value={String(shown)}
-              />
-            </div>
-            <Button asChild className="text-primary-text px-0" variant="link">
-              <Link to="/evaluations">{t("toEvaluations")}</Link>
-            </Button>
-          </>
-        ) : null}
-      </div>
+        </TabsContent>
+        <TabsContent className="flex flex-col gap-6" value="list">
+          {other ? (
+            <FlowList flow={flow} steps={stepsOfContent(flow, other.content)} />
+          ) : (
+            <FlowEditor draft={draft} flow={flow} onChange={editDraft} />
+          )}
+          {settings}
+        </TabsContent>
+      </Tabs>
     </>
   );
 }
 
-type FlowEditPageProps = {
+type FlowEditPageProps = Omit<DraftEditorProps, "edited"> & {
   flowId: string;
   /** Shown when there is no such flow, or nothing to change in it. */
   fallback: React.ReactNode;
 };
 
-export function FlowEditPage({ flowId, fallback }: FlowEditPageProps) {
+export function FlowEditPage({ flowId, fallback, ...props }: FlowEditPageProps) {
   const edited = useFlow(flowId);
   if (!(edited && isEditableFlow(edited.flow))) return fallback;
-  return <DraftEditor edited={edited} key={flowId} />;
+  return <DraftEditor {...props} edited={edited} key={flowId} />;
 }

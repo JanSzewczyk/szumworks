@@ -5,14 +5,27 @@ import { MarkerType, ReactFlow } from "@xyflow/react";
 import { useTranslation } from "react-i18next";
 
 import { flowName } from "~/utils/flow-name";
-import { flowGraph, GRAPH_PADDING, type GraphItem, type GraphLine } from "../utils/flow-graph";
+import type { StepPlace } from "../utils/flow-edit";
+import { type FlowGraphModel, flowGraph, GRAPH_PADDING, type GraphItem, type GraphLine } from "../utils/flow-graph";
+import { placeId } from "../utils/graph-focus";
 import { Line, type LineEdge } from "./flow-line";
-import { Frame, type FrameNode, Mark, type MarkNode, StepCard, type StepNode } from "./flow-nodes";
+import {
+  Frame,
+  type FrameNode,
+  Mark,
+  type MarkNode,
+  Place,
+  type PlaceNode,
+  StepCard,
+  type StepNode
+} from "./flow-nodes";
 
-const nodeTypes = { frame: Frame, mark: Mark, step: StepCard };
+const nodeTypes = { frame: Frame, mark: Mark, place: Place, step: StepCard };
 const edgeTypes = { line: Line };
 
 const VIEWPORT = { x: GRAPH_PADDING, y: GRAPH_PADDING, zoom: 1 };
+
+const PLACE_SIZE = 28;
 
 /** The library describes every node in English, also the ones with nothing to do in them. */
 const PLAIN = { "aria-describedby": undefined, "aria-roledescription": undefined };
@@ -51,6 +64,30 @@ function nodeOf(
   }
 }
 
+/** A place that has no way of its own, next to a step that runs at the same time as another one, is left out. */
+function placeNodeOf(
+  { after, before }: StepPlace,
+  { columnX, ways }: FlowGraphModel,
+  { adding, onAdd }: Pick<FlowGraphProps, "adding" | "onAdd">
+): Array<PlaceNode> {
+  const way = ways.find((item) => item.before === before);
+  if (!way) return [];
+  return [
+    {
+      data: { after, isOpen: after === adding, onOpen: () => onAdd?.(after) },
+      domAttributes: PLAIN,
+      focusable: false,
+      height: PLACE_SIZE,
+      id: placeId(after),
+      measured: { height: PLACE_SIZE, width: PLACE_SIZE },
+      position: { x: columnX - PLACE_SIZE / 2, y: way.y - PLACE_SIZE / 2 },
+      selectable: false,
+      type: "place",
+      width: PLACE_SIZE
+    }
+  ];
+}
+
 function edgeOf(line: GraphLine): LineEdge {
   const { id, source, sourceSide, target, targetSide } = line;
   return {
@@ -76,14 +113,23 @@ type FlowGraphProps = {
   atOnce?: ReadonlyArray<ReadonlyArray<RunStepKind>>;
   selected: RunStepKind | undefined;
   onSelect(kind: RunStepKind | undefined): void;
+  /** Where a step can be added. */
+  places?: ReadonlyArray<StepPlace>;
+  /** The step before the place that is open. */
+  adding?: RunStepKind | undefined;
+  onAdd?(after: RunStepKind): void;
 };
 
 /** A flow as a picture in its real size: nothing in it moves, and a narrow place scrolls sideways. */
-export function FlowGraph({ flow, steps, atOnce, selected, onSelect }: FlowGraphProps) {
+export function FlowGraph({ flow, steps, atOnce, selected, onSelect, places = [], adding, onAdd }: FlowGraphProps) {
   const { t } = useTranslation("flows");
-  const { columnX, height, items, lines, width } = flowGraph(steps, atOnce);
+  const graph = flowGraph(steps, atOnce);
+  const { columnX, height, items, lines, width } = graph;
   /** The order of the keyboard and of screen readers: down the picture. */
-  const inOrder = items.toSorted((a, b) => a.y - b.y || a.x - b.x);
+  const nodes = [
+    ...items.map((item) => nodeOf(item, { columnX, flow, selected })),
+    ...places.flatMap((place) => placeNodeOf(place, graph, { adding, onAdd }))
+  ].toSorted((a, b) => a.position.y - b.position.y || a.position.x - b.position.x);
 
   return (
     <div className="border-border bg-background overflow-x-auto rounded border">
@@ -103,7 +149,7 @@ export function FlowGraph({ flow, steps, atOnce, selected, onSelect }: FlowGraph
           edges={lines.map(edgeOf)}
           edgeTypes={edgeTypes}
           multiSelectionKeyCode={null}
-          nodes={inOrder.map((item) => nodeOf(item, { columnX, flow, selected }))}
+          nodes={nodes}
           nodesConnectable={false}
           nodesDraggable={false}
           nodeTypes={nodeTypes}
@@ -115,7 +161,7 @@ export function FlowGraph({ flow, steps, atOnce, selected, onSelect }: FlowGraph
             /** The library would select the step that has the focus when another one is selected. */
             if (event.key === "Escape") {
               event.stopPropagation();
-              if (selected) onSelect(undefined);
+              if (selected || adding) onSelect(undefined);
             }
           }}
           onNodesChange={(changes) => {

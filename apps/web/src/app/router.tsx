@@ -322,11 +322,29 @@ const flowRoute = createRoute({
 
 const flowEditRoute = createRoute({
   component: function FlowEditRoute() {
-    return <FlowEditPage fallback={<PageNotFound />} flowId={flowEditRoute.useParams().flowId} />;
+    const navigate = flowEditRoute.useNavigate();
+    const { flowId } = flowEditRoute.useParams();
+    const { step, view } = flowEditRoute.useSearch();
+
+    function show(next: FlowSearch): void {
+      void navigate({ replace: true, resetScroll: false, search: (search) => ({ ...search, ...next }) });
+    }
+
+    return (
+      <FlowEditPage
+        fallback={<PageNotFound />}
+        flowId={flowId}
+        onStepChange={(next) => show({ step: next })}
+        onViewChange={(next) => show({ view: next })}
+        step={step}
+        view={view}
+      />
+    );
   },
   getParentRoute: () => rootRoute,
   loader: () => load(flowsQueryOptions()),
-  path: "/flows/$flowId/edit"
+  path: "/flows/$flowId/edit",
+  validateSearch: parseFlowSearch
 });
 
 const projectsRoute = createRoute({

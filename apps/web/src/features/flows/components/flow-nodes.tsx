@@ -1,9 +1,9 @@
-import { Badge, Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@szum-tech/design-system";
+import { Badge, Button, Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@szum-tech/design-system";
 import { cn } from "@szum-tech/design-system/utils";
-import { type FlowStep, type RunFlow, StepActor, StepGate } from "@szumworks/shared/types/flow";
+import { type FlowStep, type RunFlow, type RunStepKind, StepActor, StepGate } from "@szumworks/shared/types/flow";
 import { isVerdictStep } from "@szumworks/shared/utils/flow";
 import { Handle, type Node, type NodeProps, Position } from "@xyflow/react";
-import { RepeatIcon } from "lucide-react";
+import { PlusIcon, RepeatIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { GraphItem } from "../utils/flow-graph";
@@ -14,6 +14,9 @@ export type StepNode = Node<{ flow: RunFlow; step: FlowStep }, "step">;
 /** `middleX`: the middle of the steps, for a frame that is wider than they are. */
 export type FrameNode = Node<{ frame: Extract<GraphItem, { type: "frame" }>["frame"]; middleX: number }, "frame">;
 export type MarkNode = Node<{ flow: RunFlow; mark: Extract<GraphItem, { type: "mark" }>["mark"] }, "mark">;
+
+/** `after`: the step a new one would follow. `isOpen`: the steps to choose from are shown next to the graph. */
+export type PlaceNode = Node<{ after: RunStepKind; isOpen: boolean; onOpen(): void }, "place">;
 
 /** The ends of the lines. They are points, so that a line reaches the edge of its node. */
 function Handles({ middleX }: { middleX?: number }) {
@@ -120,5 +123,24 @@ export function Mark({ data: { flow, mark } }: NodeProps<MarkNode>) {
         {label()}
       </Badge>
     </div>
+  );
+}
+
+export function Place({ data: { after, isOpen, onOpen } }: NodeProps<PlaceNode>) {
+  const { t } = useTranslation(["flows", "runs"]);
+  return (
+    <Button
+      aria-expanded={isOpen}
+      aria-label={t("addAfter", { step: t(`runs:steps.${after}`) })}
+      className={cn(
+        "border-primary bg-background text-primary-text dark:border-primary dark:bg-background pointer-events-auto rounded-full",
+        "aria-expanded:bg-primary aria-expanded:text-primary-foreground dark:aria-expanded:bg-primary"
+      )}
+      onClick={onOpen}
+      size="icon-sm"
+      variant="outline"
+    >
+      <PlusIcon />
+    </Button>
   );
 }
