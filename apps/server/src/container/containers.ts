@@ -14,7 +14,7 @@ import { categorizeServiceError, type Result } from "@szumworks/shared/service-e
 import i18next from "i18next";
 import { type CommandOptions, type CommandResult, runCommand } from "#catalog/command";
 import { type Docker, openDocker } from "#container/docker";
-import { GATEWAY_PORT, GATEWAY_READY, type GatewayOptions } from "#container/gateway";
+import { GATEWAY_PORT, GATEWAY_READY } from "#container/gateway";
 import type { AppDatabase } from "#db/client";
 import { createSettingsStore } from "#system/settings-store";
 
@@ -89,10 +89,11 @@ function mount(source: string, isReadOnly: boolean): string {
   return `--mount=${fields.map((field) => `"${field.replaceAll('"', '""')}"`).join(",")}`;
 }
 
-function gatewayScript(hosts: ReadonlyArray<string>): string {
+/** The addresses are arguments of the program and never a part of its text. */
+function gatewayCommand(hosts: ReadonlyArray<string>): Array<string> {
   const source = readFileSync(new URL("./gateway.ts", import.meta.url), "utf8");
-  const options: GatewayOptions = { hosts };
-  return `${source}\nstartGateway(${JSON.stringify(options)}).once("listening", () => console.log(${JSON.stringify(GATEWAY_READY)}));`;
+  const start = `startGateway({ hosts: process.argv.slice(1) }).once("listening", () => console.log(GATEWAY_READY));`;
+  return ["node", "--input-type=module-typescript", "--eval", `${source}\n${start}`, "--", ...hosts];
 }
 
 function messageOf(error: unknown): string {
@@ -230,7 +231,6 @@ export function createContainers({
       own.add(gatewayName);
       const isolated = ["ipv4", "ipv6"].map((ip) => `--opt=com.docker.network.bridge.gateway_mode_${ip}=isolated`);
       await must(["network", "create", "--internal", ...isolated, ...labels, boxName]);
-      const script = ["node", "--input-type=module-typescript", "--eval", gatewayScript(hosts)];
       await must([
         "run",
         "--detach",
@@ -239,7 +239,7 @@ export function createContainers({
         ...CONFINED,
         "--user=1000:1000",
         IMAGE,
-        ...script
+        ...gatewayCommand(hosts)
       ]);
       await must(["network", "connect", "--alias=gateway", boxName, gatewayName]);
       for (let tries = 0; tries < GATEWAY_TRIES; tries += 1) {

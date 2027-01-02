@@ -134,7 +134,7 @@ test("with allowed addresses a command has a network of its own, and only a gate
   expect(network).toContain("--internal");
   expect(network).toContain("--opt=com.docker.network.bridge.gateway_mode_ipv4=isolated");
   const [gateway = [], command = []] = calls("run");
-  expect(gateway.at(-1)).toContain('startGateway({"hosts":["registry.npmjs.org"]})');
+  expect(gateway.slice(-2)).toEqual(["--", "registry.npmjs.org"]);
   expect(gateway.some((item) => item.startsWith("--mount"))).toBe(false);
   expect(command).toContain(`--network=${network.at(-1)}`);
   expect(calls("network create")).toHaveLength(1);
