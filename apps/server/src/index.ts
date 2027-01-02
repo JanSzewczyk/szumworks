@@ -24,9 +24,12 @@ import { readAgentCatalog } from "#catalog/agents";
 import { createGateRunner } from "#catalog/gate";
 import { createCatalogRepository } from "#catalog/repository";
 import { catalogRoutes } from "#catalog/routes";
+import { createContainers } from "#container/containers";
+import { containerRoutes } from "#container/routes";
 import { createDiscoveryRepository } from "#discovery/repository";
 import { discoveryRoutes } from "#discovery/routes";
 import { createEngine } from "#engine/engine";
+import { emptyConfigDir } from "#engine/environment";
 import { createRunRepository } from "#engine/repository";
 import { runRoutes } from "#engine/routes";
 import { env } from "#env";
@@ -137,12 +140,18 @@ const outcomes = createOutcomes({
   projects: repository,
   runs
 });
+const containers = createContainers({
+  database: storage.database,
+  dataDir: env.SZUMWORKS_HOME,
+  emptyDir: emptyConfigDir(env.SZUMWORKS_HOME)
+});
 const engine = createEngine({
   agents,
   autonomy,
   catalog: agentCatalog,
   claudeDir: env.SZUMWORKS_CLAUDE_DIR,
   codeHost,
+  containers,
   dataDir: env.SZUMWORKS_HOME,
   discovery,
   factory,
@@ -182,6 +191,7 @@ if (evaluationsError) {
   process.exit(1);
 }
 const foreman = createForeman({
+  containers,
   engine,
   factory,
   memberFits: team.fits,
@@ -236,6 +246,7 @@ const routes = new Hono()
   .route("/", flowRoutes({ flows }))
   .route("/", autonomyRoutes({ autonomy }))
   .route("/", discoveryRoutes({ discovery }))
+  .route("/", containerRoutes({ containers }))
   .route("/", checkRoutes({ scheduler }))
   .route("/", languageRoutes({ language }))
   .route(
@@ -265,6 +276,11 @@ const server = serve({ fetch: app.fetch, hostname: HOSTNAME, port: env.SZUMWORKS
     .then(() => {
       scheduler.start();
       board.start();
+      /** Before any run goes on: takes away the containers a crash left. Without Docker there are none to take. */
+      return containers.check();
+    })
+    .then((problem) => {
+      if (problem !== null) log.info("Docker is not available", { problem });
       return engine.recover();
     })
     /** Last, so the limits already count the runs the previous server left. */

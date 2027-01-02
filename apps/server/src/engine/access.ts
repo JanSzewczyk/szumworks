@@ -113,6 +113,12 @@ function text(value: unknown): string | null {
  */
 const PUBLISHES = /(^|[\s;&|(`])(gh|git\s+(-\S+\s+([^-\s]\S*\s+)?)*(push|remote|credential))(\s|$)/;
 
+export function publishes(command: string): boolean {
+  return PUBLISHES.test(command);
+}
+
+export const PUBLISHING_REFUSED = "The server pushes the branch and opens the pull request after the user's approval.";
+
 /** Folders a search pattern starts from: everything before its first wildcard. */
 function patternRoot(pattern: string): string {
   const fixed = pattern.split("/");
@@ -162,9 +168,7 @@ export function createAccess(options: AccessOptions) {
   function command(input: Record<string, unknown>): Verdict {
     const line = text(input.command) ?? "";
     if (input.dangerouslyDisableSandbox) return refuse("Commands run only in the sandbox.");
-    return PUBLISHES.test(line)
-      ? refuse("The server pushes the branch and opens the pull request after the user's approval.")
-      : ALLOWED;
+    return publishes(line) ? refuse(PUBLISHING_REFUSED) : ALLOWED;
   }
 
   return function decide(tool: string, input: Record<string, unknown>): Verdict {

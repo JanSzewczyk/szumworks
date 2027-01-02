@@ -14,7 +14,7 @@ import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/s
 import i18next from "i18next";
 
 import type { ProcessRegistry } from "#adapters/processes";
-import { commandEnv, runCommand } from "#catalog/command";
+import { type CommandOptions, type CommandResult, commandEnv, runCommand } from "#catalog/command";
 import { git, resolveBranch } from "#catalog/git";
 import type { CatalogRepository } from "#catalog/repository";
 
@@ -56,12 +56,24 @@ export type StepsOptions = {
   prepared: boolean;
   processes?: ProcessRegistry | undefined;
   wrapper?: ReadonlyArray<string> | undefined;
+  /** Where the commands run instead of this computer, such as in a container. */
+  execute?: ((command: string, options: CommandOptions) => Promise<CommandResult>) | undefined;
   onChange(): void;
 };
 
 /** Runs the steps one after another and writes each result into them. */
 export async function runSteps(steps: Array<GateStep>, options: StepsOptions): Promise<void> {
-  const { commit, env, folder, prepared, processes, signal, timeoutMs = STEP_TIMEOUT_MS, wrapper } = options;
+  const {
+    commit,
+    env,
+    execute = runCommand,
+    folder,
+    prepared,
+    processes,
+    signal,
+    timeoutMs = STEP_TIMEOUT_MS,
+    wrapper
+  } = options;
   for (const [index, current] of steps.entries()) {
     const preparationFailed = prepared && steps[0]?.status === StepStatus.FAILED;
     if (signal.aborted || (index > 0 && preparationFailed)) {
@@ -77,7 +89,7 @@ export async function runSteps(steps: Array<GateStep>, options: StepsOptions): P
       current.output = i18next.t("errors:noFolderInCommit", { commit: commit.slice(0, 7), folder: current.cwd });
       continue;
     }
-    const result = await runCommand(current.command, { cwd, env, processes, signal, timeoutMs, wrapper });
+    const result = await execute(current.command, { cwd, env, processes, signal, timeoutMs, wrapper });
     current.status = result.exitCode === 0 ? StepStatus.PASSED : StepStatus.FAILED;
     current.exitCode = result.exitCode;
     current.durationMs = result.durationMs;
