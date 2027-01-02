@@ -19,7 +19,7 @@ import {
 import type { Project } from "@szumworks/shared/schemas/project";
 import type { Member, Template } from "@szumworks/shared/schemas/team";
 import { MemberRole } from "@szumworks/shared/types/team";
-import { Link, notFound, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import i18next from "i18next";
 import { CircleAlertIcon, PlusIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -94,13 +94,15 @@ function Templates({ templates }: TemplatesProps) {
 
 type TeamPageProps = {
   projectId: string;
+  /** Shown when there is no such project. */
+  fallback: React.ReactNode;
 };
 
 /** Without them a feature cannot be specified and planned. */
 const CREW_ROLES = [MemberRole.ARCHITECT, MemberRole.RESEARCHER] as const;
 
-export function TeamPage({ projectId }: TeamPageProps) {
-  const { t } = useTranslation(["team", "common", "app"]);
+export function TeamPage({ projectId, fallback }: TeamPageProps) {
+  const { t } = useTranslation(["team", "common"]);
   const navigate = useNavigate();
   const projects = useProjects();
   const members = useTeam(projectId);
@@ -116,7 +118,7 @@ export function TeamPage({ projectId }: TeamPageProps) {
   const add = useAddFromTemplates(projectId);
   const serve = useSetService(projectId);
   const project = projects.find((item) => item.id === projectId);
-  if (!project) throw notFound({ data: t("app:noProject") });
+  if (!project) return fallback;
   const problems = members.length > 0 ? coverageProblems(project.modules, members) : [];
 
   const hasCrew = CREW_ROLES.every((role) => members.some((member) => member.settings.role === role));

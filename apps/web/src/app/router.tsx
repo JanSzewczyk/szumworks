@@ -3,6 +3,7 @@ import { type StatisticsFilter, StatisticsFilterSchema } from "@szumworks/shared
 import { CaseSet } from "@szumworks/shared/types/evaluation";
 import type { FetchQueryOptions, QueryKey } from "@tanstack/react-query";
 import { createRootRoute, createRoute, createRouter, notFound, redirect } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 
 import { AppShell } from "~/app/layout/app-shell";
 import { PageError, PageNotFound, PagePending } from "~/app/layout/load-states";
@@ -290,8 +291,9 @@ const teamRoute = createRoute({
 
 const projectTeamRoute = createRoute({
   component: function ProjectTeamRoute() {
+    const { t } = useTranslation("app");
     const { projectId } = projectTeamRoute.useParams();
-    return <TeamPage key={projectId} projectId={projectId} />;
+    return <TeamPage fallback={<PageNotFound data={t("noProject")} />} key={projectId} projectId={projectId} />;
   },
   getParentRoute: () => rootRoute,
   loader: ({ params }) =>
@@ -303,8 +305,6 @@ const projectTeamRoute = createRoute({
       load(factoryQueryOptions()),
       load(runsQueryOptions())
     ]),
-  /** Set on the route, so that a page's own not-found stays inside the shell. */
-  notFoundComponent: PageNotFound,
   path: "/team/$projectId"
 });
 
@@ -329,13 +329,13 @@ const newMemberRoute = createRoute({
 
 const memberRoute = createRoute({
   component: function MemberRoute() {
+    const { t } = useTranslation("app");
     const { projectId, memberId } = memberRoute.useParams();
-    return <MemberPage memberId={memberId} projectId={projectId} />;
+    return <MemberPage fallback={<PageNotFound data={t("noMember")} />} memberId={memberId} projectId={projectId} />;
   },
   getParentRoute: () => rootRoute,
   loader: ({ params }) =>
     Promise.all([loadMemberData(params.projectId), load(teamQueryOptions(params.projectId)), load(runsQueryOptions())]),
-  notFoundComponent: PageNotFound,
   path: "/team/$projectId/$memberId"
 });
 
@@ -355,12 +355,13 @@ const catalogRoute = createRoute({
 
 const templateRoute = createRoute({
   component: function TemplateRoute() {
-    return <TemplatePage templateId={templateRoute.useParams().templateId} />;
+    const { t } = useTranslation("app");
+    const { templateId } = templateRoute.useParams();
+    return <TemplatePage fallback={<PageNotFound data={t("noTemplate")} />} templateId={templateId} />;
   },
   getParentRoute: () => rootRoute,
   loader: () =>
     Promise.all([load(templatesQueryOptions()), load(catalogQueryOptions()), load(memberDefaultsQueryOptions())]),
-  notFoundComponent: PageNotFound,
   path: "/team/templates/$templateId"
 });
 

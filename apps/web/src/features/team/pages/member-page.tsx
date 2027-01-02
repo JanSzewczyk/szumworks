@@ -3,7 +3,7 @@ import type { AgentCatalog } from "@szumworks/shared/schemas/agent-catalog";
 import type { Project } from "@szumworks/shared/schemas/project";
 import type { Limits, Member, MemberInput, Template } from "@szumworks/shared/schemas/team";
 import { MemberRole } from "@szumworks/shared/types/team";
-import { notFound, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { ConfirmButton } from "~/components/ui/confirm-button";
@@ -121,12 +121,13 @@ function MemberEditor({ member, ...data }: PageData & { member: Member }) {
 type MemberPageProps = {
   projectId: string;
   memberId: string;
+  /** Shown when there is no such member. */
+  fallback: React.ReactNode;
 };
 
-export function MemberPage({ projectId, memberId }: MemberPageProps) {
-  const { t } = useTranslation("app");
+export function MemberPage({ projectId, memberId, fallback }: MemberPageProps) {
   const data = useMemberData(projectId);
   const member = useTeam(projectId).find((item) => item.id === memberId);
-  if (!member) throw notFound({ data: t("noMember") });
+  if (!member) return fallback;
   return <MemberEditor key={member.id} member={member} {...data} />;
 }

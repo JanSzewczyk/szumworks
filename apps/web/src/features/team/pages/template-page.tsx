@@ -3,7 +3,7 @@ import type { AgentCatalog } from "@szumworks/shared/schemas/agent-catalog";
 import type { Limits, Template, TemplateInput } from "@szumworks/shared/schemas/team";
 import { catalogFor } from "@szumworks/shared/utils/agent-catalog";
 import { resolveMember } from "@szumworks/shared/utils/member";
-import { notFound, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { Controller, useForm, useFormState } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { ConfirmButton } from "~/components/ui/confirm-button";
@@ -93,14 +93,15 @@ function TemplateEditor({ template, catalog, limits }: TemplateEditorProps) {
 type TemplatePageProps = {
   /** "new" for one that is not there yet. */
   templateId: string;
+  /** Shown when there is no such template. */
+  fallback: React.ReactNode;
 };
 
-export function TemplatePage({ templateId }: TemplatePageProps) {
-  const { t } = useTranslation("app");
+export function TemplatePage({ templateId, fallback }: TemplatePageProps) {
   const templates = useTemplates();
   const catalog = useAgentCatalog();
   const limits = useMemberDefaults();
   const template = templates.find((item) => item.id === templateId) ?? null;
-  if (!template && templateId !== "new") throw notFound({ data: t("noTemplate") });
+  if (!template && templateId !== "new") return fallback;
   return <TemplateEditor catalog={catalog} key={template?.id ?? "new"} limits={limits} template={template} />;
 }
