@@ -15,9 +15,8 @@ import { STATISTICS_PERIODS, type Statistics, type StatisticsFilter } from "@szu
 import { useTranslation } from "react-i18next";
 
 import { SelectField } from "~/components/select-field";
-
-import { RunsContext } from "./counted-runs";
 import { flowName } from "./labels";
+import { RunsContext } from "./runs-context";
 import { STATISTICS_VIEWS, type StatisticsView } from "./statistics-view";
 import { AttentionView, ConfigsView, FixesView, FlowsView, QualityView, ReviewersView, StopsView } from "./views";
 

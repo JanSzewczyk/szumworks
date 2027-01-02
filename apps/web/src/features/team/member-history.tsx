@@ -23,7 +23,8 @@ import { queries, queryClient, unwrap } from "~/api/queries";
 import { restoreVersion } from "~/api/team";
 import { ConfirmButton } from "~/components/confirm-button";
 import { formatPercent, formatUsd } from "~/components/format";
-import { RunList, RunsContext } from "~/features/statistics/counted-runs";
+import { RunList } from "~/features/statistics/counted-runs";
+import { RunsContext } from "~/features/statistics/runs-context";
 
 type VersionsTableProps = {
   versions: Member["versions"];

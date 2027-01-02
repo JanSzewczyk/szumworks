@@ -67,7 +67,8 @@ export function NewEvaluationPage({
   const ready = cases.filter(
     (item) => item.projectId === projectId && item.set === set && item.state === CaseState.READY
   );
-  const chosen = ready.filter((item) => !values.skipped.includes(item.id));
+  const skipped = new Set(values.skipped);
+  const chosen = ready.filter((item) => !skipped.has(item.id));
   const trials = Number(values.trials) || 0;
 
   const start = useMutation({

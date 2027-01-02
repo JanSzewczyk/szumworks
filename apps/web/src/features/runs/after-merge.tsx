@@ -14,6 +14,7 @@ import {
 import type { Outcome, OutcomeInput } from "@szumworks/shared/run";
 import { useMutation } from "@tanstack/react-query";
 import * as React from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import { queries, queryClient, unwrap } from "~/api/queries";
@@ -32,9 +33,14 @@ type AfterMergeFormProps = {
 export function AfterMergeForm({ outcome, pending, onSave }: AfterMergeFormProps) {
   const { t } = useTranslation(["runs", "common"]);
   const id = React.useId();
-  const [hasBug, setHasBug] = React.useState(outcome.bugAt !== null);
-  const [bugNote, setBugNote] = React.useState(outcome.bugNote);
-  const [isReverted, setReverted] = React.useState(outcome.revertedAt !== null);
+  const { control, handleSubmit } = useForm<OutcomeInput>({
+    defaultValues: {
+      bugNote: outcome.bugNote,
+      hasBug: outcome.bugAt !== null,
+      isReverted: outcome.revertedAt !== null
+    }
+  });
+  const hasBug = useWatch({ control, name: "hasBug" });
   const ciVariant = outcome.ci ? CI_VARIANTS[outcome.ci] : "default";
 
   return (
@@ -50,23 +56,47 @@ export function AfterMergeForm({ outcome, pending, onSave }: AfterMergeFormProps
       {outcome.revertCommit ? (
         <p className="wrap-anywhere">{t("after.revertFound", { commit: outcome.revertCommit.slice(0, 7) })}</p>
       ) : null}
-      <Field orientation="horizontal">
-        <Checkbox
-          checked={isReverted}
-          id={`${id}-reverted`}
-          onCheckedChange={(checked) => setReverted(checked === true)}
+      <Controller
+        control={control}
+        name="isReverted"
+        render={({ field }) => (
+          <Field orientation="horizontal">
+            <Checkbox
+              checked={field.value}
+              id={`${id}-reverted`}
+              onCheckedChange={(checked) => field.onChange(checked === true)}
+            />
+            <FieldLabel htmlFor={`${id}-reverted`}>{t("after.revert")}</FieldLabel>
+          </Field>
+        )}
+      />
+      <Controller
+        control={control}
+        name="hasBug"
+        render={({ field }) => (
+          <Field orientation="horizontal">
+            <Checkbox
+              checked={field.value}
+              id={`${id}-bug`}
+              onCheckedChange={(checked) => field.onChange(checked === true)}
+            />
+            <FieldLabel htmlFor={`${id}-bug`}>{t("after.bug")}</FieldLabel>
+          </Field>
+        )}
+      />
+      {hasBug ? (
+        <Controller
+          control={control}
+          name="bugNote"
+          render={({ field }) => (
+            <TextAreaField label={t("after.bugNote")} onValueChange={field.onChange} value={field.value} />
+          )}
         />
-        <FieldLabel htmlFor={`${id}-reverted`}>{t("after.revert")}</FieldLabel>
-      </Field>
-      <Field orientation="horizontal">
-        <Checkbox checked={hasBug} id={`${id}-bug`} onCheckedChange={(checked) => setHasBug(checked === true)} />
-        <FieldLabel htmlFor={`${id}-bug`}>{t("after.bug")}</FieldLabel>
-      </Field>
-      {hasBug ? <TextAreaField label={t("after.bugNote")} onValueChange={setBugNote} value={bugNote} /> : null}
+      ) : null}
       <Button
         className="self-start"
         loading={pending}
-        onClick={() => onSave({ bugNote, hasBug, isReverted })}
+        onClick={() => void handleSubmit((values) => onSave(values))()}
         variant="outline"
       >
         {t("common:save")}
