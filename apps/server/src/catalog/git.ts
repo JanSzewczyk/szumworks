@@ -1,7 +1,11 @@
 import { execFile } from "node:child_process";
+import { rmSync } from "node:fs";
 import { promisify } from "node:util";
+import { getLogger } from "@logtape/logtape";
 import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/lib/service-error";
 import i18next from "i18next";
+
+const log = getLogger(["app", "catalog", "git"]);
 
 const run = promisify(execFile);
 
@@ -74,4 +78,11 @@ export async function resolveBranch(root: string, branch: string): Promise<Resul
     if (!error) return [null, { commit, ref: ref.replace(/^refs\/(remotes|heads)\//, "") }];
   }
   return [new ServiceError(ServiceErrorCode.VALIDATION, i18next.t("errors:noBranch", { branch })), null];
+}
+
+/** Removes a detached worktree; `null` when nothing says any more which repository it belongs to. */
+export async function removeCheckout(repository: string | null, folder: string): Promise<void> {
+  const [error] = repository ? await git(repository, ["worktree", "remove", "--force", folder]) : [null];
+  if (error) log.warn("Remove worktree failed", { error, folder });
+  rmSync(folder, { force: true, recursive: true });
 }

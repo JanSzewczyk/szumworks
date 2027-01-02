@@ -45,7 +45,7 @@ A project sets each line on or off with a level: 0 read and report, 1 prepare a 
 | Flows | `/flows`, `/flows/$flowId`, `/flows/$flowId/edit` | Sees every flow and which ones differ from the built-in; reads a flow as a graph or a list; edits its steps on either of them, restores a version |
 | Projects | `/projects`, `/projects/$projectId` | Adds repositories; sees a project's state, activity, gate and schedule; sets modules, gate commands and lines; switches a project off or removes it |
 | Team | `/team`, `/projects/$projectId/team` | Manages members, templates, the agent catalog |
-| Settings | `/settings` | Language, theme, projects folder, limits, autonomy, containers, profiles, data |
+| Settings | `/settings` | Language, theme, projects folder, limits, autonomy, containers, data |
 
 The interface is Polish or English; it follows the browser until a language is chosen.
 

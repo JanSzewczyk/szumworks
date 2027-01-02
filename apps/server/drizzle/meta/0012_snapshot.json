@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "e548e32a-cb42-421f-97d8-6606bce9fa84",
+  "id": "9a92c2c5-eb08-463a-bf91-0b6b6af6d729",
   "prevId": "db245b3d-429d-4157-bdd7-f3904702d798",
   "tables": {
     "automatic_merges": {
@@ -1305,13 +1305,6 @@
     "member_templates": {
       "name": "member_templates",
       "columns": {
-        "builtin": {
-          "name": "builtin",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "created_at": {
           "name": "created_at",
           "type": "integer",
@@ -1341,15 +1334,7 @@
           "autoincrement": false
         }
       },
-      "indexes": {
-        "member_templates_builtin_unique": {
-          "name": "member_templates_builtin_unique",
-          "columns": [
-            "builtin"
-          ],
-          "isUnique": true
-        }
-      },
+      "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
@@ -1533,6 +1518,14 @@
     "modules": {
       "name": "modules",
       "columns": {
+        "agents": {
+          "name": "agents",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'{}'"
+        },
         "depends_on": {
           "name": "depends_on",
           "type": "text",

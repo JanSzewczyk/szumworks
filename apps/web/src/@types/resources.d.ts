@@ -332,6 +332,7 @@ export default interface Resources {
     "added": "Dodano krok: {{step}}, po kroku: {{before}}.",
     "advice": "Opinia dla Ciebie",
     "afterStep": "Po kroku: {{step}}",
+    "alwaysStays": "Zawsze zostaje",
     "backTo": "Wraca do: {{step}}",
     "blocking": "Może cofnąć zmianę",
     "changed": "Zmieniony",
@@ -476,7 +477,8 @@ export default interface Resources {
       "repair": "Po zastrzeżeniach",
       "repairModule": "Po zastrzeżeniach, w modułach, których dotyczą",
       "together": "Wszyscy naraz"
-    }
+    },
+    "wholeFlow": "Cały przepływ"
   },
   "nav": {
     "dashboard": "Pulpit",
@@ -520,6 +522,7 @@ export default interface Resources {
       "done": "Gotowe",
       "doneRow": "Gotowe: {{name}}",
       "gateAbout": "Przed bramkami modułów",
+      "gateHint": "Uruchamiane w katalogu głównym, przed bramkami modułów.",
       "gateTitle": "Całe repozytorium",
       "goneTitle": "Nie ma już folderu {{folder}}",
       "linesHint": "Zdecyduj, co Szumworks może robić w tym projekcie. Zmienisz to w każdej chwili.",
@@ -847,14 +850,13 @@ export default interface Resources {
       "switchOn": "Włącz projekt"
     },
     "module": {
+      "agents": "Agenci: {{names}}",
       "command": "Polecenie {{number}}, {{name}}",
       "dependsOn": "Zależy od modułów",
       "gate": "Polecenia bramki",
       "gateHint": "Uruchamiane po kolei w folderze modułu.",
-      "implementer": "Według capabilities.yml zadania robi {{name}}.",
       "new": "Nowy moduł",
       "pathHint": "Względem repozytorium, np. apps/api. Kropka to całe repozytorium.",
-      "profile": "Profil",
       "remove": "Usuń moduł {{name}}",
       "technology": "Technologia"
     },
@@ -898,18 +900,20 @@ export default interface Resources {
       "scanning": "Skanuję repozytorium",
       "scanningHint": "Szukam modułów i poleceń bramki.",
       "titles": {
+        "agents": "Inni agenci",
         "commandAdded": "Nowe polecenie",
         "commandChanged": "Inne polecenie",
         "commandMissing": "Polecenie, którego skan nie znalazł",
         "dependsOn": "Inne zależności",
         "env": "Nowa zmienna",
-        "implementer": "Inny wykonawca zadań",
         "moduleAdded": "Nowy moduł",
         "moduleMissing": "Moduł, którego skan nie znalazł",
         "prepareAdded": "Nowe polecenie przygotowania",
         "prepareChanged": "Inne polecenie przygotowania",
         "prepareMissing": "Przygotowanie, którego skan nie znalazł",
-        "profile": "Inny profil",
+        "startAdded": "Nowy start aplikacji",
+        "startChanged": "Inny start aplikacji",
+        "startMissing": "Start aplikacji, którego skan nie znalazł",
         "technology": "Inna technologia"
       },
       "where": {
@@ -917,6 +921,10 @@ export default interface Resources {
         "prepare": "Przygotowanie",
         "repositoryGate": "Całe repozytorium, bramka"
       }
+    },
+    "scan": {
+      "conflicts": "Repozytorium przeczy samo sobie",
+      "noProposal": "Skan nie dał propozycji"
     },
     "state": "Stan",
     "status": {
@@ -1470,17 +1478,6 @@ export default interface Resources {
       "title": "Wartości domyślne członków",
       "turns": "Limit tur"
     },
-    "profiles": {
-      "gate": "Skrypty bramki",
-      "gateHint": "Skrypty do bramki, po jednym w linii. Zamienniki rozdziel znakiem |.",
-      "hint": "Z nich skan proponuje bramkę modułu. Zmiana działa przy następnym skanie.",
-      "invalidTeam": "Popraw zespół: rola to np. developer, tester, reviewer albo qa, potem nazwa i podstawa.",
-      "save": "Zapisz profil",
-      "saved": "Zapisano profil {{name}}",
-      "team": "Domyślny zespół",
-      "teamHint": "Po jednej osobie w linii: rola | nazwa | podstawa.",
-      "title": "Profile technologii"
-    },
     "sources": {
       "counts": "agenci: {{agents}}, skille: {{skills}}",
       "hint": "Repozytoria wtyczek dodane w Claude Code z folderu, ~/.claude i folder .claude każdego projektu.",
@@ -1739,7 +1736,7 @@ export default interface Resources {
     "newTemplate": "Nowy wzorzec",
     "noBase": "Brak podstawy",
     "noModule": "Brak modułu",
-    "noProposal": "Profile modułów nie mają domyślnego zespołu",
+    "noProposal": "Skan nie wybrał agentów dla modułów. Użyj „Skanuj ponownie” na stronie projektu.",
     "noTemplate": "Bez wzorca",
     "none": "Projekt nie ma zespołu",
     "noneHint": "Przyjmij propozycję z technologii modułów albo dodawaj po jednym.",

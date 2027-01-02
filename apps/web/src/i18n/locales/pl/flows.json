@@ -16,6 +16,7 @@
   "addStep": "Dodaj krok",
   "advice": "Opinia dla Ciebie",
   "afterStep": "Po kroku: {{step}}",
+  "alwaysStays": "Zawsze zostaje",
   "backTo": "Wraca do: {{step}}",
   "blocking": "Może cofnąć zmianę",
   "changed": "Zmieniony",
@@ -160,5 +161,6 @@
     "repair": "Po zastrzeżeniach",
     "repairModule": "Po zastrzeżeniach, w modułach, których dotyczą",
     "together": "Wszyscy naraz"
-  }
+  },
+  "wholeFlow": "Cały przepływ"
 }

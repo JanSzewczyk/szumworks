@@ -74,12 +74,11 @@ function addProject(name: string): Project {
         mainBranch: "main",
         modules: [
           {
+            agents: {},
             dependsOn: [],
             gateCommands: [],
-            implementer: null,
             name: "app",
             path: "app",
-            profileId: "react",
             technology: "react"
           }
         ],

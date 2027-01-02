@@ -9,18 +9,15 @@ import {
   ServiceErrorCode
 } from "@szumworks/shared/lib/service-error";
 import type { Service } from "@szumworks/shared/schemas/factory";
-import { type Profile, ProfileListSchema } from "@szumworks/shared/schemas/profile";
 import type { GateRun, GateRunSummary, Project, ProjectInput } from "@szumworks/shared/schemas/project";
 import { FolderState, ProjectStatus, StepStatus } from "@szumworks/shared/types/project";
 import { asc, desc, eq } from "drizzle-orm";
 import i18next from "i18next";
 import { folderLabel, homeRoot } from "#catalog/home-folder";
-import { defaultProfiles } from "#catalog/profiles";
 import type { AppDatabase } from "#db/client";
 import { hasOpenRun } from "#db/open-runs";
-import { gateRuns, modules, projects, runs, settings } from "#db/schema";
+import { gateRuns, modules, projects, runs } from "#db/schema";
 
-const PROFILES_KEY = "technology-profiles";
 const HISTORY_LIMIT = 20;
 
 type ProjectRow = typeof projects.$inferSelect;
@@ -162,23 +159,6 @@ export function createCatalogRepository({ orm }: AppDatabase, home = homedir()) 
       }
     },
 
-    profiles(): Result<Array<Profile>> {
-      try {
-        const row = orm.select().from(settings).where(eq(settings.key, PROFILES_KEY)).get();
-        const stored = row ? ProfileListSchema.parse(row.value) : [];
-        return [
-          null,
-          defaultProfiles().map((profile) => {
-            const saved = stored.find((item) => item.id === profile.id);
-            /** The name belongs to the app, so it follows the language rather than the saved copy. */
-            return saved ? { ...saved, name: profile.name } : profile;
-          })
-        ];
-      } catch (error) {
-        return [toServiceError(error, "Read profiles"), null];
-      }
-    },
-
     remove(id: string): Result<true> {
       try {
         if (hasOpenRun(orm, eq(runs.projectId, id))) {
@@ -193,26 +173,6 @@ export function createCatalogRepository({ orm }: AppDatabase, home = homedir()) 
 
     runningRuns(): Array<GateRun> {
       return orm.select().from(gateRuns).where(eq(gateRuns.status, "running")).all().map(toRun);
-    },
-
-    saveProfile(profile: Profile): Result<Array<Profile>> {
-      if (!defaultProfiles().some((item) => item.id === profile.id)) {
-        return [new ServiceError(ServiceErrorCode.NOT_FOUND, i18next.t("errors:noProfile")), null];
-      }
-      try {
-        const row = orm.select().from(settings).where(eq(settings.key, PROFILES_KEY)).get();
-        const stored = row ? ProfileListSchema.parse(row.value) : [];
-        const value = [...stored.filter((item) => item.id !== profile.id), profile];
-        const updatedAt = new Date();
-        orm
-          .insert(settings)
-          .values({ key: PROFILES_KEY, updatedAt, value })
-          .onConflictDoUpdate({ set: { updatedAt, value }, target: settings.key })
-          .run();
-      } catch (error) {
-        return [toServiceError(error, "Save profile"), null];
-      }
-      return this.profiles();
     },
 
     /** Does nothing for a run whose project was removed while it ran. */

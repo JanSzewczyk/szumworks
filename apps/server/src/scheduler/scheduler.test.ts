@@ -82,12 +82,11 @@ beforeEach(async () => {
         mainBranch: "main",
         modules: [
           {
+            agents: {},
             dependsOn: [],
             gateCommands: [],
-            implementer: null,
             name: "app",
             path: ".",
-            profileId: "typescript",
             technology: "TypeScript"
           }
         ],

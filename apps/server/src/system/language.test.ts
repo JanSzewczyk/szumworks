@@ -104,10 +104,8 @@ test("what the server writes follows the chosen language", async () => {
   const repository = createCatalogRepository(storage.database);
 
   const [error] = repository.find("missing");
-  const [, profiles] = repository.profiles();
 
   expect(error?.message).toBe("There is no such project");
-  expect(profiles?.find((profile) => profile.id === "other")?.name).toBe("Other");
 });
 
 test("an unknown language is refused and changes nothing", async () => {
