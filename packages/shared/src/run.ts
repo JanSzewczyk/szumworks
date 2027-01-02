@@ -1,10 +1,12 @@
+import { HoldReason } from "@szumworks/shared/factory";
 import { GateStepSchema, LineKind } from "@szumworks/shared/project";
+import { RoutineKind } from "@szumworks/shared/routine";
 import { MemberModel, MemberRole } from "@szumworks/shared/team";
 import i18next from "i18next";
 import { z } from "zod";
 
-/** Which steps a run goes through. Stage 5 adds the flow of a feature. */
-export const RunFlow = { TASK: "task" } as const;
+/** Which steps a run goes through: a task of the board, or one of the routines. Stage 5 adds the flow of a feature. */
+export const RunFlow = { ...RoutineKind, TASK: "task" } as const;
 
 export type RunFlow = (typeof RunFlow)[keyof typeof RunFlow];
 
@@ -16,14 +18,15 @@ export const RunStepKind = {
   GATE: "gate",
   PREPARE: "prepare",
   PUBLISH: "publish",
+  /** A routine that changes nothing: what was found, and the cards made from it. */
+  REPORT: "report",
   REVIEW: "review",
   TESTS: "tests"
 } as const;
 
 export type RunStepKind = (typeof RunStepKind)[keyof typeof RunStepKind];
 
-/** The steps in the order a run meets them. Biome sorts the keys above. */
-export const RUN_STEPS: ReadonlyArray<RunStepKind> = [
+const TASK_STEPS: ReadonlyArray<RunStepKind> = [
   RunStepKind.PREPARE,
   RunStepKind.BASELINE,
   RunStepKind.BUILD,
@@ -35,8 +38,21 @@ export const RUN_STEPS: ReadonlyArray<RunStepKind> = [
   RunStepKind.PUBLISH
 ];
 
-/** Rounds of fixes the factory does by itself before it asks the user. */
-export const MAX_FIX_ROUNDS = 2;
+/** The steps of each flow in the order a run meets them. */
+export const FLOW_STEPS: Record<RunFlow, ReadonlyArray<RunStepKind>> = {
+  [RunFlow.COVERAGE]: [RunStepKind.PREPARE, RunStepKind.REPORT],
+  [RunFlow.DEAD_CODE]: [RunStepKind.PREPARE, RunStepKind.REPORT],
+  /** New versions are proved by the project's own checks; there is no new behaviour to write tests for. */
+  [RunFlow.DEPENDENCIES]: TASK_STEPS.filter((kind) => kind !== RunStepKind.TESTS),
+  [RunFlow.REPOSITORY]: [RunStepKind.REPORT],
+  [RunFlow.TASK]: TASK_STEPS,
+  [RunFlow.TRIAGE]: [RunStepKind.REPORT]
+};
+
+/** Whether a run of this flow ends with a change for the user to approve. */
+export function makesChange(flow: RunFlow): boolean {
+  return FLOW_STEPS[flow].includes(RunStepKind.DECISION);
+}
 
 export const RunStatus = {
   BLOCKED: "blocked",
@@ -46,6 +62,8 @@ export const RunStatus = {
   MERGED: "merged",
   /** The pull request is open and waits for CI and for the user. */
   PUBLISHED: "published",
+  /** A routine that ended with a report and no change. */
+  REPORTED: "reported",
   RUNNING: "running",
   STOPPED: "stopped",
   WAITING_ANSWER: "waiting-answer",
@@ -53,12 +71,14 @@ export const RunStatus = {
   /** GitHub does not answer; publishing is tried again. */
   WAITING_GITHUB: "waiting-github",
   /** The Claude subscription's limit is used up until `resumeAt`. */
-  WAITING_LIMIT: "waiting-limit"
+  WAITING_LIMIT: "waiting-limit",
+  /** A limit of the factory leaves no room for it now; it goes on by itself when there is. */
+  WAITING_SLOT: "waiting-slot"
 } as const;
 
 export type RunStatus = (typeof RunStatus)[keyof typeof RunStatus];
 
-const FINISHED = new Set<RunStatus>([RunStatus.MERGED, RunStatus.DISCARDED, RunStatus.CLOSED]);
+const FINISHED = new Set<RunStatus>([RunStatus.MERGED, RunStatus.DISCARDED, RunStatus.CLOSED, RunStatus.REPORTED]);
 
 /** An open run holds its task, its worktree and its branch. */
 export function isRunOpen(status: RunStatus): boolean {
@@ -84,6 +104,7 @@ export const FailureCode = {
   AGENT_FAILED: "agent-failed",
   BASELINE_RED: "baseline-red",
   COST_LIMIT: "cost-limit",
+  GITHUB_FAILED: "github-failed",
   INTERNAL: "internal",
   INVALID_RESULT: "invalid-result",
   NO_CHANGES: "no-changes",
@@ -251,6 +272,8 @@ export const RunTaskSchema = z.object({
   description: z.string(),
   line: z.enum(LineKind),
   localOnly: z.boolean(),
+  /** The member the task or the routine names. Runs made before stage 4 have none. */
+  memberId: z.string().nullable().default(null),
   title: z.string()
 });
 
@@ -303,10 +326,18 @@ export type RunSummary = z.infer<typeof RunSummarySchema>;
 
 export const RunListSchema = z.array(RunSummarySchema);
 
+/** A card a routine made, which the user may have removed since. */
+export const RunCardSchema = z.object({ exists: z.boolean(), taskId: z.string(), title: z.string() });
+
+export type RunCard = z.infer<typeof RunCardSchema>;
+
 export const RunDetailsSchema = z.object({
   /** Whether the last gate is green on the last commit, without which nothing is published. */
   canApprove: z.boolean(),
+  cards: z.array(RunCardSchema),
   decisions: z.array(RunDecisionSchema),
+  /** What a run that waits for room waits for. */
+  hold: z.enum(HoldReason).nullable(),
   notes: z.array(ReviewNoteSchema),
   questions: z.array(RunQuestionSchema),
   /** `null` when the project has no GitHub repository to publish to. */

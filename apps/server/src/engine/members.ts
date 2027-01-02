@@ -4,14 +4,7 @@ import { type AgentCatalog, CatalogSource, catalogFor } from "@szumworks/shared/
 import type { Project } from "@szumworks/shared/project";
 import type { ConfigVersion } from "@szumworks/shared/run";
 import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
-import {
-  BaseKind,
-  effectivePermissions,
-  inScope,
-  type Member,
-  MemberRole,
-  type Permission
-} from "@szumworks/shared/team";
+import { BaseKind, effectivePermissions, inScope, type Member, MemberRole, Permission } from "@szumworks/shared/team";
 import i18next from "i18next";
 import { readHeader } from "#catalog/agents";
 import { type Plugin, resolvePlugins } from "#catalog/plugins";
@@ -54,7 +47,13 @@ export type TeamSources = {
   catalog: AgentCatalog;
   claudeDir: string;
   sdk: string;
+  /** The member the task or the routine names, or `null` for the one responsible for the modules. */
+  memberId: string | null;
+  /** A routine looks after the whole project, so a member of some of its modules will do when nobody has them all. */
+  isRoutine?: boolean;
 };
+
+const REPORTING = new Set<Permission>([Permission.READ, Permission.RUN_COMMANDS, Permission.ADD_CARDS]);
 
 function invalid(message: string): ServiceError {
   return new ServiceError(ServiceErrorCode.VALIDATION, message);
@@ -72,6 +71,25 @@ function pick(members: Array<Member>, role: MemberRole, paths: Array<string>): M
     fitting[0] ??
     null
   );
+}
+
+/** Who does the work: the member that was named, and no one else in its place, or the one the team's roles give. */
+function choose(
+  { isRoutine = false, members, memberId }: TeamSources,
+  roles: ReadonlyArray<MemberRole>,
+  paths: Array<string>
+): Result<Member | null> {
+  if (memberId === null) {
+    const found = roles.map((role) => pick(members, role, paths)).find((member) => member !== null);
+    if (found || !isRoutine) return [null, found ?? null];
+    return [null, roles.map((role) => pick(members, role, [])).find((member) => member !== null) ?? null];
+  }
+  const named = members.find((member) => member.id === memberId);
+  const fits = named?.enabled && roles.includes(named.settings.role);
+  const covers = isRoutine || paths.every((modulePath) => named && inScope(named.scope, modulePath));
+  return named && fits && covers
+    ? [null, named]
+    : [invalid(i18next.t("errors:namedMemberCannot", { member: named?.settings.name ?? memberId })), null];
 }
 
 function skillNames(value: unknown): Array<string> {
@@ -138,6 +156,37 @@ function toWorker(member: Member, { catalog, claudeDir, project }: TeamSources):
   ];
 }
 
+/** Gives a member one more skill for the time of a routine. */
+export function withSkill(worker: Worker, skill: string, claudeDir: string): Result<Worker> {
+  const [pluginName = "", name = ""] = skill.split(":");
+  const { missing, plugins } = resolvePlugins(claudeDir, [pluginName]);
+  if (missing.length > 0) {
+    return [invalid(i18next.t("errors:pluginsMissing", { member: worker.name, plugins: missing.join(", ") })), null];
+  }
+  const folder = plugins.find((plugin) => plugin.name === pluginName)?.folder ?? "";
+  if (!existsSync(path.join(folder, "skills", name, "SKILL.md"))) {
+    return [invalid(i18next.t("errors:baseMissing", { member: worker.name, ref: skill })), null];
+  }
+  return [
+    null,
+    {
+      ...worker,
+      plugins: uniquePlugins([...worker.plugins, ...plugins]),
+      readable: [...new Set([...worker.readable, ...plugins.map((plugin) => plugin.folder)])],
+      skills: [...new Set([...worker.skills, skill])]
+    }
+  ];
+}
+
+function uniquePlugins(plugins: ReadonlyArray<Plugin>): Array<Plugin> {
+  return [...new Map(plugins.map((plugin) => [plugin.name, plugin])).values()];
+}
+
+/** Of a routine the server does by itself. */
+export function emptyConfig(sdk: string): ConfigVersion {
+  return configOf([], [], sdk);
+}
+
 function configOf(workers: Array<Worker>, plugins: Array<Plugin>, sdk: string): ConfigVersion {
   return {
     members: workers.map((worker) => ({
@@ -157,24 +206,53 @@ function configOf(workers: Array<Worker>, plugins: Array<Plugin>, sdk: string): 
   };
 }
 
-/** Who works on a module now. Names what is missing, so a run never starts without it. */
-export function resolveTeam(sources: TeamSources): Result<Team> {
+/**
+ * Who works on a module now. Names what is missing, so a run never starts without it. `skill` is the one a routine
+ * gives its developer.
+ */
+export function resolveTeam(sources: TeamSources, skill?: string): Result<Team> {
   const { members, modulePath, project, sdk } = sources;
   const paths = modulePath === null ? project.modules.map((module) => module.path) : [modulePath];
-  const developerMember = pick(members, MemberRole.DEVELOPER, paths);
+  const [developerChoiceError, developerMember] = choose(sources, [MemberRole.DEVELOPER], paths);
+  if (developerChoiceError) return [developerChoiceError, null];
   if (!developerMember) return [invalid(i18next.t("errors:noDeveloper")), null];
-  const reviewerMember = pick(members, MemberRole.REVIEWER, paths);
+  const reviewerMember =
+    pick(members, MemberRole.REVIEWER, paths) ?? (sources.isRoutine ? pick(members, MemberRole.REVIEWER, []) : null);
   if (!reviewerMember) return [invalid(i18next.t("errors:noReviewer")), null];
   const testerMember = pick(members, MemberRole.TESTER, paths);
 
-  const [developerError, developer] = toWorker(developerMember, sources);
+  const [developerError, known] = toWorker(developerMember, sources);
   if (developerError) return [developerError, null];
+  const [skillError, developer] =
+    skill && known.command === null ? withSkill(known, skill, sources.claudeDir) : [null, known];
+  if (skillError) return [skillError, null];
   const [reviewerError, reviewer] = toWorker(reviewerMember, sources);
   if (reviewerError) return [reviewerError, null];
   const [testerError, tester] = testerMember ? toWorker(testerMember, sources) : [null, null];
   if (testerError) return [testerError, null];
 
   const workers = [developer, ...(tester ? [tester] : []), reviewer];
-  const plugins = [...new Map(workers.flatMap((worker) => worker.plugins).map((item) => [item.name, item])).values()];
+  const plugins = uniquePlugins(workers.flatMap((worker) => worker.plugins));
   return [null, { config: configOf(workers, plugins, sdk), developer, plugins, reviewer, tester }];
+}
+
+export type Reporter = { worker: Worker; plugins: Array<Plugin>; config: ConfigVersion };
+
+/** The one member who looks into something and reports. It never has more than reading and running commands. */
+export function resolveReporter(
+  sources: TeamSources,
+  roles: ReadonlyArray<MemberRole>,
+  skill?: string
+): Result<Reporter> {
+  const paths = sources.project.modules.map((module) => module.path);
+  const [choiceError, member] = choose({ ...sources, isRoutine: true }, roles, paths);
+  if (choiceError) return [choiceError, null];
+  if (!member) return [invalid(i18next.t("errors:noRoutineMember")), null];
+  const [workerError, known] = toWorker(member, sources);
+  if (workerError) return [workerError, null];
+  if (known.command !== null) return [invalid(i18next.t("errors:routineNeedsModel", { member: known.name })), null];
+  const [skillError, skilled] = skill ? withSkill(known, skill, sources.claudeDir) : [null, known];
+  if (skillError) return [skillError, null];
+  const worker = { ...skilled, permissions: skilled.permissions.filter((item) => REPORTING.has(item)) };
+  return [null, { config: configOf([worker], worker.plugins, sources.sdk), plugins: worker.plugins, worker }];
 }

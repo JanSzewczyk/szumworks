@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import path from "node:path";
+import type { Service } from "@szumworks/shared/factory";
 import { type Profile, ProfileListSchema } from "@szumworks/shared/profile";
 import { FolderState, type GateRun, type Project, type ProjectInput, ProjectStatus } from "@szumworks/shared/project";
 import { categorizeServiceError, type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
@@ -188,6 +189,24 @@ export function createCatalogRepository({ orm }: AppDatabase) {
       const exists = orm.select({ id: projects.id }).from(projects).where(eq(projects.id, run.projectId)).get();
       if (!exists) return;
       orm.insert(gateRuns).values(values).onConflictDoUpdate({ set: values, target: gateRuns.id }).run();
+    },
+
+    /** The switches of a project alone, so they can be changed without its whole form. */
+    serve(id: string, { enabled, lines }: Service): Result<Project> {
+      const [error, current] = find(id);
+      if (error) return [error, null];
+      const { discovery, features, maintenance } = current.lines;
+      const merged = {
+        discovery: { ...discovery, enabled: lines.discovery },
+        features: { ...features, enabled: lines.features },
+        maintenance: { ...maintenance, enabled: lines.maintenance }
+      };
+      try {
+        orm.update(projects).set({ enabled, lines: merged, updatedAt: new Date() }).where(eq(projects.id, id)).run();
+      } catch (updateError) {
+        return [toServiceError(updateError, "Update project"), null];
+      }
+      return find(id);
     },
 
     /** Keeps the status when the gate was edited while it ran: the result is about the old one. */

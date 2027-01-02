@@ -7,7 +7,7 @@ import i18next from "i18next";
 
 import type { AppDatabase } from "#db/client";
 import { hasOpenRun } from "#db/open-runs";
-import { modules, projects, runs, tasks } from "#db/schema";
+import { members, modules, projects, runs, tasks } from "#db/schema";
 
 type TaskRow = typeof tasks.$inferSelect;
 
@@ -54,7 +54,17 @@ export function createTaskRepository(
     }
     const project = orm.select({ id: projects.id }).from(projects).where(eq(projects.id, input.projectId)).get();
     if (!project) return new ServiceError(ServiceErrorCode.NOT_FOUND, i18next.t("errors:noProject"));
+    if (input.memberId !== null) {
+      const ofProject = and(eq(members.id, input.memberId), eq(members.projectId, input.projectId));
+      if (!orm.select({ id: members.id }).from(members).where(ofProject).get()) {
+        return new ServiceError(ServiceErrorCode.NOT_FOUND, i18next.t("errors:noMember"));
+      }
+    }
     return moduleRefusal(input, current);
+  }
+
+  function hasRun(id: string): boolean {
+    return hasOpenRun(orm, eq(runs.taskId, id));
   }
 
   /** A security finding is never public, whatever the request says. */
@@ -62,7 +72,7 @@ export function createTaskRepository(
     return checkKind === CheckKind.SECURITY || input.localOnly;
   }
 
-  function insert(input: TaskInput, checkKind: CheckKind | null): Result<Task> {
+  function insert(input: TaskInput, checkKind: CheckKind | null, id: string = randomUUID()): Result<Task> {
     try {
       const refused = refusal(input);
       if (refused) return [refused, null];
@@ -71,7 +81,7 @@ export function createTaskRepository(
         ...input,
         checkKind,
         createdAt: time,
-        id: randomUUID(),
+        id,
         localOnly: localOnly(input, checkKind),
         updatedAt: time
       };
@@ -84,9 +94,18 @@ export function createTaskRepository(
   }
 
   return {
-    create: (input: TaskInput): Result<Task> => insert(input, null),
+    /** `id` when a run has been promised the card before it exists. */
+    create: (input: TaskInput, id?: string): Result<Task> => insert(input, null, id),
 
     createFromCheck: (input: TaskInput, checkKind: CheckKind): Result<Task> => insert(input, checkKind),
+
+    find(id: string): Task | null {
+      const found = row(id);
+      return found ? toTask(found) : null;
+    },
+
+    /** Whether an open run holds the task, so its column follows the run. */
+    hasRun,
 
     list(): Result<Array<Task>> {
       try {
@@ -122,7 +141,7 @@ export function createTaskRepository(
 
     remove(id: string): Result<true> {
       try {
-        if (hasOpenRun(orm, eq(runs.taskId, id))) {
+        if (hasRun(id)) {
           return [new ServiceError(ServiceErrorCode.ALREADY_EXISTS, i18next.t("errors:taskHasRun")), null];
         }
         const { changes } = orm.delete(tasks).where(eq(tasks.id, id)).run();
@@ -139,6 +158,9 @@ export function createTaskRepository(
         if (!current) return [notFound(), null];
         const refused = refusal(input, current);
         if (refused) return [refused, null];
+        if ((input.state !== current.state || input.projectId !== current.projectId) && hasRun(id)) {
+          return [new ServiceError(ServiceErrorCode.ALREADY_EXISTS, i18next.t("errors:taskFollowsRun")), null];
+        }
         if (current.checkKind && input.projectId !== current.projectId) {
           return [new ServiceError(ServiceErrorCode.VALIDATION, i18next.t("errors:guardTaskProject")), null];
         }

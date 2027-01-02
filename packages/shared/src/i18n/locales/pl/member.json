@@ -3,5 +3,9 @@
   "limits": "Limity muszą być dodatnimi liczbami, a tury i minuty całkowitymi",
   "name": "Podaj nazwę",
   "permissions": "Można odebrać tylko uprawnienia, które daje rola",
-  "pickBase": "Wskaż podstawę"
+  "pickBase": "Wskaż podstawę",
+  "triage": {
+    "description": "Czyta zgłoszenia z GitHuba i wyniki kontroli, szuka przyczyny w kodzie i proponuje zadania z kryteriami. Niczego nie zmienia.",
+    "name": "Selekcjoner zgłoszeń"
+  }
 }

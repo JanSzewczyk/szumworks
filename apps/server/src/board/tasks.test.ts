@@ -56,6 +56,7 @@ beforeEach(async () => {
     description: "",
     line: "features",
     localOnly: false,
+    memberId: null,
     modulePaths: [],
     priority: "medium",
     projectId: project.id,

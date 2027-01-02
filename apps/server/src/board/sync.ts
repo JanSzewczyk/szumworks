@@ -91,10 +91,24 @@ function remoteValues(item: RemoteItem, base: CardSnapshot, wasClosed: boolean):
   };
 }
 
-type Pulled = { input: TaskInput; taken: Array<CardField>; refused: Array<{ field: CardField; reason: string }> };
+type Pulled = {
+  input: TaskInput;
+  taken: Array<CardField>;
+  refused: Array<{ field: CardField; reason: string }>;
+  /** A ready task whose text was changed on GitHub goes back to Ideas. */
+  isUnseen: boolean;
+};
+
+type PullContext = {
+  projects: Array<Project>;
+  /** The task's column and project follow its open run. */
+  hasRun: boolean;
+  /** Anyone who wrote the issue can change its text. */
+  isIssue: boolean;
+};
 
 /** Puts the card's changes on a task, by the same rules as a change made in the app. */
-function pulled(task: Task, changes: Partial<CardValues>, projects: Array<Project>): Pulled {
+function pulled(task: Task, changes: Partial<CardValues>, { hasRun, isIssue, projects }: PullContext): Pulled {
   const { checkKind, createdAt, id, updatedAt, ...before } = task;
   const input: TaskInput = { ...before };
   const refused: Pulled["refused"] = [];
@@ -119,11 +133,13 @@ function pulled(task: Task, changes: Partial<CardValues>, projects: Array<Projec
     const name = changes.project.trim().toLowerCase();
     const project = projects.find((item) => item.name.toLowerCase() === name);
     if (!project) refuse("project", i18next.t("boardSync:reasons.noProject"));
+    else if (hasRun && project.id !== task.projectId) refuse("project", i18next.t("boardSync:reasons.followsRun"));
     else if (checkKind && project.id !== task.projectId)
       refuse("project", i18next.t("boardSync:reasons.guardTaskStays"));
     else if (project.id !== task.projectId) {
       input.projectId = project.id;
       input.modulePaths = [];
+      input.memberId = null;
     }
   }
   if (changes.modules !== undefined) {
@@ -138,9 +154,14 @@ function pulled(task: Task, changes: Partial<CardValues>, projects: Array<Projec
   }
   if (changes.state !== undefined) {
     const state = keyOf(BOARD_STATES, changes.state);
-    if (state) input.state = state;
-    else refuse("state", i18next.t("boardSync:reasons.unknownColumn"));
+    if (!state) refuse("state", i18next.t("boardSync:reasons.unknownColumn"));
+    else if (hasRun && state !== before.state) refuse("state", i18next.t("boardSync:reasons.followsRun"));
+    else input.state = state;
   }
+  /** What the foreman takes is what the user saw when they called it ready, not what its author wrote since. */
+  const hasNewText = TEXT_FIELDS.some((field) => changes[field] !== undefined);
+  const isUnseen = isIssue && hasNewText && !hasRun && input.state === TaskState.READY;
+  if (isUnseen) input.state = TaskState.IDEA;
   if (missingCriteria(input) && input.state !== before.state) {
     input.state = before.state;
     refuse("state", i18next.t("boardSync:reasons.criteriaToStart"));
@@ -152,7 +173,7 @@ function pulled(task: Task, changes: Partial<CardValues>, projects: Array<Projec
 
   const no = new Set(refused.map((item) => item.field));
   const taken = (Object.keys(changes) as Array<CardField>).filter((field) => !no.has(field));
-  return { input, refused, taken };
+  return { input, isUnseen, refused, taken };
 }
 
 export type BoardSync = ReturnType<typeof createBoardSync>;
@@ -231,7 +252,11 @@ export function createBoardSync(options: {
     let current = task;
 
     if (Object.keys(pull).length > 0) {
-      const { input, refused, taken } = pulled(task, pull, projects);
+      const { input, isUnseen, refused, taken } = pulled(task, pull, {
+        hasRun: tasks.hasRun(task.id),
+        isIssue: item.content.kind === "issue",
+        projects
+      });
       /** With nothing to take over, saving would only announce a change that did not happen. */
       const [error, updated] = taken.length > 0 ? tasks.update(task.id, input) : [null, task];
       if (error) note(task.id, i18next.t("boardSync:changeRefused", { reason: error.message }));
@@ -248,6 +273,7 @@ export function createBoardSync(options: {
             note(task.id, change);
           }
         }
+        if (isUnseen) note(task.id, i18next.t("boardSync:textUnseen"));
         for (const { field, reason } of refused) {
           note(task.id, i18next.t("boardSync:fieldRefused", { field: i18next.t(`boardSync:fields.${field}`), reason }));
         }
@@ -381,6 +407,7 @@ export function createBoardSync(options: {
         description: remote.description ?? "",
         line: keyOf(BOARD_LINES, item.fields.line ?? undefined) ?? "maintenance",
         localOnly: false,
+        memberId: null,
         modulePaths: project.modules.filter((m) => modules.includes(m.name.toLowerCase())).map((m) => m.path),
         priority: keyOf(BOARD_PRIORITIES, item.fields.priority ?? undefined) ?? "medium",
         projectId: project.id,
@@ -388,9 +415,12 @@ export function createBoardSync(options: {
         title: item.content.title.trim()
       };
       const held = missingCriteria(input);
-      const task = check(tasks.create(held ? { ...input, state: TaskState.IDEA } : input));
+      /** Its author may have changed the text after the card was called ready. */
+      const isUnseen = item.content.kind === "issue" && input.state === TaskState.READY;
+      const task = check(tasks.create(held || isUnseen ? { ...input, state: TaskState.IDEA } : input));
       note(task.id, i18next.t("boardSync:addedOnGithub"));
       if (held) note(task.id, i18next.t("boardSync:backToIdeas"));
+      else if (isUnseen) note(task.id, i18next.t("boardSync:textUnseen"));
       const ids = { contentId: item.content.id, itemId: item.id, taskId: task.id };
       const card = { ...ids, closed: isClosed(item.content), issueUrl: null, snapshot: remote };
       /** Saved first: a refusal further on must not import the card a second time. */

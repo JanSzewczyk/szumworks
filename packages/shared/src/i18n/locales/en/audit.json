@@ -1,0 +1,26 @@
+{
+  "allGood": "The repository's settings are fine.",
+  "areas": {
+    "alerts": "dependency alerts",
+    "branch": "rules of the main branch",
+    "scanning": "code scanning",
+    "secrets": "secret scanning",
+    "workflows": "workflow permissions"
+  },
+  "branchesStay": "Branches stay after a merge. Turn on “Automatically delete head branches”.",
+  "branchUnprotected": "The branch {{branch}} has no rules: it can be deleted, overwritten and merged into without CI.",
+  "forcePush": "The history of {{branch}} can be overwritten (force push).",
+  "found": "The settings of {{slug}} were compared with the recommended ones. Below is what is worth changing; nothing was changed.",
+  "manyMergeWays": "Several ways of merging are on. One keeps the history even.",
+  "noCodeScanning": "Code scanning is not on.",
+  "noDependencyAlerts": "Dependabot alerts about vulnerable dependencies are off.",
+  "noPrivateReports": "Vulnerabilities cannot be reported privately.",
+  "noPullRequest": "The branch {{branch}} can be written to without a pull request.",
+  "noPushProtection": "A push with a secret in it is not stopped (push protection).",
+  "noRequiredChecks": "No CI is required before merging into {{branch}}.",
+  "noSecretScanning": "Secret scanning is off.",
+  "noSecurityUpdates": "Dependabot does not open pull requests with security fixes.",
+  "unreadable": "These could not be read: {{areas}}. Usually a permission or a GitHub plan is missing.",
+  "workflowsApprove": "A workflow can approve pull requests.",
+  "workflowsWrite": "The workflow token can write to the repository by default. Make it read-only."
+}

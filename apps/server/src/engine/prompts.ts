@@ -9,6 +9,7 @@ import type { Worker } from "#engine/members";
 /** The instructions below are part of what a run was made with, so a change of them is a new configuration. */
 export const PROMPTS_DIGEST = createHash("sha256")
   .update(readFileSync(import.meta.filename))
+  .update(readFileSync(new URL("./routine-prompts.ts", import.meta.url)))
   .digest("hex")
   .slice(0, 16);
 
@@ -30,7 +31,12 @@ const DUTIES: Partial<Record<MemberRole, string>> = {
     "You are the reviewer, independent of the developer. You judge the change against the acceptance criteria and the project's rules, and you change nothing."
 };
 
+/** In a routine that only reports, whatever the member does otherwise. */
+const REPORT_DUTY =
+  "You look after the project at regular intervals. In this step you examine it, report and propose tasks, and you change nothing.";
+
 export type PromptContext = {
+  isReport: boolean;
   project: Project;
   /** Folders the run may change, relative to the repository. */
   folders: ReadonlyArray<string>;
@@ -52,13 +58,13 @@ function gateList(project: Project): string {
 }
 
 /** What stands in the place of a session's system prompt. The member's own text comes first, the run's rules last. */
-export function instructionsFor(worker: Who, { project, folders, rules, language }: PromptContext): string {
+export function instructionsFor(worker: Who, { isReport, project, folders, rules, language }: PromptContext): string {
   const variables = Object.entries(shareableEnv(project.env)).map(([name, value]) => `- ${name}=${value}`);
-  const isReviewer = worker.role === MemberRole.REVIEWER;
+  const isReadOnly = isReport || worker.role === MemberRole.REVIEWER;
   const scope = folders.includes(".") ? "the whole repository" : folders.map((folder) => `\`${folder}\``).join(", ");
   return [
     `You are ${worker.name}, working on the project ${project.name} in one step of an automated run.`,
-    DUTIES[worker.role] ?? "",
+    isReport ? REPORT_DUTY : (DUTIES[worker.role] ?? ""),
     worker.description,
     ...part("How you work", worker.basePrompt),
     ...part("The project's own rules", rules),
@@ -69,7 +75,7 @@ export function instructionsFor(worker: Who, { project, folders, rules, language
       `These rules come before everything above.
 
 - Nobody is watching the session. Do not wait for a confirmation. When you cannot go on without a decision that only the user can make, finish with the status \`question\` and one question; you will continue with the answer. Decide everything else yourself and say what you chose in \`notes\`.
-- You work in a separate checkout of the repository. ${isReviewer ? "You change no files." : `You may change files only in ${scope}.`} Changes elsewhere are taken back.
+- You work in a separate checkout of the repository. ${isReadOnly ? "You change no files." : `You may change files only in ${scope}.`} Changes elsewhere are taken back.
 - CI workflows, \`.env\` files, \`.claude\` and git's own data are protected from everyone.
 - Do not commit, push or open a pull request. The server saves your changes and publishes them after the user's approval.
 - Dependencies are already installed. Commands run in a sandbox: outside the checkout nothing can be written, and only package registries can be reached, not GitHub or local ports.
@@ -82,7 +88,7 @@ export function instructionsFor(worker: Who, { project, folders, rules, language
     .join("\n\n");
 }
 
-function taskText(task: RunTask): string {
+export function taskText(task: RunTask): string {
   return [
     `# ${task.title}`,
     ...(task.description ? [task.description] : []),
@@ -90,7 +96,7 @@ function taskText(task: RunTask): string {
   ].join("\n\n");
 }
 
-function answersText(questions: ReadonlyArray<RunQuestion>): Array<string> {
+export function answersText(questions: ReadonlyArray<RunQuestion>): Array<string> {
   const answered = questions.filter((item) => item.answer !== null);
   return part(
     "Decisions the user has already made",

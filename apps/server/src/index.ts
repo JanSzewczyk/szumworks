@@ -24,6 +24,10 @@ import { createEngine } from "#engine/engine";
 import { createRunRepository } from "#engine/repository";
 import { runRoutes } from "#engine/routes";
 import { env } from "#env";
+import { createForeman } from "#foreman/foreman";
+import { createRoutineRepository } from "#foreman/repository";
+import { factoryRoutes } from "#foreman/routes";
+import { createFactorySettings } from "#foreman/settings";
 import { createApp } from "#http/app";
 import { browserLanguage } from "#http/browser-language";
 import { configureLogging } from "#lib/logging";
@@ -91,20 +95,34 @@ board = createBoardSync({
   title: env.SZUMWORKS_BOARD_TITLE
 });
 const runs = createRunRepository(storage.database);
+const factory = createFactorySettings(storage.database);
+const routines = createRoutineRepository(storage.database, { tasks });
 const engine = createEngine({
   agents: createClaudeAgent({ processes }),
   catalog: agentCatalog,
   claudeDir: env.SZUMWORKS_CLAUDE_DIR,
   codeHost: createCodeHost({ gh }),
   dataDir: env.SZUMWORKS_HOME,
+  factory,
+  gh,
   port: env.SZUMWORKS_PORT,
   processes,
   projects: repository,
+  routines,
   runs,
   tasks,
   team,
   transcriptsDir: storage.transcriptsDir,
   worktreesDir: storage.worktreesDir
+});
+const foreman = createForeman({
+  engine,
+  factory,
+  memberFits: team.fits,
+  projects: repository,
+  routines,
+  runs,
+  tasks
 });
 const scheduler = createScheduler({
   catalogFingerprint,
@@ -135,6 +153,7 @@ const routes = new Hono()
   .route("/", teamRoutes({ catalog: agentCatalog, repository, team }))
   .route("/", taskRoutes({ board, tasks }))
   .route("/", runRoutes({ engine, runs }))
+  .route("/", factoryRoutes({ foreman }))
   .route("/", checkRoutes({ scheduler }))
   .route("/", languageRoutes({ language }))
   .route(
@@ -166,6 +185,8 @@ const server = serve({ fetch: app.fetch, hostname: HOSTNAME, port: env.SZUMWORKS
       board.start();
       return engine.recover();
     })
+    /** Last, so the limits already count the runs the previous server left. */
+    .then(() => foreman.start())
     .catch((recoverError: unknown) => log.error("Recover runs failed", { error: recoverError }));
 });
 
@@ -180,7 +201,9 @@ const closeStorage = storage.close;
 async function shutdown(): Promise<void> {
   scheduler.stop();
   board?.stop();
+  foreman.stop();
   await Promise.all([gate.stop(), engine.close()]);
+  await foreman.idle();
   await scheduler.idle();
   await board?.idle();
   closeStorage();

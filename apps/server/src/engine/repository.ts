@@ -9,7 +9,7 @@ import {
   type Run,
   type RunDecision,
   type RunEvent,
-  RunFlow,
+  type RunFlow,
   type RunQuestion,
   type RunStep,
   type RunStepKind,
@@ -18,10 +18,20 @@ import {
   type RunTask
 } from "@szumworks/shared/run";
 import { MemberRole } from "@szumworks/shared/team";
-import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, sum } from "drizzle-orm";
 import type { AppDatabase } from "#db/client";
 import { OPEN_STATUSES } from "#db/open-runs";
-import { configVersions, reviewNotes, runDecisions, runEvents, runQuestions, runSteps, runs } from "#db/schema";
+import {
+  configVersions,
+  reviewNotes,
+  runCosts,
+  runDecisions,
+  runEvents,
+  runQuestions,
+  runSteps,
+  runs
+} from "#db/schema";
+import type { OpenRun } from "#engine/admission";
 
 export type RunRow = typeof runs.$inferSelect;
 export type StepRow = typeof runSteps.$inferSelect;
@@ -84,6 +94,7 @@ export type NewRun = {
   baseCommit: string;
   baseRef: string;
   configVersionId: string;
+  flow: RunFlow;
   modulePath: string | null;
   projectId: string;
   projectName: string;
@@ -186,7 +197,6 @@ export function createRunRepository({ orm }: AppDatabase, now: () => Date = () =
           ...values,
           branch: `szumworks/${id.slice(0, 8)}`,
           createdAt: time,
-          flow: RunFlow.TASK,
           headCommit: values.baseCommit,
           id,
           updatedAt: time
@@ -283,6 +293,25 @@ export function createRunRepository({ orm }: AppDatabase, now: () => Date = () =
         .map(({ note: { runId: _, ...note }, role, round }) => ({ ...note, role: role ?? MemberRole.REVIEWER, round }));
     },
 
+    /** What the limits are counted from. */
+    open(): Array<OpenRun> {
+      return orm
+        .select({ flow: runs.flow, id: runs.id, projectId: runs.projectId, status: runs.status })
+        .from(runs)
+        .where(inArray(runs.status, OPEN_STATUSES))
+        .all()
+        .map((row) => {
+          const lastStep = orm
+            .select({ kind: runSteps.kind, status: runSteps.status })
+            .from(runSteps)
+            .where(eq(runSteps.runId, row.id))
+            .orderBy(desc(runSteps.position))
+            .limit(1)
+            .get();
+          return { ...row, lastStep: lastStep ?? null };
+        });
+    },
+
     questions(runId: string): Array<RunQuestion> {
       return orm
         .select()
@@ -300,6 +329,23 @@ export function createRunRepository({ orm }: AppDatabase, now: () => Date = () =
       return id;
     },
 
+    /** Cost of every day on which something was spent, by this machine's clock. */
+    spentByDay(dayOf: (at: Date) => string): { days: Map<string, number>; runs: number } {
+      const rows = orm.select().from(runCosts).all();
+      const days = new Map<string, number>();
+      for (const { at, costUsd } of rows) days.set(dayOf(at), (days.get(dayOf(at)) ?? 0) + costUsd);
+      return { days, runs: new Set(rows.map((row) => row.runId)).size };
+    },
+
+    spentSince(from: Date): number {
+      const row = orm
+        .select({ total: sum(runCosts.costUsd) })
+        .from(runCosts)
+        .where(gte(runCosts.at, from))
+        .get();
+      return Number(row?.total ?? 0);
+    },
+
     steps,
 
     subscribe(listener: (change: RunChange) => void): () => void {
@@ -308,6 +354,9 @@ export function createRunRepository({ orm }: AppDatabase, now: () => Date = () =
     },
 
     toRun: (row: RunRow): Run => toRun(row, steps(row.id)),
+
+    /** Everything inside is saved together or not at all. */
+    transaction: <T>(work: () => T): T => orm.transaction(() => work()),
 
     update(id: string, values: Partial<RunRow>): RunRow {
       const row = orm
@@ -321,7 +370,16 @@ export function createRunRepository({ orm }: AppDatabase, now: () => Date = () =
     },
 
     updateStep(id: string, values: Partial<StepRow> & { result?: AgentResult | null }): StepRow {
-      const row = orm.update(runSteps).set(values).where(eq(runSteps.id, id)).returning().get();
+      const row = orm.transaction((tx) => {
+        if (values.costUsd !== undefined) {
+          const before = tx.select().from(runSteps).where(eq(runSteps.id, id)).get();
+          const costUsd = values.costUsd - (before?.costUsd ?? 0);
+          if (before && costUsd > 0) {
+            tx.insert(runCosts).values({ at: now(), costUsd, runId: before.runId, stepId: id }).run();
+          }
+        }
+        return tx.update(runSteps).set(values).where(eq(runSteps.id, id)).returning().get();
+      });
       tell({ runId: row.runId });
       return row;
     },

@@ -1,13 +1,13 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type { AgentCatalog } from "@szumworks/shared/agent-catalog";
-import { DEFAULT_LINES } from "@szumworks/shared/project";
+import { DEFAULT_LINES, ProjectStatus } from "@szumworks/shared/project";
 import { type AgentResult, CiState, type RunDetails } from "@szumworks/shared/run";
 import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/service-error";
-import type { Task } from "@szumworks/shared/task";
-import { MemberRole } from "@szumworks/shared/team";
+import { type Task, type TaskInput, TaskState } from "@szumworks/shared/task";
+import { type Member, MemberRole, type Scope } from "@szumworks/shared/team";
 import { afterEach, beforeEach } from "vitest";
 import {
   type AgentEnd,
@@ -21,6 +21,10 @@ import { createTaskRepository, type TaskRepository } from "#board/repository";
 import { type CatalogRepository, createCatalogRepository } from "#catalog/repository";
 import { createEngine, type Engine } from "#engine/engine";
 import { createRunRepository, type RunRepository } from "#engine/repository";
+import { createForeman, type Foreman } from "#foreman/foreman";
+import { createRoutineRepository, type RoutineRepository } from "#foreman/repository";
+import { createFactorySettings, type FactorySettings } from "#foreman/settings";
+import type { Gh } from "#scheduler/github";
 import { openStorage, type Storage } from "#system/storage";
 import { createTeamRepository, type TeamRepository } from "#team/repository";
 
@@ -39,9 +43,14 @@ type World = {
   task: Task;
   time: number;
   /** What each role does, one entry per session; the last one repeats. */
-  script: Record<"developer" | "tester" | "reviewer", Array<Work>>;
+  script: Record<"developer" | "tester" | "reviewer" | "reporter", Array<Work>>;
   requests: Array<{ role: string; request: AgentRequest }>;
   missing: Array<string>;
+  factory: FactorySettings;
+  routines: RoutineRepository;
+  foreman: Foreman;
+  /** Answers of `gh` by the path that was asked for; anything else is not found. */
+  gh: Record<string, unknown>;
   github: { isDown: boolean; ci: CiState; state: PullRequest["state"]; merged: Array<string>; opened: Array<string> };
 };
 
@@ -90,7 +99,9 @@ function fakeAgents(): AgentRunner {
   return {
     missingPlugins: () => Promise.resolve(world.missing),
     async run(request): Promise<AgentOutcome> {
-      const role = (/You are the (\w+)/.exec(request.instructions)?.[1] ?? "") as keyof typeof world.script;
+      const isReport = request.instructions.includes("You look after the project at regular intervals");
+      const named = /You are the (\w+)/.exec(request.instructions)?.[1] ?? "";
+      const role = (isReport ? "reporter" : named) as keyof typeof world.script;
       world.requests.push({ request, role });
       const works = world.script[role];
       const work = works.length > 1 ? works.shift() : works[0];
@@ -130,35 +141,118 @@ function fakeGithub(): CodeHost {
   };
 }
 
+/** An engine with its foreman, as after a start of the server. */
 export function newEngine(): Engine {
-  return createEngine({
+  const engine = createEngine({
     agents: fakeAgents(),
     catalog: () => CATALOG,
     claudeDir: path.join(world.tmp, "claude"),
     codeHost: fakeGithub(),
     dataDir: path.join(world.tmp, "data"),
+    factory: world.factory,
+    gh: fakeGh,
     now: () => new Date(world.time),
     port: 4999,
     projects: world.projects,
     retryDelayMs: 1,
+    routines: world.routines,
     runs: world.runs,
     tasks: world.tasks,
     team: world.team,
     transcriptsDir: world.storage.transcriptsDir,
     worktreesDir: world.storage.worktreesDir
   });
+  const { factory, projects, routines, runs, tasks, team } = world;
+  function now(): Date {
+    return new Date(world.time);
+  }
+  world.foreman = createForeman({ engine, factory, memberFits: team.fits, now, projects, routines, runs, tasks });
+  return engine;
 }
 
-function addMember(role: MemberRole, name = role): void {
+const fakeGh: Gh = (args) => {
+  const answer = world.gh[args[1] ?? ""];
+  if (answer instanceof ServiceError) return Promise.resolve([answer, null]);
+  return Promise.resolve(
+    answer === undefined
+      ? [new ServiceError(ServiceErrorCode.UNAVAILABLE, "gh: Not Found (HTTP 404)"), null]
+      : [null, JSON.stringify(answer)]
+  );
+};
+
+export function addMember(role: MemberRole, name: string = role, scope: Scope = { kind: "project" }): Member {
   const project = ok(world.projects.find(world.task.projectId));
   const input = {
     enabled: true,
     isDefault: role === MemberRole.DEVELOPER,
     overrides: { base: { kind: "none" as const, ref: "" }, description: `The ${name}.`, name, role },
-    scope: { kind: "project" as const },
+    scope,
     templateId: null
   };
-  ok(world.team.createMember(project, input, CATALOG));
+  return ok(world.team.createMember(project, input, CATALOG));
+}
+
+/** One more task that is ready to run. */
+export function addTask(title: string, values: Partial<TaskInput> = {}): Task {
+  const { checkKind, createdAt, id, updatedAt, ...input } = world.task;
+  return ok(world.tasks.create({ ...input, state: TaskState.READY, title, ...values }));
+}
+
+/** A green gate and both lines switched on, which the foreman asks for. */
+export function openProject(id = world.task.projectId): void {
+  const project = ok(world.projects.find(id));
+  world.projects.setGateStatus(project, ProjectStatus.READY);
+  const lines = { discovery: false, features: true, maintenance: true };
+  ok(world.projects.serve(id, { enabled: true, lines }));
+}
+
+/** The same repository as another project, for the limits that count over all of them. */
+export function addProject(name: string): string {
+  const folder = path.join(world.tmp, name);
+  sh(world.tmp, "clone", "--quiet", world.remote, folder);
+  const { folderState, id: _, remoteUrl, status, ...input } = ok(world.projects.find(world.task.projectId));
+  const { id } = ok(world.projects.create({ ...input, name, path: folder }, remoteUrl));
+  for (const member of ok(world.team.team(ok(world.projects.find(world.task.projectId)), CATALOG))) {
+    const { enabled, isDefault, overrides, scope, templateId } = member;
+    ok(
+      world.team.createMember(
+        ok(world.projects.find(id)),
+        { enabled, isDefault, overrides, scope, templateId },
+        CATALOG
+      )
+    );
+  }
+  openProject(id);
+  return id;
+}
+
+/** A plugin Claude Code would find, with one skill in it. */
+export function addSkill(skill: string): void {
+  const [plugin = "", name = ""] = skill.split(":");
+  const root = path.join(world.tmp, "market");
+  const file = path.join(world.tmp, "claude/plugins/known_marketplaces.json");
+  const list = path.join(root, ".claude-plugin/marketplace.json");
+  const known = existsSync(list) ? (JSON.parse(readFileSync(list, "utf8")) as { plugins: Array<unknown> }).plugins : [];
+  put(path.dirname(file), path.basename(file), JSON.stringify({ market: { installLocation: root } }));
+  put(
+    root,
+    ".claude-plugin/marketplace.json",
+    JSON.stringify({ plugins: [...known, { name: plugin, source: `./${plugin}` }] })
+  );
+  put(root, `${plugin}/.claude-plugin/plugin.json`, JSON.stringify({ name: plugin, version: "1.0.0" }));
+  put(root, `${plugin}/skills/${name}/SKILL.md`, `---\nname: ${name}\ndescription: d\n---\nDo it.`);
+}
+
+/** A session that lasts until the test lets it go. */
+export function held(then: Work): { work: Work; release(): void } {
+  const { promise, resolve } = Promise.withResolvers<void>();
+  return {
+    release: () => resolve(),
+    work: async (request) => {
+      await Promise.race([promise, new Promise((done) => request.signal.addEventListener("abort", done))]);
+      return request.signal.aborted ? { kind: "stopped" } : then(request);
+    }
+  };
 }
 
 export async function run(): Promise<string> {
@@ -206,10 +300,16 @@ export function startWorld(): void {
 
     world.storage = ok(await openStorage(path.join(world.tmp, "data")));
     world.projects = createCatalogRepository(world.storage.database);
-    world.tasks = createTaskRepository(world.storage.database);
-    world.team = createTeamRepository(world.storage.database);
     world.time = Date.parse("2027-01-01T10:00:00Z");
+    world.tasks = createTaskRepository(world.storage.database, () => new Date(world.time));
+    world.team = createTeamRepository(world.storage.database);
     world.runs = createRunRepository(world.storage.database, () => new Date(world.time));
+    world.factory = createFactorySettings(world.storage.database);
+    world.routines = createRoutineRepository(world.storage.database, {
+      now: () => new Date(world.time),
+      tasks: world.tasks
+    });
+    world.gh = {};
     const project = ok(
       world.projects.create(
         {
@@ -242,6 +342,7 @@ export function startWorld(): void {
         description: "",
         line: "features",
         localOnly: false,
+        memberId: null,
         modulePaths: ["app"],
         priority: "medium",
         projectId: project.id,
@@ -256,6 +357,7 @@ export function startWorld(): void {
     world.missing = [];
     world.script = {
       developer: [writes("app/a.txt", "good morning\n")],
+      reporter: [() => result()],
       reviewer: [approves],
       tester: [() => result()]
     };

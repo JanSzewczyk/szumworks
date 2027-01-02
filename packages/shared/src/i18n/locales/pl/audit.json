@@ -1,0 +1,26 @@
+{
+  "allGood": "Ustawienia repozytorium są w porządku.",
+  "areas": {
+    "alerts": "alertów o zależnościach",
+    "branch": "reguł gałęzi głównej",
+    "scanning": "skanowania kodu",
+    "secrets": "skanowania sekretów",
+    "workflows": "uprawnień workflow"
+  },
+  "branchesStay": "Gałęzie nie znikają po scaleniu. Włącz „Automatically delete head branches”.",
+  "branchUnprotected": "Gałąź {{branch}} nie ma żadnych reguł: można ją usunąć, nadpisać i scalić do niej bez CI.",
+  "forcePush": "Historię gałęzi {{branch}} można nadpisać (force push).",
+  "found": "Porównano ustawienia {{slug}} z zalecanymi. Poniżej to, co warto zmienić; niczego nie zmieniono.",
+  "manyMergeWays": "Włączonych jest kilka sposobów scalania. Jeden daje równą historię.",
+  "noCodeScanning": "Skanowanie kodu nie jest włączone.",
+  "noDependencyAlerts": "Alerty Dependabota o podatnych zależnościach są wyłączone.",
+  "noPrivateReports": "Nie można prywatnie zgłosić podatności (private vulnerability reporting).",
+  "noPullRequest": "Do gałęzi {{branch}} można pisać bez pull requestu.",
+  "noPushProtection": "Push z sekretem nie jest zatrzymywany (push protection).",
+  "noRequiredChecks": "Żadne CI nie jest wymagane przed scaleniem do {{branch}}.",
+  "noSecretScanning": "Skanowanie sekretów jest wyłączone.",
+  "noSecurityUpdates": "Dependabot nie otwiera PR-ów z poprawkami bezpieczeństwa.",
+  "unreadable": "Nie udało się odczytać: {{areas}}. Zwykle brakuje uprawnień albo planu GitHuba.",
+  "workflowsApprove": "Workflow może zatwierdzać pull requesty.",
+  "workflowsWrite": "Token workflow domyślnie może pisać do repozytorium. Ustaw tylko odczyt."
+}

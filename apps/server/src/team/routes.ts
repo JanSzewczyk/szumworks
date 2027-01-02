@@ -70,6 +70,11 @@ export function teamRoutes({ repository, team, catalog }: TeamRoutesOptions): Ho
     return bodyError ? fail(c, bodyError) : reply(c, team.createMember(project, input, catalog()));
   });
 
+  app.post(`${teamPath}/triage`, (c) => {
+    const [projectError, project] = repository.find(c.req.param("id"));
+    return projectError ? fail(c, projectError) : reply(c, team.addTriage(project, catalog()));
+  });
+
   app.post(`${teamPath}/proposal`, (c) => {
     const [projectError, project] = repository.find(c.req.param("id"));
     if (projectError) return fail(c, projectError);
