@@ -29,6 +29,7 @@ import { useScanRepository } from "../mutations/use-scan-repository";
 import { useUpdateProject } from "../mutations/use-update-project";
 import { useProfiles } from "../queries/use-profiles";
 import { useWatchedProject } from "../queries/use-project";
+import { rescanInput } from "../utils/rescan";
 
 type ProjectPageProps = {
   projectId: string;
@@ -58,13 +59,12 @@ export function ProjectPage({ projectId }: ProjectPageProps) {
 
   const gate = useRunGate(project.id, { onError: fail, onMutate: () => setError(null) });
 
-  /** A fresh proposal replaces the form's modules and commands; the name, lines and variables stay. */
+  /** A fresh proposal replaces the form's modules and their commands; see `rescanInput` for what stays. */
   const rescan = useScanRepository({
     onError: fail,
     onMutate: () => setError(null),
     onSuccess(scan) {
-      const { name, lines, enabled, env } = project;
-      const input = { ...scan.input, enabled, env: { ...scan.input.env, ...env }, lines, name };
+      const input = rescanInput(project, scan.input);
       setForm((current) => ({ input, revision: current.revision + 1, scanned: true }));
     }
   });
