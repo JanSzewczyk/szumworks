@@ -18,6 +18,9 @@ const LANE_CLEARANCE = 60;
 const TURN_GAP = 48;
 const TURN_LABEL = 120;
 
+/** Around the whole picture. */
+export const GRAPH_PADDING = 24;
+
 /** `modules`: repeated for each module. `verdicts`: all heard before anything goes back. `parallel`: at the same time. */
 type GraphFrame = "modules" | "verdicts" | "parallel";
 

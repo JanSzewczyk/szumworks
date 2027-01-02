@@ -9,6 +9,7 @@ export default interface Resources {
       "offline": "Brak połączenia z aplikacją"
     },
     "menu": "Pokaż lub ukryj menu",
+    "noFlow": "Nie ma takiego przepływu",
     "noMember": "Nie ma takiego członka zespołu",
     "noPage": "Nie ma takiej strony",
     "noProject": "Nie ma takiego projektu",
@@ -329,6 +330,7 @@ export default interface Resources {
     "advice": "Opinia dla Ciebie",
     "backTo": "Wraca do: {{step}}",
     "blocking": "Może cofnąć zmianę",
+    "changed": "Zmieniony",
     "close": "Zamknij",
     "columns": {
       "back": "Gdy nie przejdzie",
@@ -362,6 +364,9 @@ export default interface Resources {
     },
     "down": "Przesuń niżej: {{step}}",
     "edit": "Edytuj",
+    "editHint": "Zmiana dotyczy przebiegów, które zaczną się po niej.",
+    "editPage": "Edycja",
+    "editTitle": "Edycja: {{flow}}",
     "ends": {
       "coverage": "Propozycje w Pomysłach",
       "dead-code": "Propozycja usunięcia w Pomysłach",
@@ -400,7 +405,7 @@ export default interface Resources {
       "tasks": "Praca nad zadaniami",
       "upkeep": "Prace cykliczne"
     },
-    "hint": "Silnik prowadzi każdy przebieg dokładnie przez te kroki. Zmiana dotyczy przebiegów, które zaczną się po niej.",
+    "hint": "Silnik prowadzi każdy przebieg dokładnie przez te kroki.",
     "lines": {
       "fails": "nie przechodzi",
       "sentBack": "wraca do poprawy"
@@ -420,7 +425,6 @@ export default interface Resources {
     "rounds": "Rundy poprawek",
     "roundsFactory": "Jak w limitach fabryki",
     "roundsIs": "Rundy poprawek: {{rounds}}",
-    "roundsIs_factory": "Rundy poprawek: jak w limitach fabryki",
     "save": "Zapisz przepływ",
     "saved": "Przepływ zapisany",
     "starts": {
@@ -429,6 +433,10 @@ export default interface Resources {
       "routine": "Harmonogram",
       "task": "Gotowe zadanie z tablicy"
     },
+    "stepCount_few": "{{count}} kroki",
+    "stepCount_many": "{{count}} kroków",
+    "stepCount_one": "{{count}} krok",
+    "stepCount_other": "{{count}} kroku",
     "stops": "Przebieg staje",
     "title": "Przepływy",
     "toEvaluations": "Ewaluacje",
@@ -441,6 +449,10 @@ export default interface Resources {
     "versionBuiltIn_current": "{{version}}, wbudowana (obecna)",
     "versionOption": "{{version}}, {{date}}",
     "versionOption_current": "{{version}}, {{date}} (obecna)",
+    "views": {
+      "graph": "Graf",
+      "list": "Lista"
+    },
     "waits": "Przebieg czeka na Ciebie",
     "when": {
       "always": "W każdej rundzie",
