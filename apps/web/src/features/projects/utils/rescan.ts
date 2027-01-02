@@ -47,10 +47,14 @@ function replacements(
   added: Array<string>,
   sources: ReadonlyArray<ScanSource>
 ): Array<[string, string]> {
+  /** A command leaves its set once it is paired, so none is used twice. */
+  const old = new Set(missing);
+  const fresh = new Set(added);
   const pairs: Array<[string, string]> = [];
   for (const { replaces, value } of sources) {
-    if (replaces === null || !missing.includes(replaces) || !added.includes(value)) continue;
-    if (pairs.some(([from, to]) => from === replaces || to === value)) continue;
+    if (replaces === null || !old.has(replaces) || !fresh.has(value)) continue;
+    old.delete(replaces);
+    fresh.delete(value);
     pairs.push([replaces, value]);
   }
   return pairs;
