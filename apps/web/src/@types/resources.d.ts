@@ -520,6 +520,7 @@ export default interface Resources {
       "done": "Gotowe",
       "doneRow": "Gotowe: {{name}}",
       "gateAbout": "Przed bramkami modułów",
+      "gateHint": "Uruchamiane w katalogu głównym, przed bramkami modułów.",
       "gateTitle": "Całe repozytorium",
       "goneTitle": "Nie ma już folderu {{folder}}",
       "linesHint": "Zdecyduj, co Szumworks może robić w tym projekcie. Zmienisz to w każdej chwili.",
@@ -847,14 +848,13 @@ export default interface Resources {
       "switchOn": "Włącz projekt"
     },
     "module": {
+      "agents": "Agenci: {{names}}",
       "command": "Polecenie {{number}}, {{name}}",
       "dependsOn": "Zależy od modułów",
       "gate": "Polecenia bramki",
       "gateHint": "Uruchamiane po kolei w folderze modułu.",
-      "implementer": "Według capabilities.yml zadania robi {{name}}.",
       "new": "Nowy moduł",
       "pathHint": "Względem repozytorium, np. apps/api. Kropka to całe repozytorium.",
-      "profile": "Profil",
       "remove": "Usuń moduł {{name}}",
       "technology": "Technologia"
     },
@@ -898,18 +898,20 @@ export default interface Resources {
       "scanning": "Skanuję repozytorium",
       "scanningHint": "Szukam modułów i poleceń bramki.",
       "titles": {
+        "agents": "Inni agenci",
         "commandAdded": "Nowe polecenie",
         "commandChanged": "Inne polecenie",
         "commandMissing": "Polecenie, którego skan nie znalazł",
         "dependsOn": "Inne zależności",
         "env": "Nowa zmienna",
-        "implementer": "Inny wykonawca zadań",
         "moduleAdded": "Nowy moduł",
         "moduleMissing": "Moduł, którego skan nie znalazł",
         "prepareAdded": "Nowe polecenie przygotowania",
         "prepareChanged": "Inne polecenie przygotowania",
         "prepareMissing": "Przygotowanie, którego skan nie znalazł",
-        "profile": "Inny profil",
+        "startAdded": "Nowy start aplikacji",
+        "startChanged": "Inny start aplikacji",
+        "startMissing": "Start aplikacji, którego skan nie znalazł",
         "technology": "Inna technologia"
       },
       "where": {
@@ -917,6 +919,10 @@ export default interface Resources {
         "prepare": "Przygotowanie",
         "repositoryGate": "Całe repozytorium, bramka"
       }
+    },
+    "scan": {
+      "conflicts": "Repozytorium przeczy samo sobie",
+      "noProposal": "Skan nie dał propozycji"
     },
     "state": "Stan",
     "status": {

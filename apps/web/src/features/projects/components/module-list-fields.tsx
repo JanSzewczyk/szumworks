@@ -1,5 +1,4 @@
 import { Button, FieldError } from "@szum-tech/design-system";
-import type { Profile } from "@szumworks/shared/schemas/profile";
 import type { ProjectInput } from "@szumworks/shared/schemas/project";
 import { PlusIcon } from "lucide-react";
 import { type Control, useFieldArray, useFormState } from "react-hook-form";
@@ -10,10 +9,9 @@ import { ModuleFields } from "./module-fields";
 
 type ModuleListFieldsProps = {
   control: Control<ProjectValues, unknown, ProjectInput>;
-  profiles: Array<Profile>;
 };
 
-export function ModuleListFields({ control, profiles }: ModuleListFieldsProps) {
+export function ModuleListFields({ control }: ModuleListFieldsProps) {
   const { t } = useTranslation("projects");
   const modules = useFieldArray({ control, name: "modules" });
   const { errors } = useFormState({ control });
@@ -26,7 +24,6 @@ export function ModuleListFields({ control, profiles }: ModuleListFieldsProps) {
           index={index}
           key={item.id}
           onRemove={modules.fields.length > 1 ? () => modules.remove(index) : null}
-          profiles={profiles}
         />
       ))}
       <FieldError errors={[errors.modules?.root]} />

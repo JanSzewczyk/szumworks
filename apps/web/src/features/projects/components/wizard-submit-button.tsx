@@ -25,7 +25,13 @@ export function WizardSubmitButton({ step, scanned, kind, target, scanning, addi
       </Button>
     );
   }
-  if (step === "modules" || scanned) return <Button type="submit">{t("add.next")}</Button>;
+  if (step === "modules" || (scanned && !scanning)) {
+    return (
+      <Button disabled={scanning} type="submit">
+        {t("add.next")}
+      </Button>
+    );
+  }
 
   const clones = kind === "github";
   return (

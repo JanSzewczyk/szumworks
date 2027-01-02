@@ -1,60 +1,63 @@
-import type { ModuleInput, ProjectInput } from "@szumworks/shared/schemas/project";
+import { MODULE_ROLES } from "@szumworks/shared/constants/team";
+import type {
+  ModuleAgents,
+  ModuleInput,
+  ProjectInput,
+  ScanResult,
+  ScanSource
+} from "@szumworks/shared/schemas/project";
+import { ScanField } from "@szumworks/shared/types/project";
+
+import { sourceOf } from "./scan-source";
 
 /** One thing the scan found otherwise than the project has it. */
 export type Difference = {
   id: string;
   title:
+    | "agents"
     | "commandAdded"
     | "commandChanged"
     | "commandMissing"
     | "dependsOn"
     | "env"
-    | "implementer"
     | "moduleAdded"
     | "moduleMissing"
     | "prepareAdded"
     | "prepareChanged"
     | "prepareMissing"
-    | "profile"
+    | "startAdded"
+    | "startChanged"
+    | "startMissing"
     | "technology";
-  area: "env" | "gate" | "module" | "prepare";
+  area: "env" | "gate" | "module" | "prepare" | "start";
   /** Name of the module; `null` for the whole repository. */
   module: string | null;
   from: string | null;
   to: string | null;
+  /** `file:line` the new value was read in. */
+  source: string | null;
   /** Whether it is chosen at first. What the scan merely did not find may have been written by hand. */
   chosen: boolean;
   apply(input: ProjectInput): ProjectInput;
 };
 
-/** A package manager's run of a script: `test` and `test:unit` are the scripts of `npm run test:unit`. */
-function script(command: string): string | null {
-  return /^(?:npm|pnpm|yarn|bun) run (\S+)$/.exec(command)?.[1] ?? null;
-}
-
-/**
- * Which missing command each added one replaces. Only what surely runs the same: the same script under another package
- * manager, then a bare script that got a variant (`test` is now `test:unit`). Anything else may be a command of its own.
- */
-function replacements(missing: Array<string>, added: Array<string>): Array<[string, string]> {
-  const rules: Array<(from: string, to: string) => boolean> = [
-    (from, to) => from === to,
-    (from, to) => to.startsWith(`${from}:`)
-  ];
+/** Which missing command each added one replaces, as the scan says. */
+function replacements(
+  missing: Array<string>,
+  added: Array<string>,
+  sources: ReadonlyArray<ScanSource>
+): Array<[string, string]> {
   const pairs: Array<[string, string]> = [];
-
-  for (const replaces of rules) {
-    for (const from of missing) {
-      const name = script(from);
-      if (name === null || pairs.some(([other]) => other === from)) continue;
-      const to = added.find((command) => {
-        const other = script(command);
-        return other !== null && replaces(name, other) && !pairs.some(([, taken]) => taken === command);
-      });
-      if (to) pairs.push([from, to]);
-    }
+  for (const { replaces, value } of sources) {
+    if (replaces === null || !missing.includes(replaces) || !added.includes(value)) continue;
+    if (pairs.some(([from, to]) => from === replaces || to === value)) continue;
+    pairs.push([replaces, value]);
   }
   return pairs;
+}
+
+function agentsText(agents: ModuleAgents): string {
+  return [...new Set(MODULE_ROLES.flatMap((role) => agents[role] ?? []))].join(", ");
 }
 
 function withModule(input: ProjectInput, path: string, change: (module: ModuleInput) => Partial<ModuleInput>) {
@@ -77,10 +80,12 @@ type Gate = {
   module: ModuleInput | null;
   current: Array<string>;
   scanned: Array<string>;
+  sources: ReadonlyArray<ScanSource>;
 };
 
 /** The same commands in another order are no difference. */
-function commandDifferences({ module, current, scanned }: Gate): Array<Difference> {
+function commandDifferences({ module, current, scanned, sources }: Gate): Array<Difference> {
+  const place = module?.path ?? null;
   const proposed = new Set(scanned);
   const kept = new Set(current);
   const missing = current.filter((command) => !proposed.has(command));
@@ -92,15 +97,20 @@ function commandDifferences({ module, current, scanned }: Gate): Array<Differenc
       : { ...input, gateCommands: change(input.gateCommands) };
   }
 
-  const changed = replacements(missing, added);
+  const changed = replacements(
+    missing,
+    added,
+    sources.filter((source) => source.field === ScanField.GATE && source.module === place)
+  );
 
   function difference(title: Difference["title"], from: string | null, to: string | null) {
     return {
       area: "gate" as const,
       chosen: to !== null,
       from,
-      id: JSON.stringify(["command", module?.path ?? null, from, to]),
+      id: JSON.stringify(["command", place, from, to]),
       module: module?.name ?? null,
+      source: to === null ? null : sourceOf(sources, ScanField.GATE, place, to),
       title,
       to
     };
@@ -127,12 +137,16 @@ function commandDifferences({ module, current, scanned }: Gate): Array<Differenc
   ];
 }
 
-function moduleDifferences(current: ModuleInput, scanned: ModuleInput): Array<Difference> {
+function moduleDifferences(
+  current: ModuleInput,
+  scanned: ModuleInput,
+  sources: ReadonlyArray<ScanSource>
+): Array<Difference> {
   const { path, name } = current;
   const differences: Array<Difference> = [];
 
   function add(
-    title: "dependsOn" | "implementer" | "profile" | "technology",
+    title: "agents" | "dependsOn" | "technology",
     from: string,
     to: string,
     patch: Partial<ModuleInput>,
@@ -145,42 +159,75 @@ function moduleDifferences(current: ModuleInput, scanned: ModuleInput): Array<Di
       from: from || null,
       id: JSON.stringify([title, path]),
       module: name,
+      source: title === "technology" ? sourceOf(sources, ScanField.TECHNOLOGY, path, to) : null,
       title,
       to: to || null
     });
   }
 
-  /** An unknown technology is only the scan giving up, in whichever language it did. */
-  if (scanned.profileId !== "other") {
-    const { technology, profileId } = scanned;
-    if (technology !== current.technology) add("technology", current.technology, technology, { technology });
-    if (profileId !== current.profileId) add("profile", current.profileId, profileId, { profileId });
+  const { technology } = scanned;
+  if (technology && technology !== current.technology) {
+    add("technology", current.technology, technology, { technology });
+  }
+  const agents = { ...current.agents, ...scanned.agents };
+  if (MODULE_ROLES.some((role) => agents[role] !== current.agents[role])) {
+    add("agents", agentsText(current.agents), agentsText(agents), { agents });
   }
 
-  const { dependsOn, implementer } = scanned;
+  const { dependsOn } = scanned;
   const found = new Set(dependsOn);
   const known = new Set(current.dependsOn);
   const onlyAdds = current.dependsOn.every((item) => found.has(item));
   if (!onlyAdds || dependsOn.some((item) => !known.has(item))) {
     add("dependsOn", current.dependsOn.join(", "), dependsOn.join(", "), { dependsOn }, onlyAdds);
   }
-  /** Read from `capabilities.yml` only: no form edits it. */
-  if (implementer !== current.implementer) {
-    add("implementer", current.implementer ?? "", implementer ?? "", { implementer });
-  }
 
   return [
     ...differences,
-    ...commandDifferences({ current: current.gateCommands, module: current, scanned: scanned.gateCommands })
+    ...commandDifferences({ current: current.gateCommands, module: current, scanned: scanned.gateCommands, sources })
+  ];
+}
+
+/** The command and its address are one thing: either without the other starts nothing that can be reached. */
+function startDifferences(
+  project: ProjectInput,
+  scanned: ProjectInput,
+  sources: ReadonlyArray<ScanSource>
+): Array<Difference> {
+  const { startCommand } = scanned;
+  const startUrl = scanned.startUrl || (startCommand === project.startCommand ? project.startUrl : "");
+  if (startCommand === project.startCommand && startUrl === project.startUrl) return [];
+
+  const from = [project.startCommand, project.startUrl].filter(Boolean).join("\n") || null;
+  const to = [startCommand, startUrl].filter(Boolean).join("\n") || null;
+  let title: Difference["title"] = "startChanged";
+  if (from === null) title = "startAdded";
+  if (to === null) title = "startMissing";
+  return [
+    {
+      apply: (input) => ({ ...input, startCommand, startUrl }),
+      area: "start",
+      /** What starts the app well today is not worth risking for another way to start it. */
+      chosen: from === null,
+      from,
+      id: "start",
+      module: null,
+      source: sourceOf(sources, ScanField.START, null, startCommand),
+      title,
+      to
+    }
   ];
 }
 
 /**
  * What the chosen differences would change. What the scan cannot know is never among them: the names, the folder, the
- * branch, the lines, the switch, the description, how the app starts and the values of variables. The gate of the whole
- * repository is only its guess, so it is proposed only to a project without one.
+ * branch, the lines, the switch, the description and the values of variables. An empty value only says that the scan
+ * did not find one.
  */
-export function rescanDifferences(project: ProjectInput, scanned: ProjectInput): Array<Difference> {
+export function rescanDifferences(
+  project: ProjectInput,
+  { input: scanned, sources }: Pick<ScanResult, "input" | "sources">
+): Array<Difference> {
   const differences: Array<Difference> = [];
 
   if (project.prepareCommand !== scanned.prepareCommand) {
@@ -196,17 +243,19 @@ export function rescanDifferences(project: ProjectInput, scanned: ProjectInput):
       from,
       id: "prepare",
       module: null,
+      source: sourceOf(sources, ScanField.PREPARE, null, scanned.prepareCommand),
       title,
       to
     });
   }
 
-  if (project.gateCommands.length === 0) {
-    differences.push(...commandDifferences({ current: [], module: null, scanned: scanned.gateCommands }));
-  }
+  differences.push(
+    ...commandDifferences({ current: project.gateCommands, module: null, scanned: scanned.gateCommands, sources })
+  );
+  differences.push(...startDifferences(project, scanned, sources));
 
   for (const [name, value] of Object.entries(scanned.env)) {
-    if (name in project.env) continue;
+    if (name in project.env || value === "") continue;
     differences.push({
       apply: (input) => ({ ...input, env: { [name]: value, ...input.env } }),
       area: "env",
@@ -214,6 +263,7 @@ export function rescanDifferences(project: ProjectInput, scanned: ProjectInput):
       from: null,
       id: JSON.stringify(["env", name]),
       module: null,
+      source: sourceOf(sources, ScanField.ENV, null, name),
       title: "env",
       to: `${name}=${value}`
     });
@@ -223,7 +273,7 @@ export function rescanDifferences(project: ProjectInput, scanned: ProjectInput):
   for (const module of scanned.modules) {
     const current = modules.get(module.path);
     if (current) {
-      differences.push(...moduleDifferences(current, module));
+      differences.push(...moduleDifferences(current, module, sources));
       continue;
     }
     differences.push({
@@ -236,6 +286,7 @@ export function rescanDifferences(project: ProjectInput, scanned: ProjectInput):
       from: null,
       id: JSON.stringify(["module", module.path]),
       module: module.name,
+      source: null,
       title: "moduleAdded",
       to: [module.path, ...module.gateCommands].join("\n")
     });
@@ -250,6 +301,7 @@ export function rescanDifferences(project: ProjectInput, scanned: ProjectInput):
       from: module.path,
       id: JSON.stringify(["module", module.path]),
       module: module.name,
+      source: null,
       title: "moduleMissing",
       to: null
     });
