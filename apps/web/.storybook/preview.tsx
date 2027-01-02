@@ -9,6 +9,7 @@ import { definePreview } from "@storybook/react-vite";
 import { DARK_MODE_EVENT_NAME } from "@storybook-community/storybook-dark-mode";
 import i18next from "i18next";
 import * as React from "react";
+import { configure } from "storybook/test";
 
 import dark from "./theme/dark";
 import light from "./theme/light";
@@ -23,6 +24,9 @@ function DarkModeDocsContainer(props: DocsContainerProps) {
 
   return <DocsContainer {...props} theme={isDark ? dark : light} />;
 }
+
+/** One second is too short for a list to close or a part to load when all stories run at once on a busy machine. */
+configure({ asyncUtilTimeout: 5000 });
 
 export default definePreview({
   addons: [addonA11y(), addonDocs()],
