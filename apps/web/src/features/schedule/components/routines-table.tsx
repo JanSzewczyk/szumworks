@@ -13,27 +13,6 @@ import { CELL, HEADER, NAME, NEXT, ROW, RUN } from "../constants/table";
 import { formatTime } from "../utils/labels";
 import { ScheduleHeader } from "./schedule-header";
 
-type ChangeRoutinesLinkProps = {
-  project: Pick<Project, "id" | "name">;
-};
-
-/** Recurring work is the foreman's, so it is changed on its page. */
-export function ChangeRoutinesLink({ project }: ChangeRoutinesLinkProps) {
-  const { t } = useTranslation("schedule");
-
-  return (
-    <Button asChild size="sm" variant="outline">
-      <Link
-        aria-label={t("changeRoutines", { name: project.name })}
-        search={{ project: project.id, tab: "config" }}
-        to="/team/foreman"
-      >
-        {t("change")}
-      </Link>
-    </Button>
-  );
-}
-
 type RoutinesTableProps = {
   project: Pick<Project, "name">;
   routines: Array<Routine>;

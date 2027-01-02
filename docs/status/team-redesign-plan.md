@@ -111,7 +111,7 @@ Every form uses React Hook Form with a Zod resolver, as the app does today.
 | Foreman limits | `FactoryFormSchema`, moved from `settings` to `factory` | 6 |
 | Unattended work | `ContainerFormSchema`, moved from `settings` to `factory` | 6 |
 | Foreman in a project | `ForemanProjectSchema`: the switch of each line, and on, frequency and who per routine, turned into the bodies of `ServiceSchema` and `RoutineSettingsSchema` | 7 |
-| Guard in a project | `CheckSettingsSchema` per check | 9 |
+| Guard in a project | `GuardProjectSchema`: `CheckSettingsSchema` per check | 9 |
 | Add an agent, both steps | One `useForm` for the whole dialog, form schema built on `TemplateInputSchema`: description required for "own description", reference for the other bases. Step 1 sets `base`, "Next" validates only it (`trigger`), "Back" loses nothing | 17 |
 | Edit an agent | The same form component, filled from the agent | 16 |
 | Add to project | Project plus `scope` and `isDefault` of `MemberInputSchema` | 11 |
@@ -160,8 +160,8 @@ The first tab. Nothing is edited here except the factory switch in the header.
 
 On the guard's overview only the enabled checks of projects that are on count; such a project with at least one of them is
 guarded. "In the queue" counts every waiting check, also one started by hand. A problem shows the message the server keeps (the title
-of its task), not the shorter texts of the board. With no guarded project there is only the reason and a button: to the team (the guard's
-configuration from step 9), to the foreman's table when the projects are off, or to adding a project.
+of its task), not the shorter texts of the board. With no guarded project there is only the reason and a button: to the guard's
+configuration, to the foreman's table when the projects are off, or to adding a project.
 
 With the factory off the foreman's overview has a notice, and every waiting task counts as queued (see below). "Now" stays only
 while runs under way finish, without the free places; "On hold" is hidden, because no reason is known.
@@ -367,7 +367,11 @@ Data:
   the foreman's page (`components/ui/built-in-header.tsx`, `stats.tsx`).
 - Checks become read-only on `/schedule` and on the project's schedule tab, with "Run now" and "Change" (opens the project
   dialog).
-- Checks are off in a new project; the dialog starts from `DEFAULT_INTERVALS`.
+- Checks are off in a new project; the dialog starts from `DEFAULT_INTERVALS`, which the server gives for a check that was never set.
+- The table and the dialog are the foreman's: `components/ui/built-in-projects.tsx`, `built-in-project-dialog.tsx` and
+  `interval-row.tsx`; `useChangesForm` and `saveEach` in `utils/` send the changes of both.
+- Columns of the table: how many checks are on, and the shortest frequency among them ("most often").
+- `/schedule` and the project's schedule tab share one table of checks (`checks-table.tsx`), as they do for recurring work.
 - Remove `guard-card.tsx`.
 
 ## 7. Team tab on the project page

@@ -13,7 +13,7 @@
   },
   "gateFails": "Bramka nie przechodzi",
   "guardOff": "Strażnik jest wyłączony we wszystkich projektach",
-  "guardOffHint": "<teamLink>Włącz go w zakładce Zespół</teamLink>, żeby problemy zgłaszały się same.",
+  "guardOffHint": "<guardLink>Włącz go w jego konfiguracji</guardLink>, żeby problemy zgłaszały się same.",
   "noFolder": "Nie ma folderu projektu",
   "nothingWaits": "Nic na Ciebie nie czeka",
   "ready": {

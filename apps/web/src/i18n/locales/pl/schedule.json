@@ -3,6 +3,7 @@
   "addMember": "Dodaj członka zespołu",
   "byRole": "Według roli",
   "change": "Zmień",
+  "changeChecks": "Zmień kontrole projektu {{name}}",
   "changeRoutines": "Zmień prace cykliczne projektu {{name}}",
   "check": "Kontrola",
   "checks": {
@@ -12,6 +13,7 @@
     "names": "Nieaktualne nazwy agentów",
     "security": "Alerty bezpieczeństwa"
   },
+  "checksTitle": "Kontrole",
   "days": {
     "1": "Codziennie",
     "7": "Co tydzień",
@@ -19,17 +21,8 @@
     "30": "Co miesiąc",
     "91": "Co kwartał"
   },
-  "dialog": {
-    "checks": "Kontrole",
-    "done": "Gotowe",
-    "open": "Zmień kontrole projektu {{name}}",
-    "saved": "Zmiany zapisują się od razu.",
-    "title": "Kontrole projektu {{name}}"
-  },
   "disabled": "Wyłączona",
   "emptyHint": "Kontrole pojawią się po dodaniu projektu.",
-  "enabled": "Włączona",
-  "enabledLabel": "Włączona: {{label}}",
   "factoryOff": "Fabryka jest wyłączona, więc prace cykliczne nie ruszą same. Włączysz ją na stronie <foremanLink>Brygadzisty</foremanLink>.",
   "frequency": "Częstotliwość",
   "frequencyLabel": "Częstotliwość: {{label}}",
@@ -44,19 +37,16 @@
     "10080": "Raz w tygodniu"
   },
   "lastResult": "Ostatni wynik",
-  "lastRun": "Ostatni start",
   "lastStart": "Ostatni start",
   "member": "Kto",
   "memberGone": "Brak tej osoby",
   "memberLabel": "Kto: {{label}}",
   "memberUnfit": "{{name}} (nie może tego robić)",
   "never": "Jeszcze nie było",
-  "next": "następny {{time}}",
   "nextCheck": "Następna",
   "nextRoutine": "Następny",
   "noAgent": "Bez agenta",
   "noModel": "Szumworks, bez modelu",
-  "off": "wyłączona",
   "openTask": "Otwórz zadanie",
   "outcomes": {
     "ok": "W porządku",

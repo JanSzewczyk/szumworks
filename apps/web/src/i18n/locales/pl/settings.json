@@ -24,8 +24,11 @@
   "builtIn": {
     "configure": "Konfiguracja",
     "configureForeman": "Konfiguracja Brygadzisty",
+    "configureGuard": "Konfiguracja Strażnika",
     "foreman": "Brygadzista",
     "foremanHint": "Limity, projekty, praca bez nadzoru",
+    "guard": "Strażnik projektu",
+    "guardHint": "Kontrole i częstotliwość w projektach",
     "title": "Wbudowani agenci"
   },
   "data": {

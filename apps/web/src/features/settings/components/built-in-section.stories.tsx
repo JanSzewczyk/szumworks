@@ -14,3 +14,10 @@ Default.test("Leads to the configuration of the foreman", async ({ canvas }) => 
     "/team/foreman?tab=config"
   );
 });
+
+Default.test("Leads to the configuration of the guard", async ({ canvas }) => {
+  await expect(canvas.getByRole("link", { name: "Configuration of the Guard" })).toHaveAttribute(
+    "href",
+    "/team/guard?tab=config"
+  );
+});

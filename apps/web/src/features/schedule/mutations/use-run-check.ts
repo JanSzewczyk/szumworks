@@ -1,12 +1,13 @@
 import { toast } from "@szum-tech/design-system";
+import type { Check } from "@szumworks/shared/schemas/check";
 import { useMutation } from "@tanstack/react-query";
 import { queryClient, unwrap } from "~/lib/query-client";
-import { setGuard } from "../api/checks";
+import { runCheck } from "../api/checks";
 import { checksQueryOptions } from "../api/query-options";
 
-export function useSetGuard(projectId: string) {
+export function useRunCheck() {
   return useMutation({
-    mutationFn: (enabled: boolean) => unwrap(setGuard(projectId, enabled)),
+    mutationFn: ({ kind, projectId }: Check) => unwrap(runCheck(projectId, kind)),
     onError: (error) => toast.error(error.message),
     onSettled: () => queryClient.invalidateQueries({ queryKey: checksQueryOptions().queryKey })
   });

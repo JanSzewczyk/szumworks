@@ -13,7 +13,7 @@
   },
   "gateFails": "The gate fails",
   "guardOff": "The Guard is off in every project",
-  "guardOffHint": "<teamLink>Switch it on in the Team tab</teamLink> so that problems report themselves.",
+  "guardOffHint": "<guardLink>Switch it on in its configuration</guardLink> so that problems report themselves.",
   "noFolder": "The project folder is missing",
   "nothingWaits": "Nothing is waiting for you",
   "ready": {

@@ -77,7 +77,10 @@ export const ChecksOff = meta.story({ args: { checks: WELL.map((item) => ({ ...i
 
 ChecksOff.test("Leads to where the guard is switched on", async ({ canvas }) => {
   await expect(canvas.getByText("The Guard checks nothing")).toBeVisible();
-  await expect(canvas.getByRole("link", { name: "Switch the Guard on in a team" })).toHaveAttribute("href", "/team");
+  await expect(canvas.getByRole("link", { name: "Switch the Guard on in a project" })).toHaveAttribute(
+    "href",
+    "/team/guard?tab=config"
+  );
   await expect(canvas.queryByRole("table")).not.toBeInTheDocument();
 });
 

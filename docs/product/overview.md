@@ -39,13 +39,13 @@ A project sets each line on or off with a level: 0 read and report, 1 prepare a 
 | Dashboard | `/dashboard` | Sees what waits for them and whether the factory is on |
 | Tasks | `/tasks` | Writes tasks and criteria; publishes them to GitHub |
 | Runs | `/runs`, `/runs/$runId` | Follows steps, reads changes and evidence, decides, merges |
-| Schedule | `/schedule` | Sets Guard checks; sees recurring work and runs it |
+| Schedule | `/schedule` | Sees Guard checks and recurring work and runs them |
 | Statistics | `/statistics` | Compares results |
 | Evaluations | `/evaluations` | Compares team variants on saved cases |
 | Flows | `/flows`, `/flows/$flowId`, `/flows/$flowId/edit` | Sees every flow and which ones differ from the built-in; reads a flow as a graph or a list; edits its steps on either of them, restores a version |
 | Projects | `/projects`, `/projects/$projectId` | Adds repositories; sees a project's state, activity, gate and schedule; sets modules, gate commands and the levels of lines; switches a project off or removes it |
 | Team | `/team`, `/projects/$projectId/team` | Manages members, templates, the agent catalog |
-| Guard | `/team/guard` | Sees problems, the next check and how every guarded project stands |
+| Guard | `/team/guard` | Sees problems, the next check and how every guarded project stands; sets the checks per project |
 | Foreman | `/team/foreman` | Switches the factory; sees what runs, what is on hold and why; sets the limits, lines and recurring work per project, and unattended work |
 | Settings | `/settings` | Language, theme, projects folder, automatic merging, discovery, default member limits, data |
 

@@ -22,6 +22,8 @@ Slices: `autonomy`, `board`, `claude-usage`, `dashboard`, `evaluations`, `factor
 
 `/team` leads to the team of the first project, or asks for a project when there is none. The former addresses `/team/$projectId`, `/team/$projectId/new` and `/team/$projectId/$memberId` lead to the same pages under the project; `/team/foreman`, `/team/guard` and `/team/catalog` go before the first of them.
 
+`/team/foreman` and `/team/guard` keep their state in the address: `?tab=overview|config`, and `&project=<id>` opens the dialog of a project over the configuration. They share the header, the tabs, the table of projects and the dialog (`components/ui/built-in-*.tsx`). `useChangesForm` sends only what changed and keeps what was refused.
+
 `?projectId=` narrows `/tasks`, `/runs` and `/statistics` to one project; `?task=` on `/tasks` opens a task, or a new one with `task=new`.
 
 A flow's page and its edit page keep their state in the address: `?view=graph|list` and `?step=<kind>`. Without `view` a window narrower than 1024 px opens the list, a wider one the graph. The graph and its stylesheet are loaded only when a graph is drawn.

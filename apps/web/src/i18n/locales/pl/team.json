@@ -29,12 +29,6 @@
   "firstProject": "Najpierw dodaj projekt",
   "firstProjectHint": "Zespół składa się dla projektu, na podstawie jego modułów.",
   "goneModule": "{{path}} (nie ma go już w projekcie)",
-  "guard": {
-    "enabled": "Strażnik włączony",
-    "hint": "Wbudowany, bez modelu. Zgłasza problemy jako zadania.",
-    "title": "Strażnik projektu",
-    "view": "Zobacz Strażnika"
-  },
   "history": {
     "approved": "Zatwierdzone",
     "cost": "Koszt zatwierdzonej zmiany",

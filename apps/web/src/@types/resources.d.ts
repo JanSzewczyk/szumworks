@@ -155,7 +155,7 @@ export default interface Resources {
     },
     "gateFails": "Bramka nie przechodzi",
     "guardOff": "Strażnik jest wyłączony we wszystkich projektach",
-    "guardOffHint": "<teamLink>Włącz go w zakładce Zespół</teamLink>, żeby problemy zgłaszały się same.",
+    "guardOffHint": "<guardLink>Włącz go w jego konfiguracji</guardLink>, żeby problemy zgłaszały się same.",
     "noFolder": "Nie ma folderu projektu",
     "nothingWaits": "Nic na Ciebie nie czeka",
     "ready": {
@@ -587,18 +587,22 @@ export default interface Resources {
   },
   "guard": {
     "checks": "Kontrole",
+    "dialogHint": "Strażnik w tym projekcie",
+    "enabledIn": "Strażnik w projekcie {{name}}",
     "guarded": "Projekty pod opieką",
     "hint": "Sprawdza repozytoria i zgłasza problemy jako zadania. Nie używa modelu.",
     "idle": {
       "checks-off": "W żadnym projekcie nie ma włączonych kontroli.",
       "no-projects": "Zacznie, gdy dodasz projekt i włączysz w nim kontrole.",
       "projects-off": "Projekty z włączonymi kontrolami są wyłączone.",
-      "switchGuard": "Włącz Strażnika w zespole",
+      "switchGuard": "Włącz Strażnika w projekcie",
       "switchProject": "Włącz projekt",
       "title": "Strażnik niczego nie sprawdza"
     },
     "last": "Ostatnio",
+    "mostOften": "Najczęściej",
     "next": "Następna planowana",
+    "noChecks": "Żadna",
     "noProblems": "Brak problemów",
     "openTaskOf": "Otwórz zadanie: {{check}}, {{project}}",
     "partOf": "{{part}} z {{total}}",
@@ -1420,6 +1424,7 @@ export default interface Resources {
     "addMember": "Dodaj członka zespołu",
     "byRole": "Według roli",
     "change": "Zmień",
+    "changeChecks": "Zmień kontrole projektu {{name}}",
     "changeRoutines": "Zmień prace cykliczne projektu {{name}}",
     "check": "Kontrola",
     "checks": {
@@ -1429,6 +1434,7 @@ export default interface Resources {
       "names": "Nieaktualne nazwy agentów",
       "security": "Alerty bezpieczeństwa"
     },
+    "checksTitle": "Kontrole",
     "days": {
       "1": "Codziennie",
       "14": "Co 2 tygodnie",
@@ -1436,17 +1442,8 @@ export default interface Resources {
       "7": "Co tydzień",
       "91": "Co kwartał"
     },
-    "dialog": {
-      "checks": "Kontrole",
-      "done": "Gotowe",
-      "open": "Zmień kontrole projektu {{name}}",
-      "saved": "Zmiany zapisują się od razu.",
-      "title": "Kontrole projektu {{name}}"
-    },
     "disabled": "Wyłączona",
     "emptyHint": "Kontrole pojawią się po dodaniu projektu.",
-    "enabled": "Włączona",
-    "enabledLabel": "Włączona: {{label}}",
     "factoryOff": "Fabryka jest wyłączona, więc prace cykliczne nie ruszą same. Włączysz ją na stronie <foremanLink>Brygadzisty</foremanLink>.",
     "frequency": "Częstotliwość",
     "frequencyLabel": "Częstotliwość: {{label}}",
@@ -1461,19 +1458,16 @@ export default interface Resources {
       "60": "Co godzinę"
     },
     "lastResult": "Ostatni wynik",
-    "lastRun": "Ostatni start",
     "lastStart": "Ostatni start",
     "member": "Kto",
     "memberGone": "Brak tej osoby",
     "memberLabel": "Kto: {{label}}",
     "memberUnfit": "{{name}} (nie może tego robić)",
     "never": "Jeszcze nie było",
-    "next": "następny {{time}}",
     "nextCheck": "Następna",
     "nextRoutine": "Następny",
     "noAgent": "Bez agenta",
     "noModel": "Szumworks, bez modelu",
-    "off": "wyłączona",
     "openTask": "Otwórz zadanie",
     "outcomes": {
       "ok": "W porządku",
@@ -1547,8 +1541,11 @@ export default interface Resources {
     "builtIn": {
       "configure": "Konfiguracja",
       "configureForeman": "Konfiguracja Brygadzisty",
+      "configureGuard": "Konfiguracja Strażnika",
       "foreman": "Brygadzista",
       "foremanHint": "Limity, projekty, praca bez nadzoru",
+      "guard": "Strażnik projektu",
+      "guardHint": "Kontrole i częstotliwość w projektach",
       "title": "Wbudowani agenci"
     },
     "data": {
@@ -1814,12 +1811,6 @@ export default interface Resources {
     "firstProject": "Najpierw dodaj projekt",
     "firstProjectHint": "Zespół składa się dla projektu, na podstawie jego modułów.",
     "goneModule": "{{path}} (nie ma go już w projekcie)",
-    "guard": {
-      "enabled": "Strażnik włączony",
-      "hint": "Wbudowany, bez modelu. Zgłasza problemy jako zadania.",
-      "title": "Strażnik projektu",
-      "view": "Zobacz Strażnika"
-    },
     "history": {
       "approved": "Zatwierdzone",
       "cost": "Koszt zatwierdzonej zmiany",

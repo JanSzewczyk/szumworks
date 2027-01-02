@@ -81,7 +81,11 @@ export function DashboardPage() {
           <InfoIcon />
           <AlertTitle>{t("guardOff")}</AlertTitle>
           <AlertDescription>
-            <Trans components={{ teamLink: <Link to="/team" /> }} i18nKey="guardOffHint" t={t} />
+            <Trans
+              components={{ guardLink: <Link search={{ tab: "config" }} to="/team/guard" /> }}
+              i18nKey="guardOffHint"
+              t={t}
+            />
           </AlertDescription>
         </Alert>
       ) : null}
