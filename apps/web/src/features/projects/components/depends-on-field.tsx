@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import type { ProjectValues } from "../schemas/project-form-values";
 import { dependencyOptions } from "../utils/dependency-options";
-import { SourceText } from "./source-text";
+import { SourceHint } from "./source-hint";
 
 type DependsOnFieldProps = {
   control: Control<ProjectValues, unknown, ProjectInput>;
@@ -30,24 +30,27 @@ export function DependsOnField({ control, index, sourceOf }: DependsOnFieldProps
     <FieldSet className="gap-2" data-invalid={Boolean(fieldState.error)}>
       <FieldLegend variant="label">{t("module.dependsOn")}</FieldLegend>
       <div className="flex flex-wrap gap-x-6 gap-y-2">
-        {options.map(({ path, name }) => (
-          <Field className="w-auto" key={path} orientation="horizontal">
-            <Checkbox
-              checked={chosen.has(path)}
-              id={`${id}-${path}`}
-              onBlur={field.onBlur}
-              onCheckedChange={(checked) =>
-                field.onChange(
-                  checked === true ? [...field.value, path] : field.value.filter((other) => other !== path)
-                )
-              }
-            />
-            <FieldLabel className="font-normal break-all" htmlFor={`${id}-${path}`}>
-              {name}
-            </FieldLabel>
-            {chosen.has(path) ? <SourceText>{sourceOf(path)}</SourceText> : null}
-          </Field>
-        ))}
+        {options.map(({ path, name }) => {
+          const source = chosen.has(path) ? sourceOf(path) : null;
+          return (
+            <Field className="w-auto" key={path} orientation="horizontal">
+              <Checkbox
+                checked={chosen.has(path)}
+                id={`${id}-${path}`}
+                onBlur={field.onBlur}
+                onCheckedChange={(checked) =>
+                  field.onChange(
+                    checked === true ? [...field.value, path] : field.value.filter((other) => other !== path)
+                  )
+                }
+              />
+              <FieldLabel className="font-normal break-all" htmlFor={`${id}-${path}`}>
+                {name}
+              </FieldLabel>
+              {source ? <SourceHint source={source} /> : null}
+            </Field>
+          );
+        })}
       </div>
       <FieldError errors={[fieldState.error]} />
     </FieldSet>

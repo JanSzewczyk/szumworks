@@ -1,21 +1,19 @@
-import { Button, FieldDescription, FieldError, FieldLegend, FieldSet, Input } from "@szum-tech/design-system";
+import {
+  Button,
+  FieldDescription,
+  FieldError,
+  FieldLegend,
+  FieldSet,
+  Input,
+  InputGroup,
+  InputGroupInput
+} from "@szum-tech/design-system";
 import type { ProjectInput } from "@szumworks/shared/schemas/project";
 import { PlusIcon, XIcon } from "lucide-react";
-import type * as React from "react";
 import { type Control, type FieldPath, useController } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import type { ProjectValues } from "../schemas/project-form-values";
-import { SourceText } from "./source-text";
-
-/** A row of inputs and, under it, where its value comes from. */
-function Row({ source, children }: { source: string | null; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <div className="flex items-center gap-2">{children}</div>
-      <SourceText>{source}</SourceText>
-    </div>
-  );
-}
+import { SourceAddon } from "./source-hint";
 
 type ListFieldProps = {
   control: Control<ProjectValues, unknown, ProjectInput>;
@@ -49,21 +47,24 @@ export function CommandsField({
     <FieldSet className="gap-2" data-invalid={Boolean(fieldState.error)}>
       <FieldLegend variant="label">{legend}</FieldLegend>
       {rows.map((command, index) => (
-        <Row
+        <div
+          className="flex items-center gap-2"
           /* biome-ignore lint/suspicious/noArrayIndexKey: a line has no identity of its own, and the input keeps no state */
           key={index} // react-doctor-disable-line react-doctor/no-array-index-as-key
-          source={sourceOf?.(command) ?? null}
         >
-          <Input
-            aria-label={inputLabel(index + 1)}
-            className="font-code"
-            invalid={Boolean(fieldState.error)}
-            onBlur={field.onBlur}
-            onChange={(event) => write(rows.with(index, event.target.value))}
-            ref={index === 0 ? field.ref : undefined}
-            spellCheck={false}
-            value={command}
-          />
+          <InputGroup>
+            <InputGroupInput
+              aria-label={inputLabel(index + 1)}
+              className="font-code"
+              invalid={Boolean(fieldState.error)}
+              onBlur={field.onBlur}
+              onChange={(event) => write(rows.with(index, event.target.value))}
+              ref={index === 0 ? field.ref : undefined}
+              spellCheck={false}
+              value={command}
+            />
+            <SourceAddon source={sourceOf?.(command) ?? null} />
+          </InputGroup>
           <Button
             aria-label={t("commands.remove", { number: index + 1 })}
             onClick={() => write(rows.filter((_, other) => other !== index))}
@@ -72,7 +73,7 @@ export function CommandsField({
           >
             <XIcon />
           </Button>
-        </Row>
+        </div>
       ))}
       <Button
         className="self-start"
@@ -120,22 +121,25 @@ export function VariablesField({
     <FieldSet className="gap-2" data-invalid={Boolean(fieldState.error)}>
       <FieldLegend variant="label">{t("form.env")}</FieldLegend>
       {rows.map((variable, index) => (
-        <Row
+        <div
+          className="flex items-center gap-2"
           /* biome-ignore lint/suspicious/noArrayIndexKey: a line has no identity of its own, and the inputs keep no state */
           key={index} // react-doctor-disable-line react-doctor/no-array-index-as-key
-          source={sourceOf?.(variable.name) ?? null}
         >
-          <Input
-            aria-label={t("variables.name", { number: index + 1 })}
-            className="font-code"
-            invalid={Boolean(fieldState.error)}
-            onBlur={field.onBlur}
-            onChange={(event) => write(rows.with(index, { ...variable, name: event.target.value }))}
-            placeholder={t("variables.namePlaceholder")}
-            ref={index === 0 ? field.ref : undefined}
-            spellCheck={false}
-            value={variable.name}
-          />
+          <InputGroup>
+            <InputGroupInput
+              aria-label={t("variables.name", { number: index + 1 })}
+              className="font-code"
+              invalid={Boolean(fieldState.error)}
+              onBlur={field.onBlur}
+              onChange={(event) => write(rows.with(index, { ...variable, name: event.target.value }))}
+              placeholder={t("variables.namePlaceholder")}
+              ref={index === 0 ? field.ref : undefined}
+              spellCheck={false}
+              value={variable.name}
+            />
+            <SourceAddon source={sourceOf?.(variable.name) ?? null} />
+          </InputGroup>
           <Input
             aria-label={t("variables.value", { number: index + 1 })}
             className="font-code"
@@ -153,7 +157,7 @@ export function VariablesField({
           >
             <XIcon />
           </Button>
-        </Row>
+        </div>
       ))}
       <Button
         className="self-start"
