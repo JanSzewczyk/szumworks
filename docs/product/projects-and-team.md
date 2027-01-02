@@ -22,7 +22,7 @@ Nothing is written into the project's repository at this point.
 
 ### Scanning again
 
-"Scan again" on the project page fills the settings form with a new scan; nothing changes until it is saved.
+"Scan again" on the project page fills the form on the Configuration tab with a new scan; nothing changes until it is saved.
 
 | Kept from the project | Taken from the scan |
 | --- | --- |
@@ -43,6 +43,21 @@ Nothing is written into the project's repository at this point.
 | Lines and levels | What the factory may do here |
 
 Project state: `unchecked` (gate not run), `ready` (gate passed), `needs-fix` (gate failed). A missing folder is reported.
+
+## Project page
+
+`/projects/$projectId`; the tab is in `?tab=`.
+
+| Tab | Content |
+| --- | --- |
+| Overview | What needs attention, runs in progress, a running gate, numbers of open tasks and enabled checks |
+| Gate | The last result, running the gate, its steps: preparation, whole repository, modules |
+| Configuration | The settings form |
+
+The header menu scans again, switches the project off or on, and removes it.
+
+- Off: nothing new starts and the Guard checks stop; runs under way finish and wait for the decision. The lines keep their setting. Switching drops unsaved edits in the form.
+- Removal deletes the settings, team, tasks, Guard settings and gate history; the repository on disk and the runs stay. It is refused while a run is open. A running gate is waited for, by the app for up to 2 hours.
 
 ## Members
 
