@@ -2,7 +2,7 @@
 
 ## Discovery
 
-A weekly search by a read-only member. Sources: the running app (accessibility, loading), files repaired again and again, GitHub issues, and a folder of notes (Settings → Autonomy).
+A weekly search by a read-only member. Sources: the running app (accessibility, loading), files repaired again and again, GitHub issues, and the project's folder of notes, set on its [Configuration tab](projects-and-team.md#project-page).
 
 A proposal holds a problem, evidence, a size and criteria. The user accepts (the task becomes `ready`) or rejects it.
 
@@ -16,7 +16,7 @@ A proposal holds a problem, evidence, a size and criteria. The user accepts (the
 
 Level 2 covers one class: newer patch versions of `devDependencies`, read from `package.json` and `package-lock.json` (lockfile version 3). Anything else, other package managers included, is outside the class.
 
-Off by default. It is turned on globally and per project in Settings → Autonomy, where each condition shows why it is or is not met. The project's [Configuration tab](projects-and-team.md#project-page) shows whether it is on.
+Off by default, and turned on twice: for all projects in Settings → Autonomy, and for the project on its [Configuration tab](projects-and-team.md#project-page), where each condition shows why it is or is not met. Settings also lists what was merged automatically in any project.
 
 ### Conditions of the project
 

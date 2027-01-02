@@ -43,7 +43,7 @@ A project sets each line on or off with a level: 0 read and report, 1 prepare a 
 | Statistics | `/statistics` | Compares results |
 | Evaluations | `/evaluations` | Compares team variants on saved cases |
 | Flows | `/flows`, `/flows/$flowId`, `/flows/$flowId/edit` | Sees every flow and which ones differ from the built-in; reads a flow as a graph or a list; edits its steps on either of them, restores a version |
-| Projects | `/projects`, `/projects/$projectId` | Adds repositories; sees a project's state, activity, gate and schedule; sets modules, gate commands and lines; switches a project off or removes it |
+| Projects | `/projects`, `/projects/$projectId` and its `/gate`, `/schedule`, `/config` | Adds repositories; sees a project's state, activity, gate and schedule; sets modules, gate commands and lines; switches a project off or removes it |
 | Team | `/team`, `/projects/$projectId/team` | Manages members, templates, the agent catalog |
 | Foreman | `/team/foreman` | Switches the factory; sees what runs, what is on hold and why |
 | Settings | `/settings` | Language, theme, projects folder, limits, autonomy, containers, data |
