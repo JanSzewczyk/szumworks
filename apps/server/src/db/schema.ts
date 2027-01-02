@@ -210,6 +210,21 @@ export const checks = sqliteTable(
   (table) => [primaryKey({ columns: [table.projectId, table.kind] })]
 );
 
+/** Every run of a check, kept for the last weeks: `checks` holds only the latest one. */
+export const checkRuns = sqliteTable(
+  "check_runs",
+  {
+    at: integer({ mode: "timestamp_ms" }).notNull(),
+    id: integer().primaryKey({ autoIncrement: true }),
+    kind: text().$type<CheckKind>().notNull(),
+    outcome: text().$type<CheckOutcome>().notNull(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" })
+  },
+  (table) => [index("check_runs_project").on(table.projectId, table.at)]
+);
+
 /** One row per routine of a project, created when it is first switched on or run. */
 export const routines = sqliteTable(
   "routines",

@@ -11,13 +11,13 @@ import { CheckKind, CheckOutcome } from "@szumworks/shared/types/check";
 import { FolderState, LineKind } from "@szumworks/shared/types/project";
 import { TaskKind, TaskState } from "@szumworks/shared/types/task";
 import { inputOf } from "@szumworks/shared/utils/task";
-import { and, eq } from "drizzle-orm";
+import { and, eq, lt } from "drizzle-orm";
 import i18next from "i18next";
 
 import type { TaskRepository } from "#board/repository";
 import type { CatalogRepository } from "#catalog/repository";
 import type { AppDatabase } from "#db/client";
-import { checks } from "#db/schema";
+import { checkRuns, checks } from "#db/schema";
 import type { Probe, Probes } from "#scheduler/probes";
 
 const log = getLogger(["app", "scheduler"]);
@@ -26,6 +26,8 @@ const TICK_MS = 30_000;
 
 /** A check that could not run is tried again after this long, however rarely it normally runs. */
 const RETRY_MINUTES = 60;
+
+const HISTORY_MS = 13 * 7 * 24 * 60 * 60_000;
 
 type CheckRow = typeof checks.$inferSelect;
 
@@ -95,6 +97,15 @@ export function createScheduler(options: {
 
   function check(projectId: string, kind: CheckKind): Check {
     return toCheck(stored(projectId, kind));
+  }
+
+  /** Adds the run to the history and drops what has grown too old, of every check. */
+  function remember(projectId: string, kind: CheckKind, outcome: CheckOutcome, at: Date): void {
+    orm.insert(checkRuns).values({ at, kind, outcome, projectId }).run();
+    orm
+      .delete(checkRuns)
+      .where(lt(checkRuns.at, new Date(at.getTime() - HISTORY_MS)))
+      .run();
   }
 
   /** Opens, refreshes or closes the check's task. A check that could not run changes nothing. */
@@ -174,6 +185,7 @@ export function createScheduler(options: {
         nextRunAt: new Date(time.getTime() + minutes * 60_000),
         outcome: probe.outcome
       });
+      remember(projectId, kind, probe.outcome, time);
       follow(projectId, kind, probe);
     });
     log.info("Check finished", { kind, outcome: probe.outcome, projectId });
