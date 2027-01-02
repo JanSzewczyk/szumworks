@@ -4,11 +4,11 @@
     "criterion": "Przyczyna jest znana i główna gałąź jest zielona",
     "next": "Projekt wrócił do poziomu 1. Automatyczne łączenie da się włączyć znowu po {{required}} kolejnych zmianach zatwierdzonych bez poprawek.",
     "reasons": {
-      "bug": "Zmiana połączona automatycznie ({{commit}}) wprowadziła błąd.",
-      "ci-red": "Po automatycznym połączeniu zmiany ({{commit}}) CI głównej gałęzi jest czerwone.",
-      "reverted": "Zmiana połączona automatycznie ({{commit}}) została cofnięta."
+      "bug": "Zmiana scalona automatycznie ({{commit}}) wprowadziła błąd.",
+      "ci-red": "Po automatycznym scaleniu zmiany ({{commit}}) CI głównej gałęzi jest czerwone.",
+      "reverted": "Zmiana scalona automatycznie ({{commit}}) została cofnięta."
     },
-    "title": "Wyjaśnić nieudane automatyczne połączenie w projekcie {{project}}"
+    "title": "Wyjaśnić nieudane automatyczne scalenie w projekcie {{project}}"
   },
   "gate": {
     "green": "Bramka projektu jest zielona.",
@@ -31,9 +31,9 @@
   },
   "notMerged": "Ta zmiana czeka na Twoją decyzję. {{reason}}",
   "previous": {
-    "good": "Poprzednie automatyczne połączenie nie narobiło szkód.",
-    "none": "Nie ma nierozliczonego automatycznego połączenia.",
-    "open": "Nie wiadomo jeszcze, czym skończyło się poprzednie automatyczne połączenie."
+    "good": "Poprzednie automatyczne scalenie nie narobiło szkód.",
+    "none": "Nie ma nierozliczonego automatycznego scalenia.",
+    "open": "Nie wiadomo jeszcze, czym skończyło się poprzednie automatyczne scalenie."
   },
   "protection": {
     "off": "Gałąź {{branch}} nie wymaga żadnych sprawdzeń albo nie da się tego odczytać z GitHuba.",

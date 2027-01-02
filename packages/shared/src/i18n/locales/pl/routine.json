@@ -18,7 +18,12 @@
   "notesGone": "Nie można odczytać folderu notatek, więc pominięto notatki.",
   "nothingNew": "Nie ma nowych zgłoszeń ani wyników kontroli.",
   "proposal": {
+    "broken": "{{rule}} (strona {{page}}, liczba miejsc: {{places}})",
     "evidence": "Dowody:\n\n{{evidence}}",
+    "repaired_few": "{{file}}: {{count}} naprawy w ostatnich {{days}} dniach",
+    "repaired_many": "{{file}}: {{count}} napraw w ostatnich {{days}} dniach",
+    "repaired_one": "{{file}}: {{count}} naprawa w ostatnich {{days}} dniach",
+    "repaired_other": "{{file}}: {{count}} naprawy w ostatnich {{days}} dniach",
     "size_large": "Szacowany rozmiar: duży.",
     "size_medium": "Szacowany rozmiar: średni.",
     "size_small": "Szacowany rozmiar: mały."

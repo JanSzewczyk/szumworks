@@ -29,6 +29,7 @@
     "hint": "Runs the factory starts by itself in these hours run their commands in a Docker container. Without Docker they do not start.",
     "hosts": "Allowed addresses",
     "hostsHint": "One per line, such as registry.npmjs.org. Left empty, the network is closed, so projects that download packages cannot be prepared.",
+    "notReady": "Not running: {{reason}}",
     "ready": "Running",
     "save": "Save container",
     "saved": "Container settings saved",

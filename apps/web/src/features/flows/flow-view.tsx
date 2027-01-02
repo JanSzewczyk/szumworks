@@ -15,6 +15,7 @@ import { useTranslation } from "react-i18next";
 
 import { restoreFlow, saveFlow } from "~/api/flows";
 import { queries, queryClient, unwrap } from "~/api/queries";
+import { SaveError } from "~/components/save-error";
 import { SelectField } from "~/components/select-field";
 
 import { FlowEditor } from "./flow-editor";
@@ -115,7 +116,7 @@ export function FlowView({ flow, versions }: FlowViewProps) {
               </Button>
             ) : null}
           </div>
-          {change.error ? <p className="text-error">{change.error.message}</p> : null}
+          <SaveError messages={[change.error?.message]} title={t("notSaved")} />
         </>
       ) : null}
     </div>

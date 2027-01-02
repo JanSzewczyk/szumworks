@@ -253,7 +253,7 @@ function TaskForm({ task, improvement, tasks, projects, members, run, projectId,
   return (
     <>
       <div className="flex flex-col gap-4 overflow-y-auto px-4">
-        {improvement ? <ProposalSection improvement={improvement} onAnswered={onClose} /> : null}
+        <ProposalSection improvement={improvement} onAnswered={onClose} />
         <Controller
           control={control}
           name="projectId"

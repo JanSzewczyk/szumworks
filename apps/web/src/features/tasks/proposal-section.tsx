@@ -1,5 +1,5 @@
 import { Button, toast } from "@szum-tech/design-system";
-import { type Improvement, ImprovementState } from "@szumworks/shared/improvement";
+import type { Improvement } from "@szumworks/shared/improvement";
 import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
@@ -81,18 +81,26 @@ function ProposalEvidence({ improvement: { evidence, size } }: ProposalEvidenceP
   );
 }
 
-type ProposalSectionProps = ProposalEvidenceProps & { onAnswered(): void };
+type WaitingProposalProps = ProposalEvidenceProps & { onAnswered(): void };
 
-/** A proposal in the panel of its card: the evidence, and the answer while it waits for one. */
-export function ProposalSection({ improvement, onAnswered }: ProposalSectionProps) {
-  const answer = useProposalAnswer(improvement.id, onAnswered);
-
+function WaitingProposal({ improvement, onAnswered }: WaitingProposalProps) {
   return (
     <div className="flex flex-col gap-4">
       <ProposalEvidence improvement={improvement} />
-      {improvement.state === ImprovementState.PROPOSED ? <ProposalAnswer {...answer} /> : null}
+      <ProposalAnswer {...useProposalAnswer(improvement.id, onAnswered)} />
     </div>
   );
+}
+
+type ProposalSectionProps = {
+  /** None for a card that is not a proposal, or was already answered. */
+  improvement: Improvement | undefined;
+  onAnswered(): void;
+};
+
+/** A waiting proposal in the panel of its card: the evidence and the answer. */
+export function ProposalSection({ improvement, onAnswered }: ProposalSectionProps) {
+  return improvement ? <WaitingProposal improvement={improvement} onAnswered={onAnswered} /> : null;
 }
 
 /** The answer on the card itself. */

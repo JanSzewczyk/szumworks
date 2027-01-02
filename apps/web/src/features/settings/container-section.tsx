@@ -35,7 +35,7 @@ export function ContainerSettingsView({ state, pending, onSave }: ContainerSetti
         <div className="flex flex-wrap justify-between gap-x-8 gap-y-1 py-4">
           <span className="font-medium">{t("container.docker")}</span>
           <span className="text-muted-foreground wrap-anywhere">
-            {state.docker.isReady ? t("container.ready") : state.docker.reason}
+            {state.docker.isReady ? t("container.ready") : t("container.notReady", { reason: state.docker.reason })}
           </span>
         </div>
         <Controller

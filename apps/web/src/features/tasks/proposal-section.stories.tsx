@@ -39,10 +39,3 @@ Waiting.test("Asks before a proposal is rejected", async ({ canvas, userEvent })
   await userEvent.click(canvas.getByRole("button", { name: "Reject" }));
   await expect(await screen.findByRole("alertdialog", { name: "Reject the proposal?" })).toBeInTheDocument();
 });
-
-export const Accepted = meta.story({ args: { improvement: { ...improvement, state: "accepted" } } });
-
-Accepted.test("Keeps the evidence and asks nothing", async ({ canvas }) => {
-  await expect(canvas.getByText(/repaired 4 times/)).toBeVisible();
-  await expect(canvas.queryByRole("button")).toBeNull();
-});

@@ -18,7 +18,10 @@
   "notesGone": "The folder of notes cannot be read, so the notes were left out.",
   "nothingNew": "There are no new issues or check results.",
   "proposal": {
+    "broken": "{{rule}} (page {{page}}, places: {{places}})",
     "evidence": "Evidence:\n\n{{evidence}}",
+    "repaired_one": "{{file}}: {{count}} repair in the last {{days}} days",
+    "repaired_other": "{{file}}: {{count}} repairs in the last {{days}} days",
     "size_large": "Estimated size: large.",
     "size_medium": "Estimated size: medium.",
     "size_small": "Estimated size: small."
