@@ -102,11 +102,11 @@ Each thing that needs attention has a link to where it is dealt with: the run, t
 
 A gate step under way shows its running time. A finished one opens its output: the exit code, the last 15 lines, "Show whole output" (the stored end, up to 20,000 characters) and "Copy". The output of a failed step is open at once.
 
-"Change schedule" on the Schedule tab switches checks and recurring work, sets frequencies and who does the work; each change is saved at once. A running check shows for how long; one waiting in the queue does not. The tab is marked while a check runs, or when an enabled check found a problem or could not run.
+On the Schedule tab "Change" next to the checks opens a dialog that switches them and sets their frequencies; each change is saved at once. "Change" next to the recurring work leads to the project's [dialog of the Foreman](factory.md#projects). A running check shows for how long; one waiting in the queue does not. The tab is marked while a check runs, or when an enabled check found a problem or could not run.
 
 Previous runs are taken from the newest 20, without the one shown above and those still running: when, result with the failed command, commit, duration (none for an interrupted run).
 
-The repository, modules and lines cards each have an edit dialog. A save reads the project again and changes only that dialog's fields. Automatic merging and the notes folder are read-only here and set in Settings → Autonomy.
+The repository, modules and lines cards each have an edit dialog. A save reads the project again and changes only that dialog's fields. The lines card sets the levels; whether a line is on is read-only, with a link to the [dialog of the Foreman](factory.md#projects). Automatic merging and the notes folder are read-only here and set in Settings → Autonomy.
 
 The description is the one written in the configuration, or else GitHub's. The header links the repository and the homepage GitHub names. With the folder missing the overview has no commits, chart or events.
 

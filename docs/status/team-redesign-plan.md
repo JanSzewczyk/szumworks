@@ -110,7 +110,7 @@ Every form uses React Hook Form with a Zod resolver, as the app does today.
 | --- | --- | --- |
 | Foreman limits | `FactoryFormSchema`, moved from `settings` to `factory` | 6 |
 | Unattended work | `ContainerFormSchema`, moved from `settings` to `factory` | 6 |
-| Foreman in a project | Lines of `ServiceSchema` and `RoutineSettingsSchema` per routine | 7 |
+| Foreman in a project | `ForemanProjectSchema`: the switch of each line, and on, frequency and who per routine, turned into the bodies of `ServiceSchema` and `RoutineSettingsSchema` | 7 |
 | Guard in a project | `CheckSettingsSchema` per check | 9 |
 | Add an agent, both steps | One `useForm` for the whole dialog, form schema built on `TemplateInputSchema`: description required for "own description", reference for the other bases. Step 1 sets `base`, "Next" validates only it (`trigger`), "Back" loses nothing | 17 |
 | Edit an agent | The same form component, filled from the agent | 16 |
@@ -141,9 +141,11 @@ Stays where it is:
 Saving a project dialog:
 
 - Only what changed is sent, one request per check or routine (`PUT …/checks/:kind`, `PUT …/routines/:kind`), lines in one.
+  The server looks for work after each request, so the routines of a line that is being switched on go before the lines.
 - A failed request leaves the dialog open, with the error at its row; the saved rows are not sent again.
 - The switch of the guard in a row turns all five checks on or off, as today (`PUT …/guard`).
 - "Search for improvements" without a hunter in the project shows "Add hunter" in place of the person, as the schedule does.
+  It adds the hunter at once, before the dialog is saved.
 
 ## Overview of the built-ins
 

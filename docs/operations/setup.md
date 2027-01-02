@@ -49,11 +49,11 @@ Set them in the shell; no `.env` file is loaded.
 | Team | Link to the configuration of the Foreman, default member limits, agent sources |
 | Data | Data folder status |
 
-The limits, the daily budget and containers are set on the page of the [Foreman](../product/factory.md#limits).
+The limits, the daily budget, the lines and recurring work of each project, and containers are set on the page of the [Foreman](../product/factory.md#limits).
 
 ## First use
 
 1. Add a project and check its gate commands.
 2. Review the proposed team.
 3. Write a task with criteria, move it to Ready, press Run.
-4. Only then switch on the factory (Team → Foreman, `/team/foreman`), lines and routines.
+4. Only then switch on the factory (Team → Foreman, `/team/foreman`), and in its configuration the lines and routines of the project.
