@@ -89,14 +89,14 @@ A folder inside the home folder is shown from `~`, here and on the project page.
 
 ## Project page
 
-`/projects/$projectId`; the tab is in `?tab=`.
+The header and the tabs stay; each tab is a page of its own.
 
-| Tab | Content |
-| --- | --- |
-| Overview | Description, what needs attention, runs in progress with the time of their current step, a running gate, numbers (commits in 3 months, open tasks, enabled checks, latest release), activity chart, recent events, open tasks |
-| Gate | The last result, running the gate, its steps: preparation, whole repository, modules; previous runs |
-| Schedule | Guard checks and recurring work with their last and next run; "Run now" |
-| Configuration | Cards: repository, modules, lines, automatic merging and notes folder |
+| Tab | Address | Content |
+| --- | --- | --- |
+| Overview | `/projects/$projectId` | Description, what needs attention, runs in progress with the time of their current step, a running gate, numbers (commits in 3 months, open tasks, enabled checks, latest release), activity chart, recent events, open tasks |
+| Gate | `/projects/$projectId/gate` | The last result, running the gate, its steps: preparation, whole repository, modules; previous runs |
+| Schedule | `/projects/$projectId/schedule` | Guard checks and recurring work with their last and next run; "Run now" |
+| Configuration | `/projects/$projectId/config` | Cards: repository, modules, lines, automatic merging and notes folder |
 
 Each thing that needs attention has a link to where it is dealt with: the run, the task, the gate, the schedule or, for an outdated agent name, the team. Only a question from the team is marked as urgent.
 
