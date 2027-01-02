@@ -30,6 +30,6 @@ Slices: `autonomy`, `board`, `claude-usage`, `dashboard`, `evaluations`, `factor
 
 ## UI
 
-Only `@szum-tech/design-system` ([AGENTS.md](../../AGENTS.md)); `npm run ds:check` verifies. Views are minimalist: no legends, status icons or decorative tooltips. Activity charts have no legend: the series are named in their tooltips.
+Only `@szum-tech/design-system` ([AGENTS.md](../../AGENTS.md)); `npm run ds:check` verifies. One exception: the flow graph is drawn with React Flow, with the design system's components and tokens in it ([decisions](../development/decisions.md)). Views are minimalist: no legends, status icons or decorative tooltips. Activity charts have no legend: the series are named in their tooltips.
 
 Stories (`*.stories.tsx`) next to components are the component tests; not every component and page has one yet.
