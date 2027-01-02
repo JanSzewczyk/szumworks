@@ -32,7 +32,7 @@ Configuration: [vitest.config.ts](../../vitest.config.ts).
 
 ## CI
 
-[pr-check.yml](../../.github/workflows/pr-check.yml): build, Storybook build, Biome, type-check, knip, design system, translations, unit tests, story tests, coverage, dependency review, React Doctor. [codeql.yml](../../.github/workflows/codeql.yml): CodeQL.
+[pr-check.yml](../../.github/workflows/pr-check.yml): build, Storybook build, Biome, type-check, knip, design system, translations, unit tests, story tests, coverage, dependency review, React Doctor. [codeql.yml](../../.github/workflows/codeql.yml): CodeQL. [release.yml](../../.github/workflows/release.yml): a release after a merge to `main` ([releases](../operations/releases.md)).
 
 ## Trial runs
 
