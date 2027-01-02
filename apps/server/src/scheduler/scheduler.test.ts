@@ -7,10 +7,12 @@ import type { Project } from "@szumworks/shared/schemas/project";
 import { CheckKind } from "@szumworks/shared/types/check";
 import { TaskState } from "@szumworks/shared/types/task";
 import { inputOf } from "@szumworks/shared/utils/task";
+import { asc } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
 import { createTaskRepository, type TaskRepository } from "#board/repository";
 import { type CatalogRepository, createCatalogRepository } from "#catalog/repository";
+import { checkRuns } from "#db/schema";
 import type { Probe } from "#scheduler/probes";
 import { createScheduler, type Scheduler } from "#scheduler/scheduler";
 import { openStorage, type Storage } from "#system/storage";
@@ -56,6 +58,10 @@ function later(minutes: number): void {
 async function run(scheduler: Scheduler, kind: CheckKind = CheckKind.CI): Promise<void> {
   ok(scheduler.runNow(project.id, kind));
   await scheduler.idle();
+}
+
+function history() {
+  return storage.database.orm.select().from(checkRuns).orderBy(asc(checkRuns.id)).all();
 }
 
 beforeEach(async () => {
@@ -251,4 +257,46 @@ test("starts nothing for a switched off check, and nothing after stop", async ()
   await scheduler.idle();
 
   expect(runs).toEqual([]);
+});
+
+test("records every run with its outcome and time", async () => {
+  const scheduler = makeScheduler();
+  const start = clock;
+
+  await run(scheduler);
+  probe = { outcome: "ok" };
+  await run(scheduler);
+  later(5);
+  probe = { outcome: "unknown", reason: "brak sieci" };
+  await run(scheduler, CheckKind.SECURITY);
+
+  expect(history()).toMatchObject([
+    { at: start, kind: "ci", outcome: "problem", projectId: project.id },
+    { at: start, kind: "ci", outcome: "ok", projectId: project.id },
+    { at: clock, kind: "security", outcome: "unknown", projectId: project.id }
+  ]);
+});
+
+test("keeps 13 weeks of runs, of every check", async () => {
+  const scheduler = makeScheduler();
+  await run(scheduler, CheckKind.SECURITY);
+  later(1);
+  await run(scheduler, CheckKind.DEPENDABOT);
+
+  later(13 * 7 * 24 * 60);
+  await run(scheduler);
+
+  expect(history().map((row) => row.kind)).toEqual(["dependabot", "ci"]);
+});
+
+test("forgets the runs of a removed project only", async () => {
+  const scheduler = makeScheduler();
+  const other = ok(repository.create({ ...project, name: "other", path: path.join(tmp, "other") }, null));
+  await run(scheduler);
+  ok(scheduler.runNow(other.id, CheckKind.CI));
+  await scheduler.idle();
+
+  ok(repository.remove(project.id));
+
+  expect(history().map((row) => row.projectId)).toEqual([other.id]);
 });
