@@ -172,7 +172,7 @@ export function ProjectSchedule({ factoryEnabled, onRunCheck, onRunRoutine, ...s
               return (
                 <TableRow className={ROW} key={routine.kind}>
                   <TableCell className={NAME}>
-                    {t(`routines.${routine.kind}.title`)}
+                    <div className="font-medium">{t(`routines.${routine.kind}.title`)}</div>
                     <div className="text-mute">{t(`routines.${routine.kind}.result`)}</div>
                     {routine.message ? (
                       <div className="text-body-sm text-warning-text wrap-anywhere">{routine.message}</div>
