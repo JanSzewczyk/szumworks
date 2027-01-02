@@ -53,7 +53,7 @@ const STOPS_EVERYTHING = new Set<FailureCode>([
 ]);
 
 /** A run that did not get as far as a change to approve. */
-export function scoreOfFailure(failure: Failure | null, isCut: boolean): Score {
+function scoreOfFailure(failure: Failure | null, isCut: boolean): Score {
   const reason = failure ?? { code: FailureCode.INTERNAL, detail: "" };
   if (isCut) return { ...NOTHING, halt: StopReason.BUDGET, outcome: TrialOutcome.VOID, reason };
   if (!NOT_ITS_FAULT.has(reason.code)) return { ...NOTHING, reason };

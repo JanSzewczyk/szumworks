@@ -93,7 +93,7 @@ function toQuestion({ runId, askedAt, answeredAt, ...question }: typeof runQuest
   return { ...question, answeredAt: iso(answeredAt), askedAt: askedAt.toISOString() };
 }
 
-export function toOutcome({
+function toOutcome({
   bugAt,
   bugNote,
   ci,

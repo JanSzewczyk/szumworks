@@ -66,7 +66,7 @@ function groupsOf<T>(items: ReadonlyArray<T>, keyOf: (item: T) => string): Array
  * Changes approved without fixes, out of the ones the user got to see and that have come to an end. A change of which
  * it is not known yet whether someone edited its pull request is left out.
  */
-export function withoutFixes(facts: ReadonlyArray<Fact>): Share {
+function withoutFixes(facts: ReadonlyArray<Fact>): Share {
   const ended = new Set<RunStatus>([RunStatus.CLOSED, RunStatus.DISCARDED, RunStatus.MERGED]);
   const shown = facts.filter(
     (fact) => isChange(fact) && ended.has(fact.run.status) && wasShown(fact) && isWithoutFixes(fact) !== null

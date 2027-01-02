@@ -27,7 +27,7 @@ type Merged = { run: typeof runTable.$inferSelect; outcome: OutcomeRow | null };
 type Commit = { at: Date; hash: string; text: string };
 
 /** The commit that takes a change back: git names the commit, GitHub's button the pull request. */
-export function revertOf(
+function revertOf(
   commits: ReadonlyArray<Commit>,
   { commits: own, pull }: { commits: ReadonlyArray<string>; pull: string | null }
 ): Commit | null {

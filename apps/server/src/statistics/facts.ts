@@ -121,7 +121,7 @@ export function changeDecisions({ decisions, steps }: Fact): Array<DecisionRow> 
 export const VERDICTS = new Set<RunStepKind>([RunStepKind.VERIFY, RunStepKind.REVIEW, RunStepKind.QA]);
 
 /** The last round in which the change was judged. */
-export function lastVerdicts(steps: ReadonlyArray<StepRow>): Array<StepRow> {
+function lastVerdicts(steps: ReadonlyArray<StepRow>): Array<StepRow> {
   const judged = steps.filter((step) => VERDICTS.has(step.kind) && step.result);
   return judged.filter((step) => step.round === judged.at(-1)?.round);
 }
