@@ -20,6 +20,7 @@ export function DependsOnField({ control, index }: DependsOnFieldProps) {
   const modules = useWatch({ control, name: "modules" });
   const { field, fieldState } = useController({ control, name: `modules.${index}.dependsOn` });
   const options = dependencyOptions(modules, index, field.value);
+  const chosen = new Set(field.value);
   if (options.length === 0) return null;
 
   return (
@@ -29,7 +30,7 @@ export function DependsOnField({ control, index }: DependsOnFieldProps) {
         {options.map(({ path, name }) => (
           <Field className="w-auto" key={path} orientation="horizontal">
             <Checkbox
-              checked={field.value.includes(path)}
+              checked={chosen.has(path)}
               id={`${id}-${path}`}
               onBlur={field.onBlur}
               onCheckedChange={(checked) =>
