@@ -23,13 +23,14 @@ import { useTranslation } from "react-i18next";
 
 import { SaveError } from "~/components/ui/save-error";
 import { LINE_ORDER } from "../constants/lines";
+import { STEPS, type Step } from "../constants/wizard-steps";
 import { type ProjectValues, projectResolver, toValues } from "../schemas/project-form-values";
 import { lineMode } from "../utils/line-mode";
 import { repositoryQuery } from "../utils/repository-query";
 import { LineFields } from "./line-fields";
 import { ModulesStep } from "./wizard-modules-step";
 import { type ProjectsFolderState, RepositoryStep } from "./wizard-repository-step";
-import { STEPS, type Step, WizardStepList } from "./wizard-step-list";
+import { WizardStepList } from "./wizard-step-list";
 import { WizardSubmitButton } from "./wizard-submit-button";
 
 type AddProjectWizardProps = {
