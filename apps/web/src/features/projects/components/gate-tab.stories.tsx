@@ -1,3 +1,4 @@
+import * as React from "react";
 import { expect, fn } from "storybook/test";
 import preview from "#.storybook/preview";
 
@@ -27,6 +28,45 @@ export const Failed = meta.story({ args: { run: gateRun("failed", ["passed", "fa
 Failed.test("Names the command that failed", async ({ canvas }) => {
   await expect(canvas.getByRole("heading", { name: "npm run type-check failed" })).toBeVisible();
 });
+
+const failed = gateRun("failed", ["passed", "failed", "skipped"]);
+
+export const FailedWithOutput = meta.story({
+  args: {
+    run: {
+      ...failed,
+      steps: failed.steps.map((step) =>
+        step.status === "failed" ? { ...step, exitCode: 1, output: "1 error found" } : step
+      )
+    }
+  },
+  render: function NextRun(args) {
+    const [run, setRun] = React.useState(args.run);
+    return (
+      <GateTab
+        {...args}
+        onRun={() => setRun({ ...gateRun("running", ["running", "pending", "pending"]), id: "next" })}
+        run={run}
+      />
+    );
+  }
+});
+
+FailedWithOutput.test(
+  "Opens the output of the failed command, and none in the next run",
+  async ({ canvas, userEvent }) => {
+    await expect(canvas.getByText("1 error found")).toBeVisible();
+    /** Closed and opened by hand, so it is the user's choice that must not last. */
+    await userEvent.click(canvas.getByRole("button", { name: "Output of npm run type-check" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Output of npm run type-check" }));
+    await expect(canvas.getByText("1 error found")).toBeVisible();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Run the gate" }));
+
+    await expect(canvas.getByRole("heading", { name: "Running command 1 of 3" })).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Copy" })).not.toBeInTheDocument();
+  }
+);
 
 export const Running = meta.story({ args: { run: gateRun("running", ["passed", "running", "pending"]) } });
 
