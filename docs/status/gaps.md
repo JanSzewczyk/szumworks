@@ -14,6 +14,7 @@
 | Runs | No format or type check after each edit |
 | Account | Only `claude auth login`; no API key or setup token; no sign-in section in Settings |
 | Factory | No working hours for the Foreman |
+| Projects | The history of check runs is stored but not shown |
 | Team | Agent sources are read-only |
 | Flows | Shared by all projects and name roles, not members |
 
