@@ -107,11 +107,44 @@ Recurring work, set per project in the schedule and off by default:
 - The first three follow the skills `code-quality:update-deps`, `typescript:coverage-gaps` and `typescript:dead-code`, which have to be installed in Claude Code.
 - Agents never reach GitHub: the server reads the issues and the repository's settings and hands over what is needed. Issue text is treated as data, and triage can only add ideas.
 
+## Statistics
+
+Only runs that ended, or stand waiting for you, are counted. Every number opens the runs it was made from, and every percentage says out of how many. Costs are the SDK's estimate: for comparison, not for accounting.
+
+| View          | Question                                                                        |
+| ------------- | ------------------------------------------------------------------------------- |
+| Fixes         | Which member and model needs the most rounds of fixes and gets the most remarks |
+| Cost          | What one approved change costs and takes on each flow, failed runs included     |
+| Stops         | At which step and why work stops                                                |
+| Configuration | Results right before and after each change of the team                          |
+| Reviewer      | How often you rejected what it let through                                      |
+| Your time     | Waiting and review time, and the share approved without fixes                   |
+| Quality       | Bugs, reverts and red CI after the merge, per project and class of change       |
+
+- Approved means approved and merged. Without fixes also means: never sent back, no failed verdict in the last judged round, and the pull request merged exactly as published.
+- Slices of a feature count under the feature.
+- After a merge the server reads CI of the merge commit and looks for a revert. A bug found later you mark on the run.
+
+## Evaluations
+
+An evaluation runs saved cases several times with the current team and with variants (another model, description, base, earlier version of a member, or a flow without a separate tester) and compares success, cost, time and rounds.
+
+- **Case:** save one from a finished task or module run, successful or not. It keeps the base commit, the task, the criteria and the tests you pick. Agents never see those tests.
+- **Sets:** regression (should nearly always succeed) and development (hard, for a new model or flow).
+- **Trials:** each starts from a copy of the repository with the history up to the base commit only, and goes through an ordinary run with all its guards. Nothing reaches GitHub or the board, and nothing counts into the statistics or the daily budget.
+- **Score:** the project's gate, then the hidden tests. A model judges only the criteria no test covers; compare it with your own verdicts on the trials.
+- **Budget:** set before the start. The session under way may go over by one turn of the model.
+- **Choice:** one button applies the better variant to the team; another restores it. Every member keeps its earlier versions.
+- After the agents, skills or the SDK change, Evaluations proposes a regression run with its estimated cost. It never starts by itself.
+
+Limits: the merged solution of a public repository can be fetched from GitHub by a gate command; other clones of it on this computer are not closed to trials; on Linux agents' commands have no sandbox.
+
 ## Data
 
 `~/.szumworks/` (change it with `SZUMWORKS_HOME`):
 
 - `szumworks.db` – SQLite database,
+- `evals/` – cases with their hidden tests, and the trials,
 - `backups/daily-*.db` – a copy once a day, the last 14,
 - `backups/pre-migration-*.db` – a copy before an existing database is migrated, the last 5.
 
