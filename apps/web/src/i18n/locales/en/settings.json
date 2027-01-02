@@ -21,21 +21,12 @@
     "save": "Save number",
     "title": "Automatic merging"
   },
-  "container": {
-    "docker": "Docker",
-    "enabled": "Use a container",
-    "failed": "The container settings could not be read",
-    "from": "From hour",
-    "hint": "Runs the factory starts by itself in these hours run their commands in a Docker container. Without Docker they do not start.",
-    "hosts": "Allowed addresses",
-    "hostsHint": "One per line, such as registry.npmjs.org. Left empty, the network is closed, so projects that download packages cannot be prepared.",
-    "notReady": "Not running: {{reason}}",
-    "ready": "Running",
-    "save": "Save container",
-    "saved": "Container settings saved",
-    "title": "Unattended work",
-    "to": "To hour",
-    "toHint": "The same hour in both fields means the whole day."
+  "builtIn": {
+    "configure": "Configuration",
+    "configureForeman": "Configuration of the Foreman",
+    "foreman": "Foreman",
+    "foremanHint": "Limits, unattended work",
+    "title": "Built-in agents"
   },
   "data": {
     "database": "Database",
@@ -55,25 +46,9 @@
     "saved": "Folder saved",
     "title": "Looking for improvements"
   },
-  "factory": {
-    "budget": "Daily budget (USD)",
-    "budgetHint": "Leave it empty for no budget. After 10 runs an amount is suggested here. The budget holds back new runs while those under way finish, so a day can cost a little more.",
-    "budgetSuggested": "Suggested from the costs so far: {{amount}}. The budget holds back new runs while those under way finish, so a day can cost a little more.",
-    "hint": "They apply to runs you start by hand too.",
-    "projectRuns": "Runs at once in a project",
-    "reviews": "Changes waiting for you in a project",
-    "reviewsHint": "Changes under way count too. At this limit the project starts no new ones.",
-    "rounds": "Rounds of fixes",
-    "roundsHint": "How many times the team fixes a change before it asks you.",
-    "runs": "Runs at once in the whole factory",
-    "save": "Save limits",
-    "saved": "Limits saved",
-    "title": "Factory limits"
-  },
   "groups": {
     "autonomy": "Autonomy",
     "data": "Data",
-    "factory": "Factory",
     "general": "General",
     "team": "Team and agents"
   },

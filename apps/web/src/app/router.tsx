@@ -18,7 +18,13 @@ import {
   NewEvaluationPage,
   TrialRunPage
 } from "~/features/evaluations";
-import { ForemanPage, factoryQueryOptions, routinesQueryOptions } from "~/features/factory";
+import {
+  ForemanPage,
+  type ForemanTab,
+  factoryQueryOptions,
+  parseForemanTab,
+  routinesQueryOptions
+} from "~/features/factory";
 import {
   FlowEditPage,
   FlowPage,
@@ -487,7 +493,15 @@ const oldMemberRoute = createRoute({
 });
 
 const foremanRoute = createRoute({
-  component: ForemanPage,
+  component: function ForemanRoute() {
+    const navigate = foremanRoute.useNavigate();
+    return (
+      <ForemanPage
+        onTabChange={(tab) => void navigate({ replace: true, search: { tab } })}
+        tab={foremanRoute.useSearch().tab ?? "overview"}
+      />
+    );
+  },
   getParentRoute: () => rootRoute,
   loader: () =>
     Promise.all([
@@ -497,7 +511,9 @@ const foremanRoute = createRoute({
       load(projectsQueryOptions()),
       load(tasksQueryOptions())
     ]),
-  path: "/team/foreman"
+  path: "/team/foreman",
+  validateSearch: (search: Record<string, unknown>): { tab?: ForemanTab } =>
+    search.tab === undefined ? {} : { tab: parseForemanTab(search.tab) }
 });
 
 const catalogRoute = createRoute({
@@ -526,7 +542,13 @@ const templateRoute = createRoute({
   path: "/team/templates/$templateId"
 });
 
+/** The group that became the foreman's configuration; an old address still names it. */
+const MOVED_GROUP = "factory";
+
 const settingsRoute = createRoute({
+  beforeLoad: ({ search }) => {
+    if (search.group === MOVED_GROUP) throw redirect({ search: { tab: "config" }, to: "/team/foreman" });
+  },
   component: function SettingsRoute() {
     const navigate = settingsRoute.useNavigate();
     return (
@@ -544,13 +566,14 @@ const settingsRoute = createRoute({
       load(memberDefaultsQueryOptions()),
       load(catalogQueryOptions()),
       load(languageQueryOptions()),
-      load(factoryQueryOptions()),
       /** The row says what went wrong itself. */
       queryClient.prefetchQuery(projectsFolderQueryOptions())
     ]),
   path: "/settings",
-  validateSearch: (search: Record<string, unknown>): { group?: SettingsGroup } =>
-    search.group === undefined ? {} : { group: parseSettingsGroup(search.group) }
+  validateSearch: (search: Record<string, unknown>): { group?: SettingsGroup | typeof MOVED_GROUP } => {
+    if (search.group === undefined) return {};
+    return { group: search.group === MOVED_GROUP ? MOVED_GROUP : parseSettingsGroup(search.group) };
+  }
 });
 
 export const router = createRouter({

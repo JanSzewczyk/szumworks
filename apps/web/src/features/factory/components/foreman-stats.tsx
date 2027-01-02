@@ -63,8 +63,8 @@ export function ForemanStats({ factory, queued, onHold }: ForemanStatsProps) {
         )}
         <Link
           className="text-body-sm text-primary-text self-start hover:underline"
-          search={{ group: "factory" }}
-          to="/settings"
+          search={{ tab: "config" }}
+          to="/team/foreman"
         >
           {dailyBudgetUsd === null ? t("foreman.setBudget") : t("foreman.changeLimits")}
         </Link>

@@ -30,7 +30,7 @@ Stopping the server interrupts runs; the next start continues from the interrupt
 | --- | --- |
 | `factory-off`, `project-off`, `line-off` | Switch it on |
 | `gate-not-green` | Repair the main branch, run the gate |
-| `runs`, `project-runs` | Wait or raise the limit |
+| `runs`, `project-runs` | Wait or raise the [limit](../product/factory.md#limits) |
 | `reviews` | Decide the waiting changes |
 | `budget` | Wait for tomorrow or raise it |
 | `container` | Start Docker 28+ |

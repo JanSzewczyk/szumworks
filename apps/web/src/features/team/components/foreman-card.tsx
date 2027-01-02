@@ -95,7 +95,7 @@ export function ForemanCard({ factory, project, pending, onChange }: ForemanCard
           {t("foreman.limits", { reviews: limits.maxReviewsPerProject, runs: limits.maxRunsPerProject })}
         </p>
         <Button asChild className="text-primary-text self-start px-0" variant="link">
-          <Link search={{ group: "factory" }} to="/settings">
+          <Link search={{ tab: "config" }} to="/team/foreman">
             {t("foreman.changeLimits")}
           </Link>
         </Button>

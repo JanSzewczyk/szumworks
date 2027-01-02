@@ -21,6 +21,7 @@ export default defineConfig({
       "evaluations:status.*",
       "evaluations:stopReasons.*",
       "factory:holds.*",
+      "factory:tabs.*",
       "flows:about.*",
       "flows:does.*",
       "flows:ends.*",

@@ -35,7 +35,7 @@ function SolutionLink({ reason, facts, projectId, ...props }: SolutionLinkProps)
 
   switch (reason) {
     case HoldReason.BUDGET:
-      return <Link {...props} search={{ group: "factory" }} to="/settings" />;
+      return <Link {...props} search={{ tab: "config" }} to="/team/foreman" />;
     case HoldReason.GATE_NOT_GREEN:
       return <Link {...props} {...ofProject} search={{ tab: "gate" }} />;
     case HoldReason.LINE_OFF:

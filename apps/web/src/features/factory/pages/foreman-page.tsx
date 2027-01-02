@@ -1,18 +1,28 @@
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@szum-tech/design-system";
+import { useTranslation } from "react-i18next";
 import { useProjects } from "~/features/projects";
 import { useRuns } from "~/features/runs";
 import { useTasks } from "~/features/tasks";
 import { live, REFRESH_MS } from "~/lib/query-client";
 import { useNow } from "~/utils/use-now";
+import { ForemanConfig } from "../components/foreman-config";
 import { ForemanHeader } from "../components/foreman-header";
 import { ForemanOverview } from "../components/foreman-overview";
 import { useSwitchFactory } from "../mutations/use-switch-factory";
 import { useFactory } from "../queries/use-factory";
 import { useRoutines } from "../queries/use-routines";
+import { FOREMAN_TABS, type ForemanTab, parseForemanTab } from "../utils/foreman-tab";
 
 /** The factory acts on its own, so its state is asked for more often. */
 const FACTORY_REFRESH_MS = 3000;
 
-export function ForemanPage() {
+type ForemanPageProps = {
+  tab: ForemanTab;
+  onTabChange(tab: ForemanTab): void;
+};
+
+export function ForemanPage({ tab, onTabChange }: ForemanPageProps) {
+  const { t } = useTranslation("factory");
   const factory = useFactory(live(FACTORY_REFRESH_MS));
   /** At the same pace: the state names runs that have just begun. */
   const runs = useRuns(undefined, live(FACTORY_REFRESH_MS));
@@ -29,7 +39,29 @@ export function ForemanPage() {
         onSwitch={(enabled) => toggle.mutate(enabled)}
         pending={toggle.isPending}
       />
-      <ForemanOverview factory={factory} now={now} projects={projects} routines={routines} runs={runs} tasks={tasks} />
+      <Tabs className="gap-8" onValueChange={(next) => onTabChange(parseForemanTab(next))} value={tab}>
+        <TabsList className="border-border w-full justify-start border-b" variant="line">
+          {FOREMAN_TABS.map((item) => (
+            <TabsTrigger className="flex-none" key={item} value={item}>
+              {t(`tabs.${item}`)}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <TabsContent className="flex flex-col gap-6" value="overview">
+          <ForemanOverview
+            factory={factory}
+            now={now}
+            projects={projects}
+            routines={routines}
+            runs={runs}
+            tasks={tasks}
+          />
+        </TabsContent>
+        {/* Kept mounted, so changing the tab does not drop what was typed and not saved. */}
+        <TabsContent className="flex flex-col gap-10 data-[state=inactive]:hidden" forceMount value="config">
+          <ForemanConfig factory={factory} />
+        </TabsContent>
+      </Tabs>
     </>
   );
 }
