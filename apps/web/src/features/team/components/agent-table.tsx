@@ -35,6 +35,8 @@ type AgentRowProps = {
   /** The foreman and the guard stand out from the agents. */
   isBuiltIn?: boolean;
   name: string;
+  /** For the focus after the agent was added. */
+  linkId?: string;
   link: Pick<LinkProps, "params" | "to">;
   /** Under the name: what the agent is made from, or what it does now. */
   line: React.ReactNode;
@@ -48,6 +50,7 @@ export function AgentRow({
   icon: Icon,
   isBuiltIn = false,
   name,
+  linkId,
   link,
   line,
   role,
@@ -67,7 +70,7 @@ export function AgentRow({
             </AvatarFallback>
           </Avatar>
           <div className="flex min-w-0 flex-1 flex-col">
-            <Link {...link} className="text-body-sm truncate font-medium after:absolute after:inset-0">
+            <Link {...link} className="text-body-sm truncate font-medium after:absolute after:inset-0" id={linkId}>
               {name}
             </Link>
             <span className="text-small truncate">{line}</span>

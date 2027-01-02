@@ -8,8 +8,15 @@ export function parseTeamTab(value: unknown): TeamTab {
   return TEAM_TABS.find((tab) => tab === value) ?? "agents";
 }
 
-export type TeamSearch = { tab?: TeamTab };
+export type TeamSearch = {
+  /** The dialog over the page. */
+  dialog?: "add";
+  tab?: TeamTab;
+};
 
-export function parseTeamSearch({ tab }: Record<string, unknown>): TeamSearch {
-  return tab === undefined ? {} : { tab: parseTeamTab(tab) };
+export function parseTeamSearch({ dialog, tab }: Record<string, unknown>): TeamSearch {
+  return {
+    ...(dialog === "add" ? { dialog } : {}),
+    ...(tab === undefined ? {} : { tab: parseTeamTab(tab) })
+  };
 }

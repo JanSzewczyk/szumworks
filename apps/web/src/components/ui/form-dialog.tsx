@@ -19,27 +19,43 @@ import {
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 
-type FormDialogProps = {
+type FormDialogProps = Pick<React.ComponentProps<typeof DialogContent>, "width"> & {
   title: string;
   hint: string;
+  /** For a hint that says only what is seen anyway. */
+  isHintHidden?: boolean;
   isSaving: boolean;
-  /** Whether closing would lose something the user typed: then it asks first. */
-  isDirty?: boolean;
+  /** "Save changes" when left out. */
+  submitLabel?: string;
+  /** Whether closing would lose something the user typed: then it asks first. Asked when it is being closed. */
+  hasChanges?(): boolean;
+  /** Shows a button that leads to the step before. */
+  onBack?: (() => void) | undefined;
   onSubmit(event: React.FormEvent): void;
   onClose(): void;
   /** There is no trigger that would get the focus back. */
   onReturnFocus(): void;
   /** Why it was not saved. Stays in sight however long the form is. */
   error?: React.ReactNode;
+  /** One `FormDialogBody`, or something that scrolls by itself. */
   children: React.ReactNode;
 };
+
+/** The part that scrolls when the form is higher than the screen. */
+export function FormDialogBody({ children }: { children: React.ReactNode }) {
+  return <div className="-mx-4 flex min-h-0 flex-col gap-6 overflow-y-auto px-4 py-1">{children}</div>;
+}
 
 /** A form over its page. Open as long as it is rendered. */
 export function FormDialog({
   title,
   hint,
+  isHintHidden = false,
   isSaving,
-  isDirty = false,
+  submitLabel,
+  width = "3xl",
+  hasChanges,
+  onBack,
   onSubmit,
   onClose,
   onReturnFocus,
@@ -53,7 +69,7 @@ export function FormDialog({
 
   function close(): void {
     if (isSaving) return;
-    if (!isDirty) {
+    if (!hasChanges?.()) {
       onClose();
       return;
     }
@@ -71,14 +87,14 @@ export function FormDialog({
         }}
         /** A click beside the dialog would drop what was chosen. */
         onInteractOutside={(event) => event.preventDefault()}
-        width="3xl"
+        width={width}
       >
         <DialogHeader className="border-border -mx-4 border-b px-4 pb-4">
           <DialogTitle className="text-heading-h3 wrap-anywhere">{title}</DialogTitle>
-          <DialogDescription>{hint}</DialogDescription>
+          <DialogDescription className={isHintHidden ? "sr-only" : "wrap-anywhere"}>{hint}</DialogDescription>
         </DialogHeader>
         <form className="flex min-h-0 min-w-0 flex-col gap-4" noValidate onSubmit={onSubmit}>
-          <div className="-mx-4 flex min-h-0 flex-col gap-6 overflow-y-auto px-4 py-1">{children}</div>
+          {children}
           {error}
           <DialogFooter className="sm:justify-between">
             <DialogClose asChild>
@@ -86,9 +102,16 @@ export function FormDialog({
                 {t("cancel")}
               </Button>
             </DialogClose>
-            <Button loading={isSaving} type="submit">
-              {t("saveChanges")}
-            </Button>
+            <div className="flex gap-2 max-sm:flex-col-reverse">
+              {onBack ? (
+                <Button disabled={isSaving} onClick={onBack} variant="outline">
+                  {t("back")}
+                </Button>
+              ) : null}
+              <Button loading={isSaving} type="submit">
+                {submitLabel ?? t("saveChanges")}
+              </Button>
+            </div>
           </DialogFooter>
         </form>
         <AlertDialog onOpenChange={setAsking} open={isAsking}>

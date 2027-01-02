@@ -52,6 +52,6 @@ export const DescriptionOnly = meta.story({
 });
 
 DescriptionOnly.test("Says that there is no base and no permission", async ({ canvas }) => {
-  await expect(canvas.getByText("Description only")).toBeVisible();
+  await expect(canvas.getByText("Own description")).toBeVisible();
   await expect(canvas.getByText("None")).toBeVisible();
 });

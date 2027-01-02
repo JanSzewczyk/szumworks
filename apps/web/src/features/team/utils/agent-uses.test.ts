@@ -67,7 +67,7 @@ test.each<[string, MemberOverrides, Array<string>]>([
   ["the value the agent has", { maxTurns: AGENT.maxTurns, model: AGENT.model }, []],
   ["another name", { name: "Ala" }, ["Nazwa: Ala"]],
   ["another base", { base: { kind: "agent", ref: "web:other" } }, ["Podstawa: web:other"]],
-  ["no base", { base: { kind: "none", ref: "" }, description: "Pisze" }, ["Podstawa: Sam opis", "Inny opis"]],
+  ["no base", { base: { kind: "none", ref: "" }, description: "Pisze" }, ["Podstawa: Własny opis", "Inny opis"]],
   ["another model and turns", { maxTurns: 30, model: "opus" }, ["Model: opus", "Limit tur: 30"]],
   ["another time", { timeoutMinutes: 45 }, ["Limit czasu: 45 min"]],
   ["fewer permissions", { removedPermissions: ["run-commands", "edit-tests"] }, ["Inne uprawnienia"]],

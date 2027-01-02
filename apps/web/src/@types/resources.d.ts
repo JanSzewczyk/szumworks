@@ -95,6 +95,7 @@ export default interface Resources {
     "actions": "Akcje",
     "addProject": "Dodaj projekt",
     "all": "Wszystkie",
+    "back": "Wstecz",
     "builtIn": {
       "change": "Zmień",
       "changeIn": "Zmień: {{name}}",
@@ -1787,15 +1788,18 @@ export default interface Resources {
     "addTriage": "Dodaj selekcjonera zgłoszeń",
     "agentDialog": {
       "extra": "Dodatkowe wskazówki",
+      "from": "Podstawa: {{name}}",
+      "next": "Dalej",
       "noBase": "To jest cała instrukcja agenta, bo nie ma podstawy.",
-      "noBaseLabel": "Za co odpowiada"
+      "noBaseLabel": "Za co odpowiada",
+      "source": "Wybierz, z czego powstanie agent."
     },
     "base": "Podstawa",
     "baseKind": "Rodzaj podstawy",
     "baseKinds": {
       "agent": "Subagent Claude",
       "command": "Polecenie",
-      "none": "Sam opis",
+      "none": "Własny opis",
       "skill": "Skill Claude"
     },
     "builtIns": "Wbudowani",
@@ -1803,6 +1807,7 @@ export default interface Resources {
     "changeBase": "Zmień",
     "changeBaseLabel": "Zmień podstawę",
     "chooseModule": "Wybierz moduł",
+    "chooseRole": "Wybierz rolę",
     "clearFilters": "Wyczyść filtry",
     "command": "Polecenie",
     "coverage": {
@@ -1830,6 +1835,7 @@ export default interface Resources {
     },
     "editAgent": "Edytuj",
     "enabled": "Włączony",
+    "enterCommand": "Wpisz polecenie",
     "facts": {
       "checking_few": "{{count}} kontrole trwają",
       "checking_many": "{{count}} kontroli trwa",
@@ -1890,7 +1896,6 @@ export default interface Resources {
     "inProjects": "W projektach",
     "incomplete": "Zespół jest niekompletny",
     "instructions": "Wskazówki",
-    "invalidTemplate": "Podaj nazwę i popraw limity: muszą być dodatnimi liczbami.",
     "limits": {
       "cost": "{{cost}} na sesję",
       "minutes_few": "{{count}} minuty",
@@ -1906,7 +1911,6 @@ export default interface Resources {
     "maybe": " Może: {{names}}.",
     "moreActions": "Więcej działań",
     "newMember": "Nowy członek zespołu",
-    "newTemplate": "Nowy agent",
     "noBase": "Brak podstawy",
     "noMatch": "Nikt nie pasuje",
     "noMatchHint": "Zmień szukaną frazę albo wyczyść filtry.",
@@ -1938,6 +1942,24 @@ export default interface Resources {
     },
     "permissionsHint": "Wynikają z roli, możesz je tylko odebrać.",
     "permissionsTitle": "Uprawnienia",
+    "picker": {
+      "chosen": "Wybrany",
+      "noAgents": "Brak subagentów Claude",
+      "noMatch": "Nic nie pasuje",
+      "noSkills": "Brak skilli Claude",
+      "noneHint": "Katalog czyta źródła wymienione w Ustawieniach, w części „Źródła agentów”.",
+      "searchAgents_few": "Szukaj wśród {{count}} subagentów",
+      "searchAgents_many": "Szukaj wśród {{count}} subagentów",
+      "searchAgents_one": "Szukaj wśród {{count}} subagenta",
+      "searchAgents_other": "Szukaj wśród {{count}} subagenta",
+      "searchSkills_few": "Szukaj wśród {{count}} skilli",
+      "searchSkills_many": "Szukaj wśród {{count}} skilli",
+      "searchSkills_one": "Szukaj wśród {{count}} skilla",
+      "searchSkills_other": "Szukaj wśród {{count}} skilla",
+      "tools": "Narzędzia",
+      "unread": "Pliki, których nie udało się odczytać: {{total}}. Ich listę pokazują Ustawienia, w części „Źródła agentów”.",
+      "used": "W zespole"
+    },
     "places_few": "{{first}} i {{count}} inne",
     "places_many": "{{first}} i {{count}} innych",
     "places_one": "{{first}} i {{count}} inny",
@@ -1967,7 +1989,6 @@ export default interface Resources {
       "tester": "Tester"
     },
     "saveAsTemplate": "Zapisz jako agenta",
-    "saveTemplate": "Zapisz agenta",
     "scope": "Zakres",
     "search": "Szukaj",
     "searchAgent": "Szukaj agenta",

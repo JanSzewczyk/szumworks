@@ -19,7 +19,7 @@ import { useTranslation } from "react-i18next";
 
 import { Section } from "~/components/ui/section";
 import { ROLE_ICONS } from "../constants/agent-icons";
-import { type AgentFilter, agentLine, type ListedAgent, matchAgents } from "../utils/agent-list";
+import { type AgentFilter, agentLine, agentLinkId, type ListedAgent, matchAgents } from "../utils/agent-list";
 import { AgentRow, AgentTable } from "./agent-table";
 
 type AgentListProps = {
@@ -104,6 +104,7 @@ export function AgentList({ agents }: AgentListProps) {
                 )
               }
               link={{ params: { agentId: id }, to: "/team/$agentId" }}
+              linkId={agentLinkId(id)}
               mark={mark}
               model={settings.model}
               name={settings.name}

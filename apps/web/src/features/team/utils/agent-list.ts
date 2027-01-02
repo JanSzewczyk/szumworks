@@ -49,6 +49,11 @@ function markOf(base: MemberSettings["base"], users: Array<Member>, { catalog, r
   return statuses.includes(MemberStatus.WORKING) ? { kind: "working" } : null;
 }
 
+/** The link of an agent on the list. */
+export function agentLinkId(id: string): string {
+  return `agent-${id}`;
+}
+
 /** All agents, those with the same role together. */
 export function listAgents(templates: Array<Template>, known: Known): Array<ListedAgent> {
   return templates

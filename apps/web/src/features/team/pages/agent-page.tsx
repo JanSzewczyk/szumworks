@@ -31,10 +31,11 @@ import { usesOf } from "../utils/agent-uses";
 
 type AgentProps = {
   template: Template;
+  others: Array<Template>;
   onRemoved(): Promise<void>;
 };
 
-function Agent({ template, onRemoved }: AgentProps) {
+function Agent({ template, others, onRemoved }: AgentProps) {
   const { t } = useTranslation("team");
   const projects = useProjects(live(REFRESH_MS));
   const members = useTeams(projects, live(REFRESH_MS));
@@ -81,6 +82,7 @@ function Agent({ template, onRemoved }: AgentProps) {
           }}
           onReturnFocus={() => editRef.current?.focus()}
           onSave={edit.save}
+          used={others.flatMap((other) => other.settings.base ?? [])}
         />
       ) : null}
       <RemoveAgentDialog
@@ -126,7 +128,8 @@ type AgentPageProps = {
 /** What an agent is set to and where it works. */
 export function AgentPage({ agentId, fallback }: AgentPageProps) {
   const navigate = useNavigate();
-  const found = useTemplates().find(({ id }) => id === agentId);
+  const templates = useTemplates();
+  const found = templates.find(({ id }) => id === agentId);
   /** Shown until the list of agents takes over, which knows first that the agent is gone. */
   const [removed, setRemoved] = React.useState<Template | null>(null);
   const template = found ?? removed;
@@ -137,6 +140,7 @@ export function AgentPage({ agentId, fallback }: AgentPageProps) {
         setRemoved(template);
         return navigate({ to: "/team" });
       }}
+      others={templates.filter(({ id }) => id !== agentId)}
       template={template}
     />
   );

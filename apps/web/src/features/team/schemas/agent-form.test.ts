@@ -19,6 +19,7 @@ test.each<[string, Partial<AgentFormValues>, Array<string>]>([
   ["a described agent needs no base", { base: { kind: "none", ref: "" }, description: "Writes" }, []],
   ["a chosen kind needs a name", { base: { kind: "skill", ref: "" } }, ["base"]],
   ["a command needs its text", { base: { kind: "command", ref: " " } }, ["base"]],
+  ["a role is not taken for granted", { role: "" }, ["role"]],
   [
     "every field is judged at once",
     { base: { kind: "skill", ref: "" }, maxTurns: Number.NaN, name: "" },
