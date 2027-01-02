@@ -12,7 +12,7 @@ Base: `http://127.0.0.1:4310`. No authentication; host and origin are checked ([
 | GET, PUT, DELETE | `/api/projects/:id` | One project; removal is refused while a run is open and answers after a running gate |
 | POST | `/api/projects/scan` | Propose from a folder |
 | POST | `/api/projects/clone` | Clone, then scan |
-| POST | `/api/projects/:id/gate-runs` | Run the gate |
+| GET, POST | `/api/projects/:id/gate-runs` | Newest 20 runs without steps; run the gate |
 | PUT | `/api/projects/:id/service` | Switches of the project and its lines |
 | GET | `/api/profiles` | Technology profiles |
 | PUT | `/api/profiles/:id` | Edit a profile |
