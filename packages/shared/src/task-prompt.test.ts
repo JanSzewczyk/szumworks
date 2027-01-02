@@ -47,6 +47,7 @@ const TASK: Task = {
   id: "t",
   line: "features",
   localOnly: false,
+  memberId: null,
   modulePaths: ["apps/studio"],
   priority: "medium",
   projectId: "p",

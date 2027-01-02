@@ -159,9 +159,10 @@ type SchedulePageProps = {
   checks: Array<Check>;
   routines: Array<Routine>;
   members: Array<Member>;
+  factoryEnabled: boolean;
 };
 
-export function SchedulePage({ projects, checks, routines, members }: SchedulePageProps) {
+export function SchedulePage({ projects, checks, routines, members, factoryEnabled }: SchedulePageProps) {
   const { t } = useTranslation(["schedule", "common"]);
 
   return (
@@ -200,6 +201,7 @@ export function SchedulePage({ projects, checks, routines, members }: SchedulePa
                   ))}
               </TableBody>
             </Table>
+            {project.enabled && !factoryEnabled ? <p className="text-mute">{t("factoryOff")}</p> : null}
             <Routines
               members={members.filter((member) => member.projectId === project.id)}
               project={project}

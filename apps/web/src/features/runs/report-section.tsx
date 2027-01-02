@@ -38,7 +38,10 @@ export function ReportSection({ details: { cards, steps } }: ReportSectionProps)
           {findings.length > 0 ? (
             <ul className="flex flex-col gap-3">
               {findings.map((finding) => (
-                <li className="border-border flex flex-col gap-2 rounded border p-4" key={finding.text}>
+                <li
+                  className="border-border flex flex-col gap-2 rounded border p-4"
+                  key={`${finding.file ?? ""}:${finding.text}`}
+                >
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant={finding.severity === FindingSeverity.BLOCKING ? "warning" : "secondary"}>
                       {t(`report.severity.${finding.severity}`)}

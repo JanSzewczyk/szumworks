@@ -163,15 +163,29 @@ const scheduleRoute = createRoute({
     });
     const { data: projects } = useSuspenseQuery({ ...queries.projects(), ...live(REFRESH_MS) });
     const { data: routines } = useSuspenseQuery({ ...queries.routines(), ...live(REFRESH_MS) });
+    const { data: factory } = useSuspenseQuery({ ...queries.factory(), ...live(REFRESH_MS) });
     const members = useQueries({
       combine: (results) => results.flatMap((result) => result.data ?? []),
       queries: projects.map((project) => queries.team(project.id))
     });
-    return <SchedulePage checks={checks} members={members} projects={projects} routines={routines} />;
+    return (
+      <SchedulePage
+        checks={checks}
+        factoryEnabled={factory.enabled}
+        members={members}
+        projects={projects}
+        routines={routines}
+      />
+    );
   },
   getParentRoute: () => rootRoute,
   loader: async () => {
-    const [projects] = await Promise.all([load(queries.projects()), load(queries.checks()), load(queries.routines())]);
+    const [projects] = await Promise.all([
+      load(queries.projects()),
+      load(queries.checks()),
+      load(queries.factory()),
+      load(queries.routines())
+    ]);
     await Promise.all(projects.map((project) => load(queries.team(project.id))));
   },
   path: "/schedule"
