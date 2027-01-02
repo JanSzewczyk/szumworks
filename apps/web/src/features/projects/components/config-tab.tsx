@@ -143,13 +143,13 @@ type ConfigTabProps = {
   project: Project;
   /** GitHub has a description, which the overview shows while the project has none of its own. */
   describedOnGitHub: boolean;
-  /** The card of what is set in the settings; it reads its own data, so only when this tab is shown. */
+  /** The cards of what the factory may do by itself. Each reads and saves its own data. */
   autonomy: React.ReactNode;
   onSave(change: ProjectChange): Promise<unknown>;
   onRescan(opener: HTMLElement): void;
 };
 
-/** What the project is set to, read-only; each card has its own dialog to change it. */
+/** What the project is set to. The cards of the project itself are read-only, each with a dialog to change it. */
 export function ConfigTab({ project, describedOnGitHub, autonomy, onSave, onRescan }: ConfigTabProps) {
   const { t } = useTranslation(["projects", "common"]);
 

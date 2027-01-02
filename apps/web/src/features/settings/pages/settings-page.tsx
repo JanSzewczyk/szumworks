@@ -8,7 +8,6 @@ import { useAgentCatalog, useMemberDefaults } from "~/features/team";
 import { AutonomySection } from "../components/autonomy-section";
 import { BuiltInSection } from "../components/built-in-section";
 import { DataSection } from "../components/data-section";
-import { DiscoverySection } from "../components/discovery-section";
 import { LanguageRow } from "../components/language-row";
 import { LimitsSection } from "../components/limits-section";
 import { SettingsSection } from "../components/settings-section";
@@ -47,12 +46,7 @@ export function SettingsPage({ group, onGroupChange }: SettingsPageProps) {
       value: SettingsGroup.GENERAL
     },
     {
-      content: (
-        <>
-          <AutonomySection />
-          <DiscoverySection />
-        </>
-      ),
+      content: <AutonomySection />,
       icon: WorkflowIcon,
       value: SettingsGroup.AUTONOMY
     },

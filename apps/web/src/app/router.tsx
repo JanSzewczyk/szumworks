@@ -2,7 +2,15 @@ import { ServiceError } from "@szumworks/shared/lib/service-error";
 import { type StatisticsFilter, StatisticsFilterSchema } from "@szumworks/shared/schemas/statistics";
 import { CaseSet } from "@szumworks/shared/types/evaluation";
 import type { FetchQueryOptions, QueryKey } from "@tanstack/react-query";
-import { createRootRoute, createRoute, createRouter, notFound, redirect } from "@tanstack/react-router";
+import {
+  createRootRoute,
+  createRoute,
+  createRouter,
+  notFound,
+  Outlet,
+  redirect,
+  useChildMatches
+} from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
 import { AppShell } from "~/app/layout/app-shell";
@@ -32,13 +40,17 @@ import {
   activityQueryOptions,
   gateRunsQueryOptions,
   NewProjectPage,
-  ProjectPage,
+  ProjectConfigPage,
+  ProjectGatePage,
+  ProjectLayout,
+  ProjectOverviewPage,
+  ProjectSchedulePage,
   ProjectsPage,
-  type ProjectTab,
-  parseProjectTab,
   projectQueryOptions,
   projectsFolderQueryOptions,
-  projectsQueryOptions
+  projectsQueryOptions,
+  TAB_PATHS,
+  tabOfPath
 } from "~/features/projects";
 import { RunPage, RunsPage, runQueryOptions, runsQueryOptions, trialRunQueryOptions } from "~/features/runs";
 import { checksQueryOptions, SchedulePage } from "~/features/schedule";
@@ -373,31 +385,59 @@ const projectRoute = createRoute({
   component: function ProjectRoute() {
     const navigate = projectRoute.useNavigate();
     const { projectId } = projectRoute.useParams();
+    const path = useChildMatches({ select: (matches) => matches[0]?.fullPath });
     return (
-      <ProjectPage
+      <ProjectLayout
         key={projectId}
-        onTabChange={(tab) => void navigate({ replace: true, search: { tab } })}
+        onTabChange={(tab) => void navigate({ params: { projectId }, to: TAB_PATHS[tab] })}
         projectId={projectId}
-        tab={projectRoute.useSearch().tab ?? "overview"}
-      />
+        tab={tabOfPath(path)}
+      >
+        <Outlet />
+      </ProjectLayout>
     );
   },
   getParentRoute: () => rootRoute,
+  /** What the header and the tabs show; each page loads the rest of what it needs. */
   loader: ({ params }) =>
-    Promise.all([
-      load(projectQueryOptions(params.projectId)),
-      load(activityQueryOptions()),
-      load(gateRunsQueryOptions(params.projectId)),
-      load(tasksQueryOptions()),
-      load(checksQueryOptions()),
-      load(runsQueryOptions()),
-      load(factoryQueryOptions()),
-      load(routinesQueryOptions()),
-      load(teamQueryOptions(params.projectId))
-    ]),
-  path: "/projects/$projectId",
-  validateSearch: (search: Record<string, unknown>): { tab?: ProjectTab } =>
-    search.tab === undefined ? {} : { tab: parseProjectTab(search.tab) }
+    Promise.all([load(projectQueryOptions(params.projectId)), load(checksQueryOptions()), load(runsQueryOptions())]),
+  path: "/projects/$projectId"
+});
+
+const projectOverviewRoute = createRoute({
+  component: function ProjectOverviewRoute() {
+    return <ProjectOverviewPage projectId={projectOverviewRoute.useParams().projectId} />;
+  },
+  getParentRoute: () => projectRoute,
+  loader: () => Promise.all([load(activityQueryOptions()), load(tasksQueryOptions())]),
+  path: "/"
+});
+
+const projectGateRoute = createRoute({
+  component: function ProjectGateRoute() {
+    return <ProjectGatePage projectId={projectGateRoute.useParams().projectId} />;
+  },
+  getParentRoute: () => projectRoute,
+  loader: ({ params }) => load(gateRunsQueryOptions(params.projectId)),
+  path: "/gate"
+});
+
+const projectScheduleRoute = createRoute({
+  component: function ProjectScheduleRoute() {
+    return <ProjectSchedulePage projectId={projectScheduleRoute.useParams().projectId} />;
+  },
+  getParentRoute: () => projectRoute,
+  loader: ({ params }) =>
+    Promise.all([load(factoryQueryOptions()), load(routinesQueryOptions()), load(teamQueryOptions(params.projectId))]),
+  path: "/schedule"
+});
+
+const projectConfigRoute = createRoute({
+  component: function ProjectConfigRoute() {
+    return <ProjectConfigPage projectId={projectConfigRoute.useParams().projectId} />;
+  },
+  getParentRoute: () => projectRoute,
+  path: "/config"
 });
 
 const teamRoute = createRoute({
@@ -634,7 +674,7 @@ export const router = createRouter({
     trialRunRoute,
     projectsRoute,
     newProjectRoute,
-    projectRoute,
+    projectRoute.addChildren([projectOverviewRoute, projectGateRoute, projectScheduleRoute, projectConfigRoute]),
     projectTeamRoute,
     newMemberRoute,
     memberRoute,

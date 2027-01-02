@@ -379,11 +379,12 @@ Data:
 
 ## 7. Team tab on the project page
 
-- Fifth tab, after the gate (today: overview, gate, schedule, config): `/projects/$projectId?tab=team`. Table with the same row as the global list, plus scope and
+- Fifth tab, after the gate (today: overview, gate, schedule, config). Every tab is a page under the project's layout, so
+  `/projects/$projectId/team` moves into it and keeps its address. Table with the same row as the global list, plus scope and
   differences. Member pages stay at `/projects/$projectId/team/$memberId`.
 - "Add agent" offers the global agents first, then this repository's own subagents. Crew, triage, hunter and the team proposal
   keep their actions.
-- `/projects/$projectId/team` redirects to the tab. Remove `member-card.tsx` and the button "Team" in the
+- Remove `member-card.tsx` and the button "Team" in the
   project header, which leads to the team until then.
 
 ## 8. Work tab
