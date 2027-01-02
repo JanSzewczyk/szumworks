@@ -51,6 +51,35 @@ function makeScheduler(): Scheduler {
   });
 }
 
+/** A scheduler whose checks last until the test ends them, in the order they began. */
+function makeHeldScheduler() {
+  const begun: Array<{ name: string; end(probe?: Probe): void }> = [];
+  const scheduler = createScheduler({
+    catalogFingerprint: () => fingerprint,
+    database: storage.database,
+    now: () => clock,
+    probes: ({ name }, kind) => {
+      const { promise, resolve } = Promise.withResolvers<Probe>();
+      begun.push({ end: (result = { outcome: "ok" }) => resolve(result), name: `${name}:${kind}` });
+      return promise;
+    },
+    repository,
+    tasks
+  });
+  return { begun, names: () => begun.map(({ name }) => name), scheduler };
+}
+
+/** Lets the queue take its next step. */
+async function turn(): Promise<void> {
+  await new Promise((resolve) => setImmediate(resolve));
+}
+
+function addProject(name: string): Project {
+  const folder = path.join(tmp, name);
+  mkdirSync(path.join(folder, ".git"), { recursive: true });
+  return ok(repository.create({ ...project, name, path: folder }, null));
+}
+
 function later(minutes: number): void {
   clock = new Date(clock.getTime() + minutes * 60_000);
 }
@@ -163,7 +192,7 @@ test("keeps a task of the guard in its project", async () => {
   const scheduler = makeScheduler();
   await run(scheduler);
   const [task] = ok(tasks.list());
-  const other = ok(repository.create({ ...project, name: "other", path: path.join(tmp, "other") }, null));
+  const other = addProject("other");
   if (!task) throw new Error("setup failed");
 
   const [error] = tasks.update(task.id, { ...inputOf(task), projectId: other.id });
@@ -321,7 +350,7 @@ test("keeps 13 weeks of runs, of every check", async () => {
 
 test("forgets the runs of a removed project only", async () => {
   const scheduler = makeScheduler();
-  const other = ok(repository.create({ ...project, name: "other", path: path.join(tmp, "other") }, null));
+  const other = addProject("other");
   await run(scheduler);
   ok(scheduler.runNow(other.id, CheckKind.CI));
   await scheduler.idle();
@@ -329,4 +358,121 @@ test("forgets the runs of a removed project only", async () => {
   ok(repository.remove(project.id));
 
   expect(history().map((row) => row.projectId)).toEqual([other.id]);
+});
+
+test("runs one quick check and one gate at once, each line in the order it was filled", async () => {
+  const { begun, names, scheduler } = makeHeldScheduler();
+  const second = addProject("second");
+  for (const [id, kind] of [
+    [second.id, CheckKind.SECURITY],
+    [project.id, CheckKind.GATE],
+    [project.id, CheckKind.CI],
+    [second.id, CheckKind.GATE],
+    [second.id, CheckKind.CI]
+  ] as const) {
+    ok(scheduler.runNow(id, kind));
+  }
+
+  await turn();
+  expect(names()).toEqual(["second:security", "repo:gate"]);
+
+  begun[0]?.end();
+  await turn();
+  expect(names().slice(2)).toEqual(["repo:ci"]);
+
+  begun[2]?.end();
+  await turn();
+  expect(names().slice(3)).toEqual(["second:ci"]);
+
+  begun[1]?.end();
+  await turn();
+  expect(names().slice(4)).toEqual(["second:gate"]);
+
+  begun[3]?.end();
+  begun[4]?.end();
+  await scheduler.idle();
+  expect(names()).toHaveLength(5);
+});
+
+test("does not add a check that waits or runs, and takes it again once it has finished", async () => {
+  const { begun, names, scheduler } = makeHeldScheduler();
+  ok(scheduler.configure(project.id, CheckKind.CI, { enabled: true, intervalMinutes: 60 }));
+  ok(scheduler.runNow(project.id, CheckKind.CI));
+  ok(scheduler.runNow(project.id, CheckKind.SECURITY));
+  ok(scheduler.runNow(project.id, CheckKind.SECURITY));
+  await turn();
+  scheduler.tick();
+  ok(scheduler.runNow(project.id, CheckKind.CI));
+
+  begun[0]?.end();
+  await turn();
+  begun[1]?.end();
+  await scheduler.idle();
+  expect(names()).toEqual(["repo:ci", "repo:security"]);
+
+  ok(scheduler.runNow(project.id, CheckKind.CI));
+  await turn();
+  expect(names()).toHaveLength(3);
+  begun[2]?.end();
+  await scheduler.idle();
+});
+
+test("goes on with the next check when one breaks", async () => {
+  const broken = createScheduler({
+    catalogFingerprint: () => {
+      throw new Error("no catalog");
+    },
+    database: storage.database,
+    probes: async (_project, kind) => {
+      runs.push(kind);
+      return { outcome: "ok" };
+    },
+    repository,
+    tasks
+  });
+
+  ok(broken.runNow(project.id, CheckKind.NAMES));
+  ok(broken.runNow(project.id, CheckKind.CI));
+  await broken.idle();
+
+  expect(runs).toEqual(["ci"]);
+  expect(ok(broken.list()).some((check) => check.running)).toBe(false);
+});
+
+test("skips a check whose project was removed while it waited", async () => {
+  const { begun, names, scheduler } = makeHeldScheduler();
+  const gone = addProject("gone");
+  ok(scheduler.runNow(project.id, CheckKind.CI));
+  ok(scheduler.runNow(gone.id, CheckKind.CI));
+  ok(scheduler.runNow(project.id, CheckKind.SECURITY));
+  await turn();
+  ok(repository.remove(gone.id));
+
+  begun[0]?.end();
+  await turn();
+  begun[1]?.end();
+  await scheduler.idle();
+
+  expect(names()).toEqual(["repo:ci", "repo:security"]);
+});
+
+test("a stop leaves nothing hanging, and what it cut short is due at the next start", async () => {
+  const { begun, names, scheduler } = makeHeldScheduler();
+  ok(scheduler.guard(project.id, true));
+  scheduler.tick();
+  await turn();
+  expect(names()).toEqual(["repo:dependabot", "repo:gate"]);
+
+  scheduler.stop();
+  const idle = scheduler.idle();
+  for (const { end } of begun) end();
+  await idle;
+  await turn();
+  expect(names()).toHaveLength(2);
+  expect(history()).toEqual([]);
+
+  const next = makeScheduler();
+  next.tick();
+  await next.idle();
+  expect(runs).toHaveLength(5);
 });
