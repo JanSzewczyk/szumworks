@@ -1,7 +1,6 @@
 import { ApiPath } from "@szumworks/shared/constants/api";
 import type { Result } from "@szumworks/shared/lib/service-error";
 import type { AgentCatalog, NameFinding } from "@szumworks/shared/schemas/agent-catalog";
-import type { Project } from "@szumworks/shared/schemas/project";
 import { LimitsSchema, type Member, MemberInputSchema, TemplateInputSchema } from "@szumworks/shared/schemas/team";
 import { Hono } from "hono";
 
@@ -94,13 +93,8 @@ export function teamRoutes({ repository, team, catalog, onHunterAdded }: TeamRou
   app.post(`${teamPath}/proposal`, (c) => {
     const [projectError, project] = repository.find(c.req.param("id"));
     if (projectError) return fail(c, projectError);
-    return reply(c, proposeFor(project));
+    return reply(c, team.propose(project, catalog()));
   });
-
-  function proposeFor(project: Project): Result<Array<Member>> {
-    const [profilesError, profiles] = repository.profiles();
-    return profilesError ? [profilesError, null] : team.propose(project, profiles, catalog());
-  }
 
   app.put(`${ApiPath.MEMBERS}/:id`, async (c) => {
     const [memberError, projectId] = team.projectOf(c.req.param("id"));
