@@ -66,8 +66,9 @@ function withModule(input: ProjectInput, path: string, change: (module: ModuleIn
 
 /** Puts a command after the nearest one that precedes it in the scan, since the order of a gate matters. */
 function insert(commands: Array<string>, command: string, scanned: Array<string>): Array<string> {
-  if (commands.includes(command)) return commands;
-  const before = scanned.slice(0, scanned.indexOf(command)).findLast((item) => commands.includes(item));
+  const present = new Set(commands);
+  if (present.has(command)) return commands;
+  const before = scanned.slice(0, scanned.indexOf(command)).findLast((item) => present.has(item));
   return commands.toSpliced(before === undefined ? 0 : commands.indexOf(before) + 1, 0, command);
 }
 
@@ -80,8 +81,10 @@ type Gate = {
 
 /** The same commands in another order are no difference. */
 function commandDifferences({ module, current, scanned }: Gate): Array<Difference> {
-  const missing = current.filter((command) => !scanned.includes(command));
-  const added = scanned.filter((command) => !current.includes(command));
+  const proposed = new Set(scanned);
+  const kept = new Set(current);
+  const missing = current.filter((command) => !proposed.has(command));
+  const added = scanned.filter((command) => !kept.has(command));
 
   function write(input: ProjectInput, change: (commands: Array<string>) => Array<string>): ProjectInput {
     return module
@@ -155,8 +158,10 @@ function moduleDifferences(current: ModuleInput, scanned: ModuleInput): Array<Di
   }
 
   const { dependsOn, implementer } = scanned;
-  const onlyAdds = current.dependsOn.every((item) => dependsOn.includes(item));
-  if (!onlyAdds || dependsOn.some((item) => !current.dependsOn.includes(item))) {
+  const found = new Set(dependsOn);
+  const known = new Set(current.dependsOn);
+  const onlyAdds = current.dependsOn.every((item) => found.has(item));
+  if (!onlyAdds || dependsOn.some((item) => !known.has(item))) {
     add("dependsOn", current.dependsOn.join(", "), dependsOn.join(", "), { dependsOn }, onlyAdds);
   }
   /** Read from `capabilities.yml` only: no form edits it. */
@@ -214,8 +219,9 @@ export function rescanDifferences(project: ProjectInput, scanned: ProjectInput):
     });
   }
 
+  const modules = new Map(project.modules.map((module) => [module.path, module]));
   for (const module of scanned.modules) {
-    const current = project.modules.find((item) => item.path === module.path);
+    const current = modules.get(module.path);
     if (current) {
       differences.push(...moduleDifferences(current, module));
       continue;
