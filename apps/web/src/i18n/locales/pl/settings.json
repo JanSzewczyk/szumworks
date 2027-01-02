@@ -1,24 +1,12 @@
 {
   "autonomy": {
     "allowed": "Automatyczne scalanie włączone",
-    "allowedHint": "Wyłączenie od razu zatrzymuje je we wszystkich projektach.",
-    "cause": "Zobacz przebieg",
+    "allowedHint": "Wyłączenie od razu zatrzymuje je we wszystkich projektach. Każdy projekt włączasz osobno w jego zakładce Konfiguracja.",
     "facts": "{{packages}}. CI zielone na {{commit}}, {{approvals}} zatwierdzeń z rzędu, wymagane {{required}}. Polecenia bramki: {{commands}}. Ochrona gałęzi: {{protection}}.",
     "failed": "Nie udało się sprawdzić warunków",
     "hint": "Fabryka może sama scalać tylko wersje poprawkowe narzędzi deweloperskich. Każde inne scalenie należy do Ciebie.",
-    "lowered": {
-      "bug": "Wyłączone {{date}}, bo w scalonej zmianie znaleziono błąd.",
-      "ci-red": "Wyłączone {{date}}, bo po scaleniu CI na głównej gałęzi się nie powiodło.",
-      "reverted": "Wyłączone {{date}}, bo scalona zmiana została cofnięta."
-    },
     "merges": "Scalone automatycznie",
-    "met": "Spełniony",
     "noMerges": "Nic jeszcze nie zostało scalone automatycznie.",
-    "noProjects": "Dodaj najpierw projekt.",
-    "notMet": "Niespełniony",
-    "project": "Scalaj automatycznie: {{project}}",
-    "requiredOf": "Zatwierdzenia z rzędu bez poprawek: {{project}}",
-    "save": "Zapisz liczbę",
     "title": "Automatyczne scalanie"
   },
   "container": {
@@ -46,15 +34,6 @@
     "none": "brak",
     "title": "Dane i kopie",
     "version": "Wersja aplikacji"
-  },
-  "discovery": {
-    "done": "Propozycje z ostatnich 30 dni: {{total}}, zrobione: {{done}}.",
-    "hint": "Włączasz je w Harmonogramie. Łowca tylko czyta i dodaje najwyżej 3 propozycje naraz.",
-    "notes": "Folder notatek: {{project}}",
-    "notesHint": "Pełna ścieżka do notatek o tym projekcie. Są tylko czytane. Puste pole oznacza, że łowca nie widzi żadnych.",
-    "save": "Zapisz folder",
-    "saved": "Folder zapisany",
-    "title": "Szukanie ulepszeń"
   },
   "factory": {
     "budget": "Dzienny budżet (USD)",

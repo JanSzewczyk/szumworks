@@ -16,11 +16,13 @@ Slices: `autonomy`, `board`, `claude-usage`, `dashboard`, `evaluations`, `factor
 
 ## Routes
 
-[router.tsx](../../apps/web/src/app/router.tsx): `/`, `/dashboard`, `/tasks`, `/runs`, `/runs/$runId`, `/schedule`, `/statistics`, `/evaluations`, `/evaluations/new`, `/evaluations/$evaluationId`, `/evaluations/runs/$runId`, `/flows`, `/flows/$flowId`, `/flows/$flowId/edit`, `/projects`, `/projects/new` (the project list with the add-project dialog open), `/projects/$projectId`, `/projects/$projectId/team`, `/projects/$projectId/team/new`, `/projects/$projectId/team/$memberId`, `/team`, `/team/catalog`, `/team/templates/$templateId`, `/settings`.
+[router.tsx](../../apps/web/src/app/router.tsx): `/`, `/dashboard`, `/tasks`, `/runs`, `/runs/$runId`, `/schedule`, `/statistics`, `/evaluations`, `/evaluations/new`, `/evaluations/$evaluationId`, `/evaluations/runs/$runId`, `/flows`, `/flows/$flowId`, `/flows/$flowId/edit`, `/projects`, `/projects/new` (the project list with the add-project dialog open), `/projects/$projectId` with `/gate`, `/schedule` and `/config`, `/projects/$projectId/team`, `/projects/$projectId/team/new`, `/projects/$projectId/team/$memberId`, `/team`, `/team/catalog`, `/team/templates/$templateId`, `/settings`.
 
 `/team` leads to the team of the first project, or asks for a project when there is none. The former addresses `/team/$projectId`, `/team/$projectId/new` and `/team/$projectId/$memberId` lead to the same pages under the project.
 
 `?projectId=` narrows `/tasks`, `/runs` and `/statistics` to one project; `?task=` on `/tasks` opens a task, or a new one with `task=new`.
+
+The project's pages are children of one route. Its layout (`ProjectLayout`) keeps the header, the menu and the tabs; each tab is a page with its own loader, so an error of one page leaves the header and the other tabs usable.
 
 A flow's page and its edit page keep their state in the address: `?view=graph|list` and `?step=<kind>`. Without `view` a window narrower than 1024 px opens the list, a wider one the graph. The graph and its stylesheet are loaded only when a graph is drawn.
 

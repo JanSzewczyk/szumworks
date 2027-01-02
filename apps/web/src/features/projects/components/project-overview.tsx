@@ -31,7 +31,7 @@ import { type Reason, ReasonKind } from "~/utils/attention";
 import { formatNumber } from "~/utils/format";
 import { totals, weekRows } from "../utils/activity";
 import { gateProgress } from "../utils/gate-progress";
-import type { ProjectTab } from "../utils/project-tab";
+import { type ProjectTab, TAB_PATHS } from "../utils/project-tab";
 import { RecentEvents } from "./recent-events";
 
 const SHOWN_TASKS = 5;
@@ -135,7 +135,7 @@ function ReasonLink({ project, reason, ...props }: TargetProps) {
     [ReasonKind.UNCHECKED]: "schedule"
   };
   const tab = tabs[kind] ?? "config";
-  return <Link {...props} params={{ projectId: project.id }} search={{ tab }} to="/projects/$projectId" />;
+  return <Link {...props} params={{ projectId: project.id }} to={TAB_PATHS[tab]} />;
 }
 
 type SectionProps = {
@@ -204,12 +204,7 @@ function Tiles({ projectId, commits, openTasks, checks, details }: TilesProps) {
       <div className="flex flex-col gap-1">
         <dt className="text-mute">{t("tiles.checks")}</dt>
         <dd className="text-heading-h2">
-          <Link
-            className="hover:underline"
-            params={{ projectId }}
-            search={{ tab: "schedule" }}
-            to="/projects/$projectId"
-          >
+          <Link className="hover:underline" params={{ projectId }} to={TAB_PATHS.schedule}>
             {t("tiles.checksValue", { enabled: checks.filter((check) => check.enabled).length, total: checks.length })}
           </Link>
         </dd>
@@ -291,8 +286,8 @@ type ProjectOverviewProps = {
   details: RepositoryDetails | undefined;
   switching: boolean;
   onSwitchOn(): void;
-  /** Opens the folder browser for a project whose folder is gone; `opener` gets the focus back. */
-  onPointFolder(opener: HTMLElement): void;
+  /** The button of a project whose folder is gone; it saves the new one by itself. */
+  pointFolder: React.ReactNode;
 };
 
 export function ProjectOverview({
@@ -307,7 +302,7 @@ export function ProjectOverview({
   details,
   switching,
   onSwitchOn,
-  onPointFolder
+  pointFolder
 }: ProjectOverviewProps) {
   const { t } = useTranslation(["projects", "common", "dashboard", "runs"]);
   const wording = useWording(project, latestRun);
@@ -362,9 +357,7 @@ export function ProjectOverview({
                     </ItemContent>
                     <ItemActions>
                       {reason.kind === ReasonKind.NO_FOLDER ? (
-                        <Button onClick={(event) => onPointFolder(event.currentTarget)} size="sm" variant="outline">
-                          {t(`attention.kinds.${reason.kind}.action`)}
-                        </Button>
+                        pointFolder
                       ) : (
                         <Button asChild size="sm" variant="outline">
                           <ReasonLink project={project} reason={reason}>
@@ -397,7 +390,7 @@ export function ProjectOverview({
             </ItemContent>
             <ItemActions>
               <Button asChild size="sm" variant="outline">
-                <Link params={{ projectId: project.id }} search={{ tab: "gate" }} to="/projects/$projectId">
+                <Link params={{ projectId: project.id }} to={TAB_PATHS.gate}>
                   {t("gateProgress.view")}
                 </Link>
               </Button>
