@@ -9,6 +9,7 @@
     "free_other": "{{count}} free places",
     "hint": "Starts ready tasks and recurring work. Uses no model.",
     "lastRuns": "Last runs",
+    "nothingOnHold": "Nothing is on hold",
     "now": "Now",
     "off": "Factory off",
     "offHint": "Ready tasks and recurring work do not start by themselves.",
@@ -20,8 +21,7 @@
     "queued": "In the queue",
     "result": "Result",
     "setBudget": "Set a budget",
-    "title": "Foreman",
-    "waits": "Waits for you"
+    "title": "Foreman"
   },
   "holds": {
     "actionFor": "{{action}}: {{title}}",

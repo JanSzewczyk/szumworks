@@ -15,16 +15,18 @@ import { type WorkItem, WorkRow } from "./work-row";
 type WorkTableProps = {
   label: string;
   items: Array<WorkItem>;
+  /** What to say when there are no rows. */
+  nothing: string;
 };
 
-export function WorkTable({ label, items }: WorkTableProps) {
+export function WorkTable({ label, items, nothing }: WorkTableProps) {
   const { t } = useTranslation(["work", "common"]);
 
   if (items.length === 0) {
     return (
       <Empty className="border border-dashed">
         <EmptyHeader>
-          <EmptyTitle>{t("nothing")}</EmptyTitle>
+          <EmptyTitle>{nothing}</EmptyTitle>
         </EmptyHeader>
       </Empty>
     );

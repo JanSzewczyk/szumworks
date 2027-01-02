@@ -64,7 +64,7 @@ export function ForemanOverview({ factory, projects, routines, runs, tasks, now 
         </Section>
       ) : null}
       {factory.enabled ? (
-        <Section title={t("foreman.waits")}>
+        <Section title={t("foreman.onHold")}>
           <HeldWork held={held} projects={projects} runs={runs} tasks={tasks} />
         </Section>
       ) : null}

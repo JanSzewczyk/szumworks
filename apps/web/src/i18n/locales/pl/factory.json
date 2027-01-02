@@ -11,6 +11,7 @@
     "free_other": "{{count}} wolnego miejsca",
     "hint": "Uruchamia gotowe zadania i prace cykliczne. Nie używa modelu.",
     "lastRuns": "Ostatnie przebiegi",
+    "nothingOnHold": "Nic nie jest wstrzymane",
     "now": "Teraz",
     "off": "Fabryka wyłączona",
     "offHint": "Gotowe zadania i prace cykliczne nie ruszą same.",
@@ -22,8 +23,7 @@
     "queued": "W kolejce",
     "result": "Wynik",
     "setBudget": "Ustaw budżet",
-    "title": "Brygadzista",
-    "waits": "Czeka na Ciebie"
+    "title": "Brygadzista"
   },
   "holds": {
     "actionFor": "{{action}}: {{title}}",

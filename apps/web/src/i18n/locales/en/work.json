@@ -1,6 +1,5 @@
 {
   "action": "Actions",
-  "nothing": "Nothing is waiting",
   "priority": "Priority",
   "queued": "In the queue",
   "state": "State",

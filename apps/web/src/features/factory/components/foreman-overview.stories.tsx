@@ -115,7 +115,7 @@ Working.test("Shows places, cost, queue and work on hold", async ({ canvas }) =>
   await expect(canvas.getByRole("progressbar", { name: "Cost today" })).toHaveAttribute("aria-valuenow", "42");
   await expect(canvas.getByRole("progressbar", { name: "Places taken" })).toHaveAttribute("aria-valuetext", "2 of 3");
   await expect(canvas.getByText("In the queue").nextElementSibling).toHaveTextContent("2");
-  await expect(canvas.getByText("On hold").nextElementSibling).toHaveTextContent("2");
+  await expect(canvas.getByText("On hold", { selector: "dt" }).nextElementSibling).toHaveTextContent("2");
   await expect(canvas.getByRole("link", { name: "Change limits" })).toHaveAttribute("href", "/settings?group=factory");
 });
 
@@ -153,7 +153,7 @@ export const NothingWaits = meta.story({
 });
 
 NothingWaits.test("Says so, and offers every place", async ({ canvas }) => {
-  await expect(canvas.getByText("Nothing is waiting")).toBeVisible();
+  await expect(canvas.getByText("Nothing is on hold")).toBeVisible();
   await expect(canvas.getByText("2 free places")).toBeVisible();
   await expect(canvas.getByRole("link", { name: "Set a budget" })).toBeVisible();
   await expect(canvas.queryByRole("progressbar", { name: "Cost today" })).not.toBeInTheDocument();
@@ -180,7 +180,7 @@ Off.test("Says that nothing starts, and counts every task as queued", async ({ c
   await expect(canvas.getByText("The factory is off")).toBeVisible();
   await expect(canvas.getByText("In the queue").nextElementSibling).toHaveTextContent("2");
   await expect(canvas.queryByRole("heading", { name: "Now" })).not.toBeInTheDocument();
-  await expect(canvas.queryByRole("heading", { name: "Waits for you" })).not.toBeInTheDocument();
+  await expect(canvas.queryByRole("heading", { name: "On hold" })).not.toBeInTheDocument();
 });
 
 export const OffWithARunUnderWay = meta.story({

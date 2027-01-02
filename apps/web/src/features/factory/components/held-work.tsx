@@ -97,5 +97,5 @@ export function HeldWork({ held, projects, runs, tasks }: HeldWorkProps) {
     };
   }
 
-  return <WorkTable items={held.map(itemOf)} label={t("foreman.waits")} />;
+  return <WorkTable items={held.map(itemOf)} label={t("foreman.onHold")} nothing={t("foreman.nothingOnHold")} />;
 }

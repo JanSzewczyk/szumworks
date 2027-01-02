@@ -52,7 +52,8 @@ const meta = preview.meta({
         title: "Security alerts"
       }
     ],
-    label: "Work"
+    label: "Work",
+    nothing: "Nothing is on hold"
   },
   component: WorkTable,
   decorators: [withRouter]
@@ -83,7 +84,7 @@ EveryState.test("Names a priority only where it is known", async ({ canvas }) =>
 
 export const Nothing = meta.story({ args: { items: [] } });
 
-Nothing.test("Says that nothing is waiting", async ({ canvas }) => {
-  await expect(canvas.getByText("Nothing is waiting")).toBeVisible();
+Nothing.test("Says it in the words of its page", async ({ canvas }) => {
+  await expect(canvas.getByText("Nothing is on hold")).toBeVisible();
   await expect(canvas.queryByRole("table")).not.toBeInTheDocument();
 });

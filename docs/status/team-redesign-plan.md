@@ -153,11 +153,11 @@ The first tab. Nothing is edited here except the factory switch in the header.
 | --- | --- | --- |
 | Four numbers; "in the queue" links to the work tab | Places taken, cost today against the budget, in the queue, on hold | Projects guarded, problems, in the queue, next planned check |
 | Then | "Now": one tile per run (task, project, agent, step, time) and one dashed tile with the number of free places | "Problems": check, project, message, button to the open task (`taskId`); rows of the work table |
-| Then | "Waits for you": the work on hold, with a button; rows of the work table | Last results per project |
+| Then | "On hold", with a button that helps; rows of the work table. Empty: "Nothing is on hold" | Last results per project |
 | Then | Last three runs that finished or wait for a decision | |
 
 With the factory off the foreman's overview has a notice, and every waiting task counts as queued (see below). "Now" stays only
-while runs under way finish, without the free places; "Waits for you" is hidden, because no reason is known.
+while runs under way finish, without the free places; "On hold" is hidden, because no reason is known.
 
 The cost leads to the limits. A run that waits for an answer or a Claude limit keeps its place, so it is in "Now" too, with its state
 in place of the step and the time. The time is that of the current step. "In the queue" also counts the runs in `waiting-slot`.

@@ -332,6 +332,7 @@ export default interface Resources {
       "free_other": "{{count}} wolnego miejsca",
       "hint": "Uruchamia gotowe zadania i prace cykliczne. Nie używa modelu.",
       "lastRuns": "Ostatnie przebiegi",
+      "nothingOnHold": "Nic nie jest wstrzymane",
       "now": "Teraz",
       "off": "Fabryka wyłączona",
       "offHint": "Gotowe zadania i prace cykliczne nie ruszą same.",
@@ -343,8 +344,7 @@ export default interface Resources {
       "queued": "W kolejce",
       "result": "Wynik",
       "setBudget": "Ustaw budżet",
-      "title": "Brygadzista",
-      "waits": "Czeka na Ciebie"
+      "title": "Brygadzista"
     },
     "holds": {
       "actionFor": "{{action}}: {{title}}",
@@ -1858,7 +1858,6 @@ export default interface Resources {
   },
   "work": {
     "action": "Akcje",
-    "nothing": "Nic nie czeka",
     "priority": "Priorytet",
     "queued": "W kolejce",
     "state": "Stan",
