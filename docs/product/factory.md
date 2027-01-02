@@ -2,7 +2,7 @@
 
 ## Foreman
 
-Built-in rules, no model. Every minute it tries routines first, then ready tasks by priority, then age. Features are excluded; their slices are not.
+Built-in rules, no model. Every minute it tries the work whose place is [fixed](../architecture/api.md#order-of-work) (only through the API so far), then routines, then ready tasks by priority, then age. Features are excluded; their slices are not.
 
 It starts work only when the factory, the project and the line ([Projects](#projects)) are on, the project gate is green (`triage` runs on a red one too), the limits leave room, and Docker is there when the run must be [contained](../security/security.md#containers). Work that changes code also needs line level 1 or higher; reports run at level 0. Work refused for another reason is tried again after 15 minutes.
 

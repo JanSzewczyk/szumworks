@@ -22,7 +22,7 @@ Modules in [apps/server/src](../../apps/server/src/). Each owns its repository a
 | `statistics` | Run facts, measures, member results, outcomes after merge |
 | `system` | Data folder, settings, language, identity, Claude usage |
 | `team` | Agents (`templates`), members, versions, proposals |
-| `work` | One list of what the foreman and the guard do and have before them. It reads both; neither depends on it |
+| `work` | One list of what the foreman and the guard do and have before them; it reads both, and neither depends on it. The order set by hand (`order.ts`), which both follow |
 
 ## Conventions
 

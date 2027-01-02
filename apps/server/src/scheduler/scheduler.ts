@@ -20,6 +20,7 @@ import type { AppDatabase } from "#db/client";
 import { checkRuns, checks } from "#db/schema";
 import { problemKey, type RoutineRepository } from "#foreman/repository";
 import type { Probe, Probes } from "#scheduler/probes";
+import { checkKey, type WorkOrder } from "#work/order";
 
 const log = getLogger(["app", "scheduler"]);
 
@@ -49,6 +50,8 @@ export function createScheduler(options: {
   database: AppDatabase;
   repository: CatalogRepository;
   tasks: TaskRepository;
+  /** What the user wants to go first. */
+  order: Pick<WorkOrder, "arrange" | "keepChecks" | "release">;
   probes: Probes;
   /** What the name check looks at; it runs again as soon as this changes. */
   catalogFingerprint(): string;
@@ -62,6 +65,7 @@ export function createScheduler(options: {
     database,
     repository,
     tasks,
+    order,
     probes,
     catalogFingerprint,
     enrichments,
@@ -69,16 +73,12 @@ export function createScheduler(options: {
     now = () => new Date()
   } = options;
   const { orm } = database;
-  /** Checks of both lines that have not started, in the order they are taken. Only in memory: a tick fills it again. */
+  /** Checks of both lines that have not started, in the order they joined. Only in memory: a tick fills it again. */
   const queue: Array<Job> = [];
   /** What each worker does now. */
   const working = new Map<Line, Work>();
   let timer: NodeJS.Timeout | undefined;
   let stopped = false;
-
-  function keyOf(projectId: string, kind: CheckKind): string {
-    return `${projectId}:${kind}`;
-  }
 
   function stored(projectId: string, kind: CheckKind): CheckRow {
     const row = orm
@@ -114,7 +114,7 @@ export function createScheduler(options: {
   }
 
   function toCheck({ fingerprint, ...row }: CheckRow): Check {
-    const key = keyOf(row.projectId, row.kind);
+    const key = checkKey(row.projectId, row.kind);
     return {
       ...row,
       lastRunAt: row.lastRunAt?.toISOString() ?? null,
@@ -226,12 +226,18 @@ export function createScheduler(options: {
     log.info("Check finished", { kind, outcome: probe.outcome, projectId });
   }
 
+  /** In the order they are taken. */
+  function waiting(): Array<Job> {
+    return order.arrange(queue, ({ key }) => key);
+  }
+
   /** Gives a free worker the first check of its line. */
   function startNext(line: Line): void {
     if (stopped || working.has(line)) return;
-    const index = queue.findIndex((job) => lineOf(job) === line);
-    const [job] = index === -1 ? [] : queue.splice(index, 1);
+    const job = waiting().find((item) => lineOf(item) === line);
     if (!job) return;
+    queue.splice(queue.indexOf(job), 1);
+    order.release(job.key);
     const { kind, projectId } = job;
     const done = execute(job)
       .catch((error: unknown) => log.error("Save check result failed", { error, kind, projectId }))
@@ -244,7 +250,7 @@ export function createScheduler(options: {
 
   /** Does nothing for a check that is already queued or running. */
   function enqueue(projectId: string, kind: CheckKind): void {
-    const job = { key: keyOf(projectId, kind), kind, projectId };
+    const job = { key: checkKey(projectId, kind), kind, projectId };
     if (stopped || workOn(job.key) || queue.some(({ key }) => key === job.key)) return;
     queue.push(job);
     /** Not at once: whoever fills the queue finishes first. */
@@ -252,10 +258,11 @@ export function createScheduler(options: {
   }
 
   function tick(): void {
+    if (stopped) return;
     const time = now();
-    const enabledProjects = new Set(
-      (repository.list()[1] ?? []).filter((project) => project.enabled).map((project) => project.id)
-    );
+    const [projectsError, projects] = repository.list();
+    if (projectsError) throw projectsError;
+    const enabledProjects = new Set(projects.filter((project) => project.enabled).map((project) => project.id));
     let fingerprint: string | undefined;
     for (const row of orm.select().from(checks).where(eq(checks.enabled, true)).all()) {
       if (!enabledProjects.has(row.projectId)) continue;
@@ -266,6 +273,8 @@ export function createScheduler(options: {
       }
       if (changed || !row.nextRunAt || row.nextRunAt <= time) enqueue(row.projectId, row.kind);
     }
+    /** All that is due waits by now. A check started by hand before a restart does not. */
+    order.keepChecks(new Set(queue.map(({ key }) => key)));
   }
 
   function safeTick(): void {
@@ -329,7 +338,7 @@ export function createScheduler(options: {
     /** What the guard does now, then what waits, in the order it is taken. */
     queue(): Result<Array<Check>> {
       try {
-        const jobs = [...[...working.values()].map(({ job }) => job), ...queue];
+        const jobs = [...[...working.values()].map(({ job }) => job), ...waiting()];
         /** The project may be gone; its check is skipped when its turn comes. */
         return [
           null,

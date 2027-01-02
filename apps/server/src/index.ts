@@ -66,6 +66,7 @@ import { languageRoutes } from "#system/language-routes";
 import { openStorage } from "#system/storage";
 import { createTeamRepository } from "#team/repository";
 import { teamRoutes } from "#team/routes";
+import { createWorkOrder } from "#work/order";
 import { workRoutes } from "#work/routes";
 import { createWork } from "#work/work";
 
@@ -113,7 +114,10 @@ let board: BoardSync | undefined;
 const tasks = createTaskRepository(
   storage.database,
   () => new Date(),
-  () => board?.request()
+  () => {
+    order.forgetGone();
+    board?.request();
+  }
 );
 board = createBoardSync({
   client: createGithubBoard(ghGraphql),
@@ -125,6 +129,7 @@ board = createBoardSync({
 const runs = createRunRepository(storage.database);
 const factory = createFactorySettings(storage.database);
 const routines = createRoutineRepository(storage.database, { tasks });
+const order = createWorkOrder(storage.database, { routines, tasks });
 const discovery = createDiscoveryRepository(storage.database, {
   closed: () => [env.SZUMWORKS_HOME, ...secretFolders()],
   projects: repository,
@@ -214,6 +219,7 @@ const foreman = createForeman({
   engine,
   factory,
   memberFits: team.fits,
+  order,
   projects: repository,
   routines,
   runs,
@@ -223,6 +229,7 @@ const scheduler = createScheduler({
   catalogFingerprint,
   database: storage.database,
   enrichments: routines,
+  order,
   probes: createProbes({ catalog: agentCatalog, gate, gh, repository, team }),
   published: board.published,
   repository,
@@ -277,7 +284,10 @@ const routes = new Hono()
   .route("/", discoveryRoutes({ discovery }))
   .route("/", containerRoutes({ containers }))
   .route("/", checkRoutes({ scheduler }))
-  .route("/", workRoutes({ work: createWork({ engine, foreman, projects: repository, routines, scheduler, tasks }) }))
+  .route(
+    "/",
+    workRoutes({ work: createWork({ engine, foreman, order, projects: repository, routines, scheduler, tasks }) })
+  )
   .route("/", languageRoutes({ language }))
   .route(
     "/",

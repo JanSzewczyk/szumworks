@@ -37,6 +37,7 @@ async function check(kind: CheckKind = "ci"): Promise<void> {
     catalogFingerprint: () => "",
     database: world.storage.database,
     enrichments: world.routines,
+    order: world.order,
     probes: createProbes({
       catalog: () => CATALOG,
       gate: {} as never,

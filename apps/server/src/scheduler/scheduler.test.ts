@@ -13,14 +13,17 @@ import { afterEach, beforeEach, expect, test } from "vitest";
 import { createTaskRepository, type TaskRepository } from "#board/repository";
 import { type CatalogRepository, createCatalogRepository } from "#catalog/repository";
 import { checkRuns } from "#db/schema";
+import { createRoutineRepository } from "#foreman/repository";
 import type { Probe } from "#scheduler/probes";
 import { createScheduler, type Scheduler } from "#scheduler/scheduler";
 import { openStorage, type Storage } from "#system/storage";
+import { createWorkOrder, type WorkOrder } from "#work/order";
 
 let tmp: string;
 let storage: Storage;
 let repository: CatalogRepository;
 let tasks: TaskRepository;
+let order: WorkOrder;
 let project: Project;
 let clock: Date;
 let probe: Probe;
@@ -42,6 +45,7 @@ function makeScheduler(): Scheduler {
     catalogFingerprint: () => fingerprint,
     database: storage.database,
     now: () => clock,
+    order,
     probes: async (_project, kind) => {
       runs.push(kind);
       return probe;
@@ -58,6 +62,7 @@ function makeHeldScheduler() {
     catalogFingerprint: () => fingerprint,
     database: storage.database,
     now: () => clock,
+    order,
     probes: ({ name }, kind) => {
       const { promise, resolve } = Promise.withResolvers<Probe>();
       begun.push({ end: (result = { outcome: "ok" }) => resolve(result), name: `${name}:${kind}` });
@@ -98,6 +103,7 @@ beforeEach(async () => {
   storage = ok(await openStorage(path.join(tmp, "home")));
   repository = createCatalogRepository(storage.database);
   tasks = createTaskRepository(storage.database);
+  order = createWorkOrder(storage.database, { routines: createRoutineRepository(storage.database, { tasks }), tasks });
   const folder = path.join(tmp, "repo");
   mkdirSync(path.join(folder, ".git"), { recursive: true });
   project = ok(
@@ -295,6 +301,7 @@ test("says since when a check runs, and nothing while it waits in the queue", as
     catalogFingerprint: () => fingerprint,
     database: storage.database,
     now: () => clock,
+    order,
     probes: () => {
       started.resolve();
       return finish.promise;
@@ -423,6 +430,7 @@ test("goes on with the next check when one breaks", async () => {
       throw new Error("no catalog");
     },
     database: storage.database,
+    order,
     probes: async (_project, kind) => {
       runs.push(kind);
       return { outcome: "ok" };
