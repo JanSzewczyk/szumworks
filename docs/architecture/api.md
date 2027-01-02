@@ -9,6 +9,8 @@ Base: `http://127.0.0.1:4310`. No authentication; host and origin are checked ([
 | GET | `/api/claude-usage` | Claude plan limits |
 | GET, PUT | `/api/language` | Language choice |
 | GET, POST | `/api/projects` | List, add |
+| GET | `/api/projects-overview` | Per project: 13 weeks of commits on the main branch, tasks created and check days, the newest 5 events, the start of a running gate |
+| GET | `/api/projects/:id/github` | Description, homepage and latest release through `gh`, kept 10 min (1 min after a failure); all `null` for a remote outside GitHub, 503 when `gh` fails |
 | GET, PUT, DELETE | `/api/projects/:id` | One project; removal is refused while a run is open and answers after a running gate |
 | POST | `/api/projects/scan` | Propose from a folder |
 | POST | `/api/projects/clone` | Clone, then scan |

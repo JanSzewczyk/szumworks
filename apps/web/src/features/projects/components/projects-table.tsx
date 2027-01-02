@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 
 import { formatDuration } from "~/utils/format";
 import { busiestWeek, weekRows } from "../utils/activity";
+import { useNow } from "../utils/use-now";
 import { ActivitySpark } from "./activity-spark";
 import { useEventWords } from "./event-words";
 import { StatusBadges } from "./status-badges";
@@ -27,7 +28,7 @@ function Latest({ project, activity, now }: LatestProps) {
 
   const what = running ? t("latest.running") : event ? words.brief(event, project.mainBranch) : "";
   const when = running
-    ? t("latest.since", { duration: formatDuration(now.getTime() - Date.parse(running)) })
+    ? t("latest.since", { duration: formatDuration(Math.max(0, now.getTime() - Date.parse(running))) })
     : event
       ? words.when(event.at)
       : "";
@@ -48,8 +49,12 @@ type ProjectsTableProps = {
 };
 
 /** A table on a wide screen; on a narrow one every row is stacked. */
-export function ProjectsTable({ projects, overview, renderActions, now = new Date() }: ProjectsTableProps) {
+export function ProjectsTable({ projects, overview, renderActions, now: fixed }: ProjectsTableProps) {
   const { t } = useTranslation(["projects", "common"]);
+  const now = useNow(
+    overview.projects.some((item) => item.gateStartedAt),
+    fixed
+  );
   const rows = projects.map((project) => {
     const activity = overview.projects.find((item) => item.projectId === project.id);
     return { activity, project, weeks: weekRows(overview.weeks, activity) };
@@ -81,7 +86,7 @@ export function ProjectsTable({ projects, overview, renderActions, now = new Dat
                 >
                   {project.name}
                 </Link>
-                <code className="text-code text-muted-foreground break-all">{project.path}</code>
+                <span className="text-small font-code! break-all">{project.path}</span>
               </div>
             </TableCell>
             <TableCell className="py-4 max-md:p-0">

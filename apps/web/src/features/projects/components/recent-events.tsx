@@ -1,4 +1,3 @@
-import { Spinner } from "@szum-tech/design-system";
 import type { ProjectEvent } from "@szumworks/shared/schemas/activity";
 import { ProjectEventKind } from "@szumworks/shared/types/activity";
 import { CheckOutcome } from "@szumworks/shared/types/check";
@@ -6,6 +5,7 @@ import { GateStatus } from "@szumworks/shared/types/project";
 import { CircleCheckIcon, CircleXIcon, GitCommitHorizontalIcon, ListTodoIcon, TriangleAlertIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { useNow } from "../utils/use-now";
 import { useEventWords } from "./event-words";
 
 function EventIcon({ event }: { event: ProjectEvent }) {
@@ -26,7 +26,6 @@ function EventIcon({ event }: { event: ProjectEvent }) {
         <ListTodoIcon {...common} aria-label={t("events.task")} className="text-muted-foreground size-4 shrink-0" />
       );
     case ProjectEventKind.GATE:
-      if (event.status === GateStatus.RUNNING) return <Spinner aria-label={t("marks.running")} />;
       if (event.status === GateStatus.PASSED)
         return <CircleCheckIcon {...common} aria-label={t("marks.passed")} className="text-success size-4 shrink-0" />;
       if (event.status === GateStatus.INTERRUPTED) {
@@ -57,8 +56,8 @@ type RecentEventsProps = {
   now?: Date;
 };
 
-export function RecentEvents({ events, now = new Date() }: RecentEventsProps) {
-  const words = useEventWords(now);
+export function RecentEvents({ events, now }: RecentEventsProps) {
+  const words = useEventWords(useNow(false, now));
 
   return (
     <ul className="flex flex-col">

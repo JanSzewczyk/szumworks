@@ -61,13 +61,25 @@ Set in Settings → General, or from the first step when none is set. It must be
 
 Project state: `unchecked` (gate not run), `ready` (gate passed), `needs-fix` (gate failed). A missing folder is reported.
 
+## Project list
+
+`/projects`. A row per project: name and folder, activity of 13 weeks, the latest event (or the running gate and how long it runs), state, and a menu that switches the project off or on and removes it.
+
+## Activity
+
+- Weeks start on Monday, local time; the last of the 13 is the current one.
+- Commits: those of the main branch (`origin`'s, or the local one), by commit date. Tasks: those created. Checks: a check counts once per day, however often it ran.
+- Bars of the list share one scale. Hovering or focusing a chart gives the numbers; there is no legend.
+- Recent events: the newest 5 of commits, gate runs, created tasks and checks that found a problem or could not run. A running gate is not an event.
+- A missing folder or branch gives no commits.
+
 ## Project page
 
 `/projects/$projectId`; the tab is in `?tab=`.
 
 | Tab | Content |
 | --- | --- |
-| Overview | What needs attention, runs in progress, a running gate, numbers of open tasks and enabled checks |
+| Overview | Description, what needs attention, runs in progress, a running gate, numbers (commits in 3 months, open tasks, enabled checks, latest release), activity chart, recent events, open tasks |
 | Gate | The last result, running the gate, its steps: preparation, whole repository, modules; previous runs |
 | Schedule | Guard checks and recurring work with their last and next run; "Run now" |
 | Configuration | Cards: repository, modules, lines, automatic merging and notes folder |
@@ -77,6 +89,8 @@ Project state: `unchecked` (gate not run), `ready` (gate passed), `needs-fix` (g
 Previous runs are taken from the newest 20, without the one shown above and those still running: when, result with the failed command, commit, duration (none for an interrupted run).
 
 The repository, modules and lines cards each have an edit dialog. A save reads the project again and changes only that dialog's fields. Automatic merging and the notes folder are read-only here and set in Settings → Autonomy.
+
+The description is the one written in the configuration, or else GitHub's. The header links the repository and the homepage GitHub names. With the folder missing the overview has no commits, chart or events.
 
 The header menu scans again, switches the project off or on, and removes it.
 
