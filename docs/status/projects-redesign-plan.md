@@ -77,7 +77,8 @@ Three PRs.
 
 **4a. Tabs, overview, switch off, removal**
 
-- Tabs in a search param: overview, gate, config; the schedule tab is added in stage 5.
+- Tabs: overview, gate, config; the schedule tab is added in stage 5. First in a search param, since then a page each
+  under one layout ([Web](../architecture/web.md#routes)).
 - Overview: move `features/dashboard/attention.ts` to a shared place, add `kind` to `Reason` (icon, title, button),
   call it with `projects: [project]`. "In progress" from `working()`. Runs are a section, not a fifth tab.
 - The overview ships without the chart, the recent events, and the commit and release tiles: they come with stage 7.
