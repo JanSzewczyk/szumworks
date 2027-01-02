@@ -9,7 +9,6 @@ import { useAgentCatalog, useMemberDefaults } from "~/features/team";
 import { AutonomySection } from "../components/autonomy-section";
 import { ContainerSection } from "../components/container-section";
 import { DataSection } from "../components/data-section";
-import { DiscoverySection } from "../components/discovery-section";
 import { FactorySection } from "../components/factory-section";
 import { LanguageRow } from "../components/language-row";
 import { LimitsSection } from "../components/limits-section";
@@ -54,7 +53,6 @@ export function SettingsPage({ group, onGroupChange }: SettingsPageProps) {
       content: (
         <>
           <AutonomySection />
-          <DiscoverySection />
           <ContainerSection />
         </>
       ),
