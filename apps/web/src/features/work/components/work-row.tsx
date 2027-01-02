@@ -1,20 +1,30 @@
 import { TableCell, TableRow } from "@szum-tech/design-system";
 import type { TaskPriority } from "@szumworks/shared/types/task";
+import { WorkAgent } from "@szumworks/shared/types/work";
 import { Link } from "@tanstack/react-router";
+import { HardHatIcon, type LucideIcon, ShieldCheckIcon } from "lucide-react";
 import type * as React from "react";
 import { useTranslation } from "react-i18next";
 
 import { PriorityIcon } from "~/features/tasks";
-import { WorkState, type WorkStateValue } from "./work-state";
+import { stateText, WorkState, WorkStateIcon, type WorkStateValue } from "./work-state";
 
-export type WorkItem = {
+const AGENT_ICONS: Record<WorkAgent, LucideIcon> = {
+  [WorkAgent.FOREMAN]: HardHatIcon,
+  [WorkAgent.GUARD]: ShieldCheckIcon
+};
+
+/** One row of the table, in words. */
+export type WorkEntry = {
   key: string;
   title: string;
+  /** Only in a table with the work of both agents. */
+  agent?: WorkAgent;
   /** What a click on the row opens; a run goes before its task. */
-  runId?: string;
-  taskId?: string;
+  runId?: string | null;
+  taskId?: string | null;
   /** `null` for recurring work, and nothing when it is not known. */
-  priority?: TaskPriority | null;
+  priority?: TaskPriority | null | undefined;
   projectName: string;
   state: WorkStateValue;
   /** The last column: a time or a button. */
@@ -24,7 +34,7 @@ export type WorkItem = {
 /** The link covers the whole row; what has to be clickable or hovered by itself stands above it. */
 const COVER = "font-medium wrap-anywhere after:absolute after:inset-0";
 
-function Title({ title, runId, taskId }: Pick<WorkItem, "runId" | "taskId" | "title">) {
+function Title({ title, runId, taskId }: Pick<WorkEntry, "runId" | "taskId" | "title">) {
   if (runId) {
     return (
       <Link className={COVER} params={{ runId }} to="/runs/$runId">
@@ -42,31 +52,59 @@ function Title({ title, runId, taskId }: Pick<WorkItem, "runId" | "taskId" | "ti
   return <span className="font-medium wrap-anywhere">{title}</span>;
 }
 
-type WorkRowProps = {
-  item: WorkItem;
+type AgentProps = {
+  agent: WorkAgent;
 };
 
-/** One piece of work of the foreman or the guard. On a narrow screen the project and the state go under the name. */
-export function WorkRow({ item }: WorkRowProps) {
+function Agent({ agent }: AgentProps) {
   const { t } = useTranslation("work");
-  const { end, priority, projectName, state } = item;
+  const Icon = AGENT_ICONS[agent];
+
+  return (
+    <span className="flex items-center gap-2">
+      <Icon aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
+      {t(`agents.${agent}`)}
+    </span>
+  );
+}
+
+type WorkRowProps = {
+  entry: WorkEntry;
+};
+
+/** One piece of work of the foreman or the guard. On a narrow screen everything but the last column goes under the name. */
+export function WorkRow({ entry }: WorkRowProps) {
+  const { t } = useTranslation("work");
+  const { agent, end, priority, projectName, state } = entry;
   const detail = state.phase === "held" ? state.detail : undefined;
 
   return (
     <TableRow className="relative">
+      {agent ? (
+        <TableCell className="w-8 py-3 pr-0 lg:hidden">
+          <span className="flex">
+            <WorkStateIcon state={state} />
+          </span>
+        </TableCell>
+      ) : null}
       <TableCell className="w-10 py-3 pr-0">
         {priority === undefined ? null : (
           <span className="relative z-10 inline-flex align-middle">
-            <PriorityIcon priority={priority} />
+            <PriorityIcon isFocusable={false} priority={priority} />
           </span>
         )}
       </TableCell>
       <TableCell className="py-3 whitespace-normal">
-        <Title {...item} />
+        <Title {...entry} />
         <span className="text-small block wrap-anywhere lg:hidden">
-          {[projectName, state.phase === "queued" ? t("queued") : state.text, detail].filter(Boolean).join(", ")}
+          {[agent ? t(`agents.${agent}`) : "", projectName, stateText(state, t), detail].filter(Boolean).join(", ")}
         </span>
       </TableCell>
+      {agent ? (
+        <TableCell className="whitespace-normal max-lg:hidden">
+          <Agent agent={agent} />
+        </TableCell>
+      ) : null}
       <TableCell className="wrap-anywhere whitespace-normal max-lg:hidden">{projectName}</TableCell>
       <TableCell className="whitespace-normal max-lg:hidden">
         <WorkState state={state} />

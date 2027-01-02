@@ -1,7 +1,23 @@
 {
   "action": "Akcje",
+  "agent": "Agent",
+  "agents": {
+    "foreman": "Brygadzista",
+    "guard": "Strażnik"
+  },
+  "checking": "Sprawdza",
+  "factoryOff": "Fabryka wyłączona",
+  "label": "Praca Brygadzisty i Strażnika",
+  "nothing": "Nic nie czeka",
+  "offHint": "Prace Brygadzisty nie ruszą same. Kontrole Strażnika działają dalej.",
   "priority": "Priorytet",
+  "queue": "Kolejka",
   "queued": "W kolejce",
+  "seeQueue": "Zobacz kolejkę",
   "state": "Stan",
-  "task": "Zadanie"
+  "task": "Zadanie",
+  "toForeman": "Przejdź do Brygadzisty",
+  "toQueue": "Do kolejki",
+  "toQueueOf": "Do kolejki: {{check}}, {{project}}",
+  "work": "Praca"
 }

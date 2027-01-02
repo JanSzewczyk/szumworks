@@ -3,7 +3,7 @@ import { CHECK_PRIORITIES } from "@szumworks/shared/constants/check";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
-import { type WorkItem, WorkTable } from "~/features/work";
+import { type WorkEntry, WorkTable } from "~/features/work";
 import type { FoundProblem } from "../utils/guard-overview";
 
 type GuardProblemsProps = {
@@ -14,7 +14,7 @@ type GuardProblemsProps = {
 export function GuardProblems({ problems }: GuardProblemsProps) {
   const { t } = useTranslation(["guard", "checks", "schedule"]);
 
-  function itemOf({ check, projectName }: FoundProblem): WorkItem {
+  function entryOf({ check, projectName }: FoundProblem): WorkEntry {
     const title = t(`checks:titles.${check.kind}`);
     return {
       key: `${check.projectId}:${check.kind}`,
@@ -43,8 +43,8 @@ export function GuardProblems({ problems }: GuardProblemsProps) {
 
   return (
     <WorkTable
+      entries={problems.map(entryOf)}
       heading={t("schedule:check")}
-      items={problems.map(itemOf)}
       label={t("problems")}
       nothing={t("noProblems")}
     />

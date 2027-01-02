@@ -75,7 +75,8 @@ export default defineConfig({
       "team:origins.*",
       "team:permissions.*",
       "team:roles.*",
-      "team:worksWhen_*"
+      "team:worksWhen_*",
+      "work:agents.*"
     ],
     primaryLanguage: "pl"
   },

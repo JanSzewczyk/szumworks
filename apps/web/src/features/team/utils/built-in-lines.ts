@@ -4,7 +4,7 @@ import i18next from "i18next";
 
 import type { ForemanWork } from "~/features/factory";
 import type { GuardOverview } from "~/features/guard";
-import { formatWhen } from "~/utils/format-when";
+import { formatPlanned } from "~/utils/format-when";
 import type { AgentMark } from "./agent-list";
 
 /** What a built-in agent does now, in one line, with the mark of its row. */
@@ -61,7 +61,7 @@ function guardText({ idle, nextRunAt, queued, running }: GuardOverview, now: Dat
   if (line) return line;
   if (idle) return i18next.t(idle === "no-projects" ? "team:facts.noProjects" : "team:facts.noChecks");
   return nextRunAt
-    ? i18next.t("team:facts.nextCheck", { time: formatWhen(nextRunAt, now, { short: true }) })
+    ? i18next.t("team:facts.nextCheck", { time: formatPlanned(nextRunAt, now) })
     : i18next.t("team:facts.nothing");
 }
 

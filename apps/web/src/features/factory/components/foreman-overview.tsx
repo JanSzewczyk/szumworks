@@ -1,9 +1,9 @@
 import { Alert, AlertDescription, AlertTitle } from "@szum-tech/design-system";
 import type { FactoryState } from "@szumworks/shared/schemas/factory";
 import type { Project } from "@szumworks/shared/schemas/project";
-import type { Routine } from "@szumworks/shared/schemas/routine";
 import type { RunSummary } from "@szumworks/shared/schemas/run";
 import type { Task } from "@szumworks/shared/schemas/task";
+import type { WorkItem } from "@szumworks/shared/schemas/work";
 import { PowerOffIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Section } from "~/components/ui/section";
@@ -17,16 +17,16 @@ import { LastRuns } from "./last-runs";
 type ForemanOverviewProps = {
   factory: FactoryState;
   projects: Array<Project>;
-  routines: Array<Routine>;
   runs: Array<RunSummary>;
   tasks: Array<Task>;
+  work: Array<WorkItem>;
   now: Date;
 };
 
 /** What the foreman does now, what it cannot start and what has come of its work. Nothing is changed here. */
-export function ForemanOverview({ factory, projects, routines, runs, tasks, now }: ForemanOverviewProps) {
+export function ForemanOverview({ factory, projects, runs, tasks, work, now }: ForemanOverviewProps) {
   const { t } = useTranslation("factory");
-  const { active, free, held, queued } = foremanWork(factory, { routines, runs }, now);
+  const { active, free, held, queued } = foremanWork(factory, { runs, work });
   const last = lastRuns(runs);
 
   return (

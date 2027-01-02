@@ -156,6 +156,10 @@
   "search": "Search",
   "searchAgent": "Search agents",
   "state": "State",
+  "tabs": {
+    "agents": "Agents",
+    "work": "Work"
+  },
   "template": "Agent",
   "templateChange": "The change goes to the teams of: {{projects}}. It does not override project settings.",
   "templateCreated": "Agent created",

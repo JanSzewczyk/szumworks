@@ -128,6 +128,20 @@ An agent is defined once for the whole app; a member is that agent in one projec
 - Its state comes from the members made from it. Shown is the first that holds: the base is missing, it waits for the user, it works. A member with a base of its own does not count for the first; an agent no member takes its base from is compared with the catalog.
 - The search looks in the name, the role, and the base or the description. "From Claude" are the agents built on a subagent or a skill, "Own" the others.
 
+### Work
+
+`/team?tab=work` shows the work of the foreman and the guard in one table. A row opens the run or, before there is one, the task; recurring work and a check without an open task open nothing.
+
+| Rows, from the top | What they are | Last column |
+| --- | --- | --- |
+| Working | Runs that take a place, with their step, and checks under way | How long the step or the check takes. A run that waits for an answer or for the limit of Claude has none |
+| In the queue | What starts by itself: runs that wait for a place again, checks, recurring work whose time has come, ready tasks | |
+| On hold | Ready tasks that need a change, with the reason | A link to where it can be changed, where the app can help |
+| Planned | The five earliest checks, with their hour. One whose hour has passed starts soon | "To the queue" starts the check now |
+
+- Why a row waits in the queue shows on hover and focus.
+- With the factory off the foreman's tasks and recurring work have the state "Factory off". The checks go on, and so does a run that has already begun.
+
 `/team/$agentId` shows what an agent is set to, with the defaults filled in, and the projects it works in. "Edit" opens `/team/templates/$templateId`.
 
 - A missing base is marked at the base, by the same rule as on the list, and at each member that has it.

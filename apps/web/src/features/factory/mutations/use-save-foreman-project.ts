@@ -3,6 +3,7 @@ import type { Project } from "@szumworks/shared/schemas/project";
 import { useMutation } from "@tanstack/react-query";
 import { projectsQueryOptions } from "~/features/projects";
 import { teamQueryOptions } from "~/features/team";
+import { workQueryOptions } from "~/features/work";
 import { queryClient } from "~/lib/query-client";
 import { saveEach } from "~/utils/save-each";
 import { configureRoutine, setService } from "../api/factory";
@@ -22,6 +23,7 @@ export function useSaveForemanProject(project: Project) {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: projectsQueryOptions().queryKey }),
         queryClient.invalidateQueries({ queryKey: factoryQueryOptions().queryKey }),
+        queryClient.invalidateQueries({ queryKey: workQueryOptions().queryKey }),
         queryClient.invalidateQueries({ queryKey: routinesQueryOptions().queryKey }),
         /** A refusal may mean that the team is no longer what the dialog shows. */
         queryClient.invalidateQueries({ queryKey: teamQueryOptions(project.id).queryKey })

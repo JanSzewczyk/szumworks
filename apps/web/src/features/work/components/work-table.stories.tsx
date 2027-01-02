@@ -7,7 +7,7 @@ import { WorkTable } from "./work-table";
 
 const meta = preview.meta({
   args: {
-    items: [
+    entries: [
       {
         end: "12 min",
         key: "working",
@@ -108,7 +108,7 @@ Checks.test("Names what the rows are", async ({ canvas }) => {
   await expect(canvas.getByRole("columnheader", { name: "Check" })).toBeInTheDocument();
 });
 
-export const Nothing = meta.story({ args: { items: [] } });
+export const Nothing = meta.story({ args: { entries: [] } });
 
 Nothing.test("Says it in the words of its page", async ({ canvas }) => {
   await expect(canvas.getByText("Nothing is on hold")).toBeVisible();

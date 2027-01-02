@@ -1,7 +1,23 @@
 {
   "action": "Actions",
+  "agent": "Agent",
+  "agents": {
+    "foreman": "Foreman",
+    "guard": "Guard"
+  },
+  "checking": "Checking",
+  "factoryOff": "Factory off",
+  "label": "Work of the Foreman and the Guard",
+  "nothing": "Nothing is waiting",
+  "offHint": "The Foreman's work does not start by itself. The Guard's checks go on.",
   "priority": "Priority",
+  "queue": "Queue",
   "queued": "In the queue",
+  "seeQueue": "See the queue",
   "state": "State",
-  "task": "Task"
+  "task": "Task",
+  "toForeman": "Go to the Foreman",
+  "toQueue": "To the queue",
+  "toQueueOf": "To the queue: {{check}}, {{project}}",
+  "work": "Work"
 }

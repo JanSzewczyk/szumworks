@@ -6,7 +6,8 @@ import { useTranslation } from "react-i18next";
 
 import { Section } from "~/components/ui/section";
 import { Stat, Stats } from "~/components/ui/stats";
-import { formatWhen } from "~/utils/format-when";
+import { QueueLink } from "~/features/work";
+import { formatPlanned } from "~/utils/format-when";
 import { guardOverview, type Idle } from "../utils/guard-overview";
 import { GuardProblems } from "./guard-problems";
 import { GuardResults } from "./guard-results";
@@ -73,8 +74,10 @@ export function GuardOverview({ checks, projects, now }: GuardOverviewProps) {
       <Stats>
         <Stat label={t("guarded")} value={t("partOf", { part: guarded.length, total: projects.length })} />
         <Stat label={t("problems")} value={problems.length} />
-        <Stat label={t("queued")} value={queued} />
-        <Stat label={t("next")} value={nextRunAt ? formatWhen(nextRunAt, now, { short: true }) : "–"} />
+        <Stat label={t("queued")} value={queued}>
+          <QueueLink />
+        </Stat>
+        <Stat label={t("next")} value={nextRunAt ? formatPlanned(nextRunAt, now) : "–"} />
       </Stats>
       <Section title={t("problems")}>
         <GuardProblems problems={problems} />

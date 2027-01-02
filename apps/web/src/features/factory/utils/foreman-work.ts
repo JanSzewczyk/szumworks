@@ -1,12 +1,13 @@
-import type { FactoryState, WaitingTask } from "@szumworks/shared/schemas/factory";
+import type { FactoryState } from "@szumworks/shared/schemas/factory";
 import type { Project } from "@szumworks/shared/schemas/project";
-import type { Routine } from "@szumworks/shared/schemas/routine";
 import type { RunSummary } from "@szumworks/shared/schemas/run";
 import type { Task } from "@szumworks/shared/schemas/task";
+import type { WorkItem } from "@szumworks/shared/schemas/work";
 import { type HeldReason, HoldReason } from "@szumworks/shared/types/factory";
 import type { LineKind } from "@szumworks/shared/types/project";
 import { RunStatus } from "@szumworks/shared/types/run";
 import type { TaskPriority } from "@szumworks/shared/types/task";
+import { WorkAgent, WorkState } from "@szumworks/shared/types/work";
 import { isOnHold } from "@szumworks/shared/utils/factory";
 import { makesChange } from "@szumworks/shared/utils/flow";
 import { isRoutine } from "@szumworks/shared/utils/routine";
@@ -16,9 +17,10 @@ import { working } from "~/utils/attention";
 
 const LAST_RUNS = 3;
 
-type Factory = Pick<FactoryState, "activeRunIds" | "enabled" | "limits" | "waiting">;
+type Factory = Pick<FactoryState, "activeRunIds" | "enabled" | "limits">;
 
-export type HeldTask = WaitingTask & { reason: HeldReason };
+/** A task that will not start until something changes. */
+export type HeldTask = WorkItem & { reason: HeldReason; taskId: string };
 
 export type ForemanWork = {
   /** Runs that take a place, in the order they began. */
@@ -31,27 +33,23 @@ export type ForemanWork = {
   held: Array<HeldTask>;
 };
 
-function isDue({ enabled, nextRunAt }: Routine, now: Date): boolean {
-  return enabled && nextRunAt !== null && Date.parse(nextRunAt) <= now.getTime();
+export function isHeld(item: WorkItem): item is HeldTask {
+  return item.state === WorkState.ON_HOLD && item.taskId !== null && isOnHold(item.reason);
 }
 
-/** What the foreman does and what it has before it. */
+/** What the foreman does and what it has before it. The server settles what waits and what is on hold. */
 export function foremanWork(
-  { activeRunIds, enabled, limits, waiting }: Factory,
-  { routines, runs }: { routines: ReadonlyArray<Routine>; runs: ReadonlyArray<RunSummary> },
-  now: Date
+  { activeRunIds, enabled, limits }: Factory,
+  { runs, work }: { runs: ReadonlyArray<RunSummary>; work: ReadonlyArray<WorkItem> }
 ): ForemanWork {
   const activeIds = new Set(activeRunIds);
-  const held = waiting.filter((task): task is HeldTask => isOnHold(task.reason));
-  /** Sent back while there was no room: it has begun, so the foreman does not list it with the tasks. */
-  const resuming = runs.filter((run) => run.status === RunStatus.WAITING_SLOT).length;
   return {
     active: runs
       .filter((run) => activeIds.has(run.id))
       .toSorted((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt)),
     free: enabled ? Math.max(0, limits.maxRuns - activeRunIds.length) : 0,
-    held,
-    queued: waiting.length - held.length + resuming + routines.filter((routine) => isDue(routine, now)).length
+    held: work.filter(isHeld),
+    queued: work.filter(({ agent, state }) => agent === WorkAgent.FOREMAN && state === WorkState.QUEUED).length
   };
 }
 
@@ -97,7 +95,8 @@ export type HoldFacts = {
   isReportOnly: boolean;
 };
 
-type Known = { projects: ReadonlyArray<Project>; runs: ReadonlyArray<RunSummary>; tasks: ReadonlyArray<Task> };
+/** Where the facts come from. */
+export type Known = { projects: ReadonlyArray<Project>; runs: ReadonlyArray<RunSummary>; tasks: ReadonlyArray<Task> };
 
 export function holdFacts({ projectId, reason, taskId }: HeldTask, { projects, runs, tasks }: Known): HoldFacts {
   const line = reason === HoldReason.LINE_OFF ? (tasks.find((task) => task.id === taskId)?.line ?? null) : null;

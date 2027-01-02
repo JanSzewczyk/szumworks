@@ -33,6 +33,7 @@ AllWell.test("Says that there are no problems and when the next check is", async
   await expect(canvas.getByText("No problems")).toBeVisible();
   await expect(canvas.getByText("2 of 3")).toBeVisible();
   await expect(canvas.getByText("21:52")).toBeVisible();
+  await expect(canvas.getByRole("link", { name: "See the queue" })).toHaveAttribute("href", "/team?tab=work");
   await expect(canvas.getAllByText("All good")).toHaveLength(2);
 });
 

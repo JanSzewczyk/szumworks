@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
 import { Stat, Stats } from "~/components/ui/stats";
+import { QueueLink } from "~/features/work";
 import { formatUsd } from "~/utils/format";
 
 type PartProps = {
@@ -53,7 +54,9 @@ export function ForemanStats({ factory, queued, onHold }: ForemanStatsProps) {
           {dailyBudgetUsd === null ? t("foreman.setBudget") : t("foreman.changeLimits")}
         </Link>
       </Stat>
-      <Stat label={t("foreman.queued")} value={queued} />
+      <Stat label={t("foreman.queued")} value={queued}>
+        <QueueLink />
+      </Stat>
       <Stat label={t("foreman.onHold")} value={onHold} />
     </Stats>
   );

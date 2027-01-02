@@ -5,6 +5,7 @@ import { useProjects } from "~/features/projects";
 import { useRuns } from "~/features/runs";
 import { useTasks } from "~/features/tasks";
 import { useAddHunter, useTeam } from "~/features/team";
+import { useWork } from "~/features/work";
 import { live, REFRESH_MS } from "~/lib/query-client";
 import type { BuiltInTab } from "~/utils/built-in-tab";
 import { useNow } from "~/utils/use-now";
@@ -55,6 +56,7 @@ export function ForemanPage({ tab, onTabChange, projectId, onProjectClose }: For
   const factory = useFactory(live(FACTORY_REFRESH_MS));
   /** At the same pace: the state names runs that have just begun. */
   const runs = useRuns(undefined, live(FACTORY_REFRESH_MS));
+  const work = useWork(live(FACTORY_REFRESH_MS));
   const routines = useRoutines(live(REFRESH_MS));
   const projects = useProjects(live(REFRESH_MS));
   const tasks = useTasks();
@@ -73,14 +75,7 @@ export function ForemanPage({ tab, onTabChange, projectId, onProjectClose }: For
         config={<ForemanConfig factory={factory} projects={projects} routines={routines} />}
         onTabChange={onTabChange}
         overview={
-          <ForemanOverview
-            factory={factory}
-            now={now}
-            projects={projects}
-            routines={routines}
-            runs={runs}
-            tasks={tasks}
-          />
+          <ForemanOverview factory={factory} now={now} projects={projects} runs={runs} tasks={tasks} work={work} />
         }
         tab={tab}
       />

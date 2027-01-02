@@ -45,7 +45,7 @@ All checks are off in a new project. They are switched on the [page of the Guard
 
 **Overview.** A project is guarded when it is on and at least one of its checks is. Only its enabled checks count: what the others found may be long gone.
 
-- Four numbers: guarded projects, problems, checks that wait in the queue (also those started by hand), the next planned check.
+- Four numbers: guarded projects, problems, checks that wait in the queue (also those started by hand, with a link to [all the work](projects-and-team.md#work)), the next planned check. A check whose hour has passed starts soon.
 - Problems by priority, each with its message and a button to its open task.
 - Last results: a row per guarded project with its enabled checks, the time of the latest one and the worst result. A row opens the project's [Schedule tab](projects-and-team.md#project-page).
 

@@ -135,7 +135,9 @@ export default interface Resources {
     "savedChanges": "Zapisano zmiany",
     "since": "od {{duration}}",
     "when": {
+      "soon": "wkrótce",
       "today": "dziś o {{time}}",
+      "tomorrow": "jutro {{time}}",
       "yesterday": "wczoraj o {{time}}",
       "yesterdayShort": "wczoraj"
     }
@@ -1948,6 +1950,10 @@ export default interface Resources {
     "search": "Szukaj",
     "searchAgent": "Szukaj agenta",
     "state": "Stan",
+    "tabs": {
+      "agents": "Agenci",
+      "work": "Praca"
+    },
     "template": "Agent",
     "templateChange": "Zmiana trafi do zespołów: {{projects}}. Nie nadpisze tego, co ustawiono w projekcie.",
     "templateCreated": "Utworzono agenta",
@@ -1967,9 +1973,25 @@ export default interface Resources {
   },
   "work": {
     "action": "Akcje",
+    "agent": "Agent",
+    "agents": {
+      "foreman": "Brygadzista",
+      "guard": "Strażnik"
+    },
+    "checking": "Sprawdza",
+    "factoryOff": "Fabryka wyłączona",
+    "label": "Praca Brygadzisty i Strażnika",
+    "nothing": "Nic nie czeka",
+    "offHint": "Prace Brygadzisty nie ruszą same. Kontrole Strażnika działają dalej.",
     "priority": "Priorytet",
+    "queue": "Kolejka",
     "queued": "W kolejce",
+    "seeQueue": "Zobacz kolejkę",
     "state": "Stan",
-    "task": "Zadanie"
+    "task": "Zadanie",
+    "toForeman": "Przejdź do Brygadzisty",
+    "toQueue": "Do kolejki",
+    "toQueueOf": "Do kolejki: {{check}}, {{project}}",
+    "work": "Praca"
   }
 }
