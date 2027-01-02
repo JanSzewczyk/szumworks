@@ -2,12 +2,9 @@ import { existsSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 import { type Result, ServiceError, ServiceErrorCode } from "@szumworks/shared/lib/service-error";
-import type { Profile } from "@szumworks/shared/schemas/profile";
-import type { ScanResult } from "@szumworks/shared/schemas/project";
 import i18next from "i18next";
 
-import { defaultBranch, git, listBranches, originUrl, repositoryRoot, resolveBranch } from "#catalog/git";
-import { scanTree } from "#catalog/scan";
+import { git, repositoryRoot } from "#catalog/git";
 
 const CLONE_TIMEOUT_MS = 10 * 60_000;
 
@@ -26,41 +23,6 @@ export async function locateRepository(input: string): Promise<Result<string>> {
   const [error, root] = await repositoryRoot(folder);
   if (error) return [error, null];
   return [null, realpathSync(root)];
-}
-
-/** Reads the proposal from the main branch, which may differ from what is checked out. */
-export async function scanRepository(
-  input: string,
-  profiles: Array<Profile>,
-  branch?: string
-): Promise<Result<ScanResult>> {
-  const [locateError, root] = await locateRepository(input);
-  if (locateError) return [locateError, null];
-
-  const [branchesError, branches] = await listBranches(root);
-  if (branchesError) return [branchesError, null];
-  const mainBranch = branch ?? (await defaultBranch(root, branches));
-
-  const [revisionError, revision] = await resolveBranch(root, mainBranch);
-  if (revisionError) return [revisionError, null];
-
-  const [listError, listing] = await git(root, ["ls-tree", "-r", "-z", "--name-only", revision.commit]);
-  if (listError) return [listError, null];
-
-  const [scanError, proposal] = await scanTree(
-    {
-      files: listing.split("\0").filter(Boolean),
-      async read(file) {
-        const [error, content] = await git(root, ["show", `${revision.commit}:${file}`]);
-        if (error) throw error;
-        return content;
-      }
-    },
-    { mainBranch, profiles, root }
-  );
-  if (scanError) return [scanError, null];
-
-  return [null, { input: proposal, remoteUrl: await originUrl(root), ...revision, branches }];
 }
 
 /** Clones into a folder that does not exist yet; nothing is ever overwritten. */

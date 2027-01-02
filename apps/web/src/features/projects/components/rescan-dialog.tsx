@@ -11,7 +11,6 @@ import {
   Label,
   Spinner
 } from "@szum-tech/design-system";
-import type { Profile } from "@szumworks/shared/schemas/profile";
 import { type Project, ProjectInputSchema, type ScanResult } from "@szumworks/shared/schemas/project";
 import { ArrowRightIcon } from "lucide-react";
 import * as React from "react";
@@ -20,30 +19,27 @@ import { useTranslation } from "react-i18next";
 import { SaveError } from "~/components/ui/save-error";
 import type { ProjectChange } from "../schemas/project-form-values";
 import { applyDifferences, type Difference, rescanDifferences } from "../utils/rescan";
+import { ConflictsAlert } from "./conflicts-alert";
+import { SourceText } from "./source-text";
 
 type DifferenceRowProps = {
   difference: Difference;
-  profiles: Array<Profile>;
   checked: boolean;
   disabled: boolean;
   onCheckedChange(checked: boolean): void;
 };
 
-function DifferenceRow({ difference, profiles, checked, disabled, onCheckedChange }: DifferenceRowProps) {
+function DifferenceRow({ difference, checked, disabled, onCheckedChange }: DifferenceRowProps) {
   const { t } = useTranslation("projects");
   const id = React.useId();
-  const { area, module, title, from, to } = difference;
+  const { area, module, title, from, to, source } = difference;
 
   function where(): string {
     if (area === "gate") return module ? t("rescan.where.gate", { module }) : t("rescan.where.repositoryGate");
     if (area === "prepare") return t("rescan.where.prepare");
+    if (area === "start") return t("config.start");
     if (area === "env") return t("form.env");
     return module ?? "";
-  }
-
-  /** A profile is stored as its id. */
-  function text(value: string): string {
-    return title === "profile" ? (profiles.find((profile) => profile.id === value)?.name ?? value) : value;
   }
 
   return (
@@ -63,14 +59,15 @@ function DifferenceRow({ difference, profiles, checked, disabled, onCheckedChang
           <span className="flex flex-wrap items-center gap-2">
             {from === null ? null : (
               <del className="text-muted-foreground">
-                <code className="text-code break-all whitespace-pre-wrap">{text(from)}</code>
+                <code className="text-code break-all whitespace-pre-wrap">{from}</code>
               </del>
             )}
             {from !== null && to !== null ? (
               <ArrowRightIcon aria-label={t("rescan.becomes")} className="text-muted-foreground size-4" role="img" />
             ) : null}
-            {to === null ? null : <code className="text-code break-all whitespace-pre-wrap">{text(to)}</code>}
+            {to === null ? null : <code className="text-code break-all whitespace-pre-wrap">{to}</code>}
           </span>
+          <SourceText>{source}</SourceText>
         </div>
       </div>
     </li>
@@ -79,7 +76,6 @@ function DifferenceRow({ difference, profiles, checked, disabled, onCheckedChang
 
 type RescanDialogProps = {
   project: Project;
-  profiles: Array<Profile>;
   /** `undefined` while the repository is being read. */
   scan: ScanResult | undefined;
   /** Why the repository could not be read. */
@@ -91,19 +87,22 @@ type RescanDialogProps = {
 };
 
 /** What a new scan found otherwise; only the chosen differences are saved. Mounted while it is open. */
-export function RescanDialog({ project, profiles, scan, error, returnFocusRef, onClose, onSave }: RescanDialogProps) {
+export function RescanDialog({ project, scan: result, error, returnFocusRef, onClose, onSave }: RescanDialogProps) {
   const { t } = useTranslation(["projects", "common"]);
   const [switched, setSwitched] = React.useState<Record<string, boolean>>({});
   const [saving, setSaving] = React.useState(false);
   const [refusal, setRefusal] = React.useState<string>();
   /** As it was when the dialog opened: saving reloads the project before the dialog closes. */
   const [compared] = React.useState(() => ProjectInputSchema.parse(project));
-  const differences = scan ? rescanDifferences(compared, scan.input) : [];
+  /** Without the model's answer the rest of the scan is empty, and comparing it would propose to drop everything. */
+  const failed = error ?? result?.problem ?? null;
+  const scan = failed === null ? result : undefined;
+  const differences = scan ? rescanDifferences(compared, scan) : [];
   const chosen = differences.filter((difference) => switched[difference.id] ?? difference.chosen);
-  const scanning = !(scan || error);
+  const scanning = !(scan || failed);
 
   function heading(): { title: string; description: string } {
-    if (error) return { description: t("rescan.failedHint"), title: t("rescan.failed") };
+    if (failed) return { description: t("rescan.failedHint"), title: t("rescan.failed") };
     if (!scan) return { description: t("rescan.scanningHint"), title: t("rescan.scanning") };
     const values = { commit: scan.commit.slice(0, 7), ref: scan.ref };
     return differences.length === 0
@@ -144,7 +143,8 @@ export function RescanDialog({ project, profiles, scan, error, returnFocusRef, o
             <Spinner aria-label={t("rescan.scanning")} className="text-primary-text size-6" />
           </div>
         ) : null}
-        <SaveError messages={[error ?? undefined]} title={t("rescan.failed")} />
+        <SaveError messages={[failed ?? undefined]} title={t("rescan.failed")} />
+        {scan ? <ConflictsAlert conflicts={scan.conflicts} /> : null}
         {differences.length > 0 ? (
           <ul className="-mx-4 flex max-h-[60vh] flex-col overflow-y-auto px-4">
             {differences.map((difference) => (
@@ -154,7 +154,6 @@ export function RescanDialog({ project, profiles, scan, error, returnFocusRef, o
                 disabled={saving}
                 key={difference.id}
                 onCheckedChange={(checked) => setSwitched((current) => ({ ...current, [difference.id]: checked }))}
-                profiles={profiles}
               />
             ))}
           </ul>

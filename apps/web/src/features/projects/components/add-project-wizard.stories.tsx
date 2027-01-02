@@ -14,9 +14,29 @@ const INPUT = ProjectInputSchema.parse(project({ name: "form-lens", path: "/home
 const SCAN: ScanResult = {
   branches: ["develop", "main"],
   commit: "755a899c1",
+  conflicts: [],
   input: INPUT,
+  problem: null,
   ref: "origin/main",
-  remoteUrl: "git@github.com:acme/form-lens.git"
+  remoteUrl: "git@github.com:acme/form-lens.git",
+  sources: [
+    { field: "prepare", file: "package.json", line: 1, module: null, replaces: null, value: INPUT.prepareCommand },
+    { field: "technology", file: "package.json", line: 20, module: ".", replaces: null, value: "TypeScript" },
+    { field: "gate", file: "package.json", line: 8, module: ".", replaces: null, value: "npm run type-check" },
+    { field: "gate", file: ".github/workflows/ci.yml", line: 24, module: ".", replaces: null, value: "npm run test" }
+  ]
+};
+
+/** What comes back when the model gave no answer: the facts of git and one empty module. */
+const NO_ANSWER: ScanResult = {
+  ...SCAN,
+  input: {
+    ...INPUT,
+    modules: INPUT.modules.map((module) => ({ ...module, gateCommands: [], technology: "" })),
+    prepareCommand: ""
+  },
+  problem: "Claude is signed out. Sign in with `claude` in a terminal.",
+  sources: []
 };
 
 const meta = preview.meta({
@@ -26,8 +46,7 @@ const meta = preview.meta({
     onChooseFolder: fn(() => Promise.resolve()),
     onClone: fn(() => Promise.resolve(SCAN)),
     onClose: fn(),
-    onScan: fn(() => Promise.resolve(SCAN)),
-    profiles: [{ gateScripts: [], id: "other", name: "Other", setupCommands: [] }] as never
+    onScan: fn(() => Promise.resolve(SCAN))
   },
   beforeEach: fakeFolders,
   component: AddProjectWizard,
@@ -53,7 +72,7 @@ Repository.test("Filters the list, scans the chosen one and adds it", async ({ a
   await expect(screen.getByRole("textbox", { name: "Repository" })).toHaveValue("~/Projects/form-lens");
   await userEvent.click(screen.getByRole("button", { name: "Scan" }));
 
-  await expect(args.onScan).toHaveBeenCalledWith("~/Projects/form-lens");
+  await expect(args.onScan).toHaveBeenCalledWith(expect.objectContaining({ path: "~/Projects/form-lens" }));
   await userEvent.click(await screen.findByRole("button", { name: "Next" }));
   await userEvent.click(await screen.findByRole("button", { name: "Add and run the gate" }));
 
@@ -101,8 +120,24 @@ Repository.test("Scans another branch and keeps the name", async ({ args, userEv
   await userEvent.click(screen.getByRole("combobox", { name: "Main branch" }));
   await userEvent.click(await screen.findByRole("option", { name: "develop" }));
 
-  await waitFor(() => expect(args.onScan).toHaveBeenLastCalledWith("/home/jan/Projects/form-lens", "develop"));
+  await waitFor(() =>
+    expect(args.onScan).toHaveBeenLastCalledWith(
+      expect.objectContaining({ branch: "develop", path: "/home/jan/Projects/form-lens" })
+    )
+  );
   await waitFor(() => expect(screen.getByRole("textbox", { name: "Project name" })).toHaveValue("Forms"));
+});
+
+Repository.test("Shows where a value is from until it is edited", async ({ userEvent }) => {
+  await userEvent.click(await screen.findByRole("button", { name: /^blog/ }));
+  await userEvent.click(screen.getByRole("button", { name: "Scan" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Change: web" }));
+  await expect(screen.getByText(".github/workflows/ci.yml:24")).toBeInTheDocument();
+
+  await userEvent.type(screen.getByRole("textbox", { name: "Command 2, web" }), ":unit");
+
+  await expect(screen.queryByText(".github/workflows/ci.yml:24")).not.toBeInTheDocument();
+  await expect(screen.getByText("package.json:8")).toBeInTheDocument();
 });
 
 Repository.test("Says when no line is on", async ({ userEvent }) => {
@@ -121,7 +156,7 @@ Repository.test("Scans a path typed by hand", async ({ args, userEvent }) => {
 
   await userEvent.keyboard("{Enter}");
 
-  await waitFor(() => expect(args.onScan).toHaveBeenCalledWith("/srv/store"));
+  await waitFor(() => expect(args.onScan).toHaveBeenCalledWith(expect.objectContaining({ path: "/srv/store" })));
 });
 
 Repository.test("Picks a repository found by browsing", async ({ userEvent }) => {
@@ -139,7 +174,9 @@ Repository.test("Clones a GitHub address into the projects folder", async ({ arg
   await userEvent.click(screen.getByRole("button", { name: "Clone and scan" }));
 
   await waitFor(() =>
-    expect(args.onClone).toHaveBeenCalledWith("https://github.com/acme/store.git", "~/Projects/store")
+    expect(args.onClone).toHaveBeenCalledWith(
+      expect.objectContaining({ targetPath: "~/Projects/store", url: "https://github.com/acme/store.git" })
+    )
   );
   /** From here it is a folder, so going back does not clone again. */
   await userEvent.click(await screen.findByRole("button", { name: "Back" }));
@@ -161,7 +198,7 @@ TargetTaken.test("Offers to scan the folder in the way", async ({ args, userEven
 
   await userEvent.click(screen.getByRole("button", { name: "Scan the existing folder" }));
 
-  await waitFor(() => expect(args.onScan).toHaveBeenCalledWith("~/Projects/store"));
+  await waitFor(() => expect(args.onScan).toHaveBeenCalledWith(expect.objectContaining({ path: "~/Projects/store" })));
 });
 
 export const Scanning = meta.story({ args: { onScan: fn(() => new Promise<ScanResult>(() => {})) } });
@@ -173,6 +210,96 @@ Scanning.test("Shows what is being read and can be left", async ({ args, userEve
   await expect(await screen.findByText("Scanning blog")).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
   await expect(args.onClose).toHaveBeenCalledOnce();
+});
+
+/** The first branch is read at once; any other one never ends. */
+export const ScanningBranch = meta.story({
+  args: {
+    onScan: fn(({ branch }) => (branch ? new Promise<ScanResult>(() => {}) : Promise.resolve(SCAN)))
+  }
+});
+
+ScanningBranch.test("Stops reading a branch when another one is chosen", async ({ args, userEvent }) => {
+  await userEvent.click(await screen.findByRole("button", { name: /^blog/ }));
+  await userEvent.click(screen.getByRole("button", { name: "Scan" }));
+  await userEvent.click(await screen.findByRole("combobox", { name: "Main branch" }));
+  await userEvent.click(await screen.findByRole("option", { name: "develop" }));
+
+  await expect(await screen.findByText("Scanning blog")).toBeInTheDocument();
+  await expect(await screen.findByRole("button", { name: "Next" })).toBeDisabled();
+  const first = mocked(args.onScan).mock.lastCall?.[0].signal;
+  await userEvent.click(screen.getByRole("combobox", { name: "Main branch" }));
+  await userEvent.click(await screen.findByRole("option", { name: "main" }));
+
+  await waitFor(() => expect(first?.aborted).toBe(true));
+  await expect(mocked(args.onScan).mock.lastCall?.[0]).toMatchObject({ branch: "main" });
+  await expect(mocked(args.onScan).mock.lastCall?.[0].signal.aborted).toBe(false);
+});
+
+export const NoAnswer = meta.story({ args: { onScan: fn(() => Promise.resolve(NO_ANSWER)) } });
+
+NoAnswer.test("Says why there is no proposal and goes on with an empty one", async ({ args, userEvent }) => {
+  await userEvent.click(await screen.findByRole("button", { name: /^blog/ }));
+  await userEvent.click(screen.getByRole("button", { name: "Scan" }));
+  await expect(await screen.findByRole("alert")).toHaveTextContent("Claude is signed out");
+
+  await userEvent.click(screen.getByRole("button", { name: "Scan again" }));
+  await waitFor(() => expect(args.onScan).toHaveBeenLastCalledWith(expect.objectContaining({ branch: "main" })));
+
+  await userEvent.click(await screen.findByRole("button", { name: "Next" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Add and run the gate" }));
+  await waitFor(() => expect(args.onAdd).toHaveBeenCalledOnce());
+});
+
+export const Contradictions = meta.story({
+  args: {
+    onScan: fn(() =>
+      Promise.resolve({
+        ...SCAN,
+        conflicts: ["README.md says to run `npm test`, but ci.yml runs `npm run test:ci`."],
+        input: { ...INPUT, env: { API_KEY: "", SKIP_ENV_VALIDATION: "true" }, gateCommands: ["npm run knip"] }
+      })
+    )
+  }
+});
+
+Contradictions.test("Shows them, and leaves out a variable without a value", async ({ args, userEvent }) => {
+  await userEvent.click(await screen.findByRole("button", { name: /^blog/ }));
+  await userEvent.click(screen.getByRole("button", { name: "Scan" }));
+  await expect(await screen.findByRole("alert")).toHaveTextContent("README.md says to run");
+  await expect(screen.getByText("1 module, 3 commands")).toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole("button", { name: "Next" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Add and run the gate" }));
+
+  await waitFor(() => expect(added(args.onAdd).env).toEqual({ SKIP_ENV_VALIDATION: "true" }));
+});
+
+/** Three modules, so that removing one moves the others. */
+export const ManyModules = meta.story({
+  args: {
+    onScan: fn(() => {
+      const [web] = INPUT.modules;
+      const modules = web ? ["web", "api", "docs"].map((name) => ({ ...web, name, path: `apps/${name}` })) : [];
+      return Promise.resolve({ ...SCAN, input: { ...INPUT, modules }, sources: [] });
+    })
+  }
+});
+
+ManyModules.test("Removes the first and the last module while the others are open", async ({ args, userEvent }) => {
+  await userEvent.click(await screen.findByRole("button", { name: /^blog/ }));
+  await userEvent.click(screen.getByRole("button", { name: "Scan" }));
+  for (const name of ["web", "api", "docs"]) {
+    await userEvent.click(await screen.findByRole("button", { name: `Change: ${name}` }));
+  }
+
+  await userEvent.click(screen.getByRole("button", { name: "Remove module web" }));
+  await expect(screen.getByRole("textbox", { name: "Command 1, api" })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Remove module docs" }));
+
+  await userEvent.click(screen.getByRole("button", { name: "Next" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Add and run the gate" }));
+  await waitFor(() => expect(added(args.onAdd).modules.map((module) => module.path)).toEqual(["apps/api"]));
 });
 
 export const AddFails = meta.story({
