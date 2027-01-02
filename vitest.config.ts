@@ -42,6 +42,10 @@ export default defineConfig({
       },
       /** Every story, and its `.test()` checks, in a real browser. */
       {
+        /** Found only in the middle of a run on a clean computer, they reload the page under the tests. */
+        optimizeDeps: {
+          include: ["@hookform/resolvers/zod", "@szum-tech/design-system/hooks", "react-hook-form"]
+        },
         plugins: [...web.plugins, storybookTest({ configDir: storybookDir })],
         resolve: web.resolve,
         test: {

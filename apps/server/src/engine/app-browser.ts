@@ -9,6 +9,7 @@ import { z } from "zod";
 import type { AgentTool } from "#adapters/agent-runner";
 import type { ProcessRegistry } from "#adapters/processes";
 import { runCommand } from "#catalog/command";
+import { type AppProxy, startAppProxy } from "#engine/app-proxy";
 
 /** A first build of the app can take this long. */
 const START_TIMEOUT_MS = 3 * 60_000;
@@ -56,27 +57,28 @@ async function answers(url: string): Promise<boolean> {
   }
 }
 
-/** Playwright's own browser, or the user's Chrome with an empty profile. */
-async function openBrowser(): Promise<Browser | null> {
+/**
+ * Playwright's own browser, or the user's Chrome with an empty profile. All it does goes through the proxy, addresses
+ * of this computer too, which a browser would otherwise open by itself. Peer connections and name lookups would still
+ * go around it, so they are switched off.
+ */
+async function openBrowser(proxy: AppProxy): Promise<Browser | null> {
+  const options = {
+    args: [
+      "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+      "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"
+    ],
+    proxy: { bypass: "<-loopback>", server: proxy.url }
+  };
   try {
-    return await chromium.launch();
+    return await chromium.launch(options);
   } catch {
-    return chromium.launch({ channel: "chrome" }).catch(() => null);
+    return chromium.launch({ ...options, channel: "chrome" }).catch(() => null);
   }
 }
 
-/** Only the app itself: no other program of this computer, Szumworks included, and nothing on the network. */
-async function openPage(browser: Browser, url: string): Promise<Page> {
-  const { origin } = new URL(url);
+async function openPage(browser: Browser): Promise<Page> {
   const context = await browser.newContext({ serviceWorkers: "block", viewport: VIEW });
-  function isOwn(target: URL): boolean {
-    return target.protocol === "data:" || target.protocol === "blob:" || target.host === new URL(origin).host;
-  }
-  await context.route("**/*", (route) => (isOwn(new URL(route.request().url())) ? route.continue() : route.abort()));
-  await context.routeWebSocket(
-    (target) => !isOwn(target),
-    (socket) => socket.close()
-  );
   const page = await context.newPage();
   page.setDefaultTimeout(ACTION_MS);
   return page;
@@ -92,7 +94,14 @@ function toolsOf(page: Page, url: string, nextScreen: AppOptions["nextScreen"]):
       return { isError: true, text: message.split("\n").slice(0, 6).join("\n") };
     }
   }
+  /** A page that has left the app shows the proxy's refusal, which says nothing about the change. */
+  function checkPlace(): void {
+    if (new URL(page.url()).origin !== new URL(url).origin) {
+      throw new Error("The page is not in the app. Open a path of the app first.");
+    }
+  }
   async function content(): Promise<string> {
+    checkPlace();
     const { pathname, search } = new URL(page.url());
     const tree = await page.locator("body").ariaSnapshot();
     return `${pathname}${search} "${await page.title()}"\n\n${tree.slice(0, MAX_PAGE_TEXT)}`;
@@ -164,8 +173,9 @@ function toolsOf(page: Page, url: string, nextScreen: AppOptions["nextScreen"]):
       name: "screenshot",
       async run({ width }) {
         if (taken >= MAX_SCREENS) return { isError: true, text: "No more pictures in this session." };
-        const { file, id } = nextScreen();
         try {
+          checkPlace();
+          const { file, id } = nextScreen();
           await page.setViewportSize({ ...VIEW, width: typeof width === "number" ? width : VIEW.width });
           mkdirSync(path.dirname(file), { mode: 0o700, recursive: true });
           const image = await page.screenshot({ path: file });
@@ -220,15 +230,18 @@ export async function startApp(options: AppOptions): Promise<RunningApp | { reas
     const { output } = await command;
     return { reason: i18next.t("errors:appNotStarted", { output: output.trim().slice(-MAX_OUTPUT) }) };
   }
-  const browser = await openBrowser();
+  const proxy = await startAppProxy(url);
+  const browser = await openBrowser(proxy);
   if (!browser) {
+    proxy.close();
     await stop();
     return { reason: i18next.t("errors:noBrowser") };
   }
-  const page = await openPage(browser, url);
+  const page = await openPage(browser);
   return {
     async close() {
       await browser.close().catch(() => undefined);
+      proxy.close();
       await stop();
     },
     tools: toolsOf(page, url, nextScreen),
