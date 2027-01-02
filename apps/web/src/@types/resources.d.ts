@@ -503,6 +503,7 @@ export default interface Resources {
     "emptyHint": "Kontrole pojawią się po dodaniu projektu.",
     "enabled": "Włączona",
     "enabledLabel": "Włączona: {{label}}",
+    "factoryOff": "Fabryka jest wyłączona na pulpicie, więc prace cykliczne nie ruszą same.",
     "frequency": "Częstotliwość",
     "frequencyLabel": "Częstotliwość: {{label}}",
     "intervals": {
@@ -524,7 +525,7 @@ export default interface Resources {
       "problem": "Problem",
       "unknown": "Nie udało się"
     },
-    "projectOff": "Projekt jest wyłączony, więc kontrole nie ruszają same.",
+    "projectOff": "Projekt jest wyłączony, więc jego kontrole i prace cykliczne nie ruszą same.",
     "result": "Wynik",
     "routine": "Praca cykliczna",
     "routines": {

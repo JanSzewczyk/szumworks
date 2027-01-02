@@ -19,6 +19,7 @@
   "emptyHint": "Checks appear once you add a project.",
   "enabled": "Enabled",
   "enabledLabel": "Enabled: {{label}}",
+  "factoryOff": "The factory is off on the dashboard, so recurring work does not start by itself.",
   "frequency": "Frequency",
   "frequencyLabel": "Frequency: {{label}}",
   "intervals": {
@@ -40,7 +41,7 @@
     "problem": "Problem",
     "unknown": "Could not check"
   },
-  "projectOff": "The project is off, so its checks do not start on their own.",
+  "projectOff": "The project is off, so its checks and recurring work do not start on their own.",
   "result": "Result",
   "routine": "Recurring work",
   "routines": {

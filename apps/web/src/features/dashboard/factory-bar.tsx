@@ -27,7 +27,7 @@ export function FactoryBar({ factory, pending, onSwitch }: FactoryBarProps) {
         </ItemTitle>
         <ItemDescription className="line-clamp-none">{enabled ? t("factory.on") : t("factory.off")}</ItemDescription>
       </ItemContent>
-      <ItemActions className="gap-6">
+      <ItemActions className="justify-between gap-6 max-sm:w-full">
         <div className="flex flex-col items-start">
           <span className="text-body-sm">
             {limits.dailyBudgetUsd === null
