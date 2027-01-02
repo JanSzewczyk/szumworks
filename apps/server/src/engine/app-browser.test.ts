@@ -14,6 +14,7 @@ const APP = `import { createServer } from "node:http";
 const pages = {
   "/image": "<img src='/out/image'><img src='/inside-image'>",
   "/fetch": "<script>fetch('/out/fetch', { mode: 'no-cors' }).catch(() => 0).then(() => fetch('/in')).then((r) => r.text()).then((t) => { document.body.append('Fetched ' + t); });</script>",
+  "/post": "<script>fetch('/echo?a=1', { method: 'POST', body: 'x'.repeat(3000000) }).then((r) => r.text()).then((t) => document.body.append(' Echoed ' + t));</script>",
   "/frame": "<iframe src='/out/frame'></iframe>",
   "/popup": "<button onclick=\\"window.open('/out/popup')\\">Open</button>",
   "/leave": "<button onclick=\\"location.href = '/out/leave'\\">Leave</button>",
@@ -23,6 +24,11 @@ const pages = {
 const server = createServer((request, answer) => {
   const other = "http://127.0.0.1:" + process.env.OTHER;
   if (request.url.startsWith("/out/")) return answer.writeHead(302, { Location: other + request.url }).end();
+  if (request.url === "/echo?a=1") {
+    let length = 0;
+    request.on("data", (chunk) => (length += chunk.length));
+    return request.on("end", () => answer.end(request.method + " " + length));
+  }
   if (request.url === "/in") return answer.writeHead(302, { Location: "/inside" }).end();
   answer.setHeader("Content-Type", "text/html");
   const body = pages[request.url] ?? "Page " + request.url;
@@ -101,6 +107,11 @@ afterAll(async () => {
 test("a redirect inside the app is followed", async () => {
   expect((await use("open", { path: "/in" })).text).toContain("Page /inside");
   expect((await use("screenshot")).isError).toBe(false);
+});
+
+test("a large request and its answer pass whole", async () => {
+  await use("open", { path: "/post" });
+  expect(await readUntil("Echoed")).toContain("Echoed POST 3000000");
 });
 
 test("a page opened through a redirect to another program is neither reached nor shown", async () => {
