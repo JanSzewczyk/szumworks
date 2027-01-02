@@ -1,0 +1,46 @@
+# Tasks and board
+
+## Task
+
+Fields: project, modules, line, kind (`task`, `feature`, `slice`), title, description, acceptance criteria, priority (`high`, `medium`, `low`), optional member, `localOnly`, state.
+
+| State | Meaning |
+| --- | --- |
+| `idea` | A proposal or a note |
+| `ready` | Has criteria and may start |
+| `doing` | A run is open, also while it waits for an answer, a limit or a free place; a planned feature stays here until its last slice |
+| `review` | A change waits for the user's decision or for its merge |
+| `blocked` | Its run is blocked or was stopped |
+| `done` | Merged, the run found nothing to change, the issue was closed, or Guard found the problem gone |
+
+A task becomes `ready` only after a user decision: moving it in the app or on GitHub, accepting a proposal, or approving the plan it was cut from. A task without criteria cannot be ready, in progress or in review. While a run is open, it decides the column; a discarded run or a pull request closed without merge returns the task to `idea`. "Copy prompt" builds a description for a manual Claude Code session: goal, criteria, modules, gate and developer.
+
+## Guard
+
+All checks of a project are switched on the Team page; single checks and their frequencies on the Schedule page or the project's [Schedule tab](projects-and-team.md#project-page). It reads GitHub through `gh` and writes nothing there.
+
+| Check | Default | Finds |
+| --- | --- | --- |
+| `dependabot` | daily | Open Dependabot pull requests |
+| `ci` | hourly | Red CI on the main branch |
+| `security` | daily | Security alerts; the task is always local only |
+| `gate` | weekly | A failing gate on a fresh main branch |
+| `names` | daily, and when plugins change | Agent names that no longer exist |
+
+- One open task per problem; it is closed when the problem is gone.
+- A task the user has taken on keeps the user's text.
+- A check that cannot run changes nothing and is tried again after an hour.
+- Runs missed during sleep are caught up once.
+- Every run is recorded with its outcome (`ok`, `problem`, `unknown`) and kept for 91 days; older rows are removed when a check next runs.
+
+## GitHub board
+
+Optional. "Create a board on GitHub" makes a private `Szumworks` board (title: `SZUMWORKS_BOARD_TITLE`) and links project repositories. Needs `gh` with the `project` scope.
+
+- Sync every minute and shortly after a change in the app; changes made while GitHub is away are sent later.
+- Both sides changed the same field: GitHub wins; the old value goes to the task's history.
+- `localOnly` and security tasks never leave the computer. Nothing is sent to a board that became public.
+- A card added on GitHub becomes a task when its `Projekt` field names a project.
+- A `ready` task whose issue text changes on GitHub goes back to `idea`.
+- "Turn into an issue" publishes the shown text in the project's repository.
+- Column, field and option names and the `## Kryteria akceptacji` heading are Polish in every language, because they are read back.
