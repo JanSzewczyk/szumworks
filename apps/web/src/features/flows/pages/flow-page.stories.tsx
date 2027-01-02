@@ -5,7 +5,7 @@ import preview from "#.storybook/preview";
 import { withQuery } from "#.storybook/with-query";
 import { withRouter } from "#.storybook/with-router";
 
-import { BUILT_IN, loadFlows, SHORTER, withTask } from "../test/story-data";
+import { BUILT_IN, loadFlowGraph, loadFlows, SHORTER, withTask } from "../test/story-data";
 import { FlowPage } from "./flow-page";
 
 const meta = preview.meta({
@@ -17,7 +17,10 @@ const meta = preview.meta({
     step: undefined,
     view: undefined
   },
-  beforeEach: () => loadFlows(BUILT_IN),
+  async beforeEach() {
+    loadFlows(BUILT_IN);
+    await loadFlowGraph();
+  },
   component: FlowPage,
   decorators: [
     (Story) => (

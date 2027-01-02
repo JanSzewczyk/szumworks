@@ -325,7 +325,7 @@ export default interface Resources {
       "modules": "Część zatwierdzonej funkcji albo zadanie z kilkoma modułami. Kończy się pull requestem z dowodem dla każdego kryterium.",
       "repository": "Według harmonogramu, bez modelu. Kończy się raportem.",
       "task": "Gotowe zadanie z tablicy, w jednym module albo w całym projekcie. Kończy się pull requestem.",
-      "triage": "Według harmonogramu. Zgłoszenia i wyniki kontroli trafiają do Pomysłów."
+      "triage": "Według harmonogramu. Zgłoszenia trafiają do Pomysłów, a zadania Strażnika dostają przyczynę."
     },
     "addAfter": "Dodaj krok po: {{step}}",
     "addStep": "Dodaj krok",
@@ -383,7 +383,7 @@ export default interface Resources {
       "modules": "Pull request",
       "repository": "Raport bez zmian",
       "task": "Pull request",
-      "triage": "Issue i wyniki kontroli jako Pomysły"
+      "triage": "Issue jako Pomysły, przyczyny w zadaniach Strażnika"
     },
     "engine": "Silnik",
     "fixedHint": "Kroków bez przycisków nie da się usunąć ani przenieść: chronią Twój kod.",
@@ -1374,7 +1374,7 @@ export default interface Resources {
         "title": "Ustawienia repozytorium"
       },
       "triage": {
-        "result": "Issue i wyniki kontroli jako Pomysły",
+        "result": "Issue jako Pomysły, przyczyny w zadaniach Strażnika",
         "title": "Selekcja zgłoszeń"
       }
     },
@@ -1431,7 +1431,8 @@ export default interface Resources {
       "lastBackup": "Ostatnia kopia",
       "migrations": "Zastosowane migracje",
       "none": "brak",
-      "title": "Dane i kopie"
+      "title": "Dane i kopie",
+      "version": "Wersja aplikacji"
     },
     "discovery": {
       "done": "Propozycje z ostatnich 30 dni: {{total}}, zrobione: {{done}}.",

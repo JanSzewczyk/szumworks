@@ -41,14 +41,15 @@ test.each([
 test("judges a workflow by its latest run that says something", async () => {
   const probes = probesWith({
     "--workflow 1": JSON.stringify([
-      { conclusion: "cancelled", event: "push", url: "u1" },
-      { conclusion: "failure", event: "push", url: "u2" }
+      { conclusion: "cancelled", databaseId: 11, event: "push", url: "u1" },
+      { conclusion: "failure", databaseId: 12, event: "push", url: "u2" }
     ]),
     "--workflow 2": JSON.stringify([
-      { conclusion: "failure", event: "pull_request", url: "fork" },
-      { conclusion: "success", event: "push", url: "u3" },
-      { conclusion: "failure", event: "push", url: "u4" }
+      { conclusion: "failure", databaseId: 21, event: "pull_request", url: "fork" },
+      { conclusion: "success", databaseId: 22, event: "push", url: "u3" },
+      { conclusion: "failure", databaseId: 23, event: "push", url: "u4" }
     ]),
+    "run view 12": JSON.stringify({ jobs: [] }),
     "workflow list": JSON.stringify([
       { id: 1, name: "CI", path: ".github/workflows/ci.yml" },
       { id: 2, name: "CodeQL", path: ".github/workflows/codeql.yml" },
@@ -59,6 +60,34 @@ test("judges a workflow by its latest run that says something", async () => {
   const probe = await probes(PROJECT, "ci");
 
   expect(probe).toMatchObject({ finding: { description: "- CI: u2", priority: "high" }, outcome: "problem" });
+});
+
+function redCi(id: number, jobs: unknown) {
+  return probesWith({
+    "--workflow 1": JSON.stringify([{ conclusion: "failure", databaseId: id, event: "push", url: `u${id}` }]),
+    "run view": typeof jobs === "string" ? new Error(jobs) : JSON.stringify({ jobs }),
+    "workflow list": JSON.stringify([{ id: 1, name: "CI", path: ".github/workflows/ci.yml" }])
+  })(PROJECT, "ci");
+}
+
+function problemOf(probe: Awaited<ReturnType<typeof redCi>>): string | undefined {
+  return probe.outcome === "problem" ? probe.finding.problem : undefined;
+}
+
+test("names a red CI by what failed in it, not by the run", async () => {
+  const lint = { conclusion: "failure", name: "Lint", steps: [{ conclusion: "failure", name: "biome" }] };
+  const tests = { conclusion: "failure", name: "Tests", steps: [{ conclusion: "failure", name: "vitest" }] };
+  const passed = { conclusion: "success", name: "Build", steps: [] };
+
+  const first = problemOf(await redCi(1, [lint, passed, tests]));
+
+  expect(first).toBeDefined();
+  expect(problemOf(await redCi(2, [tests, lint]))).toBe(first);
+  expect(problemOf(await redCi(3, [tests]))).not.toBe(first);
+});
+
+test("knows nothing about a red CI whose jobs cannot be read", async () => {
+  expect((await redCi(1, "HTTP 502")).outcome).toBe("unknown");
 });
 
 test.each([

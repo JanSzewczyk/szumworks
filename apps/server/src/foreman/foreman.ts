@@ -78,6 +78,8 @@ export function createForeman(options: {
     if (!factory.isEnabled()) return HoldReason.FACTORY_OFF;
     if (!project.enabled) return HoldReason.PROJECT_OFF;
     if (!enabled || (makesChange(flow) && level < 1)) return HoldReason.LINE_OFF;
+    /** The triage only reads, and a red gate is one of the things it explains. */
+    if (flow === RunFlow.TRIAGE) return null;
     return project.status === ProjectStatus.READY ? null : HoldReason.GATE_NOT_GREEN;
   }
 
