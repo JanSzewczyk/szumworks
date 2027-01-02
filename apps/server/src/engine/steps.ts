@@ -5,7 +5,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import type { AgentCatalog } from "@szumworks/shared/agent-catalog";
 import { type FlowPlan, flowStep, RunFlow, RunStepKind, StepEach, StepGate } from "@szumworks/shared/flow";
 import { type GateStep, type Project, StepStatus } from "@szumworks/shared/project";
-import { ROUTINE_ROLES, ROUTINE_SKILLS, type RoutineKind } from "@szumworks/shared/routine";
+import { DISCOVERY_SKILLS, ROUTINE_ROLES, ROUTINE_SKILLS, RoutineKind } from "@szumworks/shared/routine";
 import {
   type AgentResult,
   AgentResultSchema,
@@ -39,6 +39,8 @@ import { runCommand } from "#catalog/command";
 import { gateSteps, prepareSteps, runSteps } from "#catalog/gate";
 import { git, resolveBranch } from "#catalog/git";
 import type { CatalogRepository } from "#catalog/repository";
+import type { Evidence } from "#discovery/evidence";
+import type { DiscoveryRepository } from "#discovery/repository";
 import { createAccess, mayChange, toolsFor } from "#engine/access";
 import { type RunningApp, startApp } from "#engine/app-browser";
 import { auditRepository } from "#engine/audit";
@@ -73,7 +75,7 @@ import {
   verifyPrompt
 } from "#engine/prompts";
 import { pullRequestText } from "#engine/pull-request-text";
-import { createReports, ReportResultSchema } from "#engine/reports";
+import { createReports, type ReportWork } from "#engine/reports";
 import { lastOf, type RunRepository, type RunRow, type StepRow } from "#engine/repository";
 import { dependenciesPrompt, devToolsPrompt } from "#engine/routine-prompts";
 import { createSliceDocuments } from "#engine/slice-documents";
@@ -142,6 +144,7 @@ export type StepOptions = {
   port: number;
   processes?: ProcessRegistry;
   projects: CatalogRepository;
+  discovery: DiscoveryRepository;
   routines: RoutineRepository;
   runs: RunRepository;
   specs: SpecRepository;
@@ -299,7 +302,10 @@ export function createStepRunner(options: StepOptions) {
     const [error, sources] = sourcesFor(project, null, memberId);
     return error
       ? [error, null]
-      : resolveReporter({ ...sources, flow: { flow: kind } }, ROUTINE_ROLES[kind], ROUTINE_SKILLS[kind]);
+      : resolveReporter({ ...sources, flow: { flow: kind } }, ROUTINE_ROLES[kind], {
+          optional: kind === RoutineKind.DISCOVERY ? DISCOVERY_SKILLS : [],
+          skill: ROUTINE_SKILLS[kind]
+        });
   }
 
   function wrapperFor(project: Project, folder: string): Array<string> {
@@ -831,31 +837,70 @@ export function createStepRunner(options: StepOptions) {
     const { run, step } = context;
     const [workerError, reporter] = reporterFor(project, kind, run.task.memberId ?? null);
     if (workerError) return blocked(FailureCode.TEAM_CHANGED, workerError.message);
-    const { config, worker } = reporter;
+    const { config, missing, worker } = reporter;
     assign(context, worker, runs.saveConfig(config));
-    const [sourceError, work] = await reports.work(kind, project, worker);
+    const scope = { appReason: null, project, run, tree, worker };
+    if (kind === RoutineKind.DISCOVERY) return discover(context, scope, missing);
+    const [sourceError, work] = await reports.work(kind, scope);
     if (sourceError) return blocked(FailureCode.GITHUB_FAILED, sourceError.message);
-    if (work === null) return reported(run, step, emptyReport());
+    if (work === null) return reported(run, step, emptyReport(i18next.t("routine:nothingNew")));
+    return finishReport(context, scope, work, []);
+  }
 
+  /** The session of a report, and what becomes of its proposals. */
+  async function finishReport(
+    context: StepContext,
+    { project, tree, worker }: { project: Project; tree: Worktree; worker: Worker },
+    work: ReportWork,
+    appTools: ReadonlyArray<AgentTool>
+  ): Promise<StepEnd> {
+    const { run, step } = context;
     const ended = await runSession(context, project, tree, {
+      appTools,
       prompt: await openingOf(context, () => work.prompt),
-      schema: ReportResultSchema,
+      schema: work.schema,
       worker
     });
     if ("end" in ended) return ended.end;
-    const { cards, ...result } = redacted(ReportResultSchema, ended.result, project, tree);
+    const { cards, ...result } = redacted(work.schema, ended.result, project, tree);
     const interruption = interruptionOf(step, result);
     if (interruption) return interruption;
-    work.save(run, cards, tree.folder);
+    for (const text of work.save(run, cards, tree.folder)) tell(context, text);
     return reported(run, step, result);
   }
 
-  function emptyReport(): AgentResult {
+  /** Something the user should find in the log of the step. */
+  function tell({ run, step }: StepContext, text: string): void {
+    runs.addEvent({ kind: RunEventKind.MESSAGE, runId: run.id, stepId: step.id, text });
+  }
+
+  /** Looks at the running app with tools that only look, and at what the server has read. */
+  async function discover(
+    context: StepContext,
+    scope: { project: Project; run: RunRow; tree: Worktree; worker: Worker },
+    missingSkills: ReadonlyArray<string>
+  ): Promise<StepEnd> {
+    const { project, run, tree, worker } = scope;
+    if (!reports.hasRoom(run.projectId)) {
+      return reported(run, context.step, emptyReport(i18next.t("routine:proposalsWait")));
+    }
+    if (missingSkills.length > 0) tell(context, i18next.t("routine:skillsGone", { skills: missingSkills.join(", ") }));
+    const app = await openApp(context, project, tree, worker, (evidence) => options.discovery.see(run, [evidence]));
+    try {
+      const appReason = "reason" in app ? app.reason : null;
+      const work = await reports.discover({ ...scope, appReason, missingSkills }, (text) => tell(context, text));
+      return await finishReport(context, scope, work, "tools" in app ? app.tools : []);
+    } finally {
+      if ("close" in app) await app.close();
+    }
+  }
+
+  function emptyReport(notes: string): AgentResult {
     return {
       changedFiles: [],
       criteria: [],
       findings: [],
-      notes: i18next.t("routine:nothingNew"),
+      notes,
       question: null,
       status: AgentStatus.DONE
     };
@@ -899,34 +944,48 @@ export function createStepRunner(options: StepOptions) {
     return feature.perform(context, project, tree, staff);
   }
 
-  /** The app for a QA member who may run it, or why there is none. The reason is kept in the log for the user. */
+  /** The app for a QA member who may run it, or why there is none. */
   async function appFor(
-    { run, signal, step }: StepContext,
+    context: StepContext,
     project: Project,
     tree: Worktree,
     worker: Worker
   ): Promise<RunningApp | { reason: string }> {
+    if (worker.permissions.includes(Permission.RUN_APP)) return openApp(context, project, tree, worker);
+    const reason = i18next.t("errors:mayNotRunApp");
+    tell(context, reason);
+    return { reason };
+  }
+
+  /** With `onEvidence` the tools only look. A reason why there is no app is kept in the log for the user. */
+  async function openApp(
+    context: StepContext,
+    project: Project,
+    tree: Worktree,
+    worker: Worker,
+    onEvidence?: (evidence: Evidence) => void
+  ): Promise<RunningApp | { reason: string }> {
+    const { run, signal, step } = context;
     const folder = path.dirname(screenFile(transcriptsDir, run.id, ""));
     function nextScreen(): { id: string; file: string } {
       const own = existsSync(folder) ? readdirSync(folder).filter((name) => name.startsWith(`${step.position}-`)) : [];
       const id = `${step.position}-${own.length + 1}`;
       return { file: screenFile(transcriptsDir, run.id, id), id };
     }
-    const app = worker.permissions.includes(Permission.RUN_APP)
-      ? await startApp({
-          env: gateEnv(process.env, project.env, emptyDir),
-          folder: tree.folder,
-          nextScreen,
-          processes,
-          project,
-          signal,
-          timeoutMs: worker.limits.timeoutMinutes * 60_000,
-          wrapper: wrapperFor(project, tree.folder)
-        })
-      : { reason: i18next.t("errors:mayNotRunApp") };
+    const app = await startApp({
+      env: gateEnv(process.env, project.env, emptyDir),
+      folder: tree.folder,
+      nextScreen,
+      onEvidence,
+      processes,
+      project,
+      signal,
+      timeoutMs: worker.limits.timeoutMinutes * 60_000,
+      wrapper: wrapperFor(project, tree.folder)
+    });
     if ("url" in app) return app;
     const reason = redactSecrets(app.reason, project.env);
-    runs.addEvent({ kind: RunEventKind.MESSAGE, runId: run.id, stepId: step.id, text: reason });
+    tell(context, reason);
     return { reason };
   }
 

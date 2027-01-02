@@ -15,6 +15,7 @@ import i18next from "i18next";
 import type { AppDatabase } from "#db/client";
 import { hasOpenRun } from "#db/open-runs";
 import { members, modules, projects, runs, tasks } from "#db/schema";
+import { decideProposal } from "#discovery/decisions";
 
 type TaskRow = typeof tasks.$inferSelect;
 
@@ -217,7 +218,11 @@ export function createTaskRepository(
           return [new ServiceError(ServiceErrorCode.ALREADY_EXISTS, i18next.t("errors:taskHasRun")), null];
         }
         const parentId = row(id)?.parentId ?? null;
-        const { changes } = orm.delete(tasks).where(eq(tasks.id, id)).run();
+        const changes = orm.transaction(() => {
+          /** A card that is done was no mistake to propose. */
+          if (row(id)?.state !== TaskState.DONE) decideProposal(orm, id, false, now());
+          return orm.delete(tasks).where(eq(tasks.id, id)).run().changes;
+        });
         followSlices(parentId);
         if (changes > 0) onChange();
         return changes > 0 ? [null, true] : [notFound(), null];
@@ -249,7 +254,10 @@ export function createTaskRepository(
           return [new ServiceError(ServiceErrorCode.VALIDATION, i18next.t("errors:guardTaskProject")), null];
         }
         const values = { ...input, localOnly: localOnly(input, current.checkKind), updatedAt: now() };
-        orm.update(tasks).set(values).where(eq(tasks.id, id)).run();
+        orm.transaction(() => {
+          if (input.state !== TaskState.IDEA) decideProposal(orm, id, true, now());
+          orm.update(tasks).set(values).where(eq(tasks.id, id)).run();
+        });
         followSlices(current.parentId);
         onChange();
         return [null, toTask({ ...current, ...values })];

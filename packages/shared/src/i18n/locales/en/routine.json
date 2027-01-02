@@ -14,7 +14,21 @@
   },
   "fromCheck": "Source: the check “{{title}}”.",
   "fromIssue": "Source: {{url}}",
+  "issuesGone": "The issues on GitHub cannot be read, so they were left out: {{reason}}",
+  "notesGone": "The folder of notes cannot be read, so the notes were left out.",
   "nothingNew": "There are no new issues or check results.",
+  "proposal": {
+    "evidence": "Evidence:\n\n{{evidence}}",
+    "size_large": "Estimated size: large.",
+    "size_medium": "Estimated size: medium.",
+    "size_small": "Estimated size: small."
+  },
+  "proposalLeft_evidence": "Left out “{{title}}”: it rests on nothing the server has checked.",
+  "proposalLeft_limit": "Left out “{{title}}”: the limit of proposals is used up.",
+  "proposalLeft_open": "Left out “{{title}}”: the board already has this.",
+  "proposalLeft_rejected": "Left out “{{title}}”: you have already said no, and there is no new evidence.",
+  "proposalsWait": "Earlier proposals still wait for your decision, so no new ones were looked for.",
+  "skillsGone": "Skills to judge the app by are not installed: {{skills}}.",
   "titles": {
     "coverage": "Test gaps",
     "dead-code": "Dead code",

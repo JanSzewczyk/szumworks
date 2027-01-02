@@ -1,32 +1,11 @@
 import { RunStepKind } from "@szumworks/shared/flow";
 import type { CommonNote, MemberStatistics } from "@szumworks/shared/statistics";
+import { likeness, SIMILAR, wordsOf } from "#lib/likeness";
 import { type Fact, type Facts, isSettled } from "#statistics/facts";
 import { countedRuns, notesFor, resultsOf } from "#statistics/measures";
 
 const RECENT = 10;
 const NOTES = 5;
-
-/** Two remarks share at least this part of their words to be taken for the same one. */
-const SIMILAR = 0.5;
-
-const MIN_WORD = 4;
-
-/** What a remark is about: its longer words without names of files, numbers and endings. */
-function wordsOf(text: string): Set<string> {
-  const words = text
-    .toLowerCase()
-    .replaceAll(/`[^`]*`|\S*[/.]\w+\S*/g, " ")
-    .split(/[^\p{L}]+/u)
-    .filter((word) => word.length >= MIN_WORD)
-    .map((word) => word.slice(0, 6));
-  return new Set(words);
-}
-
-function likeness(a: ReadonlySet<string>, b: ReadonlySet<string>): number {
-  const common = [...a].filter((word) => b.has(word)).length;
-  const all = new Set([...a, ...b]).size;
-  return all === 0 ? 0 : common / all;
-}
 
 /**
  * Remarks that keep coming back. No model is asked: two remarks are one when enough of their words are the same, and

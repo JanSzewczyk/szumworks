@@ -14,7 +14,21 @@
   },
   "fromCheck": "Źródło: kontrola „{{title}}”.",
   "fromIssue": "Źródło: {{url}}",
+  "issuesGone": "Nie można odczytać zgłoszeń z GitHuba, więc je pominięto: {{reason}}",
+  "notesGone": "Nie można odczytać folderu notatek, więc pominięto notatki.",
   "nothingNew": "Nie ma nowych zgłoszeń ani wyników kontroli.",
+  "proposal": {
+    "evidence": "Dowody:\n\n{{evidence}}",
+    "size_large": "Szacowany rozmiar: duży.",
+    "size_medium": "Szacowany rozmiar: średni.",
+    "size_small": "Szacowany rozmiar: mały."
+  },
+  "proposalLeft_evidence": "Pominięto propozycję „{{title}}”: nie opiera się na niczym, co sprawdził serwer.",
+  "proposalLeft_limit": "Pominięto propozycję „{{title}}”: limit propozycji jest wyczerpany.",
+  "proposalLeft_open": "Pominięto propozycję „{{title}}”: taka sprawa jest już na tablicy.",
+  "proposalLeft_rejected": "Pominięto propozycję „{{title}}”: została już odrzucona, a nowych dowodów nie ma.",
+  "proposalsWait": "Poprzednie propozycje wciąż czekają na decyzję, więc nowych nie szukano.",
+  "skillsGone": "Brak umiejętności, według których ocenia się aplikację: {{skills}}.",
   "titles": {
     "coverage": "Luki w testach",
     "dead-code": "Martwy kod",

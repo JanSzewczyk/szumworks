@@ -473,13 +473,19 @@ export function resolveFeatureStaff(sources: TeamSources): Result<Staff> {
   });
 }
 
-export type Reporter = { worker: Worker; plugins: Array<Plugin>; config: ConfigVersion };
+export type Reporter = {
+  worker: Worker;
+  plugins: Array<Plugin>;
+  config: ConfigVersion;
+  /** Skills it would have been given if they were installed. */
+  missing: Array<string>;
+};
 
 /** The one member who looks into something and reports. It never has more than reading and running commands. */
 export function resolveReporter(
   sources: TeamSources,
   roles: ReadonlyArray<MemberRole>,
-  skill?: string
+  { optional = [], skill }: { skill?: string | undefined; optional?: ReadonlyArray<string> } = {}
 ): Result<Reporter> {
   const paths = sources.project.modules.map((module) => module.path);
   const [choiceError, member] = choose({ ...sources, isRoutine: true }, roles, paths);
@@ -490,9 +496,20 @@ export function resolveReporter(
   if (known.command !== null) return [invalid(i18next.t("errors:routineNeedsModel", { member: known.name })), null];
   const [skillError, skilled] = skill ? withSkill(known, skill, sources.claudeDir) : [null, known];
   if (skillError) return [skillError, null];
-  const worker = { ...skilled, permissions: skilled.permissions.filter((item) => REPORTING.has(item)) };
+  const missing: Array<string> = [];
+  const equipped = optional.reduce((current, name) => {
+    const [, next] = withSkill(current, name, sources.claudeDir);
+    if (!next) missing.push(name);
+    return next ?? current;
+  }, skilled);
+  const worker = { ...equipped, permissions: equipped.permissions.filter((item) => REPORTING.has(item)) };
   return [
     null,
-    { config: configOf([worker], worker.plugins, { flows: [], sdk: sources.sdk }), plugins: worker.plugins, worker }
+    {
+      config: configOf([worker], worker.plugins, { flows: [], sdk: sources.sdk }),
+      missing,
+      plugins: worker.plugins,
+      worker
+    }
   ];
 }

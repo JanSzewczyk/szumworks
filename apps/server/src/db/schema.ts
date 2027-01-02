@@ -580,6 +580,8 @@ export const automaticMerges = sqliteTable(
 );
 
 /** What the search for improvements has proposed and what the user said to it. Kept after the card is gone. */
+type SeenEvidence = ImprovementEvidence & { level: number; runId: string; since: string | null };
+
 export const improvements = sqliteTable(
   "improvements",
   {
@@ -587,8 +589,8 @@ export const improvements = sqliteTable(
     decidedAt: integer("decided_at", { mode: "timestamp_ms" }),
     evidence: text({ mode: "json" }).$type<Array<ImprovementEvidence>>().notNull(),
     id: text().primaryKey(),
-    /** Evidence the server knew of when the user said no. Only what came later counts as new. */
-    knownAtDecision: text("known_at_decision", { mode: "json" }).$type<Array<string>>(),
+    /** Evidence the server knew of when the user said no, and how much of it. Only what came later counts as new. */
+    knownAtDecision: text("known_at_decision", { mode: "json" }).$type<Record<string, number>>(),
     projectId: text("project_id")
       .notNull()
       .references(() => projects.id, { onDelete: "cascade" }),
@@ -604,13 +606,13 @@ export const improvements = sqliteTable(
   ]
 );
 
-/** Everything the last search in a project was given, by the server's names. */
+/** Everything the searches in a project were given, each with the last run that saw it. */
 export const discovery = sqliteTable("discovery", {
   notesFolder: text("notes_folder").notNull().default(""),
   projectId: text("project_id")
     .primaryKey()
     .references(() => projects.id, { onDelete: "cascade" }),
-  seen: text({ mode: "json" }).$type<Array<string>>().notNull().default([])
+  seen: text({ mode: "json" }).$type<Array<SeenEvidence>>().notNull().default([])
 });
 
 /** A finished run kept as a question with a known answer. Its commits are kept apart from the project's repository. */

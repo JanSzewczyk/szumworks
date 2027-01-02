@@ -9,6 +9,8 @@ import { z } from "zod";
 import type { AgentTool } from "#adapters/agent-runner";
 import type { ProcessRegistry } from "#adapters/processes";
 import { runCommand } from "#catalog/command";
+import type { Evidence } from "#discovery/evidence";
+import { measuringTools } from "#engine/app-audit";
 import { type AppProxy, startAppProxy } from "#engine/app-proxy";
 
 /** A first build of the app can take this long. */
@@ -34,7 +36,12 @@ export type AppOptions = {
   timeoutMs: number;
   /** Where the next picture goes, and the name the session hands it in under. */
   nextScreen(): { id: string; file: string };
+  /** Set for a member who only looks: it can open and measure pages, and press nothing. */
+  onEvidence?: ((evidence: Evidence) => void) | undefined;
 };
+
+/** What looking takes. The rest of the tools could change something in the app. */
+const LOOKING = new Set(["open", "read", "screenshot"]);
 
 function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
@@ -86,7 +93,18 @@ async function openPage(browser: Browser): Promise<Page> {
   return page;
 }
 
-function toolsOf(page: Page, url: string, nextScreen: AppOptions["nextScreen"]): Array<AgentTool> {
+/** Only the app itself can be opened, whatever a model asks for. */
+function addressIn(url: string, target: string): string {
+  const next = new URL(target, url);
+  if (next.origin !== new URL(url).origin) throw new Error("Only the app itself can be opened.");
+  return next.href;
+}
+
+function toolsOf(
+  page: Page,
+  url: string,
+  { newPage, nextScreen, onEvidence }: Pick<AppOptions, "nextScreen" | "onEvidence"> & { newPage(): Promise<Page> }
+): Array<AgentTool> {
   let taken = 0;
   async function attempt(work: () => Promise<string>): ReturnType<AgentTool["run"]> {
     try {
@@ -112,16 +130,14 @@ function toolsOf(page: Page, url: string, nextScreen: AppOptions["nextScreen"]):
     name: z.string().describe("Its visible or accessible name."),
     role: z.enum(["button", "checkbox", "combobox", "link", "menuitem", "option", "radio", "switch", "tab", "textbox"])
   };
-  return [
+  const tools: Array<AgentTool> = [
     {
       description: "Opens a path of the running app and returns the page as an accessibility tree.",
       input: { path: z.string().describe("Path in the app, such as `/` or `/tasks?state=done`.") },
       name: "open",
       run: (input) =>
         attempt(async () => {
-          const next = new URL(String(input.path), url);
-          if (next.origin !== new URL(url).origin) throw new Error("Only the app itself can be opened.");
-          const response = await page.goto(next.href, { waitUntil: "load" });
+          const response = await page.goto(addressIn(url, String(input.path)), { waitUntil: "load" });
           return `HTTP ${response?.status() ?? "-"} ${await content()}`;
         })
     },
@@ -189,6 +205,19 @@ function toolsOf(page: Page, url: string, nextScreen: AppOptions["nextScreen"]):
       }
     }
   ];
+  if (!onEvidence) return tools;
+  const measuring = measuringTools(page, { found: onEvidence, newPage, open: (target) => addressIn(url, target) });
+  return [
+    ...tools.filter(({ name }) => LOOKING.has(name)),
+    ...measuring.map((tool) => ({
+      ...tool,
+      run: (input: Record<string, unknown>) =>
+        attempt(async () => {
+          if (tool.name === "audit") checkPlace();
+          return (await tool.run(input)).text;
+        })
+    }))
+  ];
 }
 
 /**
@@ -196,7 +225,7 @@ function toolsOf(page: Page, url: string, nextScreen: AppOptions["nextScreen"]):
  * network, so its commands stay in the same sandbox as any other. Returns why not when it cannot be done.
  */
 export async function startApp(options: AppOptions): Promise<RunningApp | { reason: string }> {
-  const { env, folder, nextScreen, processes, project, signal, timeoutMs, wrapper } = options;
+  const { env, folder, nextScreen, onEvidence, processes, project, signal, timeoutMs, wrapper } = options;
   if (!project.startCommand) return { reason: i18next.t("errors:noStartCommand") };
   const port = String(await freePort());
   const url = (project.startUrl || DEFAULT_URL).replaceAll("{port}", port);
@@ -246,7 +275,7 @@ export async function startApp(options: AppOptions): Promise<RunningApp | { reas
       proxy.close();
       await stop();
     },
-    tools: toolsOf(page, url, nextScreen),
+    tools: toolsOf(page, url, { newPage: () => openPage(browser), nextScreen, onEvidence }),
     url
   };
 }

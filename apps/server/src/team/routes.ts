@@ -14,9 +14,11 @@ export type TeamRoutesOptions = {
   repository: CatalogRepository;
   team: TeamRepository;
   catalog(): AgentCatalog;
+  /** Gives the search for improvements to its new member, so that no other specialist does it instead. */
+  onHunterAdded?(member: Member): void;
 };
 
-export function teamRoutes({ repository, team, catalog }: TeamRoutesOptions): Hono {
+export function teamRoutes({ repository, team, catalog, onHunterAdded }: TeamRoutesOptions): Hono {
   const app = new Hono();
   const teamPath = `${ApiPath.PROJECTS}/:id/team` as const;
 
@@ -73,6 +75,15 @@ export function teamRoutes({ repository, team, catalog }: TeamRoutesOptions): Ho
   app.post(`${teamPath}/triage`, (c) => {
     const [projectError, project] = repository.find(c.req.param("id"));
     return projectError ? fail(c, projectError) : reply(c, team.addTriage(project, catalog()));
+  });
+
+  app.post(`${teamPath}/hunter`, (c) => {
+    const [projectError, project] = repository.find(c.req.param("id"));
+    if (projectError) return fail(c, projectError);
+    const [error, member] = team.addHunter(project, catalog());
+    if (error) return fail(c, error);
+    onHunterAdded?.(member);
+    return c.json(member);
   });
 
   app.post(`${teamPath}/crew`, (c) => {

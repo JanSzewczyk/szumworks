@@ -7,11 +7,13 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import type { Project } from "@szumworks/shared/project";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
+import type { Evidence } from "#discovery/evidence";
 import { type RunningApp, startApp } from "#engine/app-browser";
 
 /** Answers every path with a page that says so, sends `/out/*` to another program and `/in` to `/inside`. */
 const APP = `import { createServer } from "node:http";
 const pages = {
+  "/unlabelled": "<html lang='en'><main><h1>Form</h1><input><img src='/x.png'></main><script>window.axe = { run: () => 1 };</script>",
   "/image": "<img src='/out/image'><img src='/inside-image'>",
   "/fetch": "<script>fetch('/out/fetch', { mode: 'no-cors' }).catch(() => 0).then(() => fetch('/in')).then((r) => r.text()).then((t) => { document.body.append('Fetched ' + t); });</script>",
   "/post": "<script>fetch('/echo?a=1', { method: 'POST', body: 'x'.repeat(3000000) }).then((r) => r.text()).then((t) => document.body.append(' Echoed ' + t));</script>",
@@ -65,6 +67,21 @@ async function readUntil(text: string): Promise<string> {
   return (await use("read")).text;
 }
 
+async function open(onEvidence?: (evidence: Evidence) => void): Promise<RunningApp> {
+  const started = await startApp({
+    env: { ...process.env, OTHER: portOf(other.address()), UDP: portOf(datagrams.address()) },
+    folder,
+    nextScreen: () => ({ file: path.join(folder, "screen.png"), id: "1-1" }),
+    onEvidence,
+    project: { startCommand: "node serve.mjs", startUrl: "http://127.0.0.1:{port}" } as Project,
+    signal: new AbortController().signal,
+    timeoutMs: 60_000,
+    wrapper: []
+  });
+  if (!("tools" in started)) throw new Error(started.reason);
+  return started;
+}
+
 beforeAll(async () => {
   folder = mkdtempSync(path.join(tmpdir(), "app-browser-"));
   writeFileSync(path.join(folder, "serve.mjs"), APP);
@@ -80,17 +97,7 @@ beforeAll(async () => {
   datagrams = createSocket("udp4").on("message", () => reached.push("datagram"));
   datagrams.bind(0, "127.0.0.1");
   await Promise.all([once(other, "listening"), once(datagrams, "listening")]);
-  const started = await startApp({
-    env: { ...process.env, OTHER: portOf(other.address()), UDP: portOf(datagrams.address()) },
-    folder,
-    nextScreen: () => ({ file: path.join(folder, "screen.png"), id: "1-1" }),
-    project: { startCommand: "node serve.mjs", startUrl: "http://127.0.0.1:{port}" } as Project,
-    signal: new AbortController().signal,
-    timeoutMs: 60_000,
-    wrapper: []
-  });
-  if (!("tools" in started)) throw new Error(started.reason);
-  app = started;
+  app = await open();
 }, 60_000);
 
 beforeEach(() => {
@@ -151,3 +158,27 @@ test("a socket opens to the app and to nothing else, and a peer connection sends
 
   expect(reached).toEqual([]);
 });
+
+test("a member who only looks can open and measure, and its evidence comes from the server", async () => {
+  const found: Array<Evidence> = [];
+  const looking = await open((evidence) => found.push(evidence));
+  try {
+    const names = looking.tools.map((tool) => tool.name);
+    expect(names).toEqual(["open", "read", "screenshot", "audit", "measure"]);
+    function run(name: string, input: Record<string, unknown> = {}) {
+      const tool = looking.tools.find((item) => item.name === name);
+      if (!tool) throw new Error(name);
+      return tool.run(input);
+    }
+    await run("open", { path: "/unlabelled" });
+    const audited = await run("audit");
+    expect(audited.text).toContain("[evidence: app:image-alt]");
+    expect(found.map(({ id }) => id)).toEqual(expect.arrayContaining(["app:image-alt", "app:label"]));
+    expect(found[0]).toMatchObject({ level: 1, source: "app", text: expect.stringContaining("/unlabelled") });
+    const measured = await run("measure", { path: "/" });
+    expect(measured.text).toMatch(/LCP \d+ ms: \/\nCLS/);
+    expect(await run("measure", { path: "http://127.0.0.1:1/" })).toMatchObject({ isError: true });
+  } finally {
+    await looking.close();
+  }
+}, 60_000);

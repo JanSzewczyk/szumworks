@@ -20,6 +20,7 @@ import type { CodeHost, PullRequest } from "#adapters/code-host";
 import { type AutonomyService, createAutonomy } from "#autonomy/autonomy";
 import { createTaskRepository, type TaskRepository } from "#board/repository";
 import { type CatalogRepository, createCatalogRepository } from "#catalog/repository";
+import { createDiscoveryRepository, type DiscoveryRepository } from "#discovery/repository";
 import { createEngine, type Engine } from "#engine/engine";
 import { createRunRepository, type RunRepository } from "#engine/repository";
 import { createFlowRepository, type FlowRepository } from "#flows/repository";
@@ -54,6 +55,7 @@ type World = {
   flows: FlowRepository;
   autonomy: AutonomyService;
   outcomes: ReturnType<typeof createOutcomes>;
+  discovery: DiscoveryRepository;
   routines: RoutineRepository;
   specs: SpecRepository;
   foreman: Foreman;
@@ -212,6 +214,7 @@ export function newEngine(): Engine {
     claudeDir: path.join(world.tmp, "claude"),
     codeHost,
     dataDir: path.join(world.tmp, "data"),
+    discovery: world.discovery,
     factory: world.factory,
     flows: world.flows,
     gh: fakeGh,
@@ -370,6 +373,13 @@ export function startWorld(): void {
     world.flows = createFlowRepository(world.storage.database, () => new Date(world.time));
     world.routines = createRoutineRepository(world.storage.database, {
       now: () => new Date(world.time),
+      tasks: world.tasks
+    });
+    world.discovery = createDiscoveryRepository(world.storage.database, {
+      closed: () => [path.join(world.tmp, "data")],
+      now: () => new Date(world.time),
+      projects: world.projects,
+      routines: world.routines,
       tasks: world.tasks
     });
     world.specs = createSpecRepository(world.storage.database, () => new Date(world.time));

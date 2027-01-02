@@ -30,6 +30,10 @@
     }
   },
   "describe": "A member without a base needs a description",
+  "hunter": {
+    "description": "Looks through the running app, the history of the code, the issues and the notes from time to time and proposes at most three improvements. Changes nothing.",
+    "name": "Improvement hunter"
+  },
   "limits": "Limits must be positive numbers, and turns and minutes whole ones",
   "name": "Enter a name",
   "permissions": "You can only remove permissions that the role gives",
