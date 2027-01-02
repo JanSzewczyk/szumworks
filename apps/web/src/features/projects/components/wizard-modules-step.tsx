@@ -1,5 +1,4 @@
 import { Alert, AlertDescription, AlertTitle, Button, FieldError, FieldGroup } from "@szum-tech/design-system";
-import { cn } from "@szum-tech/design-system/utils";
 import type { ProjectInput, ScanResult } from "@szumworks/shared/schemas/project";
 import { ScanField } from "@szumworks/shared/types/project";
 import { CircleAlertIcon, PlusIcon, Trash2Icon } from "lucide-react";
@@ -15,7 +14,7 @@ import { ConflictsAlert } from "./conflicts-alert";
 import { CommandsField, VariablesField } from "./list-fields";
 import { ModuleInputs } from "./module-fields";
 import { Scanning } from "./scanning";
-import { SourceText } from "./source-text";
+import { SourceAddon } from "./source-hint";
 
 type FormControl = Control<ProjectValues, unknown, ProjectInput>;
 
@@ -57,9 +56,12 @@ function ProposalRow({ title, details, summary, open, onToggle, children }: RowP
           <span className="text-body-default font-medium wrap-anywhere">{title}</span>
           {details}
         </div>
-        <div className={cn("min-w-0 max-lg:order-last max-lg:col-span-2", open && "invisible max-lg:hidden")}>
-          {summary}
-        </div>
+        {open ? (
+          /* An empty cell keeps the button in the last column. */
+          <div className="max-lg:hidden" />
+        ) : (
+          <div className="min-w-0 max-lg:order-last max-lg:col-span-2">{summary}</div>
+        )}
         <Button
           aria-expanded={open}
           aria-label={open ? t("add.doneRow", { name: title }) : t("add.changeRow", { name: title })}
@@ -143,12 +145,14 @@ function Proposal({ control, scan, onScan }: ProposalProps) {
           title={t("config.prepare")}
         >
           <FormTextField
+            addon={
+              <SourceAddon source={sourceOf(scan.sources, ScanField.PREPARE, null, values.prepareCommand ?? "")} />
+            }
             control={control}
             description={t("form.prepareHint")}
             label={t("form.prepare")}
             name="prepareCommand"
           />
-          <SourceText>{sourceOf(scan.sources, ScanField.PREPARE, null, values.prepareCommand ?? "")}</SourceText>
         </ProposalRow>
         <ProposalRow
           {...row("gate", errors.gateCommands)}
@@ -219,19 +223,19 @@ function Proposal({ control, scan, onScan }: ProposalProps) {
         >
           <FieldGroup>
             <FormTextField
+              addon={<SourceAddon source={sourceOf(scan.sources, ScanField.START, null, values.startCommand ?? "")} />}
               control={control}
               description={t("form.startHint")}
               label={t("form.start")}
               name="startCommand"
             />
-            <SourceText>{sourceOf(scan.sources, ScanField.START, null, values.startCommand ?? "")}</SourceText>
             <FormTextField
+              addon={<SourceAddon source={sourceOf(scan.sources, ScanField.START_URL, null, values.startUrl ?? "")} />}
               control={control}
               description={t("form.startUrlHint")}
               label={t("form.startUrl")}
               name="startUrl"
             />
-            <SourceText>{sourceOf(scan.sources, ScanField.START_URL, null, values.startUrl ?? "")}</SourceText>
           </FieldGroup>
         </ProposalRow>
       </ul>

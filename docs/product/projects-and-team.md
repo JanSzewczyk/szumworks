@@ -26,7 +26,7 @@ Git gives the branches, the commit, its files and the `origin` remote. A Claude 
 | Contradictions | Where the repository's files disagree about the above |
 
 - Every value except names and agents needs a file and a quoted line. The server looks the quote up in the commit and drops the value when it is not there; it also drops folders, agents and dependencies that do not exist, and commands that publish. The proof is that the line exists, not that the model understood it.
-- The form shows the file and line under a value until the value is edited. They are not stored.
+- An icon in the field shows the file and line of a value on hover or focus, until the value is edited. They are not stored.
 - Lines and levels never come from the model.
 - Limits: 1.5 USD, 50 turns and 6 minutes, a second try included. The cost is written to the log and does not count towards the daily budget.
 - Without an answer (signed out, usage limit, a limit above, a failure) the wizard says why and continues with what git knows and one empty module.

@@ -21,7 +21,7 @@ import type { ProjectValues } from "../schemas/project-form-values";
 import { sourceOf } from "../utils/scan-source";
 import { DependsOnField } from "./depends-on-field";
 import { CommandsField } from "./list-fields";
-import { SourceText } from "./source-text";
+import { SourceAddon } from "./source-hint";
 
 type ModuleFieldsProps = {
   control: Control<ProjectValues, unknown, ProjectInput>;
@@ -57,10 +57,12 @@ export function ModuleInputs({
           label={t("common:path")}
           name={`modules.${index}.path`}
         />
-        <div className="flex flex-col gap-1">
-          <FormTextField control={control} label={t("module.technology")} name={`modules.${index}.technology`} />
-          <SourceText>{source(ScanField.TECHNOLOGY, module.technology)}</SourceText>
-        </div>
+        <FormTextField
+          addon={<SourceAddon source={source(ScanField.TECHNOLOGY, module.technology)} />}
+          control={control}
+          label={t("module.technology")}
+          name={`modules.${index}.technology`}
+        />
       </div>
       <CommandsField
         control={control}

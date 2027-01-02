@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.8.0](https://github.com/JanSzewczyk/szumworks/compare/v0.7.0...v0.8.0) (2027-01-02)
+
+### Features
+
+* **web:** show the source of a scanned value as an icon in its field ([c1c9ebb](https://github.com/JanSzewczyk/szumworks/commit/c1c9ebb49a3dba552f07ee4ba24fe627064ad7c2))
+
+### Bug Fixes
+
+* **web:** remove the empty space in an open wizard row ([747b3d4](https://github.com/JanSzewczyk/szumworks/commit/747b3d45e9d877341e05bedfbf18c60e22e3ad90))
+
 ## [0.7.0](https://github.com/JanSzewczyk/szumworks/compare/v0.6.0...v0.7.0) (2027-01-02)
 
 ### Features
