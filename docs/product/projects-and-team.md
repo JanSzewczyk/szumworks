@@ -20,6 +20,16 @@ Nothing is written into the project's repository at this point.
 | Suggested implementer | `specs/capabilities.yml`, if present |
 | GitHub repository | The `origin` remote |
 
+### Scanning again
+
+"Scan again" on the project page fills the settings form with a new scan; nothing changes until it is saved.
+
+| Kept from the project | Taken from the scan |
+| --- | --- |
+| Name, lines, on/off | Modules with their technologies and gate commands |
+| Values of variables (new ones are added) | Prepare command, empty without a lockfile |
+| Start command and URL | Gate of the repository, only when the project has none |
+
 ## Project settings
 
 | Setting | Use |
