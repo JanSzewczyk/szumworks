@@ -36,7 +36,9 @@ function TemplateEditor({ template, catalog, limits }: TemplateEditorProps) {
   const save = useSaveTemplate(template, {
     onSaved() {
       toast.success(t("templateSaved"));
-      return navigate({ to: "/team" });
+      return template
+        ? navigate({ params: { agentId: template.id }, to: "/team/$agentId" })
+        : navigate({ to: "/team" });
     }
   });
 

@@ -1,13 +1,4 @@
-import {
-  Button,
-  Checkbox,
-  Field,
-  FieldGroup,
-  FieldLabel,
-  FieldLegend,
-  FieldSet,
-  Switch
-} from "@szum-tech/design-system";
+import { Button, Field, FieldGroup, FieldLabel, Switch } from "@szum-tech/design-system";
 import type { AgentCatalog } from "@szumworks/shared/schemas/agent-catalog";
 import type { Project } from "@szumworks/shared/schemas/project";
 import type { Limits, MemberInput, Template, TemplateInput } from "@szumworks/shared/schemas/team";
@@ -22,6 +13,7 @@ import { SaveError } from "~/components/ui/save-error";
 import { SelectField } from "~/components/ui/select-field";
 
 import { memberResolver } from "../schemas/member-resolver";
+import { ScopeField } from "./scope-field";
 import { SettingsFields } from "./settings-fields";
 
 const NO_TEMPLATE = "none";
@@ -55,12 +47,11 @@ export function MemberForm({
     resolver: memberResolver(limits, templates)
   });
   const { errors, isSubmitted, isSubmitting } = useFormState({ control });
-  const [templateId, overrides, scope] = useWatch({ control, name: ["templateId", "overrides", "scope"] });
+  const [templateId, overrides] = useWatch({ control, name: ["templateId", "overrides"] });
   const id = React.useId();
   const template = templates.find((item) => item.id === templateId)?.settings ?? null;
   const inherited = resolveMember(limits, template, {});
   const { settings } = resolveMember(limits, template, overrides);
-  const paths = scope.kind === "modules" ? scope.paths : [];
 
   async function run(action: () => Promise<unknown>): Promise<void> {
     try {
@@ -112,44 +103,7 @@ export function MemberForm({
       <Controller
         control={control}
         name="scope"
-        render={({ field }) => (
-          <FieldSet>
-            <FieldLegend>{t("scope")}</FieldLegend>
-            <Field orientation="horizontal">
-              <Switch
-                checked={field.value.kind === "project"}
-                id={`${id}-project`}
-                onCheckedChange={(whole) =>
-                  field.onChange(whole ? { kind: "project" } : { kind: "modules", paths: [] })
-                }
-              />
-              <FieldLabel htmlFor={`${id}-project`}>{t("wholeProject")}</FieldLabel>
-            </Field>
-            {field.value.kind === "modules"
-              ? [
-                  ...project.modules,
-                  ...paths
-                    .filter((path) => !project.modules.some((module) => module.path === path))
-                    .map((path) => ({ name: t("goneModule", { path }), path }))
-                ].map((module) => (
-                  <Field key={module.path} orientation="horizontal">
-                    <Checkbox
-                      checked={paths.includes(module.path)}
-                      id={`${id}-${module.path}`}
-                      onCheckedChange={(checked) => {
-                        const others = paths.filter((path) => path !== module.path);
-                        field.onChange({
-                          kind: "modules",
-                          paths: checked === true ? [...others, module.path] : others
-                        });
-                      }}
-                    />
-                    <FieldLabel htmlFor={`${id}-${module.path}`}>{module.name}</FieldLabel>
-                  </Field>
-                ))
-              : null}
-          </FieldSet>
-        )}
+        render={({ field }) => <ScopeField modules={project.modules} onChange={field.onChange} value={field.value} />}
       />
 
       <FieldGroup>

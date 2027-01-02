@@ -103,7 +103,7 @@ export function AgentList({ agents }: AgentListProps) {
                   <span className="font-code">{agentLine(settings)}</span>
                 )
               }
-              link={{ params: { templateId: id }, to: "/team/templates/$templateId" }}
+              link={{ params: { agentId: id }, to: "/team/$agentId" }}
               mark={mark}
               model={settings.model}
               name={settings.name}

@@ -78,7 +78,7 @@ numbered sections below.
 | 8 | Guard page with the overview; a waiting check is shown as waiting | 6 | [51](https://github.com/JanSzewczyk/szumworks/pull/51) |
 | 9 | Guard, tab "Configuration": table of projects and the project dialog; checks read-only elsewhere | 6 | [53](https://github.com/JanSzewczyk/szumworks/pull/53) |
 | 10 | `/team` is the global list of agents and built-ins | 3 | [54](https://github.com/JanSzewczyk/szumworks/pull/54) |
-| 11 | Agent page `/team/$agentId` with its projects and "Add to project" | 3 | |
+| 11 | Agent page `/team/$agentId` with its projects and "Add to project" | 3 | [56](https://github.com/JanSzewczyk/szumworks/pull/56) |
 | 12 | Server: the guard's queue as one array, `GET /api/work` | 8 | |
 | 13 | Tab "Work" with the table, "See the queue" on both overviews | 8 | |
 | 14 | Server: saved order, `PUT /api/work/order`, used by the foreman and the guard | 8 | |
@@ -327,6 +327,8 @@ Data:
   the member page creates a template from them.
 - Agent page: settings read-only, table of projects with scope, differences and state, "Add to project": a small
   dialog with the project, scope and, for a developer, "default" (no board yet). It creates a member without overrides.
+  A project with one module is not asked about the scope; one that has the agent can be chosen again. The page marks a
+  missing base at the base too: an agent in no project has no row to show it.
 - Until steps 16 and 17, "Edit" and "Add agent" open today's `/team/templates/$templateId`.
 - "Base missing" exists only on `Member` (`baseMissing`). For an agent without projects compare its base with the catalog.
   A member that overrides the base says nothing about the agent's.
@@ -367,7 +369,7 @@ Data:
 ## 6. Guard page
 
 - The same two tabs. Includes the state "waiting" of a check. New slice `features/guard`; the header and the tiles are shared with
-  the foreman's page (`components/ui/built-in-header.tsx`, `stats.tsx`).
+  the foreman's page (`components/ui/agent-header.tsx`, `stats.tsx`).
 - Checks become read-only on `/schedule` and on the project's schedule tab, with "Run now" and "Change" (opens the project
   dialog).
 - Checks are off in a new project; the dialog starts from `DEFAULT_INTERVALS`, which the server gives for a check that was never set.

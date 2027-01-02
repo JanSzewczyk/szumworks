@@ -36,14 +36,14 @@ type Known = {
  * A project can have its own agents, so its members know best whether the base is there. A member with a base of its
  * own says nothing about the agent's.
  */
-function isMissing(base: MemberSettings["base"], users: Array<Member>, catalog: AgentCatalog): boolean {
+export function isAgentBaseMissing(base: MemberSettings["base"], users: Array<Member>, catalog: AgentCatalog): boolean {
   const inheriting = users.filter((member) => member.overrides.base === undefined);
   return inheriting.length > 0 ? inheriting.some((member) => member.baseMissing) : isBaseMissing(base, catalog, null);
 }
 
 /** What the user has to act on goes first: an agent can work in one project and wait in another. */
 function markOf(base: MemberSettings["base"], users: Array<Member>, { catalog, runs }: Known): AgentMark | null {
-  if (isMissing(base, users, catalog)) return { kind: "missing" };
+  if (isAgentBaseMissing(base, users, catalog)) return { kind: "missing" };
   const statuses = users.map((member) => memberStatus(member, runs));
   if (statuses.includes(MemberStatus.WAITING_USER)) return { kind: "user" };
   return statuses.includes(MemberStatus.WORKING) ? { kind: "working" } : null;

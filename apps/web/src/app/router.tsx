@@ -11,6 +11,7 @@ import {
   redirect,
   useChildMatches
 } from "@tanstack/react-router";
+import i18next from "i18next";
 import { useTranslation } from "react-i18next";
 
 import { AppShell } from "~/app/layout/app-shell";
@@ -69,6 +70,7 @@ import {
 } from "~/features/statistics";
 import { TasksPage, tasksQueryOptions } from "~/features/tasks";
 import {
+  AgentPage,
   AgentsPage,
   CatalogPage,
   catalogQueryOptions,
@@ -502,15 +504,31 @@ const memberRoute = createRoute({
   path: "/projects/$projectId/team/$memberId"
 });
 
-/** Where the team of a project used to be: a saved address still leads to it. */
-const oldProjectTeamRoute = createRoute({
-  beforeLoad: ({ params }) => {
-    throw redirect({ params, to: "/projects/$projectId/team" });
+const agentRoute = createRoute({
+  component: function AgentRoute() {
+    const { t } = useTranslation("app");
+    const { agentId } = agentRoute.useParams();
+    return <AgentPage agentId={agentId} fallback={<PageNotFound data={t("noTemplate")} />} key={agentId} />;
   },
   getParentRoute: () => rootRoute,
-  path: "/team/$projectId"
+  loader: async ({ params: { agentId } }) => {
+    const [templates, projects] = await Promise.all([load(templatesQueryOptions()), load(projectsQueryOptions())]);
+    if (!templates.some(({ id }) => id === agentId)) {
+      /** The team of a project used to be here: a saved address still leads to it. */
+      if (!projects.some(({ id }) => id === agentId)) throw notFound({ data: i18next.t("app:noTemplate") });
+      throw redirect({ params: { projectId: agentId }, replace: true, to: "/projects/$projectId/team" });
+    }
+    await Promise.all([
+      load(catalogQueryOptions()),
+      load(memberDefaultsQueryOptions()),
+      load(runsQueryOptions()),
+      ...projects.map((project) => load(teamQueryOptions(project.id)))
+    ]);
+  },
+  path: "/team/$agentId"
 });
 
+/** The old addresses of the members of a project. */
 const oldNewMemberRoute = createRoute({
   beforeLoad: ({ params }) => {
     throw redirect({ params, to: "/projects/$projectId/team/new" });
@@ -679,7 +697,7 @@ export const router = createRouter({
     newMemberRoute,
     memberRoute,
     teamRoute,
-    oldProjectTeamRoute,
+    agentRoute,
     oldNewMemberRoute,
     oldMemberRoute,
     templateRoute,
